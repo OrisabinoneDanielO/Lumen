@@ -60,7 +60,7 @@ if(Qt6LinguistTools_FOUND)
     qt_add_translations(lumen_operator
         TS_FILES ${lumen_ts_files}
         RESOURCE_PREFIX /i18n
-        SOURCE_TARGETS lumen lumen_ui lumen_operator
+        SOURCE_TARGETS lumen lumen_ui lumen_operator lumen_scripture
         LUPDATE_OPTIONS -no-obsolete -locations none)
 else()
     message(STATUS "Qt LinguistTools not found: Lumen is built in English only")

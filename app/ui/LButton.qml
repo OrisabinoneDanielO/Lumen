@@ -1,6 +1,6 @@
 import QtQuick
 
-// Button styled as in the mockups. Batch 1 buttons have no actions yet.
+// Button styled as in the mockups: default, primary, ghost and danger variants.
 Rectangle {
     id: root
 

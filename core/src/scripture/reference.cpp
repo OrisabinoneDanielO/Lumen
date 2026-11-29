@@ -3,6 +3,7 @@
 #include "lumen/core/scripture/bible.h"
 #include "lumen/core/textfold.h"
 
+#include <QCoreApplication>
 #include <QRegularExpression>
 #include <QSet>
 
@@ -114,7 +115,7 @@ Result<Reference> parseReference(const QString &input, const BookNames &names)
     for (const char16_t dash : {u'–', u'—', u'−', u'‒'})
         text.replace(QChar(dash), u'-');
     if (text.isEmpty())
-        return invalid(QStringLiteral("Type a reference such as John 3:16"));
+        return invalid(QCoreApplication::translate("lumen::core::scripture", "Type a reference such as John 3:16"));
 
     // "1 Cor", "I Cor", "First Corinthians", "2nd Kings": a leading number
     // belongs to the book name.
@@ -138,13 +139,13 @@ Result<Reference> parseReference(const QString &input, const BookNames &names)
     static const QRegularExpression split(QStringLiteral(R"(^([^\d]+?)\s*(\d.*)?$)"));
     const auto parts = split.match(text);
     if (!parts.hasMatch())
-        return invalid(QStringLiteral("Start with a book, e.g. John 3:16"));
+        return invalid(QCoreApplication::translate("lumen::core::scripture", "Start with a book, e.g. John 3:16"));
     QString bookText = parts.captured(1).trimmed();
     while (bookText.endsWith(u'.'))
         bookText.chop(1);
     const QString book = names.find(prefix + bookText);
     if (book.isEmpty())
-        return invalid(QStringLiteral("Which book is \"%1\"?").arg((prefix + u' ' + bookText).trimmed()));
+        return invalid(QCoreApplication::translate("lumen::core::scripture", "Which book is \"%1\"?").arg((prefix + u' ' + bookText).trimmed()));
     const BookInfo *info = bookInfo(book);
     const bool singleChapter = info && info->singleChapter;
 
@@ -162,7 +163,7 @@ Result<Reference> parseReference(const QString &input, const BookNames &names)
         bool ok = false;
         const int value = token.toInt(&ok);
         if (!ok || value <= 0)
-            return invalid(QStringLiteral("\"%1\" is not a chapter or verse number").arg(token));
+            return invalid(QCoreApplication::translate("lumen::core::scripture", "\"%1\" is not a chapter or verse number").arg(token));
         n << value;
     }
     if (dashes.size() > 1)
@@ -174,7 +175,7 @@ Result<Reference> parseReference(const QString &input, const BookNames &names)
     ref.book = book;
     if (n.isEmpty()) {
         if (!singleChapter)
-            return invalid(QStringLiteral("Add a chapter, e.g. %1 1").arg(info ? QLatin1String(info->englishName) : book));
+            return invalid(QCoreApplication::translate("lumen::core::scripture", "Add a chapter, e.g. %1 1").arg(info ? QLatin1String(info->englishName) : book));
         ref.chapter = ref.endChapter = 1; // "Jude": the whole book
         return ref;
     }
@@ -227,7 +228,7 @@ Result<Reference> parseReference(const QString &input, const BookNames &names)
         ref.verse = n[1];
         ref.endVerse = 999;
     } else {
-        return invalid(QStringLiteral("Chapter and verse not understood; try John 3:16-18"));
+        return invalid(QCoreApplication::translate("lumen::core::scripture", "Chapter and verse not understood; try John 3:16-18"));
     }
 
     if (ref.endChapter < ref.chapter || (ref.endChapter == ref.chapter && ref.endVerse < ref.verse))

@@ -201,15 +201,17 @@ private slots:
 
     void outputSurvivesUiKill()
     {
-        const QColor testFrame(0x14, 0x21, 0x3D); // what lumen sends at start-up
-
+        // At start-up lumen puts the church's logo up on black (none set:
+        // black). Here a test logo (colour bars), so there is a picture to
+        // check is kept.
         QProcess ui;
         ui.setProgram(QStringLiteral(LUMEN_APP_PATH));
         ui.setArguments({QStringLiteral("--experimental-output"),
                          QStringLiteral("--render-server"), m_server,
                          QStringLiteral("--render-executable"), QStringLiteral(LUMEN_RENDER_PATH),
                          QStringLiteral("--render-option=--test-mode"),
-                         QStringLiteral("--render-option=--windowed")});
+                         QStringLiteral("--render-option=--windowed"),
+                         QStringLiteral("--logo"), QStringLiteral(LUMEN_TEST_LOGO)});
         ui.setProcessChannelMode(QProcess::ForwardedChannels);
         // Its own settings and library (Linux): never the user's, which may
         // turn on a stage display or open their library.
@@ -220,13 +222,15 @@ private slots:
         ui.start();
         QVERIFY2(ui.waitForStarted(10000), qPrintable(ui.errorString()));
 
-        // The UI launches the renderer and sends its test frame.
+        // The UI launches the renderer and puts the logo up (faded in: wait
+        // until the picture holds still).
         RenderLink probe(linkOptions());
         QTRY_VERIFY_WITH_TIMEOUT(probe.connectToRunning(100).ok(), 20000);
-        QTRY_VERIFY_WITH_TIMEOUT(backgroundIs(grab(probe), testFrame), 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(textPixels(grab(probe)) > 1000, 10000);
         QTRY_VERIFY_WITH_TIMEOUT(frames(probe) > 10, 10000);
-        const QImage before = grab(probe);
-        QVERIFY(textPixels(before) > 50);
+        QImage before;
+        QTRY_VERIFY_WITH_TIMEOUT((before = grab(probe), QTest::qWait(300), grab(probe) == before), 10000);
+        QVERIFY(textPixels(before) > 1000);
         auto firstStatus = probe.request({{"cmd", "status"}});
         QVERIFY(firstStatus.ok());
         const qint64 renderPid = firstStatus.value().value(QStringLiteral("pid")).toInteger();
