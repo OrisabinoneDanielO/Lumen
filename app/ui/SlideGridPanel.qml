@@ -47,6 +47,18 @@ Item {
                     }
                 }
 
+                // The item's own background (dropped on it): taken off again here.
+                LButton {
+                    objectName: "clearItemBackground"
+                    Layout.alignment: Qt.AlignBottom
+                    visible: root.controller.itemHasOwnBackground
+                    text: qsTr("Remove background")
+                    implicitHeight: 28
+                    radius: 6
+                    fontSize: 11
+                    onClicked: root.controller.clearItemBackground()
+                }
+
                 // Tile size, so long lyrics can be read (EasyWorship-style S/M/L/XL).
                 Row {
                     objectName: "tileSizeRow"
@@ -304,11 +316,109 @@ Item {
                         elements: model.elements
                         status: index === root.controller.liveSlide ? "live"
                               : index === root.controller.previewSlide ? "next" : ""
+                        editable: root.controller.slideTextForEdit(index) !== ""
                         onClicked: {
                             root.controller.activateSlide(index)
                             root.slideClicked(index)
                         }
+                        onEditRequested: slideEditor.open(index)
                     }
+                }
+            }
+        }
+    }
+
+    // A library picture or video dropped on the slides: this song's own
+    // background, kept with it.
+    BackgroundDrop {
+        objectName: "gridBackgroundDrop"
+        enabled: root.controller.slides.count > 0
+        hint: qsTr("Drop to use as this item's background")
+        onMediaDropped: row => root.controller.setItemBackground(row)
+    }
+
+    // Quick fix of one slide's words, over the grid (Escape cancels,
+    // Ctrl+Enter saves). Live slides change at once.
+    Rectangle {
+        id: slideEditor
+        objectName: "slideEditor"
+        property int index: -1
+        function open(i) {
+            index = i
+            editText.text = root.controller.slideTextForEdit(i)
+            visible = true
+            editText.forceActiveFocus()
+            editText.cursorPosition = editText.length
+        }
+        function save() {
+            if (root.controller.editSlideText(index, editText.text))
+                visible = false
+        }
+        visible: false
+        z: 100
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 40, 520)
+        height: editColumn.implicitHeight + 28
+        radius: 10
+        color: Theme.raised
+        border.color: Theme.next
+        border.width: 2
+        Keys.onEscapePressed: visible = false
+        ColumnLayout {
+            id: editColumn
+            anchors.fill: parent
+            anchors.margins: 14
+            spacing: 8
+            SectionLabel { text: qsTr("EDIT SLIDE %1").arg(slideEditor.index + 1) }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.max(90, editText.contentHeight + 16)
+                radius: 6
+                color: Theme.window
+                border.color: Theme.border
+                TextEdit {
+                    id: editText
+                    objectName: "slideEditText"
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 14
+                    wrapMode: TextEdit.Wrap
+                    selectByMouse: true
+                    Keys.onEscapePressed: slideEditor.visible = false
+                    Keys.onPressed: event => {
+                        if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && (event.modifiers & Qt.ControlModifier)) {
+                            slideEditor.save()
+                            event.accepted = true
+                        }
+                    }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                LText {
+                    Layout.fillWidth: true
+                    text: qsTr("Saved with the song. Ctrl+Enter saves.")
+                    font.pixelSize: 11
+                    color: Theme.textMuted
+                    wrapMode: Text.WordWrap
+                }
+                LButton {
+                    objectName: "slideEditCancel"
+                    text: qsTr("Cancel")
+                    implicitHeight: 30
+                    radius: 6
+                    onClicked: slideEditor.visible = false
+                }
+                LButton {
+                    objectName: "slideEditSave"
+                    text: qsTr("Save")
+                    variant: "primary"
+                    implicitHeight: 30
+                    radius: 6
+                    onClicked: slideEditor.save()
                 }
             }
         }

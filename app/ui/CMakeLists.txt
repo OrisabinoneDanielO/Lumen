@@ -27,6 +27,7 @@ qt_add_qml_module(lumen_ui
         SlideThumb.qml
         SlideGridPanel.qml
         SlideFrame.qml
+        BackgroundDrop.qml
         PreviewLivePanel.qml
         LibraryPanel.qml
         EditorPanel.qml

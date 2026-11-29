@@ -455,6 +455,118 @@ private slots:
         QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Video);
     }
 
+    // EasyWorship-style quick changes during a service: a picture or video
+    // dragged onto Preview becomes the song's own background (kept with
+    // it); dropped on Live, the background now. Text bigger or smaller with
+    // A+ / A-, live at once. A slide's words fixed from the slide grid.
+    // Library card sizes.
+    void quickChangesFromTheGrid()
+    {
+        OperatorHarness h;
+        QString error;
+        QVERIFY2(h.load(false, &error), qPrintable(error));
+        h.controller->importMedia({QUrl::fromLocalFile(media("loop-1080p-vp9.webm")),
+                                   QUrl::fromLocalFile(media("bars-720p.png")),
+                                   QUrl::fromLocalFile(media("tone-2s.wav"))});
+        const int picture = mediaRow(*h.controller, QStringLiteral("bars-720p"));
+        const int video = mediaRow(*h.controller, QStringLiteral("loop-1080p-vp9"));
+        QVERIFY(picture >= 0 && video >= 0);
+
+        // Background: dragged from the Media tab onto Preview.
+        h.controller->selectItem(2); // Amazing Grace, a themed song
+        QVERIFY(h.controller->goLive(0));
+        QVERIFY(h.click(QStringLiteral("libraryTab-2")));
+        h.settle();
+        QVERIFY(!h.controller->itemHasOwnBackground());
+        QVERIFY(h.drag(QStringLiteral("mediaCard-%1").arg(picture), QStringLiteral("previewFrame")));
+        QVERIFY(h.controller->itemHasOwnBackground());
+        // The song is live: its new background is on the screen.
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image);
+        QVERIFY(h.show.scene().layer(Layer::Background).content.imagePath.endsWith(QLatin1String("bars-720p.png")));
+        // Kept with the song: another item and back, it comes again, even
+        // over a background the operator chose by hand.
+        QVERIFY(h.controller->useAsBackground(video));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Video);
+        h.controller->selectItem(1);
+        h.controller->selectItem(2);
+        QVERIFY(h.controller->itemHasOwnBackground());
+        h.controller->clearLayer(QStringLiteral("slide"));
+        QVERIFY(h.controller->goLive(0));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image);
+        QVERIFY(h.item(QStringLiteral("clearItemBackground"))->isVisible());
+        QVERIFY(h.click(QStringLiteral("clearItemBackground")));
+        QVERIFY(!h.controller->itemHasOwnBackground());
+        // A video as the song's background loops, silent.
+        QVERIFY(h.controller->setItemBackground(video));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Video);
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.volume, 0.0);
+        QVERIFY(h.controller->clearItemBackground());
+        // Audio is no background.
+        QVERIFY(!h.controller->setItemBackground(mediaRow(*h.controller, QStringLiteral("tone-2s"))));
+        // Dropped on Live: on screen now, the song left as it was.
+        QVERIFY(h.drag(QStringLiteral("mediaCard-%1").arg(picture), QStringLiteral("liveFrame")));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image);
+        QVERIFY(!h.controller->itemHasOwnBackground());
+
+        // Card sizes.
+        const qreal medium = h.item(QStringLiteral("mediaCard-0"))->width();
+        QVERIFY(h.click(QStringLiteral("mediaSize-XL")));
+        h.settle();
+        QVERIFY(h.item(QStringLiteral("mediaCard-0"))->width() > medium * 1.5);
+        QVERIFY(h.click(QStringLiteral("mediaSize-M")));
+        QCOMPARE(h.controller->mediaTileWidth(), 168);
+
+        // Text size: smaller, live at once; bigger again; reset.
+        auto liveSize = [&] { return h.show.scene().layer(Layer::Slide).content.style.value("size").toInt(); };
+        const int fitted = liveSize();
+        QVERIFY2(fitted > 0, qPrintable(QString::number(int(h.show.scene().layer(Layer::Slide).content.kind)) + " "
+                                        + h.show.scene().layer(Layer::Slide).content.text + " live item "
+                                        + QString::number(h.controller->liveItem()) + " current " + QString::number(h.controller->currentItem())));
+        QVERIFY(h.click(QStringLiteral("textSmaller")));
+        QCOMPARE(h.controller->itemTextScale(), 90);
+        QVERIFY2(liveSize() < fitted, qPrintable(QStringLiteral("%1 vs %2").arg(liveSize()).arg(fitted)));
+        QVERIFY(h.click(QStringLiteral("textSmaller")));
+        QVERIFY(liveSize() < fitted * 0.85);
+        // Kept with the song.
+        h.controller->selectItem(1);
+        h.controller->selectItem(2);
+        QCOMPARE(h.controller->itemTextScale(), 80);
+        QVERIFY(h.click(QStringLiteral("textSizeReset")));
+        QCOMPARE(h.controller->itemTextScale(), 100);
+        QCOMPARE(liveSize(), fitted);
+        QVERIFY(h.click(QStringLiteral("textBigger")));
+        QVERIFY(liveSize() >= fitted);
+        QVERIFY(h.controller->changeTextSize(0));
+
+        // A slide's words fixed in place: the live slide shows them at once.
+        const int liveIndex = h.controller->liveSlide();
+        const QString before = h.controller->slideTextForEdit(liveIndex);
+        QVERIFY(!before.isEmpty());
+        QVERIFY(h.item(QStringLiteral("slide-%1").arg(liveIndex))->property("editable").toBool());
+        QMetaObject::invokeMethod(h.item(QStringLiteral("slide-%1").arg(liveIndex)), "editRequested");
+        h.settle();
+        QQuickItem *editor = h.item(QStringLiteral("slideEditor"));
+        QVERIFY(editor->isVisible());
+        QQuickItem *text = h.item(QStringLiteral("slideEditText"));
+        QCOMPARE(text->property("text").toString(), before);
+        QVERIFY(text->hasActiveFocus());
+        // Typing (a space too) types; it never moves the slides on.
+        text->setProperty("text", QString());
+        for (const QChar c : QStringLiteral("Fixed words here"))
+            QTest::keyClick(h.window, c.toLatin1());
+        QCOMPARE(h.controller->liveSlide(), liveIndex);
+        QCOMPARE(text->property("text").toString(), QStringLiteral("Fixed words here"));
+        QVERIFY(h.click(QStringLiteral("slideEditSave")));
+        QVERIFY(!editor->isVisible());
+        QCOMPARE(h.show.scene().layer(Layer::Slide).content.text, QStringLiteral("Fixed words here"));
+        QCOMPARE(h.controller->slideTextForEdit(liveIndex), QStringLiteral("Fixed words here"));
+        // With chords: the audience sees only the words.
+        QVERIFY(h.controller->editSlideText(liveIndex, QStringLiteral("[G]Fixed [C]words")));
+        QCOMPARE(h.show.scene().layer(Layer::Slide).content.text, QStringLiteral("Fixed words"));
+        QCOMPARE(h.controller->slideTextForEdit(liveIndex), QStringLiteral("[G]Fixed [C]words"));
+        QVERIFY(!h.controller->editSlideText(liveIndex, QStringLiteral("  ")));
+    }
+
     void mediaTabShowsCards()
     {
         OperatorHarness h;
