@@ -86,8 +86,8 @@ Rectangle {
         signal hovered()
         signal doubleClicked()
         signal clicked()
-        width: 168
-        height: 124
+        width: root.controller.mediaTileWidth
+        height: Math.round((width - 4) * 9 / 16) + 34
         radius: 8
         color: Theme.raised
         border.width: 2
@@ -329,6 +329,25 @@ Rectangle {
                 implicitHeight: 32
                 enabled: root.controller.selectedMedia >= 0
                 onConfirmed: root.controller.removeMedia(root.controller.selectedMedia)
+            }
+            // Card size for videos, pictures and presentations.
+            Row {
+                objectName: "mediaSizeRow"
+                visible: root.page === 2 || root.page === 3
+                spacing: 4
+                Repeater {
+                    model: [{ w: 120, t: qsTr("S") }, { w: 168, t: qsTr("M") }, { w: 230, t: qsTr("L") }, { w: 300, t: qsTr("XL") }]
+                    delegate: LButton {
+                        required property var modelData
+                        objectName: "mediaSize-" + modelData.t
+                        text: modelData.t
+                        variant: root.controller.mediaTileWidth === modelData.w ? "primary" : "default"
+                        implicitHeight: 32
+                        radius: 6
+                        fontSize: 11
+                        onClicked: root.controller.mediaTileWidth = modelData.w
+                    }
+                }
             }
             LButton {
                 objectName: "importMedia"

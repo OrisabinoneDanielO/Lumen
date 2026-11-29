@@ -81,7 +81,11 @@ class OperatorController : public QObject
     Q_PROPERTY(int transitionMs READ transitionMs WRITE setTransitionMs NOTIFY transitionChanged)
     // The slide grid's tile width in pixels, as the operator picked it
     // (Small 150 to Extra large 420; remembered).
+    Q_PROPERTY(bool itemHasOwnBackground READ itemHasOwnBackground NOTIFY stateChanged)
+    Q_PROPERTY(int itemTextScale READ itemTextScale NOTIFY stateChanged)
     Q_PROPERTY(int slideTileWidth READ slideTileWidth WRITE setSlideTileWidth NOTIFY slideTileWidthChanged)
+    // The library's video, picture and presentation cards (S 120 to L 300; remembered).
+    Q_PROPERTY(int mediaTileWidth READ mediaTileWidth WRITE setMediaTileWidth NOTIFY mediaTileWidthChanged)
     Q_PROPERTY(QVariantList transitions READ transitions NOTIFY stateChanged) // {key, name}
     Q_PROPERTY(bool shownVideoLoops READ shownVideoLoops WRITE setShownVideoLoops NOTIFY stateChanged)
     // The shown video's start and end points ("m:ss"; end empty: the end).
@@ -267,12 +271,31 @@ public:
     void setTransition(const QString &kind);
     int transitionMs() const { return m_transitionMs; }
     int slideTileWidth() const { return m_slideTileWidth; }
+    bool itemHasOwnBackground() const;
+    int itemTextScale() const;
     void setSlideTileWidth(int width);
+    int mediaTileWidth() const { return m_mediaTileWidth; }
+    void setMediaTileWidth(int width);
     void setTransitionMs(int ms);
     QVariantList transitions() const;
     // A library song double-clicked: its first slide live at once.
     Q_INVOKABLE bool playSong(int row);
     Q_INVOKABLE bool useAsBackground(int row); // a looping, silent motion background
+    // The selected song's (or presentation's) own background: a library
+    // picture or video dropped on Preview or the slide grid. Kept with the
+    // song; shown with it, over its theme's. On screen at once if it is live.
+    Q_INVOKABLE bool setItemBackground(int mediaRow);
+    Q_INVOKABLE bool clearItemBackground();
+    // The selected item's text bigger (+1) or smaller (-1), 10% a step
+    // (50% to 200%), or back to as fitted (0); kept with the song. A live
+    // slide changes at once.
+    Q_INVOKABLE bool changeTextSize(int step);
+    // Quick fix of one slide's words from the slide grid (a typo spotted in
+    // the service): its text with inline chords, and saving it. Plain text
+    // slides only (videos, pictures and editor-made slides open the editor).
+    // A live slide shows the new words at once.
+    Q_INVOKABLE QString slideTextForEdit(int index) const;
+    Q_INVOKABLE bool editSlideText(int index, const QString &text);
     // A picture or video (looping, silent) as the Logo (F6), kept for next
     // time; resetLogo goes back to Lumen's own.
     Q_INVOKABLE bool useAsLogo(int row);
@@ -414,6 +437,7 @@ public:
 
 signals:
     void slideTileWidthChanged();
+    void mediaTileWidthChanged();
     void transitionChanged();
     void stateChanged();
     void scriptureRequested(); // Ctrl+B
@@ -472,7 +496,10 @@ private:
     bool m_livePlaying = false;
     QString problemFor(const QString &path) const;
     int m_transitionMs = 600;
+    bool setPresentationBackground(const QJsonObject &background);
+    bool setPresentationMeta(const QString &key, const QJsonValue &value); // removed if undefined
     int m_slideTileWidth = 200;
+    int m_mediaTileWidth = 168;
     void applyTransition();
 
     std::optional<PlanView> m_plan;

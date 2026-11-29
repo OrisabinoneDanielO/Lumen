@@ -235,6 +235,25 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
             }
         }
     }
+    // Text made bigger or smaller for this item (per cent): smaller scales
+    // the fitted size down; bigger lets it grow, still fitting the screen.
+    view.textScale = std::clamp(meta.value(QStringLiteral("textScale")).toInt(100), 50, 200);
+    if (view.textScale != 100 && view.style) {
+        core::show::TextStyle bigger = *view.style;
+        bigger.maxSize = std::max(8, view.style->maxSize * view.textScale / 100);
+        bigger.minSize = std::min(bigger.maxSize, std::max(8, view.style->minSize * view.textScale / 100));
+        for (SlideView &slide : view.slides) {
+            if (!slide.elements.isEmpty() || slide.fontSize <= 0)
+                continue;
+            slide.fontSize = view.textScale < 100 ? std::max(8, slide.fontSize * view.textScale / 100)
+                                                  : core::show::fitText(slide.text, bigger, !slide.footer.isEmpty()).pixelSize;
+        }
+    }
+    // Its own background (a picture or video dragged onto it), over the theme's.
+    if (const QJsonObject own = meta.value(QStringLiteral("background")).toObject(); !own.isEmpty()) {
+        view.background = own;
+        view.ownBackground = true;
+    }
     return view;
 }
 

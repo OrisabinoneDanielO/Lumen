@@ -12,6 +12,8 @@ Rectangle {
     required property url thumbnail // media slides: a picture of the video or image
     property var elements: []        // a slide laid out by position: drawn as it is
     signal clicked()
+    signal editRequested() // right-click or the pencil: fix the words here
+    property bool editable: false
     property string status // "live", "next" or ""
 
     implicitHeight: header.height + slide.height + 4
@@ -127,6 +129,42 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.clicked()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                if (root.editable)
+                    root.editRequested()
+            } else {
+                root.clicked()
+            }
+        }
+    }
+
+    // Shown while pointed at: edit this slide's words.
+    Rectangle {
+        objectName: "editSlideButton"
+        visible: root.editable && (thumbArea.containsMouse || pencilArea.containsMouse)
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 8
+        width: 26
+        height: 26
+        radius: 13
+        color: pencilArea.containsMouse ? Theme.next : "#B3000000"
+        LText {
+            anchors.centerIn: parent
+            text: "✎"
+            font.pixelSize: 14
+            color: "white"
+        }
+        MouseArea {
+            id: pencilArea
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.editRequested()
+        }
+        Accessible.role: Accessible.Button
+        Accessible.name: qsTr("Edit the words of slide %1").arg(root.number)
     }
 }

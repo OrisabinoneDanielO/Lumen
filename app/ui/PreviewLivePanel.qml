@@ -74,6 +74,12 @@ Rectangle {
                     background: root.controller.previewBackground
                     frameColor: Theme.next
 
+                    BackgroundDrop {
+                        objectName: "previewBackgroundDrop"
+                        hint: qsTr("Drop to use as this item's background")
+                        onMediaDropped: row => root.controller.setItemBackground(row)
+                    }
+
                     // The next video could not be opened.
                     Rectangle {
                         objectName: "previewProblem"
@@ -135,6 +141,12 @@ Rectangle {
                     background: root.controller.liveBackground
                     frameColor: Theme.live
                     frameWidth: 3
+
+                    BackgroundDrop {
+                        objectName: "liveBackgroundDrop"
+                        hint: qsTr("Drop to show as the background now")
+                        onMediaDropped: row => root.controller.useAsBackground(row)
+                    }
                     fontSize: 15
                     bold: true
 
@@ -334,6 +346,47 @@ Rectangle {
                         variant: "primary"
                         text: qsTr("Next slide (Space)")
                         onClicked: root.controller.next()
+                    }
+                }
+                // Text too small or too big for the room: this item's text,
+                // a step at a time, live at once; kept with the song.
+                Row {
+                    objectName: "textSizeRow"
+                    spacing: 6
+                    visible: root.controller.itemTitle !== ""
+                    LText {
+                        height: 28
+                        verticalAlignment: Text.AlignVCenter
+                        text: qsTr("Text size")
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                    }
+                    LButton {
+                        objectName: "textSmaller"
+                        text: qsTr("A−")
+                        implicitHeight: 28
+                        radius: 6
+                        fontSize: 11
+                        enabled: root.controller.itemTextScale > 50
+                        onClicked: root.controller.changeTextSize(-1)
+                    }
+                    LButton {
+                        objectName: "textBigger"
+                        text: qsTr("A+")
+                        implicitHeight: 28
+                        radius: 6
+                        fontSize: 13
+                        enabled: root.controller.itemTextScale < 200
+                        onClicked: root.controller.changeTextSize(1)
+                    }
+                    LButton {
+                        objectName: "textSizeReset"
+                        visible: root.controller.itemTextScale !== 100
+                        text: qsTr("%1% · Reset").arg(root.controller.itemTextScale)
+                        implicitHeight: 28
+                        radius: 6
+                        fontSize: 11
+                        onClicked: root.controller.changeTextSize(0)
                     }
                 }
             }

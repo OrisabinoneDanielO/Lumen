@@ -221,6 +221,10 @@ std::optional<show::Content> backgroundContent(const QJsonObject &background)
     const QString image = background.value("image").toString();
     if (!image.isEmpty())
         return show::Content::image(image);
+    // A song's own motion background: looping, silent.
+    const QString video = background.value("video").toString();
+    if (!video.isEmpty())
+        return show::Content::video(video, true, 0.0, background.value("poster").toString());
     return std::nullopt;
 }
 

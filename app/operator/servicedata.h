@@ -83,7 +83,9 @@ struct ItemView
     std::vector<SlideView> slides; // in play order (arrangement expanded)
     std::vector<ArrangementChip> chips;
     std::optional<core::show::TextStyle> style; // from the item's theme
-    QJsonObject background;                     // from the item's theme
+    QJsonObject background;                     // from the item's theme, or its own
+    bool ownBackground = false;                 // the song's own (dragged onto it), over the theme's
+    int textScale = 100;                        // per cent: text made bigger or smaller for this item
 };
 
 // Gives an item a theme's style and background, and fits each slide's text

@@ -54,6 +54,7 @@ OperatorController::OperatorController(ShowController &show, bool editAvailable,
     m_transitionMs = std::clamp(settings.value(QStringLiteral("show/transitionMs"), 600).toInt(), 100, 3000);
     applyTransition();
     m_slideTileWidth = std::clamp(settings.value(QStringLiteral("view/slideTileWidth"), 200).toInt(), 150, 420);
+    m_mediaTileWidth = std::clamp(settings.value(QStringLiteral("view/mediaTileWidth"), 168).toInt(), 120, 300);
     m_verseTimeout.setSingleShot(true);
     m_verseTimeout.setInterval(1500);
     connect(&m_verseTimeout, &QTimer::timeout, this, [this] { m_versePending = false; });
@@ -558,6 +559,16 @@ void OperatorController::setSlideTileWidth(int width)
     emit slideTileWidthChanged();
 }
 
+void OperatorController::setMediaTileWidth(int width)
+{
+    width = std::clamp(width, 120, 300);
+    if (width == m_mediaTileWidth)
+        return;
+    m_mediaTileWidth = width;
+    QSettings().setValue(QStringLiteral("view/mediaTileWidth"), width);
+    emit mediaTileWidthChanged();
+}
+
 void OperatorController::applyTransition()
 {
     // Only a real change is a change of scene (a cut at start sends nothing).
@@ -607,7 +618,7 @@ bool OperatorController::useAsBackground(int row)
     if (m_editMode)
         return false;
     const QVariantMap media = m_mediaModel.get(row);
-    if (media.isEmpty())
+    if (media.isEmpty() || media.value(QStringLiteral("kind")) == QLatin1String("audio"))
         return false;
     const QString path = media.value(QStringLiteral("path")).toString();
     const Content background = media.value(QStringLiteral("kind")) == QLatin1String("video")
@@ -617,6 +628,165 @@ bool OperatorController::useAsBackground(int row)
     m_show.setContent(Layer::Background, background);
     m_selectedMedia = row;
     emit stateChanged();
+    return true;
+}
+
+bool OperatorController::itemHasOwnBackground() const
+{
+    const ItemView *view = selected();
+    return view && view->ownBackground;
+}
+
+bool OperatorController::setItemBackground(int mediaRow)
+{
+    const QVariantMap media = m_mediaModel.get(mediaRow);
+    const QString kind = media.value(QStringLiteral("kind")).toString();
+    if (media.isEmpty() || (kind != QLatin1String("video") && kind != QLatin1String("image")))
+        return false;
+    QJsonObject background{{kind, media.value(QStringLiteral("path")).toString()}};
+    if (kind == QLatin1String("video"))
+        background.insert(QStringLiteral("poster"), media.value(QStringLiteral("thumbnail")).toUrl().toLocalFile());
+    return setPresentationBackground(background);
+}
+
+bool OperatorController::clearItemBackground()
+{
+    return setPresentationBackground({});
+}
+
+bool OperatorController::setPresentationBackground(const QJsonObject &background)
+{
+    if (!setPresentationMeta(QStringLiteral("background"), background.isEmpty() ? QJsonValue() : QJsonValue(background)))
+        return false;
+    // Live now: the screen follows at once.
+    if (m_onAir && m_positionItem == m_current) {
+        if (const ItemView *now = selected()) {
+            if (const auto content = backgroundContent(now->background)) {
+                m_manualBackground = false;
+                m_show.setContent(Layer::Background, *content);
+            }
+        }
+    }
+    emit stateChanged();
+    return true;
+}
+
+QString OperatorController::slideTextForEdit(int index) const
+{
+    const ItemView *view = selected();
+    if (!view || index < 0 || index >= int(view->slides.size()))
+        return {};
+    const SlideView &slide = view->slides[std::size_t(index)];
+    if (!slide.mediaKind.isEmpty() || !slide.elements.isEmpty() || slide.hasTimer)
+        return {};
+    return slide.chords.contains(u'[') ? slide.chords : slide.text;
+}
+
+bool OperatorController::editSlideText(int index, const QString &text)
+{
+    using namespace core::data;
+    const ItemView *view = selected();
+    if (!m_db || !view || index < 0 || index >= int(view->slides.size()) || m_editMode)
+        return false;
+    const SlideView &slide = view->slides[std::size_t(index)];
+    if (!slide.mediaKind.isEmpty() || !slide.elements.isEmpty() || slide.hasTimer || slide.slideId.isEmpty())
+        return false;
+    // The words, and the chords if any were typed ("[G]Amazing").
+    QStringList words;
+    bool hasChords = false;
+    for (const QString &line : text.trimmed().split(u'\n')) {
+        const auto split = core::songs::splitChords(line);
+        words << split.text;
+        hasChords = hasChords || split.chordPro.contains(u'[');
+    }
+    if (words.join(QString()).trimmed().isEmpty())
+        return false;
+    const QString presentationId = view->presentationId;
+    const bool live = m_onAir && m_positionItem == m_current && m_positionSlide == index;
+    const core::Status saved = m_db->inTransaction([&]() -> core::Status {
+        auto stored = Repository<Slide>(*m_db).get(slide.slideId);
+        if (!stored.ok())
+            return stored.error();
+        Slide s = stored.value();
+        s.chords = hasChords ? text.trimmed() : QString();
+        if (auto updated = Repository<Slide>(*m_db).update(s); !updated.ok())
+            return updated;
+        auto elements = Repository<Element>(*m_db).listChildren(slide.slideId);
+        if (!elements.ok())
+            return elements.error();
+        bool first = true;
+        for (Element e : elements.value()) {
+            if (e.type != ElementType::Text)
+                continue;
+            if (first) {
+                e.content = words.join(u'\n');
+                if (auto updated = Repository<Element>(*m_db).update(e); !updated.ok())
+                    return updated;
+                first = false;
+            } else if (auto removed = Repository<Element>(*m_db).remove(e.id); !removed.ok()) {
+                return removed;
+            }
+        }
+        return core::success();
+    });
+    if (!saved.ok()) {
+        m_planMessage = tr("The slide could not be saved: %1").arg(saved.error().message);
+        emit stateChanged();
+        return false;
+    }
+    if (m_songs && view->kind == QLatin1String("SONG"))
+        m_songs->reindex(presentationId);
+    refreshAfterEdit();
+    if (live)
+        goLive(index);
+    emit stateChanged();
+    return true;
+}
+
+int OperatorController::itemTextScale() const
+{
+    const ItemView *view = selected();
+    return view ? view->textScale : 100;
+}
+
+bool OperatorController::changeTextSize(int step)
+{
+    const ItemView *view = selected();
+    if (!view)
+        return false;
+    const int scale = step == 0 ? 100 : std::clamp(view->textScale + 10 * step, 50, 200);
+    if (scale == view->textScale)
+        return false;
+    const bool live = m_onAir && m_positionItem == m_current;
+    const int liveSlideIndex = m_positionSlide;
+    if (!setPresentationMeta(QStringLiteral("textScale"), scale == 100 ? QJsonValue() : QJsonValue(scale)))
+        return false;
+    if (live && liveSlideIndex >= 0)
+        goLive(liveSlideIndex);
+    emit stateChanged();
+    return true;
+}
+
+bool OperatorController::setPresentationMeta(const QString &key, const QJsonValue &value)
+{
+    using namespace core::data;
+    const ItemView *view = selected();
+    if (!m_db || !view || view->presentationId.isEmpty() || m_editMode)
+        return false;
+    auto presentation = Repository<Presentation>(*m_db).get(view->presentationId);
+    if (!presentation.ok())
+        return false;
+    Presentation p = presentation.value();
+    if (value.isUndefined() || value.isNull())
+        p.metadata.remove(key);
+    else
+        p.metadata.insert(key, value);
+    if (auto updated = Repository<Presentation>(*m_db).update(p); !updated.ok()) {
+        m_planMessage = tr("Not kept: %1").arg(updated.error().message);
+        emit stateChanged();
+        return false;
+    }
+    refreshAfterEdit();
     return true;
 }
 
@@ -1295,8 +1465,10 @@ bool OperatorController::goLiveFrom(const ItemView &item, int itemIndex, int ind
         // Full-screen media gives way to the next slide.
         if (!m_show.scene().layer(Layer::Media).content.isEmpty())
             changes.push_back({Layer::Media, Content::empty()});
-        // A themed item brings its background, unless the operator chose one.
-        if (const auto background = backgroundContent(view->background); background && !m_manualBackground)
+        // A themed item brings its background, unless the operator chose
+        // one; a song's own background always comes with it.
+        if (const auto background = backgroundContent(view->background);
+            background && (!m_manualBackground || view->ownBackground))
             changes.push_back({Layer::Background, *background});
     }
 
