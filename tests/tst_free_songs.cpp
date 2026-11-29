@@ -87,7 +87,7 @@ private slots:
     {
         const QByteArray collection = app::builtInFreeSongs();
         QVERIFY(!collection.isEmpty());
-        QCOMPARE(app::builtInFreeSongsVersion(), 1);
+        QCOMPARE(app::builtInFreeSongsVersion(), 2); // 2: lyrics repaired (tools/songs/clean_free_songs.py)
         const int count = int(QJsonDocument::fromJson(collection).object().value("songs").toArray().size());
         QVERIFY(count > 1000);
 
@@ -131,6 +131,67 @@ private slots:
         auto again = app::addFreeSongs(*db.value(), songs, collection);
         QVERIFY(again.ok());
         QCOMPARE(again.value(), 0);
+    }
+
+    // Collection 2 repaired songs whose later verses ran on in long lines or
+    // carried the chorus inside them. A library from collection 1 gets the
+    // repaired lyrics, except songs the church has edited.
+    void repairedSongsReplaceUneditedCopies()
+    {
+        const QJsonObject current = QJsonDocument::fromJson(app::builtInFreeSongs()).object();
+        QJsonArray oldSongs;
+        int repaired = 0;
+        for (const QJsonValue &value : current.value("songs").toArray()) {
+            QJsonObject s = value.toObject();
+            if (s.contains("was")) {
+                s.insert("body", s.take("was"));
+                ++repaired;
+            }
+            oldSongs.append(s);
+        }
+        QVERIFY(repaired > 100);
+        const QByteArray collection1 = QJsonDocument(QJsonObject{{"version", 1}, {"songs", oldSongs}}).toJson();
+
+        auto db = std::move(Database::open(Database::inMemory())).value();
+        core::songs::SongLibrary songs(*db);
+        QVERIFY(app::addFreeSongs(*db, songs, collection1).ok());
+        auto find = [&](const QString &title) {
+            auto hits = songs.search(title);
+            return hits.ok() && !hits.value().empty() ? hits.value().front().presentationId : QString();
+        };
+        const QString blessed = find(QStringLiteral("Blessed Assurance"));
+        const QString friendSong = find(QStringLiteral("What a Friend We Have in Jesus"));
+        QVERIFY(!blessed.isEmpty() && !friendSong.isEmpty());
+        // Before: Verse 2 runs on, the chorus inside it.
+        QVERIFY(songs.lyricLines(blessed).value().join(u' ').count(QStringLiteral("This is my story")) > 2);
+        // The church edits one of them.
+        auto edited = core::songs::parseTextSong(QStringLiteral("Verse 1\nWhat a friend we have in Jesus\nour own words\n"),
+                                                 QStringLiteral("What a Friend We Have in Jesus"));
+        QVERIFY(songs.replaceLyrics(friendSong, edited.value()).ok());
+
+        auto updated = app::addFreeSongs(*db, songs, app::builtInFreeSongs());
+        QVERIFY(updated.ok());
+        QVERIFY2(updated.value() >= repaired - 5, qPrintable(QString::number(updated.value())));
+        // Blessed Assurance: the same song (its id kept), every line short
+        // enough for a slide, the chorus stored once and played after each verse.
+        const QStringList lines = songs.lyricLines(blessed).value();
+        QCOMPARE(lines.join(u' ').count(QStringLiteral("This is my story")), 2);
+        for (const QString &line : lines)
+            QVERIFY2(line.size() <= 62, qPrintable(line));
+        const auto groups = Repository<Group>(*db).listChildren(blessed).value();
+        QHash<QString, QString> labels;
+        for (const Group &g : groups)
+            labels.insert(g.id, g.label);
+        const auto arrangements = Repository<Arrangement>(*db).listChildren(blessed).value();
+        QCOMPARE(int(arrangements.size()), 1);
+        QStringList order;
+        for (const QString &id : arrangements.front().groupIds)
+            order << labels.value(id);
+        QCOMPARE(order.mid(0, 6), (QStringList{"Verse 1", "Chorus", "Verse 2", "Chorus", "Verse 3", "Chorus"}));
+        // The edited song is left as the church made it.
+        QCOMPARE(songs.lyricLines(friendSong).value(), (QStringList{"What a friend we have in Jesus", "our own words"}));
+        // And once more: nothing to do.
+        QCOMPARE(app::addFreeSongs(*db, songs, app::builtInFreeSongs()).value(), 0);
     }
 };
 
