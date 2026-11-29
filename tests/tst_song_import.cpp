@@ -509,6 +509,29 @@ private slots:
         QCOMPARE(library.search("unindexed").value().size(), std::size_t(0));
     }
 
+    // Collections: a church's groups of songs (Christmas, Youth), several
+    // per song, names compared ignoring case.
+    void collections()
+    {
+        auto db = std::move(Database::open(Database::inMemory())).value();
+        SongLibrary library(*db);
+        const QString a = library.add(parse(QStringLiteral("Title: Joy\n\nJoy to the world\n"))).value().presentationId;
+        const QString b = library.add(parse(QStringLiteral("Title: Silent\n\nSilent night\n"))).value().presentationId;
+        QCOMPARE(library.collections().value(), QStringList());
+        QVERIFY(library.setInCollection(a, QStringLiteral("Christmas"), true).ok());
+        QVERIFY(library.setInCollection(b, QStringLiteral("christmas"), true).ok());
+        QVERIFY(library.setInCollection(a, QStringLiteral("Youth"), true).ok());
+        QCOMPARE(library.collections().value(), (QStringList{"Christmas", "Youth"}));
+        QCOMPARE(library.collectionMembers(QStringLiteral("CHRISTMAS")).value().size(), 2);
+        QCOMPARE(library.collectionsOf(a).value(), (QStringList{"Christmas", "Youth"}));
+        QVERIFY(library.setInCollection(a, QStringLiteral("Christmas"), false).ok());
+        QCOMPARE(library.collectionMembers(QStringLiteral("Christmas")).value(), QStringList{b});
+        QVERIFY(!library.setInCollection(a, QStringLiteral("  "), true).ok());
+        // The song's other details are kept.
+        auto hits = library.search(QStringLiteral("joy"));
+        QVERIFY(hits.ok() && !hits.value().empty());
+    }
+
     void importFilesReportsEachFile()
     {
         QTemporaryDir dir;

@@ -1,3 +1,4 @@
+#include <cmath>
 #include "operatorharness.h"
 #include "planprint.h"
 #include <QUrl>
@@ -555,13 +556,22 @@ private slots:
         QVERIFY(m_ui->click("planItem-2"));
         m_ui->settle();
         auto width = [this] { return m_ui->item("slide-0")->width(); };
+        // As many tiles of at least the chosen width as fit across the grid
+        // (one when the window is narrow).
+        auto expected = [this](int tile) {
+            const qreal grid = m_ui->item("slide-0")->parentItem()->width();
+            const int columns = std::max(1, int(std::floor((grid + 14) / (tile + 14))));
+            return (grid - (columns - 1) * 14) / columns;
+        };
         QVERIFY(m_ui->click("tileSize-S"));
         m_ui->settle();
+        QVERIFY(std::abs(width() - expected(150)) < 1.0);
         const qreal small = width();
         QVERIFY(m_ui->click("tileSize-XL"));
         m_ui->settle();
         QCOMPARE(m_ui->controller->slideTileWidth(), 420);
-        QVERIFY2(width() > small * 1.8, qPrintable(QStringLiteral("%1 vs %2").arg(width()).arg(small)));
+        QVERIFY2(std::abs(width() - expected(420)) < 1.0, qPrintable(QStringLiteral("%1 vs %2").arg(width()).arg(expected(420))));
+        QVERIFY(width() >= small);
         QCOMPARE(QSettings().value(QStringLiteral("view/slideTileWidth")).toInt(), 420);
         QVERIFY(m_ui->click("tileSize-M"));
         QCOMPARE(m_ui->controller->slideTileWidth(), 200);

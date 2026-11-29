@@ -111,6 +111,8 @@ target_compile_definitions(tst_scripture_bundled PRIVATE
     LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}"
     LUMEN_BIBLES_MANIFEST="${CMAKE_SOURCE_DIR}/bibles/manifest.json")
 add_dependencies(tst_scripture_bundled bibles)
+# 44 Bibles: slow under the sanitizers (over 60 s on CI).
+set_tests_properties(tst_scripture_bundled PROPERTIES TIMEOUT 180)
 
 # Themes (batch 8). Done when: long verses fit; diacritics render correctly.
 lumen_add_test(tst_theme_fit tst_theme_fit.cpp)

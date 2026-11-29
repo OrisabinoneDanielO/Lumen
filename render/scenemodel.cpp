@@ -43,7 +43,12 @@ QUrl ContentModel::image() const
 
 QUrl ContentModel::video() const
 {
-    return m_content.kind == Content::Kind::Video ? QUrl::fromLocalFile(m_content.videoPath) : QUrl();
+    if (m_content.kind != Content::Kind::Video)
+        return {};
+    // A live camera ("camera:<name>"): shown by the output, not played as a file.
+    if (m_content.videoPath.startsWith(QLatin1String("camera:")))
+        return QUrl(QStringLiteral("camera:") + QString::fromLatin1(QUrl::toPercentEncoding(m_content.videoPath.mid(7))));
+    return QUrl::fromLocalFile(m_content.videoPath);
 }
 
 bool ContentModel::opaque() const

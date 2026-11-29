@@ -567,6 +567,92 @@ private slots:
         QVERIFY(!h.controller->editSlideText(liveIndex, QStringLiteral("  ")));
     }
 
+    // Undo for the plan; a background dropped on a plan item; collections;
+    // the search box finding media; a camera as the background.
+    void planUndoCollectionsSearchAndCamera()
+    {
+        OperatorHarness h;
+        QString error;
+        QVERIFY2(h.load(false, &error), qPrintable(error));
+        h.controller->importMedia({QUrl::fromLocalFile(media("bars-720p.png"))});
+        auto *plan = qobject_cast<app::RowModel *>(h.controller->plan());
+        auto titles = [&] {
+            QStringList out;
+            for (int i = 0; i < plan->count(); ++i)
+                out << plan->get(i).value(QStringLiteral("title")).toString();
+            return out;
+        };
+        const QStringList original = titles();
+        QVERIFY(!h.controller->canUndoPlan());
+
+        // Remove, move, header: each undone in turn.
+        QVERIFY(h.controller->removeItem(1));
+        QVERIFY(h.controller->moveItem(0, 2));
+        h.controller->selectItem(0);
+        QVERIFY(h.controller->addHeader(QStringLiteral("Offering")));
+        QCOMPARE(titles().size(), original.size());
+        QVERIFY(h.item(QStringLiteral("planUndo"))->isVisible());
+        QVERIFY(h.click(QStringLiteral("planUndo")));
+        QVERIFY(!titles().contains(QStringLiteral("Offering")));
+        QVERIFY(h.controller->undoPlanChange());
+        QVERIFY(h.controller->undoPlanChange());
+        QCOMPARE(titles(), original);
+        QVERIFY(!h.controller->canUndoPlan());
+        // Dragged from the library onto the plan, then undone: one step.
+        QVERIFY(h.controller->addToPlanAt(QStringLiteral("media"), 0, 1));
+        QCOMPARE(titles().size(), original.size() + 1);
+        QVERIFY(h.controller->undoPlanChange());
+        QCOMPARE(titles(), original);
+
+        // A picture dropped on the middle of a song in the plan: its
+        // background, nothing added to the plan.
+        QVERIFY(h.click(QStringLiteral("libraryTab-2")));
+        h.settle();
+        QVERIFY(h.drag(QStringLiteral("mediaCard-0"), QStringLiteral("planItem-2")));
+        QCOMPARE(titles(), original);
+        QCOMPARE(h.controller->currentItem(), 2);
+        QVERIFY(h.controller->itemHasOwnBackground());
+        QVERIFY(h.controller->clearItemBackground());
+        // Near its edge: added to the plan there, as before.
+        QVERIFY(h.drag(QStringLiteral("mediaCard-0"), QStringLiteral("planItem-2"), {0.5, 0.05}));
+        QCOMPARE(titles().size(), original.size() + 1);
+
+        // The search box also finds videos and pictures by name.
+        QVERIFY(h.click(QStringLiteral("libraryTab-0")));
+        h.controller->searchSongs(QStringLiteral("bars"));
+        QCOMPARE(h.controller->otherMatches().size(), 1);
+        QCOMPARE(h.controller->otherMatches().front().toMap().value("kind").toString(), QStringLiteral("media"));
+        h.controller->searchSongs(QString());
+        QVERIFY(h.controller->otherMatches().isEmpty());
+
+        // Collections: a song put in one; the list shows just that one.
+        auto *songs = qobject_cast<app::RowModel *>(h.controller->songs());
+        const int all = songs->count();
+        QVERIFY(all > 1);
+        const QString first = songs->get(0).value(QStringLiteral("title")).toString();
+        QVERIFY(h.controller->setSongInCollection(0, QStringLiteral("Christmas"), true));
+        QCOMPARE(h.controller->songCollections(), QStringList{QStringLiteral("Christmas")});
+        QCOMPARE(h.controller->collectionsOfSong(0), QStringList{QStringLiteral("Christmas")});
+        h.settle();
+        QVERIFY(h.click(QStringLiteral("collection-Christmas")));
+        QCOMPARE(songs->count(), 1);
+        QCOMPARE(songs->get(0).value(QStringLiteral("title")).toString(), first);
+        QVERIFY(h.controller->setSongInCollection(0, QStringLiteral("Christmas"), false));
+        QCOMPARE(songs->count(), 0);
+        QVERIFY(h.click(QStringLiteral("collection-all")));
+        QCOMPARE(songs->count(), all);
+
+        // A camera as the background (by name; the output shows it live).
+        h.controller->cameras(); // whatever this computer has (none on CI)
+        QVERIFY(h.controller->useCameraAsBackground(QStringLiteral("Front camera")));
+        const Content background = h.show.scene().layer(Layer::Background).content;
+        QCOMPARE(background.kind, Content::Kind::Video);
+        QCOMPARE(background.videoPath, QStringLiteral("camera:Front camera"));
+        QCOMPARE(background.volume, 0.0);
+        QCOMPARE(layerValue(*h.controller, QStringLiteral("Background")), QStringLiteral("Camera: Front camera"));
+        QVERIFY(!h.controller->useCameraAsBackground(QString()));
+    }
+
     void mediaTabShowsCards()
     {
         OperatorHarness h;

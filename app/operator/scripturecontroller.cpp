@@ -231,6 +231,23 @@ QString ScriptureController::bookFor(const QString &typed) const
     return suggestion.endsWith(QLatin1String(" 1:1")) ? suggestion.chopped(4) : QString();
 }
 
+bool ScriptureController::isReference(const QString &text) const
+{
+    static const QRegularExpression digit(QStringLiteral("\\d"));
+    if (m_sources.empty() || !text.contains(digit))
+        return false;
+    auto reference = parseReference(text, m_names);
+    return reference.ok() && reference.value().chapter > 0;
+}
+
+bool ScriptureController::previewTyped(const QString &text)
+{
+    if (!isReference(text))
+        return false;
+    lookup(text);
+    return preview();
+}
+
 void ScriptureController::lookup(const QString &text)
 {
     m_query = text;

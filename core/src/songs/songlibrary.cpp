@@ -9,6 +9,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QSqlError>
+#include <QJsonArray>
 #include <QSqlQuery>
 
 namespace lumen::core::songs {
@@ -243,6 +244,73 @@ Status SongLibrary::replaceLyrics(const QString &presentationId, const ParsedSon
             return sections;
         return reindex(presentationId);
     });
+}
+
+namespace {
+QStringList collectionNames(const QJsonObject &metadata)
+{
+    QStringList out;
+    for (const QJsonValue &v : metadata.value(QStringLiteral("collections")).toArray())
+        if (const QString name = v.toString().trimmed(); !name.isEmpty())
+            out << name;
+    return out;
+}
+} // namespace
+
+Result<QStringList> SongLibrary::collections() const
+{
+    QSqlQuery query(m_db.connection());
+    if (!query.exec(QStringLiteral("SELECT metadata FROM presentations WHERE kind = 'song' AND metadata LIKE '%\"collections\"%'")))
+        return sqlFailure(query, QStringLiteral("Listing collections"));
+    QStringList names;
+    while (query.next()) {
+        for (const QString &name : collectionNames(QJsonDocument::fromJson(query.value(0).toByteArray()).object()))
+            if (!names.contains(name, Qt::CaseInsensitive))
+                names << name;
+    }
+    names.sort(Qt::CaseInsensitive);
+    return names;
+}
+
+Result<QStringList> SongLibrary::collectionMembers(const QString &name) const
+{
+    QSqlQuery query(m_db.connection());
+    if (!query.exec(QStringLiteral("SELECT id, metadata FROM presentations WHERE kind = 'song' AND metadata LIKE '%\"collections\"%'")))
+        return sqlFailure(query, QStringLiteral("Listing a collection"));
+    QStringList ids;
+    while (query.next()) {
+        if (collectionNames(QJsonDocument::fromJson(query.value(1).toByteArray()).object()).contains(name, Qt::CaseInsensitive))
+            ids << query.value(0).toString();
+    }
+    return ids;
+}
+
+Result<QStringList> SongLibrary::collectionsOf(const QString &presentationId) const
+{
+    auto p = Repository<Presentation>(m_db).get(presentationId);
+    if (!p.ok())
+        return p.error();
+    return collectionNames(p.value().metadata);
+}
+
+Status SongLibrary::setInCollection(const QString &presentationId, const QString &name, bool in)
+{
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty())
+        return Error{Error::Code::Invalid, QStringLiteral("A collection needs a name")};
+    auto p = Repository<Presentation>(m_db).get(presentationId);
+    if (!p.ok())
+        return p.error();
+    Presentation song = p.value();
+    QStringList names = collectionNames(song.metadata);
+    names.removeIf([&](const QString &n) { return n.compare(trimmed, Qt::CaseInsensitive) == 0; });
+    if (in)
+        names << trimmed;
+    if (names.isEmpty())
+        song.metadata.remove(QStringLiteral("collections"));
+    else
+        song.metadata.insert(QStringLiteral("collections"), QJsonArray::fromStringList(names));
+    return Repository<Presentation>(m_db).update(song);
 }
 
 ImportReport SongLibrary::importFiles(const QStringList &paths)
