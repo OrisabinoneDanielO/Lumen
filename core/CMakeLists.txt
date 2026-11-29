@@ -107,7 +107,7 @@ add_library(lumen_songs STATIC
 add_library(Lumen::Songs ALIAS lumen_songs)
 target_link_libraries(lumen_songs
     PUBLIC lumen_data
-    PRIVATE Qt6::Xml lumen_warnings)
+    PRIVATE Qt6::Xml Qt6::GuiPrivate lumen_warnings) # GuiPrivate: QZipReader for .docx and .odt
 
 # Scripture: USFM/USFX import, the Bible store and the reference parser.
 add_library(lumen_scripture STATIC

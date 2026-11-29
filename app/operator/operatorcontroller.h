@@ -79,6 +79,9 @@ class OperatorController : public QObject
     // "pushUp", "wipe", "zoom", over transitionMs (remembered).
     Q_PROPERTY(QString transition READ transition WRITE setTransition NOTIFY transitionChanged)
     Q_PROPERTY(int transitionMs READ transitionMs WRITE setTransitionMs NOTIFY transitionChanged)
+    // The slide grid's tile width in pixels, as the operator picked it
+    // (Small 150 to Extra large 420; remembered).
+    Q_PROPERTY(int slideTileWidth READ slideTileWidth WRITE setSlideTileWidth NOTIFY slideTileWidthChanged)
     Q_PROPERTY(QVariantList transitions READ transitions NOTIFY stateChanged) // {key, name}
     Q_PROPERTY(bool shownVideoLoops READ shownVideoLoops WRITE setShownVideoLoops NOTIFY stateChanged)
     // The shown video's start and end points ("m:ss"; end empty: the end).
@@ -263,6 +266,8 @@ public:
     QString transition() const { return m_transition; }
     void setTransition(const QString &kind);
     int transitionMs() const { return m_transitionMs; }
+    int slideTileWidth() const { return m_slideTileWidth; }
+    void setSlideTileWidth(int width);
     void setTransitionMs(int ms);
     QVariantList transitions() const;
     // A library song double-clicked: its first slide live at once.
@@ -408,6 +413,7 @@ public:
     Q_INVOKABLE bool handleKey(int key, int modifiers);
 
 signals:
+    void slideTileWidthChanged();
     void transitionChanged();
     void stateChanged();
     void scriptureRequested(); // Ctrl+B
@@ -466,6 +472,7 @@ private:
     bool m_livePlaying = false;
     QString problemFor(const QString &path) const;
     int m_transitionMs = 600;
+    int m_slideTileWidth = 200;
     void applyTransition();
 
     std::optional<PlanView> m_plan;

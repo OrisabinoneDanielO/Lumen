@@ -47,6 +47,27 @@ Item {
                     }
                 }
 
+                // Tile size, so long lyrics can be read (EasyWorship-style S/M/L/XL).
+                Row {
+                    objectName: "tileSizeRow"
+                    Layout.alignment: Qt.AlignBottom
+                    spacing: 4
+                    Repeater {
+                        model: [{ w: 150, t: qsTr("S") }, { w: 200, t: qsTr("M") },
+                                { w: 290, t: qsTr("L") }, { w: 420, t: qsTr("XL") }]
+                        delegate: LButton {
+                            required property var modelData
+                            objectName: "tileSize-" + modelData.t
+                            text: modelData.t
+                            variant: root.controller.slideTileWidth === modelData.w ? "primary" : "default"
+                            implicitHeight: 28
+                            radius: 6
+                            fontSize: 11
+                            onClicked: root.controller.slideTileWidth = modelData.w
+                        }
+                    }
+                }
+
                 // Announcements and the like: each slide stays up this long,
                 // then the next, round and round, once it is live.
                 Row {
@@ -263,7 +284,7 @@ Item {
                 id: grid
                 width: parent.width
                 spacing: 14
-                columns: Math.max(1, Math.floor((width + spacing) / (Theme.slideMinWidth + spacing)))
+                columns: Math.max(1, Math.floor((width + spacing) / (root.controller.slideTileWidth + spacing)))
 
                 Repeater {
                     model: root.controller.slides

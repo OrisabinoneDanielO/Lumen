@@ -8,6 +8,8 @@
 
 #include <QJsonObject>
 #include <QUrl>
+#include <QFile>
+#include <QTemporaryDir>
 
 using namespace lumen;
 using namespace lumen::app;
@@ -312,6 +314,56 @@ private slots:
         // Search finds the new words.
         auto hits = ui.songs->search(QStringLiteral("chains"));
         QVERIFY(hits.ok() && !hits.value().empty());
+    }
+
+    // One song imported (a Word document, say): it opens in the editor to
+    // check its parts, and the + Verse / + Chorus buttons mark where each
+    // part starts.
+    void importedSongOpensToArrange()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(true, &error), qPrintable(error));
+        QTemporaryDir dir;
+        QFile file(dir.filePath(QStringLiteral("Unlabelled Hymn.txt")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("Holy, holy, holy\nLord God almighty\n\nEarly in the morning\nour song shall rise\n");
+        file.close();
+        QCOMPARE(ui.controller->importSongs({QUrl::fromLocalFile(file.fileName())}), QStringLiteral("1 imported"));
+        QCOMPARE(ui.controller->mode(), QStringLiteral("edit"));
+        QCOMPARE(ui.controller->itemTitle(), QStringLiteral("Unlabelled Hymn"));
+        EditorController &editor = *ui.editor;
+        QVERIFY(editor.openSelected());
+        QVERIFY(editor.isSong());
+        ui.settle();
+
+        auto *lyrics = ui.item("editorLyrics");
+        QVERIFY(lyrics);
+        // Imported as Verse 1 and Verse 2; the cursor in the second part
+        // makes it the chorus, and the first stays Verse 1.
+        const QString text = lyrics->property("text").toString();
+        QVERIFY(text.contains(QLatin1String("[Verse 2]")));
+        lyrics->setProperty("cursorPosition", int(text.indexOf(QLatin1String("our song"))));
+        QVERIFY(ui.click("insertSection-Chorus"));
+        lyrics->setProperty("cursorPosition", 3);
+        QVERIFY(ui.click("insertSection-Verse"));
+        QCOMPARE(editor.lyrics(), QStringLiteral("[Verse 1]\nHoly, holy, holy\nLord God almighty\n\n"
+                                                 "[Chorus]\nEarly in the morning\nour song shall rise"));
+        QVERIFY(editor.save());
+        QCOMPARE(ui.controller->arrangement().size(), 2);
+
+        // Several songs at once (a folder, a library): no editor.
+        ui.controller->setMode(QStringLiteral("show"));
+        QFile other(dir.filePath(QStringLiteral("Second.txt")));
+        QVERIFY(other.open(QIODevice::WriteOnly));
+        other.write("Another song\n");
+        other.close();
+        QFile third(dir.filePath(QStringLiteral("Third.txt")));
+        QVERIFY(third.open(QIODevice::WriteOnly));
+        third.write("A third song\n");
+        third.close();
+        ui.controller->importSongs({QUrl::fromLocalFile(other.fileName()), QUrl::fromLocalFile(third.fileName())});
+        QCOMPARE(ui.controller->mode(), QStringLiteral("show"));
     }
 
     // design/mockups/Editor.html: Auto-split slides and Edit arrangement.

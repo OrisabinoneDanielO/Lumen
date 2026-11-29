@@ -53,6 +53,7 @@ OperatorController::OperatorController(ShowController &show, bool editAvailable,
         m_transition = kind;
     m_transitionMs = std::clamp(settings.value(QStringLiteral("show/transitionMs"), 600).toInt(), 100, 3000);
     applyTransition();
+    m_slideTileWidth = std::clamp(settings.value(QStringLiteral("view/slideTileWidth"), 200).toInt(), 150, 420);
     m_verseTimeout.setSingleShot(true);
     m_verseTimeout.setInterval(1500);
     connect(&m_verseTimeout, &QTimer::timeout, this, [this] { m_versePending = false; });
@@ -547,6 +548,16 @@ void OperatorController::setTransitionMs(int ms)
     emit transitionChanged();
 }
 
+void OperatorController::setSlideTileWidth(int width)
+{
+    width = std::clamp(width, 150, 420);
+    if (width == m_slideTileWidth)
+        return;
+    m_slideTileWidth = width;
+    QSettings().setValue(QStringLiteral("view/slideTileWidth"), width);
+    emit slideTileWidthChanged();
+}
+
 void OperatorController::applyTransition()
 {
     // Only a real change is a change of scene (a cut at start sends nothing).
@@ -941,6 +952,21 @@ QString OperatorController::importSongs(const QList<QUrl> &urls)
     m_importSummary = report.summary();
     m_importDetails = report.messages.join(u'\n');
     searchSongs(m_search);
+    // One song: open it in the editor, to check its verses and choruses and
+    // set the order (a Word document's labels are not always clear).
+    if (report.presentationIds.size() == 1 && m_db) {
+        const QString id = report.presentationIds.first();
+        if (auto view = loadPresentationView(*m_db, id); view.ok()) {
+            m_librarySong = std::move(view).value();
+            m_selectedSong = -1;
+            for (int row = 0; row < m_songModel.rowCount(); ++row)
+                if (m_songModel.get(row).value(QStringLiteral("presentationId")).toString() == id)
+                    m_selectedSong = row;
+            m_current = libraryItem;
+            showSelected();
+            setMode(QStringLiteral("edit"));
+        }
+    }
     emit stateChanged();
     return m_importSummary;
 }

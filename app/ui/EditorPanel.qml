@@ -242,6 +242,50 @@ Rectangle {
                         font.pixelSize: 11
                         color: Theme.textMuted
                     }
+                    // Name the part the cursor is in: "[Verse 2]" (the next
+                    // number), "[Chorus]"...; a part already labelled is relabelled.
+                    Flow {
+                        objectName: "sectionButtons"
+                        Layout.fillWidth: true
+                        spacing: 4
+                        Repeater {
+                            model: [{ k: "Verse", t: qsTr("Verse"), n: true }, { k: "Chorus", t: qsTr("Chorus"), n: false },
+                                    { k: "Pre-chorus", t: qsTr("Pre-chorus"), n: false }, { k: "Bridge", t: qsTr("Bridge"), n: false },
+                                    { k: "Tag", t: qsTr("Tag"), n: false }, { k: "Ending", t: qsTr("Ending"), n: false }]
+                            delegate: LButton {
+                                required property var modelData
+                                objectName: "insertSection-" + modelData.k
+                                text: "+ " + modelData.t
+                                implicitHeight: 24
+                                radius: 6
+                                fontSize: 11
+                                onClicked: {
+                                    // The part the cursor is in: from the blank line before it.
+                                    const text = lyrics.text
+                                    const pos = lyrics.cursorPosition
+                                    const gap = text.lastIndexOf("\n\n", Math.max(0, pos - 1))
+                                    const start = gap < 0 ? 0 : gap + 2
+                                    let label = modelData.k
+                                    if (modelData.n) {
+                                        const found = text.slice(0, start).match(/^\[Verse[^\]]*\]/gim)
+                                        label += " " + ((found ? found.length : 0) + 1)
+                                    }
+                                    const header = "[" + label + "]"
+                                    const lineEnd = text.indexOf("\n", start)
+                                    const firstLine = text.slice(start, lineEnd < 0 ? text.length : lineEnd)
+                                    lyrics.forceActiveFocus()
+                                    if (/^\[[^\]]*\]\s*$/.test(firstLine)) {
+                                        // Already labelled: relabel it.
+                                        lyrics.remove(start, start + firstLine.length)
+                                        lyrics.insert(start, header)
+                                    } else {
+                                        lyrics.insert(start, header + "\n")
+                                    }
+                                    lyrics.cursorPosition = start + header.length
+                                }
+                            }
+                        }
+                    }
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.fillHeight: true

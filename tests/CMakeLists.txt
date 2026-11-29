@@ -93,7 +93,7 @@ add_dependencies(tst_render_survives_ui_kill lumen lumen-render)
 
 # Song library (batch 6).
 lumen_add_test(tst_song_import tst_song_import.cpp)
-target_link_libraries(tst_song_import PRIVATE Lumen::Songs)
+target_link_libraries(tst_song_import PRIVATE Lumen::Songs Qt6::GuiPrivate)
 
 # Done when: 20 sample songs import and display correctly.
 lumen_add_test(tst_song_samples tst_song_samples.cpp operatorharness.h)

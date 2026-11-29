@@ -2,7 +2,9 @@
 #include "lumen/core/songs/songimport.h"
 #include "lumen/core/songs/songlibrary.h"
 
+#include <QBuffer>
 #include <QElapsedTimer>
+#include <private/qzipwriter_p.h>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
@@ -85,7 +87,18 @@ private slots:
         QTest::newRow("ending") << "Ending" << "Ending";
         QTest::newRow("outro") << "Outro:" << "Ending";
         QTest::newRow("intro") << "Intro" << "Intro";
+        // As Word documents write them.
+        QTest::newRow("number word") << "VERSE ONE" << "Verse 1";
+        QTest::newRow("number word 2") << "Verse Two:" << "Verse 2";
+        QTest::newRow("ordinal") << "1st Verse" << "Verse 1";
+        QTest::newRow("times") << "Chorus x2" << "Chorus";
+        QTest::newRow("times brackets") << "CHORUS (x2)" << "Chorus";
+        QTest::newRow("repeat") << "(Repeat Chorus)" << "Chorus";
+        QTest::newRow("repeat bridge") << "Repeat Bridge" << "Bridge";
+        QTest::newRow("dash") << "Verse 2 -" << "Verse 2";
+        QTest::newRow("full stop") << "Bridge." << "Bridge";
         QTest::newRow("lyric") << "Verse of the day is here" << "";
+        QTest::newRow("lyric 3") << "Repeat after me" << "";
         QTest::newRow("lyric 2") << "Chorus of angels singing" << "";
         QTest::newRow("empty") << "" << "";
     }
@@ -201,6 +214,69 @@ private slots:
     {
         const ParsedSong song = parse(QStringLiteral("one\n\nVerse 2\ntwo\n\nthree\n"));
         QCOMPARE(labels(song), (QStringList{"Verse 1", "Verse 2", "Verse 3"}));
+    }
+
+    void textLabelOnTheLyricLine()
+    {
+        const ParsedSong song = parse(QStringLiteral(
+            "Verse 1: Amazing grace, how sweet\nthat saved a wretch\n\nChorus: My chains are gone\nI've been set free\n"));
+        QCOMPARE(labels(song), (QStringList{"Verse 1", "Chorus"}));
+        QCOMPARE(song.sections[0].blocks[0][0].text, QStringLiteral("Amazing grace, how sweet"));
+        QCOMPARE(song.sections[1].blocks[0][1].text, QStringLiteral("I've been set free"));
+        // A lyric with a colon stays a lyric.
+        QCOMPARE(labels(parse(QStringLiteral("Lord: you are good\n"))), (QStringList{"Verse 1"}));
+    }
+
+    // A song typed in Word, with its parts labelled, imports as text.
+    void wordAndOpenDocumentSongs()
+    {
+        auto zip = [](const QString &name, const QByteArray &xml) {
+            QBuffer buffer;
+            buffer.open(QIODevice::WriteOnly);
+            QZipWriter writer(&buffer);
+            writer.addFile(name, xml);
+            writer.close();
+            return buffer.data();
+        };
+        const QByteArray docx = zip(QStringLiteral("word/document.xml"),
+            "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\"><w:body>"
+            "<w:p><w:r><w:t>VERSE ONE</w:t></w:r></w:p>"
+            "<w:p><w:r><w:t>Amazing </w:t></w:r><w:r><w:t>grace</w:t></w:r><w:r><w:br/><w:t>how sweet</w:t></w:r></w:p>"
+            "<w:p/>"
+            "<w:p><w:r><w:t>Chorus x2</w:t></w:r></w:p>"
+            "<w:p><w:r><w:t>My chains are gone</w:t></w:r></w:p>"
+            "</w:body></w:document>");
+        auto text = textFromDocument(docx);
+        QVERIFY(text.ok());
+        QCOMPARE(text.value(), QStringLiteral("VERSE ONE\nAmazing grace\nhow sweet\n\nChorus x2\nMy chains are gone"));
+
+        const QByteArray odt = zip(QStringLiteral("content.xml"),
+            "<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" "
+            "xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\"><office:body><office:text>"
+            "<text:p>Verse 1</text:p><text:p>Be<text:s/>still</text:p></office:text></office:body></office:document-content>");
+        text = textFromDocument(odt);
+        QVERIFY(text.ok());
+        QCOMPARE(text.value(), QStringLiteral("Verse 1\nBe still"));
+        QVERIFY(!textFromDocument("not a zip").ok());
+
+        QTemporaryDir dir;
+        QFile file(dir.filePath(QStringLiteral("Amazing Grace.docx")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(docx);
+        file.close();
+        auto db = std::move(Database::open(Database::inMemory())).value();
+        SongLibrary library(*db);
+        auto song = library.parseFile(file.fileName());
+        QVERIFY(song.ok());
+        QCOMPARE(song.value().title, QStringLiteral("Amazing Grace"));
+        QCOMPARE(labels(song.value()), (QStringList{"Verse 1", "Chorus"}));
+        QFile old(dir.filePath(QStringLiteral("Old.doc")));
+        QVERIFY(old.open(QIODevice::WriteOnly));
+        old.write("x");
+        old.close();
+        auto refused = library.parseFile(old.fileName());
+        QVERIFY(!refused.ok());
+        QVERIFY(refused.error().message.contains(QLatin1String(".docx")));
     }
 
     void textHeaderOnlyRepeatsASection()
