@@ -47,6 +47,8 @@ Item {
             videoHost.current.command(action, positionMs)
     }
     property bool playVideo: true
+    // A live camera ("camera:<name>") instead of a video file.
+    readonly property bool isCamera: kind === "video" && video.toString().startsWith("camera:")
     property string timerText
     property var prop: ({})
     // Composed slides (batch 16): positioned elements, and the wall clock
@@ -93,7 +95,7 @@ Item {
     // more (software decode on macOS), and the next frame must not wait.
     Item {
         id: videoHost
-        readonly property bool wanted: view.kind === "video" && view.playVideo && view.video.toString() !== ""
+        readonly property bool wanted: view.kind === "video" && view.playVideo && view.video.toString() !== "" && !view.isCamera
         property Item current: null
         anchors.fill: parent
 
@@ -190,6 +192,39 @@ Item {
                     anchors.fill: parent
                     fillMode: view.layerName === "background" ? VideoOutput.PreserveAspectCrop : VideoOutput.PreserveAspectFit
                 }
+            }
+        }
+    }
+
+    // A live camera as the picture (a webcam or capture card, by name; the
+    // computer's default camera if that one is gone). Silent.
+    Loader {
+        id: cameraHost
+        anchors.fill: parent
+        active: view.isCamera && view.playVideo
+        sourceComponent: Item {
+            MediaDevices { id: devices }
+            CaptureSession {
+                camera: Camera {
+                    active: true
+                    cameraDevice: {
+                        const name = decodeURIComponent(view.video.toString().slice(7))
+                        const inputs = devices.videoInputs
+                        for (let i = 0; i < inputs.length; ++i) {
+                            if (inputs[i].description === name)
+                                return inputs[i]
+                        }
+                        return devices.defaultVideoInput
+                    }
+                    onErrorOccurred: (error, errorString) => view.videoFailed(view.video.toString(), errorString)
+                }
+                videoOutput: cameraOutput
+            }
+            VideoOutput {
+                id: cameraOutput
+                objectName: "cameraOutput"
+                anchors.fill: parent
+                fillMode: VideoOutput.PreserveAspectCrop
             }
         }
     }

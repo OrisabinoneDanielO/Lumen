@@ -103,6 +103,10 @@ public:
     const ItemView &item() const { return m_item; }
 
     Q_INVOKABLE void lookup(const QString &text);
+    // For the library's search box: true if the text is a Bible reference
+    // with a chapter ("john 3:16", "ps 23"), and that passage put in Preview.
+    Q_INVOKABLE bool isReference(const QString &text) const;
+    Q_INVOKABLE bool previewTyped(const QString &text);
     // The book a typing means, by its name in the chosen translation ("j" ->
     // "John", "1 c" -> "1 Corinthians"); empty if none.
     Q_INVOKABLE QString bookFor(const QString &typed) const;

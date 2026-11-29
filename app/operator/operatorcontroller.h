@@ -82,6 +82,13 @@ class OperatorController : public QObject
     // The slide grid's tile width in pixels, as the operator picked it
     // (Small 150 to Extra large 420; remembered).
     Q_PROPERTY(bool itemHasOwnBackground READ itemHasOwnBackground NOTIFY stateChanged)
+    Q_PROPERTY(bool canUndoPlan READ canUndoPlan NOTIFY stateChanged)
+    // Song collections: every name, and the one the Songs list shows ("": all).
+    Q_PROPERTY(QStringList songCollections READ songCollections NOTIFY stateChanged)
+    // The library search also finds videos, pictures and presentations by
+    // name: [{kind: "media" | "deck", row, title}], at most 8.
+    Q_PROPERTY(QVariantList otherMatches READ otherMatches NOTIFY stateChanged)
+    Q_PROPERTY(QString songCollection READ songCollection WRITE setSongCollection NOTIFY stateChanged)
     Q_PROPERTY(int itemTextScale READ itemTextScale NOTIFY stateChanged)
     Q_PROPERTY(int slideTileWidth READ slideTileWidth WRITE setSlideTileWidth NOTIFY slideTileWidthChanged)
     // The library's video, picture and presentation cards (S 120 to L 300; remembered).
@@ -272,6 +279,11 @@ public:
     int transitionMs() const { return m_transitionMs; }
     int slideTileWidth() const { return m_slideTileWidth; }
     bool itemHasOwnBackground() const;
+    QStringList songCollections() const;
+    QVariantList otherMatches() const;
+    QString songCollection() const { return m_songCollection; }
+    void setSongCollection(const QString &name);
+    bool canUndoPlan() const { return !m_planUndo.empty() && m_plan && m_planUndo.back().first == m_plan->id; }
     int itemTextScale() const;
     void setSlideTileWidth(int width);
     int mediaTileWidth() const { return m_mediaTileWidth; }
@@ -332,6 +344,18 @@ public:
     // if out of range).
     Q_INVOKABLE bool addToPlanAt(const QString &source, int row, int at);
     Q_INVOKABLE bool setItemNotes(int index, const QString &notes);
+    // Undo the last change to the open plan (an item added, removed or
+    // moved, a header, notes): up to 30 steps, until another plan opens.
+    Q_INVOKABLE bool undoPlanChange();
+    // A library song into or out of a collection (a new name makes one).
+    Q_INVOKABLE bool setSongInCollection(int row, const QString &name, bool in);
+    Q_INVOKABLE QStringList collectionsOfSong(int row) const;
+    // A picture or video dropped on a plan item: that item's own background.
+    Q_INVOKABLE bool setItemBackgroundAt(int index, int mediaRow);
+    // A live camera (a webcam, a capture card) as the background, by name;
+    // the cameras this computer has, when asked.
+    Q_INVOKABLE QStringList cameras() const;
+    Q_INVOKABLE bool useCameraAsBackground(const QString &name);
     Q_INVOKABLE bool exportPlan(const QUrl &file);
     Q_INVOKABLE bool importPlan(const QUrl &file);
 
@@ -500,6 +524,11 @@ private:
     bool setPresentationMeta(const QString &key, const QJsonValue &value); // removed if undefined
     int m_slideTileWidth = 200;
     int m_mediaTileWidth = 168;
+    // Plan undo: the plan's items before each change (plan id, items).
+    std::vector<std::pair<QString, std::vector<core::data::PlanItem>>> m_planUndo;
+    bool m_undoGrouped = false;
+    QString m_songCollection; // inside one change made of several (add, then move)
+    void rememberPlan();
     void applyTransition();
 
     std::optional<PlanView> m_plan;

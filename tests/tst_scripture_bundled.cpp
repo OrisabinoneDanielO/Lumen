@@ -463,6 +463,28 @@ private slots:
 
     // Finding a verse by its words, as in EasyWorship: all the words, a
     // phrase in quotes, without accents; a click puts it in the reference.
+    // The library's search box: a Bible reference found there goes to Preview.
+    void referenceFromTheLibrarySearch()
+    {
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        app::ScriptureController &scripture = *ui.scripture;
+        QVERIFY(scripture.isReference(QStringLiteral("john 3:16")));
+        QVERIFY(scripture.isReference(QStringLiteral("ps 23")));
+        QVERIFY(!scripture.isReference(QStringLiteral("amazing grace")));
+        QVERIFY(!scripture.isReference(QStringLiteral("john")));
+        ui.settle();
+        auto *search = ui.item(QStringLiteral("librarySearch"));
+        QVERIFY(search);
+        search->setProperty("text", QStringLiteral("john 3:16"));
+        ui.settle();
+        QVERIFY(ui.item(QStringLiteral("matchScripture"))->isVisible());
+        QVERIFY(ui.click(QStringLiteral("matchScripture")));
+        QVERIFY2(ui.controller->previewText().contains(QStringLiteral("loved the world")), qPrintable(ui.controller->previewText()));
+    }
+
     void findVersesByWords()
     {
         // The store: quick, in Bible order, accents and case ignored.

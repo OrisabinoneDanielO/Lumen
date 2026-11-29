@@ -142,6 +142,21 @@ Rectangle {
                 // Narrow (the window at 1024 wide): the buttons keep their room.
                 text: root.width < 260 ? qsTr("PLAN") : qsTr("SERVICE PLAN")
             }
+            // Undo the last change to the plan (Ctrl+Z).
+            LButton {
+                objectName: "planUndo"
+                visible: root.controller.canUndoPlan
+                text: qsTr("↶ Undo")
+                variant: "ghost"
+                implicitHeight: 32
+                radius: 6
+                onClicked: root.controller.undoPlanChange()
+            }
+            Shortcut {
+                sequences: [StandardKey.Undo]
+                enabled: root.controller.canUndoPlan && root.controller.mode === "show"
+                onActivated: root.controller.undoPlanChange()
+            }
             LButton {
                 objectName: "planAddButton"
                 text: qsTr("+ Add")
@@ -228,6 +243,8 @@ Rectangle {
                         height: header ? 34 : notes !== "" ? 64 : 50
                         radius: 8
                         color: current ? Theme.selected : rowMouse.containsMouse ? Theme.raised : "transparent"
+                        border.width: planDrop.backgroundFor === index ? 2 : 0
+                        border.color: Theme.next
                         Accessible.role: Accessible.ListItem
                         Accessible.name: header ? title : (kind ? root.kindName(kind) + ": " : "") + title + (live ? qsTr(", live") : "")
 
@@ -363,6 +380,25 @@ Rectangle {
         height: planFlick.height
         // The position the item would take, or -1 (no drag over the plan).
         property int insertAt: -1
+        // A picture or video held over the middle of a song or presentation:
+        // dropped there, it becomes that item's background (-1: none).
+        property int backgroundFor: -1
+
+        function itemOver(y) {
+            const contentY = y + planFlick.contentY - planColumn.y
+            for (let i = 0; i < planRepeater.count; ++i) {
+                const row = planRepeater.itemAt(i)
+                if (row && !row.header && row.kind !== "MEDIA" && row.kind !== ""
+                    && contentY > row.y + row.height * 0.25 && contentY < row.y + row.height * 0.75)
+                    return i
+            }
+            return -1
+        }
+        function track(drag) {
+            pointerY = drag.y
+            backgroundFor = drag.source && drag.source.source === "media" ? itemOver(drag.y) : -1
+            insertAt = backgroundFor >= 0 ? -1 : indexAt(drag.y)
+        }
         property real pointerY: 0
 
         function indexAt(y) {
@@ -374,21 +410,22 @@ Rectangle {
             }
             return planRepeater.count
         }
-        onEntered: drag => {
-            pointerY = drag.y
-            insertAt = indexAt(drag.y)
-        }
-        onPositionChanged: drag => {
-            pointerY = drag.y
-            insertAt = indexAt(drag.y)
-        }
-        onExited: insertAt = -1
+        onEntered: drag => track(drag)
+        onPositionChanged: drag => track(drag)
+        onExited: { insertAt = -1; backgroundFor = -1 }
         onDropped: drop => {
             const at = indexAt(drop.y)
+            const onto = drop.source && drop.source.source === "media" ? itemOver(drop.y) : -1
             insertAt = -1
+            backgroundFor = -1
             const ghost = drop.source
             if (!ghost)
                 return
+            if (onto >= 0) {
+                root.controller.setItemBackgroundAt(onto, ghost.row)
+                drop.accept(Qt.CopyAction)
+                return
+            }
             if (ghost.source === "plan") {
                 const to = at > ghost.row ? at - 1 : at
                 if (to !== ghost.row)
@@ -411,7 +448,7 @@ Rectangle {
                     planFlick.contentY = Math.max(0, planFlick.contentY - 8)
                 else if (planDrop.pointerY > planDrop.height - edge)
                     planFlick.contentY = Math.min(most, planFlick.contentY + 8)
-                planDrop.insertAt = planDrop.indexAt(planDrop.pointerY)
+                planDrop.insertAt = planDrop.backgroundFor >= 0 ? -1 : planDrop.indexAt(planDrop.pointerY)
             }
         }
     }

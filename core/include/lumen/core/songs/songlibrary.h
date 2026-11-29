@@ -67,6 +67,13 @@ public:
     // keeps its id, title, details and the plans it is in.
     Status replaceLyrics(const QString &presentationId, const ParsedSong &song);
 
+    // Collections ("Christmas", "Communion", "Youth"): names a church gives
+    // groups of songs; a song can be in several. Kept in the song's details.
+    Result<QStringList> collections() const;                       // every name, sorted
+    Result<QStringList> collectionMembers(const QString &name) const; // song ids
+    Result<QStringList> collectionsOf(const QString &presentationId) const;
+    Status setInCollection(const QString &presentationId, const QString &name, bool in);
+
     // Imports files and folders (folders: every .txt and .xml inside).
     ImportReport importFiles(const QStringList &paths);
 

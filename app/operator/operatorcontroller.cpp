@@ -19,6 +19,9 @@
 #include <QJsonArray>
 #include <QSqlDatabase>
 #include <QSqlQuery>
+#include <QCameraDevice>
+#include <QMediaDevices>
+#include <QScopeGuard>
 #include <QSettings>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -88,8 +91,55 @@ QList<QVariantMap> OperatorController::planRows() const
     return rows;
 }
 
+void OperatorController::rememberPlan()
+{
+    using namespace core::data;
+    if (m_undoGrouped || !m_db || !m_plan)
+        return;
+    auto items = Repository<PlanItem>(*m_db).listChildren(m_plan->id);
+    if (!items.ok())
+        return;
+    m_planUndo.push_back({m_plan->id, items.value()});
+    if (m_planUndo.size() > 30)
+        m_planUndo.erase(m_planUndo.begin());
+}
+
+bool OperatorController::undoPlanChange()
+{
+    using namespace core::data;
+    if (!canUndoPlan())
+        return false;
+    const auto [planId, before] = m_planUndo.back();
+    m_planUndo.pop_back();
+    const core::Status restored = m_db->inTransaction([&]() -> core::Status {
+        auto now = Repository<PlanItem>(*m_db).listChildren(planId);
+        if (!now.ok())
+            return now.error();
+        for (const PlanItem &item : now.value())
+            if (auto removed = Repository<PlanItem>(*m_db).remove(item.id); !removed.ok())
+                return removed;
+        for (const PlanItem &item : before)
+            if (auto created = Repository<PlanItem>(*m_db).create(item); !created.ok())
+                return created.error();
+        return core::success();
+    });
+    if (planFailed(restored, tr("The change could not be undone")))
+        return false;
+    reloadPlan(std::min(m_current, int(before.size()) - 1));
+    return true;
+}
+
+bool OperatorController::setItemBackgroundAt(int index, int mediaRow)
+{
+    if (!item(index))
+        return false;
+    selectItem(index);
+    return setItemBackground(mediaRow);
+}
+
 void OperatorController::setPlan(std::optional<PlanView> plan)
 {
+    m_planUndo.clear();
     m_plan = std::move(plan);
     m_planModel.setRows(planRows());
     m_positionItem = m_positionSlide = -1;
@@ -177,10 +227,73 @@ void OperatorController::searchSongs(const QString &query)
         qWarning("Song search failed: %s", qPrintable(hits.error().message));
         return;
     }
+    // A collection chosen: its songs only.
+    QStringList members;
+    if (!m_songCollection.isEmpty()) {
+        auto in = m_songs->collectionMembers(m_songCollection);
+        members = in.ok() ? in.value() : QStringList();
+    }
     std::vector<SongRow> rows;
     for (const auto &hit : hits.value())
-        rows.push_back({hit.title, hit.author, hit.copyright, hit.key, hit.presentationId});
+        if (m_songCollection.isEmpty() || members.contains(hit.presentationId))
+            rows.push_back({hit.title, hit.author, hit.copyright, hit.key, hit.presentationId});
     setSongs(rows);
+}
+
+QVariantList OperatorController::otherMatches() const
+{
+    const QStringList words = m_search.simplified().split(u' ', Qt::SkipEmptyParts);
+    if (words.isEmpty())
+        return {};
+    QVariantList out;
+    auto scan = [&](const RowModel &model, const QString &kind) {
+        for (int row = 0; row < model.count() && out.size() < 8; ++row) {
+            const QString title = model.get(row).value(QStringLiteral("title")).toString();
+            if (std::all_of(words.begin(), words.end(), [&](const QString &w) { return title.contains(w, Qt::CaseInsensitive); }))
+                out << QVariantMap{{"kind", kind}, {"row", row}, {"title", title}};
+        }
+    };
+    scan(m_mediaModel, QStringLiteral("media"));
+    scan(m_deckModel, QStringLiteral("deck"));
+    return out;
+}
+
+QStringList OperatorController::songCollections() const
+{
+    if (!m_songs)
+        return {};
+    auto names = m_songs->collections();
+    return names.ok() ? names.value() : QStringList();
+}
+
+void OperatorController::setSongCollection(const QString &name)
+{
+    if (name == m_songCollection)
+        return;
+    m_songCollection = name;
+    searchSongs(m_search);
+    emit stateChanged();
+}
+
+bool OperatorController::setSongInCollection(int row, const QString &name, bool in)
+{
+    const QString id = m_songModel.get(row).value(QStringLiteral("presentationId")).toString();
+    if (!m_songs || id.isEmpty() || !m_songs->setInCollection(id, name, in).ok())
+        return false;
+    // Taken out of the collection being shown: it leaves the list.
+    if (!in && name.compare(m_songCollection, Qt::CaseInsensitive) == 0)
+        searchSongs(m_search);
+    emit stateChanged();
+    return true;
+}
+
+QStringList OperatorController::collectionsOfSong(int row) const
+{
+    const QString id = m_songModel.get(row).value(QStringLiteral("presentationId")).toString();
+    if (!m_songs || id.isEmpty())
+        return {};
+    auto names = m_songs->collectionsOf(id);
+    return names.ok() ? names.value() : QStringList();
 }
 
 bool OperatorController::showSong(int row)
@@ -790,6 +903,24 @@ bool OperatorController::setPresentationMeta(const QString &key, const QJsonValu
     return true;
 }
 
+QStringList OperatorController::cameras() const
+{
+    QStringList names;
+    for (const QCameraDevice &device : QMediaDevices::videoInputs())
+        names << device.description();
+    return names;
+}
+
+bool OperatorController::useCameraAsBackground(const QString &name)
+{
+    if (m_editMode || name.trimmed().isEmpty())
+        return false;
+    m_manualBackground = true;
+    m_show.setContent(Layer::Background, Content::video(QStringLiteral("camera:") + name, true, 0.0));
+    emit stateChanged();
+    return true;
+}
+
 void OperatorController::setLogoMedia(const QString &path)
 {
     using core::show::Content;
@@ -1072,6 +1203,7 @@ bool OperatorController::addSongToPlan(int row)
 
 bool OperatorController::addPresentationToPlan(const QString &id)
 {
+    rememberPlan();
     using namespace core::data;
     if (!m_db || id.isEmpty())
         return false;
@@ -1301,7 +1433,9 @@ QVariantList OperatorController::layers() const
         case Content::Kind::Colour: value = tr("Colour %1").arg(content.colour.name().toUpper()); break;
         case Content::Kind::Image: value = QFileInfo(content.imagePath).fileName(); break;
         case Content::Kind::Video:
-            value = (content.loop ? tr("Motion loop: %1") : tr("Video: %1")).arg(QFileInfo(content.videoPath).completeBaseName());
+            value = content.videoPath.startsWith(QLatin1String("camera:"))
+                        ? tr("Camera: %1").arg(content.videoPath.mid(7))
+                        : (content.loop ? tr("Motion loop: %1") : tr("Video: %1")).arg(QFileInfo(content.videoPath).completeBaseName());
             break;
         case Content::Kind::Text:
             value = (layer == Layer::Slide && m_onAir) ? liveLabel() : content.text.section(u'\n', 0, 0);
@@ -1855,6 +1989,7 @@ bool OperatorController::deleteCurrentPlan()
 
 bool OperatorController::addHeader(const QString &text)
 {
+    rememberPlan();
     if (!m_db)
         return false;
     if (!m_plan && !newPlan(QString()))
@@ -1869,6 +2004,7 @@ bool OperatorController::addHeader(const QString &text)
 
 bool OperatorController::removeItem(int index)
 {
+    rememberPlan();
     if (!m_db || !m_plan)
         return false;
     if (planFailed(plans::removeItem(*m_db, m_plan->id, index), tr("The item could not be removed")))
@@ -1879,6 +2015,9 @@ bool OperatorController::removeItem(int index)
 
 bool OperatorController::addToPlanAt(const QString &source, int row, int at)
 {
+    rememberPlan();
+    m_undoGrouped = true; // the add and the move undo as one
+    const auto ungroup = qScopeGuard([this] { m_undoGrouped = false; });
     bool added = false;
     if (source == QLatin1String("song"))
         added = addSongToPlan(row);
@@ -1896,6 +2035,7 @@ bool OperatorController::addToPlanAt(const QString &source, int row, int at)
 
 bool OperatorController::moveItem(int from, int to)
 {
+    rememberPlan();
     if (!m_db || !m_plan || from == to)
         return false;
     if (planFailed(plans::moveItem(*m_db, m_plan->id, from, to), tr("The item could not be moved")))
@@ -1914,6 +2054,7 @@ bool OperatorController::moveItem(int from, int to)
 
 bool OperatorController::setItemNotes(int index, const QString &notes)
 {
+    rememberPlan();
     if (!m_db || !m_plan)
         return false;
     if (planFailed(plans::setNotes(*m_db, m_plan->id, index, notes), tr("The notes could not be saved")))

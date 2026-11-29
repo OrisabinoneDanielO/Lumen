@@ -11,6 +11,8 @@ Rectangle {
 
     // Each song: { title, author, copyright, key }
     required property QtObject controller
+    // The Bibles, for references typed in the search box (optional).
+    property QtObject scripture: null
     readonly property bool searchHasFocus: search.inputFocused
     signal searchDone()
     signal picked() // a row or card clicked: the live keys work again
@@ -304,6 +306,16 @@ Rectangle {
                 enabled: root.controller.selectedMedia >= 0
                 onClicked: root.controller.useAsBackground(root.controller.selectedMedia)
             }
+            // A live camera behind the slides.
+            LButton {
+                objectName: "cameraButton"
+                visible: root.page === 2
+                implicitHeight: 32
+                radius: 6
+                text: qsTr("Camera ▾")
+                variant: cameraChooser.visible ? "primary" : "default"
+                onClicked: cameraChooser.toggle()
+            }
             // The Logo (F6): this picture or video instead of Lumen's own.
             LButton {
                 objectName: "useAsLogo"
@@ -444,6 +456,197 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 1
             color: Theme.border
+        }
+
+        // The search finds more than songs: videos, pictures and presentations
+        // by name, and a Bible reference ("john 3:16"). Click: into Preview.
+        Flow {
+            objectName: "otherMatches"
+            Layout.fillWidth: true
+            Layout.topMargin: 6
+            readonly property bool reference: root.scripture !== null && search.text !== ""
+                                              && root.scripture.isReference(search.text)
+            visible: root.page === 0 && (reference || root.controller.otherMatches.length > 0)
+            spacing: 6
+            LText {
+                height: 26
+                verticalAlignment: Text.AlignVCenter
+                text: qsTr("Also found:")
+                font.pixelSize: 11
+                color: Theme.textMuted
+            }
+            LButton {
+                objectName: "matchScripture"
+                visible: parent.reference
+                text: qsTr("Bible: %1").arg(search.text)
+                implicitHeight: 26
+                radius: 13
+                fontSize: 11
+                onClicked: { root.scripture.previewTyped(search.text); root.picked() }
+            }
+            Repeater {
+                model: root.controller.otherMatches
+                delegate: LButton {
+                    required property var modelData
+                    required property int index
+                    objectName: "match-" + index
+                    text: (modelData.kind === "media" ? qsTr("Media: %1") : qsTr("Presentation: %1")).arg(modelData.title)
+                    implicitHeight: 26
+                    radius: 13
+                    fontSize: 11
+                    onClicked: {
+                        if (modelData.kind === "media")
+                            root.controller.showMedia(modelData.row)
+                        else
+                            root.controller.showDeck(modelData.row)
+                        root.picked()
+                    }
+                }
+            }
+        }
+
+        // The cameras this computer has; one picked is the background now.
+        Rectangle {
+            id: cameraChooser
+            objectName: "cameraChooser"
+            property var names: []
+            function toggle() {
+                shown = !shown
+                if (shown)
+                    names = root.controller.cameras()
+            }
+            property bool shown: false
+            visible: shown && root.page === 2
+            Layout.fillWidth: true
+            Layout.topMargin: 6
+            Layout.preferredHeight: cameraFlow.implicitHeight + 16
+            radius: 8
+            color: Theme.raised
+            border.color: Theme.next
+            Flow {
+                id: cameraFlow
+                anchors.fill: parent
+                anchors.margins: 8
+                spacing: 6
+                LText {
+                    visible: cameraChooser.names.length === 0
+                    height: 26
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("No camera found. Connect a webcam or capture card, then try again.")
+                    font.pixelSize: 11
+                    color: Theme.textMuted
+                }
+                Repeater {
+                    model: cameraChooser.names
+                    delegate: LButton {
+                        required property string modelData
+                        text: qsTr("Show %1 as background").arg(modelData)
+                        implicitHeight: 26
+                        radius: 13
+                        fontSize: 11
+                        onClicked: {
+                            root.controller.useCameraAsBackground(modelData)
+                            cameraChooser.shown = false
+                        }
+                    }
+                }
+            }
+        }
+
+        // Collections (Christmas, Communion, Youth...): the songs of one, or
+        // all; the selected song put in or taken out of them.
+        Flow {
+            id: collectionBar
+            objectName: "collectionBar"
+            Layout.fillWidth: true
+            Layout.topMargin: 6
+            visible: root.page === 0 && root.controller.libraryAvailable
+            spacing: 6
+            LButton {
+                objectName: "collection-all"
+                text: qsTr("All songs")
+                variant: root.controller.songCollection === "" ? "primary" : "default"
+                implicitHeight: 26
+                radius: 13
+                fontSize: 11
+                onClicked: root.controller.songCollection = ""
+            }
+            Repeater {
+                model: root.controller.songCollections
+                delegate: LButton {
+                    required property string modelData
+                    objectName: "collection-" + modelData
+                    text: modelData
+                    variant: root.controller.songCollection === modelData ? "primary" : "default"
+                    implicitHeight: 26
+                    radius: 13
+                    fontSize: 11
+                    onClicked: root.controller.songCollection = modelData
+                }
+            }
+            LButton {
+                objectName: "songCollectionsButton"
+                text: qsTr("Collections for this song…")
+                variant: collectionEditor.visible ? "primary" : "ghost"
+                enabled: root.controller.selectedSong >= 0
+                implicitHeight: 26
+                radius: 13
+                fontSize: 11
+                onClicked: collectionEditor.toggle()
+            }
+        }
+        Rectangle {
+            id: collectionEditor
+            objectName: "collectionEditor"
+            property var current: []
+            function toggle() {
+                shown = !shown
+                if (shown)
+                    current = root.controller.collectionsOfSong(root.controller.selectedSong)
+            }
+            function set(name, inIt) {
+                if (root.controller.setSongInCollection(root.controller.selectedSong, name, inIt))
+                    current = root.controller.collectionsOfSong(root.controller.selectedSong)
+            }
+            property bool shown: false
+            visible: shown && root.page === 0
+            Layout.fillWidth: true
+            Layout.preferredHeight: editorFlow.implicitHeight + 16
+            radius: 8
+            color: Theme.raised
+            border.color: Theme.next
+            Flow {
+                id: editorFlow
+                anchors.fill: parent
+                anchors.margins: 8
+                spacing: 6
+                Repeater {
+                    model: root.controller.songCollections
+                    delegate: LButton {
+                        required property string modelData
+                        readonly property bool inIt: collectionEditor.current.indexOf(modelData) >= 0
+                        objectName: "inCollection-" + modelData
+                        text: (inIt ? "✓ " : "+ ") + modelData
+                        variant: inIt ? "primary" : "default"
+                        implicitHeight: 26
+                        radius: 13
+                        fontSize: 11
+                        onClicked: collectionEditor.set(modelData, !inIt)
+                    }
+                }
+                SearchField {
+                    id: newCollection
+                    objectName: "newCollection"
+                    width: 180
+                    placeholder: qsTr("New collection, then Enter")
+                    onAccepted: {
+                        if (text.trim() !== "") {
+                            collectionEditor.set(text.trim(), true)
+                            text = ""
+                        }
+                    }
+                }
+            }
         }
 
         Flickable {

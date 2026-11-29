@@ -280,6 +280,7 @@ Window {
                 Layout.fillWidth: true
                 Layout.preferredHeight: window.libraryHeight
                 controller: window.controller
+                scripture: window.scripture
                 dragGhost: dragGhost
                 scriptureAvailable: window.scripture !== null
                 themesAvailable: window.themes !== null
