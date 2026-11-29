@@ -41,6 +41,16 @@ private:
     }
 
 private slots:
+    // Remembered settings (tile size) need a name to be kept under: on
+    // Windows QSettings keeps nothing without one. Its own, so a real
+    // Lumen's settings are never touched.
+    void initTestCase()
+    {
+        QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
+        QCoreApplication::setApplicationName(QStringLiteral("tst_operator_window"));
+        QSettings().remove(QStringLiteral("view"));
+    }
+
     void init()
     {
         // Any warning fails, except Qt's note that a missing font family
