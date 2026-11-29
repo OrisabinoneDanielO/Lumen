@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="es" sourcelanguage="en">
 <context>
+    <name>BackgroundDrop</name>
+    <message>
+        <source>Drop to use as background</source>
+        <translation>Suelta para usar como fondo</translation>
+    </message>
+</context>
+<context>
     <name>CuesPopover</name>
     <message>
         <source>CUES · %1</source>
@@ -133,6 +140,30 @@
     <message>
         <source>Type or paste lyrics. A blank line starts a new slide; a line like [Verse 2] starts a new group.</source>
         <translation>Escribe o pega la letra. Una línea en blanco inicia una nueva diapositiva; una línea como [Verso 2] inicia un nuevo grupo.</translation>
+    </message>
+    <message>
+        <source>Verse</source>
+        <translation>Verso</translation>
+    </message>
+    <message>
+        <source>Chorus</source>
+        <translation>Coro</translation>
+    </message>
+    <message>
+        <source>Pre-chorus</source>
+        <translation>Precoro</translation>
+    </message>
+    <message>
+        <source>Bridge</source>
+        <translation>Puente</translation>
+    </message>
+    <message>
+        <source>Tag</source>
+        <translation>Tag</translation>
+    </message>
+    <message>
+        <source>Ending</source>
+        <translation>Final</translation>
     </message>
     <message>
         <source>Auto-split slides</source>
@@ -394,6 +425,34 @@
         <translation>Usar como fondo</translation>
     </message>
     <message>
+        <source>Camera ▾</source>
+        <translation>Cámara ▾</translation>
+    </message>
+    <message>
+        <source>Use as logo</source>
+        <translation>Usar como logo</translation>
+    </message>
+    <message>
+        <source>Reset logo</source>
+        <translation>Restablecer logo</translation>
+    </message>
+    <message>
+        <source>S</source>
+        <translation>S</translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation>M</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <source>XL</source>
+        <translation>XL</translation>
+    </message>
+    <message>
         <source>Import media…</source>
         <translation>Importar multimedia…</translation>
     </message>
@@ -422,6 +481,42 @@
         <translation>Título, letra o autor</translation>
     </message>
     <message>
+        <source>Also found:</source>
+        <translation>También se encontró:</translation>
+    </message>
+    <message>
+        <source>Bible: %1</source>
+        <translation>Biblia: %1</translation>
+    </message>
+    <message>
+        <source>Media: %1</source>
+        <translation>Multimedia: %1</translation>
+    </message>
+    <message>
+        <source>Presentation: %1</source>
+        <translation>Presentación: %1</translation>
+    </message>
+    <message>
+        <source>No camera found. Connect a webcam or capture card, then try again.</source>
+        <translation>No se encontró ninguna cámara. Conecta una webcam o capturadora y vuelve a intentarlo.</translation>
+    </message>
+    <message>
+        <source>Show %1 as background</source>
+        <translation>Mostrar %1 como fondo</translation>
+    </message>
+    <message>
+        <source>All songs</source>
+        <translation>Todas las canciones</translation>
+    </message>
+    <message>
+        <source>Collections for this song…</source>
+        <translation>Colecciones de esta canción…</translation>
+    </message>
+    <message>
+        <source>New collection, then Enter</source>
+        <translation>Nueva colección y Enter</translation>
+    </message>
+    <message>
         <source>Title</source>
         <translation>Título</translation>
     </message>
@@ -436,6 +531,14 @@
     <message>
         <source>Default key</source>
         <translation>Tono predeterminado</translation>
+    </message>
+    <message>
+        <source>Audio · Loop · %1</source>
+        <translation>Audio · Bucle · %1</translation>
+    </message>
+    <message>
+        <source>Audio · %1</source>
+        <translation>Audio · %1</translation>
     </message>
     <message>
         <source>Loop · %1</source>
@@ -470,8 +573,12 @@
         <translation>Importar canciones</translation>
     </message>
     <message>
-        <source>Songs and libraries (*.txt *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</source>
-        <translation>Canciones y bibliotecas (*.txt *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</translation>
+        <source>Songs and libraries (*.txt *.docx *.odt *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</source>
+        <translation>Canciones y bibliotecas (*.txt *.docx *.odt *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</translation>
+    </message>
+    <message>
+        <source>Videos, pictures and audio (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp3 *.wav *.m4a *.aac *.ogg *.oga *.flac *.opus *.wma)</source>
+        <translation>Videos, imágenes y audio (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp3 *.wav *.m4a *.aac *.ogg *.oga *.flac *.opus *.wma)</translation>
     </message>
     <message>
         <source>OpenLP library (songs.sqlite)</source>
@@ -492,10 +599,6 @@
     <message>
         <source>Import videos and pictures</source>
         <translation>Importar videos e imágenes</translation>
-    </message>
-    <message>
-        <source>Videos and pictures (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp)</source>
-        <translation>Videos e imágenes (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp)</translation>
     </message>
     <message>
         <source>Import presentations</source>
@@ -630,8 +733,16 @@
         <translation>VISTA PREVIA (SIGUIENTE)</translation>
     </message>
     <message>
+        <source>Drop to use as this item&apos;s background</source>
+        <translation>Suelta para usarlo como fondo de este elemento</translation>
+    </message>
+    <message>
         <source>LIVE</source>
         <translation>EN VIVO</translation>
+    </message>
+    <message>
+        <source>Drop to show as the background now</source>
+        <translation>Suelta para mostrarlo ya como fondo</translation>
     </message>
     <message>
         <source>Black (F7)</source>
@@ -644,6 +755,10 @@
     <message>
         <source>See Plan ▾ → Screens…</source>
         <translation>Ver Plan ▾ → Pantallas…</translation>
+    </message>
+    <message>
+        <source>On %1&apos;s screen</source>
+        <translation>En la pantalla de %1</translation>
     </message>
     <message>
         <source>Output off: the audience sees nothing</source>
@@ -670,6 +785,22 @@
         <translation>Siguiente diapositiva (Space)</translation>
     </message>
     <message>
+        <source>Text size</source>
+        <translation>Tamaño del texto</translation>
+    </message>
+    <message>
+        <source>A−</source>
+        <translation>A−</translation>
+    </message>
+    <message>
+        <source>A+</source>
+        <translation>A+</translation>
+    </message>
+    <message>
+        <source>%1% · Reset</source>
+        <translation>%1% · Restablecer</translation>
+    </message>
+    <message>
         <source>Transition</source>
         <translation>Transición</translation>
     </message>
@@ -688,6 +819,10 @@
     <message>
         <source>LAYERS</source>
         <translation>CAPAS</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
     </message>
     <message>
         <source>Fast</source>
@@ -778,6 +913,42 @@
     <message>
         <source>Not used</source>
         <translation>Sin usar</translation>
+    </message>
+    <message>
+        <source>Audio: %1</source>
+        <translation>Audio: %1</translation>
+    </message>
+    <message>
+        <source>Order of service</source>
+        <translation>Orden del servicio</translation>
+    </message>
+    <message>
+        <source>Lyrics</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
+        <source>Chord charts</source>
+        <translation>Hojas de acordes</translation>
+    </message>
+    <message>
+        <source>Key %1</source>
+        <translation>Tono %1</translation>
+    </message>
+    <message>
+        <source>Theme:</source>
+        <translation>Tema:</translation>
+    </message>
+    <message>
+        <source>Order:</source>
+        <translation>Orden:</translation>
+    </message>
+    <message>
+        <source>No song in this plan has chords.</source>
+        <translation>Ninguna canción de este plan tiene acordes.</translation>
+    </message>
+    <message>
+        <source>No songs or scripture in this plan.</source>
+        <translation>No hay canciones ni pasajes bíblicos en este plan.</translation>
     </message>
 </context>
 <context>
@@ -956,8 +1127,16 @@
         <translation>Traducción</translation>
     </message>
     <message>
+        <source>All translations (%1) ▾</source>
+        <translation>Todas las traducciones (%1) ▾</translation>
+    </message>
+    <message>
         <source>+ Add from folder…</source>
         <translation>+ Añadir desde carpeta…</translation>
+    </message>
+    <message>
+        <source>+ Add from file…</source>
+        <translation>+ Añadir desde archivo…</translation>
     </message>
     <message>
         <source>Side by side with</source>
@@ -970,6 +1149,14 @@
     <message>
         <source>Side by side with %1</source>
         <translation>En paralelo con %1</translation>
+    </message>
+    <message>
+        <source>Other… ▾</source>
+        <translation>Otra… ▾</translation>
+    </message>
+    <message>
+        <source>Find words, e.g. love one another</source>
+        <translation>Buscar palabras, p. ej. amaos unos a otros</translation>
     </message>
     <message>
         <source>VERSES · ONE PER SLIDE</source>
@@ -1012,6 +1199,22 @@
         <translation>Tercio inferior</translation>
     </message>
     <message>
+        <source>Copyright line</source>
+        <translation>Línea de copyright</translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Mostrar</translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation>Ocultar</translation>
+    </message>
+    <message>
+        <source>CC BY-SA Bibles keep a short credit on the first slide (their licence asks for it).</source>
+        <translation>Las Biblias CC BY-SA mantienen un breve crédito en la primera diapositiva (su licencia lo pide).</translation>
+    </message>
+    <message>
         <source>Add to plan</source>
         <translation>Añadir al plan</translation>
     </message>
@@ -1024,8 +1227,28 @@
         <translation>Mostrar ya (Shift+Enter)</translation>
     </message>
     <message>
-        <source>Add a Bible from a folder of USFM files</source>
-        <translation>Añade una Biblia desde una carpeta de archivos USFM</translation>
+        <source>Side by side with… (type to filter)</source>
+        <translation>En paralelo con… (escribe para filtrar)</translation>
+    </message>
+    <message>
+        <source>Type a language or name to filter</source>
+        <translation>Escribe un idioma o nombre para filtrar</translation>
+    </message>
+    <message>
+        <source>Add a Bible from a folder (USFM files, or OpenLP books.csv and verses.csv)</source>
+        <translation>Añadir una Biblia desde una carpeta (archivos USFM, o books.csv y verses.csv de OpenLP)</translation>
+    </message>
+    <message>
+        <source>Add a Bible from a file</source>
+        <translation>Añadir una Biblia desde un archivo</translation>
+    </message>
+    <message>
+        <source>Bibles (*.xml *.xmm *.usfx *.csv)</source>
+        <translation>Biblias (*.xml *.xmm *.usfx *.csv)</translation>
+    </message>
+    <message>
+        <source>All files (*)</source>
+        <translation>Todos los archivos (*)</translation>
     </message>
 </context>
 <context>
@@ -1057,6 +1280,10 @@
     <message>
         <source>SERVICE PLAN</source>
         <translation>PLAN DEL SERVICIO</translation>
+    </message>
+    <message>
+        <source>↶ Undo</source>
+        <translation>↶ Deshacer</translation>
     </message>
     <message>
         <source>+ Add</source>
@@ -1151,6 +1378,10 @@
         <translation>Importar plan…</translation>
     </message>
     <message>
+        <source>Print…</source>
+        <translation>Imprimir…</translation>
+    </message>
+    <message>
         <source>Song usage (CCLI)…</source>
         <translation>Uso de canciones (CCLI)…</translation>
     </message>
@@ -1193,6 +1424,18 @@
     <message>
         <source>◂ Back</source>
         <translation>◂ Atrás</translation>
+    </message>
+    <message>
+        <source>Order of service</source>
+        <translation>Orden del servicio</translation>
+    </message>
+    <message>
+        <source>Lyrics (songs and scripture)</source>
+        <translation>Letra (canciones y Biblia)</translation>
+    </message>
+    <message>
+        <source>Chord charts</source>
+        <translation>Hojas de acordes</translation>
     </message>
     <message>
         <source>Songs shown live, each counted once a day, for your CCLI report. Kept on this computer only.</source>
@@ -1271,6 +1514,14 @@
         <translation>Planes de Lumen (*.lumen)</translation>
     </message>
     <message>
+        <source>Save the printout</source>
+        <translation>Guardar la impresión</translation>
+    </message>
+    <message>
+        <source>PDF (*.pdf)</source>
+        <translation>PDF (*.pdf)</translation>
+    </message>
+    <message>
         <source>Save song usage</source>
         <translation>Guardar uso de canciones</translation>
     </message>
@@ -1318,6 +1569,22 @@
         <translation>Dirección: %1</translation>
     </message>
     <message>
+        <source>Other computers with the code can put slides on this screen.</source>
+        <translation>Otras computadoras con el código pueden poner diapositivas en esta pantalla.</translation>
+    </message>
+    <message>
+        <source>Let another computer (a laptop running scripture, say) put slides on this screen.</source>
+        <translation>Permite que otra computadora (una portátil con la Biblia, por ejemplo) ponga diapositivas en esta pantalla.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Permitir</translation>
+    </message>
+    <message>
         <source>OTHER COMPUTERS</source>
         <translation>OTRAS COMPUTADORAS</translation>
     </message>
@@ -1340,6 +1607,18 @@
     <message>
         <source>Working…</source>
         <translation>Trabajando…</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; lets you put your slides on its screen.</source>
+        <translation>&quot;%1&quot; te permite poner tus diapositivas en su pantalla.</translation>
+    </message>
+    <message>
+        <source>Stop sending</source>
+        <translation>Dejar de enviar</translation>
+    </message>
+    <message>
+        <source>Send my live output there</source>
+        <translation>Enviar allí mi salida en vivo</translation>
     </message>
     <message>
         <source>ITS PLANS</source>
@@ -1372,6 +1651,38 @@
 </context>
 <context>
     <name>SlideGridPanel</name>
+    <message>
+        <source>Remove background</source>
+        <translation>Quitar fondo</translation>
+    </message>
+    <message>
+        <source>S</source>
+        <translation>S</translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation>M</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation>L</translation>
+    </message>
+    <message>
+        <source>XL</source>
+        <translation>XL</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>No</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
     <message>
         <source>Key %1</source>
         <translation>Tono %1</translation>
@@ -1421,6 +1732,26 @@
         <translation>Arreglo</translation>
     </message>
     <message>
+        <source>Drop to use as this item&apos;s background</source>
+        <translation>Suelta para usarlo como fondo de este elemento</translation>
+    </message>
+    <message>
+        <source>EDIT SLIDE %1</source>
+        <translation>EDITAR DIAPOSITIVA %1</translation>
+    </message>
+    <message>
+        <source>Saved with the song. Ctrl+Enter saves.</source>
+        <translation>Se guarda con la canción. Ctrl+Enter guarda.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
         <source>Select an item in the service plan to see its slides.</source>
         <translation>Selecciona un elemento del plan del servicio para ver sus diapositivas.</translation>
     </message>
@@ -1442,6 +1773,10 @@
     <message>
         <source>NEXT</source>
         <translation>PRÓXIMA</translation>
+    </message>
+    <message>
+        <source>Edit the words of slide %1</source>
+        <translation>Editar la letra de la diapositiva %1</translation>
     </message>
 </context>
 <context>
@@ -1732,10 +2067,6 @@
         <translation>TEMPORIZADORES</translation>
     </message>
     <message>
-        <source>Hide from screen</source>
-        <translation>Ocultar de la pantalla</translation>
-    </message>
-    <message>
         <source>Pause</source>
         <translation>Pausa</translation>
     </message>
@@ -1748,8 +2079,12 @@
         <translation>Reiniciar</translation>
     </message>
     <message>
-        <source>Show</source>
-        <translation>Mostrar</translation>
+        <source>Off the stage</source>
+        <translation>Quitar del escenario</translation>
+    </message>
+    <message>
+        <source>On stage</source>
+        <translation>En el escenario</translation>
     </message>
     <message>
         <source>ADD A TIMER</source>
@@ -2171,6 +2506,26 @@
         <translation>Zoom</translation>
     </message>
     <message>
+        <source>The slide could not be saved: %1</source>
+        <translation>No se pudo guardar la diapositiva: %1</translation>
+    </message>
+    <message>
+        <source>Not kept: %1</source>
+        <translation>No se conservó: %1</translation>
+    </message>
+    <message>
+        <source>Not removed: %1</source>
+        <translation>No se quitó: %1</translation>
+    </message>
+    <message>
+        <source>Removed &quot;%1&quot; from the library and %2 plan item(s)</source>
+        <translation>Se quitó &quot;%1&quot; de la biblioteca y de %2 elemento(s) del plan</translation>
+    </message>
+    <message>
+        <source>Removed &quot;%1&quot; from the library (the file is still on disk)</source>
+        <translation>Se quitó &quot;%1&quot; de la biblioteca (el archivo sigue en el disco)</translation>
+    </message>
+    <message>
         <source>Importing…</source>
         <translation>Importando…</translation>
     </message>
@@ -2215,6 +2570,10 @@
         <translation>Color %1</translation>
     </message>
     <message>
+        <source>Camera: %1</source>
+        <translation>Cámara: %1</translation>
+    </message>
+    <message>
         <source>Motion loop: %1</source>
         <translation>Fondo en movimiento: %1</translation>
     </message>
@@ -2247,6 +2606,18 @@
         <translation>Logo</translation>
     </message>
     <message>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
+        <source>Looping: %1</source>
+        <translation>En bucle: %1</translation>
+    </message>
+    <message>
+        <source>Playing: %1</source>
+        <translation>Reproduciendo: %1</translation>
+    </message>
+    <message>
         <source>%1 · slide %2</source>
         <translation>%1 · diapositiva %2</translation>
     </message>
@@ -2261,6 +2632,18 @@
     <message>
         <source>Sunday Service</source>
         <translation>Servicio dominical</translation>
+    </message>
+    <message>
+        <source>The change could not be undone</source>
+        <translation>No se pudo deshacer el cambio</translation>
+    </message>
+    <message>
+        <source>Saved %1; it opens to print</source>
+        <translation>%1 guardado; se abre para imprimir</translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation>No guardado: %1</translation>
     </message>
     <message>
         <source>The plan could not be created</source>
@@ -2419,6 +2802,49 @@
     </message>
 </context>
 <context>
+    <name>lumen::app::ScreenLink</name>
+    <message>
+        <source>Connect to a computer that lets others send to its screen first</source>
+        <translation>Conéctate primero a una computadora que permita enviar a su pantalla</translation>
+    </message>
+    <message>
+        <source>Joining %1&apos;s screen…</source>
+        <translation>Conectando con la pantalla de %1…</translation>
+    </message>
+    <message>
+        <source>Live goes to %1&apos;s screen</source>
+        <translation>En vivo va a la pantalla de %1</translation>
+    </message>
+    <message>
+        <source>Live stays on this computer</source>
+        <translation>En vivo se queda en esta computadora</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>it did not answer</source>
+        <translation>no respondió</translation>
+    </message>
+    <message>
+        <source>that is not its code</source>
+        <translation>ese no es su código</translation>
+    </message>
+    <message>
+        <source>it cannot be reached (%1)</source>
+        <translation>no se puede acceder (%1)</translation>
+    </message>
+    <message>
+        <source>%1 cannot be read</source>
+        <translation>no se puede leer %1</translation>
+    </message>
+    <message>
+        <source>Copying %1 to %2…</source>
+        <translation>Copiando %1 a %2…</translation>
+    </message>
+</context>
+<context>
     <name>lumen::app::ScreenSetup</name>
     <message>
         <source>screen %1</source>
@@ -2439,6 +2865,22 @@
 </context>
 <context>
     <name>lumen::app::ScriptureController</name>
+    <message>
+        <source>No verses in %1 have those words</source>
+        <translation>Ningún versículo de %1 tiene esas palabras</translation>
+    </message>
+    <message>
+        <source>%1 verses in %2; the first 100 shown</source>
+        <translation>%1 versículos en %2; se muestran los primeros 100</translation>
+    </message>
+    <message>
+        <source>1 verse in %1</source>
+        <translation>1 versículo en %1</translation>
+    </message>
+    <message>
+        <source>%1 verses in %2</source>
+        <translation>%1 versículos en %2</translation>
+    </message>
     <message>
         <source>No Bibles are installed.</source>
         <translation>No hay Biblias instaladas.</translation>
@@ -2577,6 +3019,12 @@
 <context>
     <name>lumen::app::ThemeController</name>
     <message>
+        <source>Speaker&apos;s name
+Title or role</source>
+        <translation>Nombre del orador
+Título o cargo</translation>
+    </message>
+    <message>
         <source> (copy)</source>
         <translation> (copia)</translation>
     </message>
@@ -2629,6 +3077,33 @@
     <message>
         <source>Lumen %1 is available (this is %2).</source>
         <translation>Lumen %1 está disponible (esta es la %2).</translation>
+    </message>
+</context>
+<context>
+    <name>lumen::core::scripture</name>
+    <message>
+        <source>Type a reference such as John 3:16</source>
+        <translation>Escribe una referencia como Juan 3:16</translation>
+    </message>
+    <message>
+        <source>Start with a book, e.g. John 3:16</source>
+        <translation>Empieza con un libro, p. ej. Juan 3:16</translation>
+    </message>
+    <message>
+        <source>Which book is &quot;%1&quot;?</source>
+        <translation>¿Qué libro es &quot;%1&quot;?</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a chapter or verse number</source>
+        <translation>&quot;%1&quot; no es un número de capítulo ni de versículo</translation>
+    </message>
+    <message>
+        <source>Add a chapter, e.g. %1 1</source>
+        <translation>Añade un capítulo, p. ej. %1 1</translation>
+    </message>
+    <message>
+        <source>Chapter and verse not understood; try John 3:16-18</source>
+        <translation>No se entendió el capítulo y versículo; prueba Juan 3:16-18</translation>
     </message>
 </context>
 </TS>

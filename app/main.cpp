@@ -83,7 +83,7 @@ constexpr auto streamNdiKey = "stream/ndi";
 constexpr auto streamNdiNameKey = "stream/ndiName";
 constexpr auto experimentalNdiKey = "experimental/ndi"; // untested: off by default
 // The slide editor: on by default since batch 16 (set to false to hide Edit).
-constexpr auto experimentalEditorKey = "experimental/editor";
+constexpr auto editorKey = "editor/enabled"; // was "experimental/editor", still read
 constexpr auto linesPerSlideKey = "songs/linesPerSlide"; // auto-split limit, 2 by default
 constexpr auto languageKey = "ui/language";              // "fr", "es", ...; empty: the computer's
 constexpr auto draftLanguagesKey = "experimental/draftLanguages"; // unfinished translations too
@@ -94,6 +94,7 @@ struct Output
 {
     std::unique_ptr<render::RenderLink> link;
     std::unique_ptr<show::OutputBridge> bridge;
+    bool fresh = false; // a new renderer (not one kept from before a UI restart)
 };
 
 // The stage display's renderer (batch 13): on the screen the screen setup
@@ -142,11 +143,12 @@ std::unique_ptr<Output> startOutput(show::ShowController &controller, const QStr
         qWarning("Output not attached: %s", qPrintable(onAir.error().message));
         return nullptr;
     }
-    // A fresh renderer gets a test frame. One that kept running while the UI
-    // restarted keeps what it is showing.
+    // A fresh renderer starts black (the church's own logo goes up once it
+    // is loaded, below). One that kept running while the UI restarted keeps
+    // what it is showing.
     if (onAir.value().sequence == 0) {
-        controller.setContent(show::Layer::Background, show::Content::fill(QColor(0x14, 0x21, 0x3D)));
-        controller.setContent(show::Layer::Slide, show::Content::textContent(appName()));
+        output->fresh = true;
+        controller.setContent(show::Layer::Background, show::Content::fill(Qt::black));
     }
     return output;
 }
@@ -281,9 +283,12 @@ int main(int argc, char *argv[])
                                        QStringLiteral("ms"));
     // For installers: checks the install works (window, Bibles, renderer and
     // a first output frame), prints what it found and exits.
+    const QCommandLineOption logoOption(QStringLiteral("logo"),
+                                        QStringLiteral("Use this picture or video as the Logo for this run (not kept)."),
+                                        QStringLiteral("file"));
     const QCommandLineOption checkInstall(QStringLiteral("check-install"),
                                           QStringLiteral("Check that this installation works, then exit."));
-    parser.addOptions({outputOption, noOutputOption, renderServer, renderExecutable, renderOption, quitAfter, checkInstall});
+    parser.addOptions({outputOption, noOutputOption, renderServer, renderExecutable, renderOption, quitAfter, checkInstall, logoOption});
     parser.process(app);
     const bool checking = parser.isSet(checkInstall);
     // A check uses Qt's test folders, never the user's library or settings.
@@ -323,7 +328,8 @@ int main(int argc, char *argv[])
     if (auto themed = app::ensureDefaultThemes(*library); !themed.ok())
         qWarning("Default themes not set up: %s", qPrintable(themed.error().message));
 
-    app::OperatorController controller(show, settings.value(QLatin1String(experimentalEditorKey), true).toBool());
+    app::OperatorController controller(
+        show, settings.value(QLatin1String(editorKey), settings.value(QStringLiteral("experimental/editor"), true)).toBool());
     songs::SongLibrary songLibrary(*library, settings.value(QLatin1String(linesPerSlideKey), 2).toInt());
     if (auto indexed = songLibrary.indexMissing(); !indexed.ok())
         qWarning("Song search index not updated: %s", qPrintable(indexed.error().message));
@@ -822,9 +828,14 @@ int main(int argc, char *argv[])
                      [](const QUrl &file) { QDesktopServices::openUrl(file); });
 
     // The Logo (F6): a picture or video the operator chose, kept.
-    controller.setLogoMedia(settings.value(QStringLiteral("show/logoMedia")).toString());
+    controller.setLogoMedia(parser.isSet(logoOption) ? parser.value(logoOption)
+                                                     : settings.value(QStringLiteral("show/logoMedia")).toString());
     QObject::connect(&controller, &app::OperatorController::logoMediaChanged, &app,
                      [](const QString &path) { QSettings().setValue(QStringLiteral("show/logoMedia"), path); });
+    // A new output starts on the church's own logo, if it has one (F6
+    // takes it off); else it stays black.
+    if (output && output->fresh && !controller.logoMedia().isEmpty())
+        show.setLogo(true);
 
     // The free songs (songs/README.md): added to the library once for each
     // version of the collection, a moment after the window is up (about

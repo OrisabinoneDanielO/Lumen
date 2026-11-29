@@ -1,5 +1,7 @@
 #include "themecontroller.h"
 
+#include <QCoreApplication>
+
 namespace lumen::app {
 
 using namespace core;
@@ -21,7 +23,8 @@ QString targetName(ThemeTarget target)
     return QStringLiteral("any");
 }
 
-// Sample text the preview shows for each kind of theme.
+// Sample text the preview shows for each kind of theme (operator only, never
+// on the output): a public-domain hymn and verse, and a speaker's name.
 struct Sample
 {
     QString text;
@@ -36,7 +39,7 @@ Sample sampleFor(ThemeTarget target)
                                "who are called according to his purpose."),
                 QStringLiteral("Romans 8:28 (WEB) · World English Bible. Public domain.")};
     case ThemeTarget::LowerThird:
-        return {QStringLiteral("Pastor Ade Johnson"), QString()};
+        return {QCoreApplication::translate("lumen::app::ThemeController", "Speaker's name\nTitle or role"), QString()};
     default:
         return {QStringLiteral("Amazing grace! How sweet the sound\nThat saved a wretch like me!"),
                 QStringLiteral("Amazing Grace · John Newton · Public domain")};

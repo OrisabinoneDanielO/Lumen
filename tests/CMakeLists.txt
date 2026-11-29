@@ -88,7 +88,8 @@ lumen_add_test(tst_render_survives_ui_kill tst_render_survives_ui_kill.cpp rende
 target_link_libraries(tst_render_survives_ui_kill PRIVATE Lumen::RenderLink Qt6::Gui)
 target_compile_definitions(tst_render_survives_ui_kill PRIVATE
     LUMEN_APP_PATH="$<TARGET_FILE:lumen>"
-    LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>")
+    LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>"
+    LUMEN_TEST_LOGO="${CMAKE_CURRENT_SOURCE_DIR}/data/media/bars-720p.png")
 add_dependencies(tst_render_survives_ui_kill lumen lumen-render)
 
 # Song library (batch 6).

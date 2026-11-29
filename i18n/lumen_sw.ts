@@ -2,6 +2,13 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="sw" sourcelanguage="en">
 <context>
+    <name>BackgroundDrop</name>
+    <message>
+        <source>Drop to use as background</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CuesPopover</name>
     <message>
         <source>CUES · %1</source>
@@ -132,6 +139,30 @@
     </message>
     <message>
         <source>Type or paste lyrics. A blank line starts a new slide; a line like [Verse 2] starts a new group.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chorus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pre-chorus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bridge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ending</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -394,6 +425,34 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Camera ▾</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use as logo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset logo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>XL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Import media…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -422,6 +481,42 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Also found:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bible: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Media: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Presentation: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No camera found. Connect a webcam or capture card, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show %1 as background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All songs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Collections for this song…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New collection, then Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Title</source>
         <translation type="unfinished"></translation>
     </message>
@@ -435,6 +530,14 @@
     </message>
     <message>
         <source>Default key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Audio · Loop · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Audio · %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -470,7 +573,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Songs and libraries (*.txt *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</source>
+        <source>Songs and libraries (*.txt *.docx *.odt *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Videos, pictures and audio (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp3 *.wav *.m4a *.aac *.ogg *.oga *.flac *.opus *.wma)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -491,10 +598,6 @@
     </message>
     <message>
         <source>Import videos and pictures</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Videos and pictures (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -630,7 +733,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Drop to use as this item&apos;s background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>LIVE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drop to show as the background now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -643,6 +754,10 @@
     </message>
     <message>
         <source>See Plan ▾ → Screens…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On %1&apos;s screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -670,6 +785,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Text size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A−</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A+</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1% · Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Transition</source>
         <translation type="unfinished"></translation>
     </message>
@@ -687,6 +818,10 @@
     </message>
     <message>
         <source>LAYERS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -777,6 +912,42 @@
     </message>
     <message>
         <source>Not used</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Audio: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Order of service</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lyrics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chord charts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Key %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Theme:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Order:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No song in this plan has chords.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No songs or scripture in this plan.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -956,7 +1127,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>All translations (%1) ▾</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>+ Add from folder…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ Add from file…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -969,6 +1148,14 @@
     </message>
     <message>
         <source>Side by side with %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other… ▾</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find words, e.g. love one another</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1012,6 +1199,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Copyright line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CC BY-SA Bibles keep a short credit on the first slide (their licence asks for it).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add to plan</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1024,7 +1227,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Add a Bible from a folder of USFM files</source>
+        <source>Side by side with… (type to filter)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a language or name to filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a Bible from a folder (USFM files, or OpenLP books.csv and verses.csv)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a Bible from a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bibles (*.xml *.xmm *.usfx *.csv)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1056,6 +1279,10 @@
     </message>
     <message>
         <source>SERVICE PLAN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>↶ Undo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1151,6 +1378,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Print…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Song usage (CCLI)…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1192,6 +1423,18 @@
     </message>
     <message>
         <source>◂ Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Order of service</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lyrics (songs and scripture)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chord charts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1271,6 +1514,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Save the printout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PDF (*.pdf)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Save song usage</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1318,6 +1569,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Other computers with the code can put slides on this screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Let another computer (a laptop running scripture, say) put slides on this screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>OTHER COMPUTERS</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1339,6 +1606,18 @@
     </message>
     <message>
         <source>Working…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; lets you put your slides on its screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop sending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send my live output there</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1372,6 +1651,38 @@
 </context>
 <context>
     <name>SlideGridPanel</name>
+    <message>
+        <source>Remove background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>XL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Key %1</source>
         <translation type="unfinished"></translation>
@@ -1421,6 +1732,26 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Drop to use as this item&apos;s background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>EDIT SLIDE %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved with the song. Ctrl+Enter saves.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Select an item in the service plan to see its slides.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1441,6 +1772,10 @@
     </message>
     <message>
         <source>NEXT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit the words of slide %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1732,10 +2067,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Hide from screen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Pause</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1748,7 +2079,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Show</source>
+        <source>Off the stage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On stage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2171,6 +2506,26 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The slide could not be saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not kept: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not removed: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removed &quot;%1&quot; from the library and %2 plan item(s)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removed &quot;%1&quot; from the library (the file is still on disk)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Importing…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2215,6 +2570,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Camera: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Motion loop: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2247,6 +2606,18 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Audio</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looping: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playing: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 · slide %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2260,6 +2631,18 @@
     </message>
     <message>
         <source>Sunday Service</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The change could not be undone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved %1; it opens to print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2419,6 +2802,49 @@
     </message>
 </context>
 <context>
+    <name>lumen::app::ScreenLink</name>
+    <message>
+        <source>Connect to a computer that lets others send to its screen first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Joining %1&apos;s screen…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Live goes to %1&apos;s screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Live stays on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>it did not answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>that is not its code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>it cannot be reached (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 cannot be read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copying %1 to %2…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>lumen::app::ScreenSetup</name>
     <message>
         <source>screen %1</source>
@@ -2439,6 +2865,22 @@
 </context>
 <context>
     <name>lumen::app::ScriptureController</name>
+    <message>
+        <source>No verses in %1 have those words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 verses in %2; the first 100 shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 verse in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 verses in %2</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>No Bibles are installed.</source>
         <translation type="unfinished"></translation>
@@ -2577,6 +3019,11 @@
 <context>
     <name>lumen::app::ThemeController</name>
     <message>
+        <source>Speaker&apos;s name
+Title or role</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source> (copy)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2628,6 +3075,33 @@
     </message>
     <message>
         <source>Lumen %1 is available (this is %2).</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>lumen::core::scripture</name>
+    <message>
+        <source>Type a reference such as John 3:16</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start with a book, e.g. John 3:16</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Which book is &quot;%1&quot;?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a chapter or verse number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a chapter, e.g. %1 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chapter and verse not understood; try John 3:16-18</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

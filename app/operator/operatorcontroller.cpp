@@ -1211,7 +1211,7 @@ bool OperatorController::addPresentationToPlan(const QString &id)
     PlanItem added;
     const auto stored = m_db->inTransaction([&]() -> core::Status {
         if (!m_plan) {
-            auto plan = Repository<Plan>(*m_db).create({.name = "Sunday Service", .date = QDate::currentDate()});
+            auto plan = Repository<Plan>(*m_db).create({.name = tr("Sunday Service"), .date = QDate::currentDate()});
             if (!plan.ok())
                 return plan.error();
             m_plan = PlanView{plan.value().id, plan.value().name, plan.value().date, {}};

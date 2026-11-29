@@ -373,3 +373,9 @@ The user asked for each translation's reference and its copyright line under its
 ## 2026-11-29: free song collection 2 (repaired lyrics)
 
 `tools/songs/clean_free_songs.py` repairs WorshipCommons songs whose later verses ran on in long lines or carried the chorus inside them (339 songs), keeping each original as `was`. The collection's version is now 2, so `tst_free_songs` expects 2 (was 1). `addFreeSongs` replaces a library's copy of a repaired song only while its lyrics still match `was`, through the new `SongLibrary::find`, `lyricLines` and `replaceLyrics` (the song keeps its id, details, plans and default arrangement).
+
+## 2026-11-29: production polish
+
+- **Start-up screen:** a new output starts black, with the church's own Logo (F6) up if one is set, instead of the navy "Lumen Presenter" test frame the congregation could see. `tst_render_survives_ui_kill` (batch 4) now starts lumen with `--logo` (a new option: a Logo for that run only, not kept) and checks that the logo picture is kept through a UI kill and restart, so it still compares a real picture rather than plain black.
+- **Setting renamed:** `experimental/editor` is now `editor/enabled` (the editor has been on by default since batch 16); the old key is still read.
+- **Translations:** the scripture reference hints (core) are translatable (`lumen_scripture` added to the translation sources); the default plan name and the theme preview's lower third are too.
