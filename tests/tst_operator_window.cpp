@@ -11,6 +11,7 @@
 #include "backups.h"
 #include <QTemporaryDir>
 #include <QSignalSpy>
+#include <QSettings>
 #include <QTest>
 
 using namespace lumen;
@@ -544,6 +545,26 @@ private slots:
         m_ui->controller->selectItem(2);
         m_ui->settle();
         QVERIFY(!m_ui->item("autoAdvanceRow")->isVisible());
+    }
+
+    // Tile sizes (S, M, L, XL) for the slide grid, so long lyrics can be
+    // read; remembered.
+    void slideTileSizes()
+    {
+        open();
+        QVERIFY(m_ui->click("planItem-2"));
+        m_ui->settle();
+        auto width = [this] { return m_ui->item("slide-0")->width(); };
+        QVERIFY(m_ui->click("tileSize-S"));
+        m_ui->settle();
+        const qreal small = width();
+        QVERIFY(m_ui->click("tileSize-XL"));
+        m_ui->settle();
+        QCOMPARE(m_ui->controller->slideTileWidth(), 420);
+        QVERIFY2(width() > small * 1.8, qPrintable(QStringLiteral("%1 vs %2").arg(width()).arg(small)));
+        QCOMPARE(QSettings().value(QStringLiteral("view/slideTileWidth")).toInt(), 420);
+        QVERIFY(m_ui->click("tileSize-M"));
+        QCOMPARE(m_ui->controller->slideTileWidth(), 200);
     }
 
     // Printing (Plan > Print): order of service, lyrics, chord charts, as

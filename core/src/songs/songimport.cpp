@@ -8,6 +8,8 @@
 #include <QRegularExpression>
 #include <QStringDecoder>
 #include <QXmlStreamReader>
+#include <QBuffer>
+#include <private/qzipreader_p.h>
 
 #include <algorithm>
 #include <array>
@@ -134,15 +136,22 @@ QString titleFromFileName(const QString &fileName)
 
 QString sectionLabelFromHeader(const QString &line)
 {
+    // Also as Word documents write them: "VERSE ONE", "Chorus x2", "(Repeat
+    // Chorus)", "Verse 2 -", "1st verse".
     static const QRegularExpression header(
-        QStringLiteral(R"(^\s*[\[\(]?\s*(verse|v|chorus|c|refrain|pre-?\s*chorus|pc|bridge|b|tag|)"
-                       R"(ending|end|outro|coda|intro|interlude)\s*(\d+)?\s*[\]\)]?\s*:?\s*$)"),
+        QStringLiteral(R"(^\s*[\[\(]?\s*(?:repeat\s+(?:the\s+)?)?(?:(\d+)(?:st|nd|rd|th)\s+)?)"
+                       R"((verse|v|chorus|c|refrain|pre-?\s*chorus|pc|bridge|b|tag|ending|end|outro|coda|intro|interlude))"
+                       R"(\s*(\d+|one|two|three|four|five|six|seven|eight|nine|ten)?\s*[\]\)]?\s*)"
+                       R"((?:[\(\[]?\s*(?:x\s*\d+|\d+\s*x|repeat(?:ed)?|twice)\s*[\)\]]?\s*)?[:.\-–]?\s*$)"),
         QRegularExpression::CaseInsensitiveOption);
     const auto match = header.match(line);
     if (!match.hasMatch())
         return {};
-    const QString kind = match.captured(1).toLower().remove(u' ').remove(u'-');
-    const QString number = match.captured(2);
+    static const QStringList words{"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"};
+    const QString kind = match.captured(2).toLower().remove(u' ').remove(u'-');
+    QString number = !match.captured(3).isEmpty() ? match.captured(3) : match.captured(1);
+    if (const qsizetype w = words.indexOf(number.toLower()); w >= 0)
+        number = QString::number(w + 1);
     const bool extra = !number.isEmpty() && number != QLatin1String("1");
 
     if (kind == QLatin1String("verse") || kind == QLatin1String("v"))
@@ -318,6 +327,17 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
             close();
             current = Stanza{label};
             continue;
+        }
+        // "Verse 1: Amazing grace…": the label, then the words.
+        static const QRegularExpression inlineHeader(QStringLiteral(R"(^\s*(\S[^:]{0,20}):\s+(\S.*)$)"));
+        if (const auto m = inlineHeader.match(line); m.hasMatch()) {
+            if (const QString label = sectionLabelFromHeader(m.captured(1)); !label.isEmpty()) {
+                close();
+                current = Stanza{label};
+                const ChordedLine words = splitChords(m.captured(2));
+                current->blocks.back().push_back({words.text, words.chordPro});
+                continue;
+            }
         }
         if (!current)
             current = Stanza{};
@@ -641,6 +661,53 @@ QString slideChords(const std::vector<LyricLine> &lines)
         out << (line.chords.isEmpty() ? line.text : line.chords);
     }
     return any ? out.join(u'\n') : QString();
+}
+
+Result<QString> textFromDocument(const QByteArray &bytes)
+{
+    QBuffer buffer;
+    buffer.setData(bytes);
+    buffer.open(QIODevice::ReadOnly);
+    QZipReader zip(&buffer);
+    if (!zip.isReadable())
+        return invalid(QStringLiteral("Not a Word or OpenDocument file"));
+    // Word: paragraphs <w:p>, text <w:t>, tabs and line breaks inside.
+    // OpenDocument: paragraphs and headings <text:p>, <text:h>.
+    const bool word = !zip.fileData(QStringLiteral("word/document.xml")).isEmpty();
+    const QByteArray xmlBytes = zip.fileData(word ? QStringLiteral("word/document.xml") : QStringLiteral("content.xml"));
+    if (xmlBytes.isEmpty())
+        return invalid(QStringLiteral("No document text found"));
+    QXmlStreamReader xml(xmlBytes);
+    QStringList lines;
+    QString line;
+    int paragraphDepth = 0;
+    while (!xml.atEnd()) {
+        const auto token = xml.readNext();
+        const auto name = xml.name();
+        if (token == QXmlStreamReader::StartElement) {
+            if (word ? name == QLatin1String("p") : (name == QLatin1String("p") || name == QLatin1String("h")))
+                ++paragraphDepth;
+            else if (word && name == QLatin1String("t"))
+                line += xml.readElementText();
+            else if (name == QLatin1String("tab"))
+                line += u' ';
+            else if (name == QLatin1String("br") || name == QLatin1String("line-break")) {
+                lines << line;
+                line.clear();
+            } else if (!word && name == QLatin1String("s"))
+                line += u' ';
+        } else if (token == QXmlStreamReader::Characters && !word && paragraphDepth > 0) {
+            line += xml.text();
+        } else if (token == QXmlStreamReader::EndElement
+                   && (word ? name == QLatin1String("p") : (name == QLatin1String("p") || name == QLatin1String("h")))) {
+            --paragraphDepth;
+            lines << line;
+            line.clear();
+        }
+    }
+    if (xml.hasError())
+        return invalid(QStringLiteral("The document could not be read: %1").arg(xml.errorString()));
+    return lines.join(u'\n');
 }
 
 } // namespace lumen::core::songs

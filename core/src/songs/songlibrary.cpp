@@ -59,6 +59,16 @@ Result<ParsedSong> SongLibrary::parseFile(const QString &path) const
     const QString suffix = QFileInfo(path).suffix().toLower();
     if (suffix == QLatin1String("pro6") || suffix == QLatin1String("pro5"))
         return parseProPresenter(bytes, titleFromFileName(path));
+    // Word and LibreOffice documents (lyrics typed or pasted there).
+    if (suffix == QLatin1String("docx") || suffix == QLatin1String("odt")) {
+        auto text = textFromDocument(bytes);
+        if (!text.ok())
+            return text.error();
+        return parseTextSong(text.value(), titleFromFileName(path));
+    }
+    if (suffix == QLatin1String("doc") || suffix == QLatin1String("rtf"))
+        return Error{Error::Code::Invalid, QStringLiteral("Old Word (.doc) and RTF files cannot be read; in Word choose "
+                                                          "File > Save As > Word Document (.docx) and import that")};
     if (suffix == QLatin1String("pro"))
         return Error{Error::Code::Invalid, QStringLiteral("ProPresenter 7 documents cannot be read; in ProPresenter "
                                                           "export the song as text and import that")};
@@ -175,7 +185,7 @@ ImportReport SongLibrary::importFiles(const QStringList &paths)
         const QFileInfo info(path);
         if (info.isDir()) {
             // Song files, and other programs' songs and libraries (batch 17).
-            QDirIterator it(path, {QStringLiteral("*.txt"), QStringLiteral("*.xml"), QStringLiteral("*.pro6"),
+            QDirIterator it(path, {QStringLiteral("*.txt"), QStringLiteral("*.docx"), QStringLiteral("*.odt"), QStringLiteral("*.xml"), QStringLiteral("*.pro6"),
                                    QStringLiteral("*.pro5"), QStringLiteral("*.pro"), QStringLiteral("songs.sqlite"),
                                    QStringLiteral("Songs.db")},
                             QDir::Files, QDirIterator::Subdirectories);
