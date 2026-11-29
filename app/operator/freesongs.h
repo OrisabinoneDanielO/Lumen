@@ -14,8 +14,9 @@ namespace lumen::app {
 // songs/README.md for where they come from and their licences.
 //
 // Adds the ones the library does not have yet (by title and first line, as
-// any import), so it can run on every start-up of a new version; returns how
-// many were added.
+// any import), so it can run on every start-up of a new version, and repairs
+// the ones whose lyrics were fixed in a later collection while the library's
+// copy is unedited; returns how many were added or repaired.
 // All in one transaction: one write to disk, not one per song.
 core::Result<int> addFreeSongs(core::data::Database &db, core::songs::SongLibrary &songs, const QByteArray &collection);
 // The collection built into this Lumen, and its version.

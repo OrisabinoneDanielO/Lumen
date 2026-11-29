@@ -48,6 +48,25 @@ Result<int> addFreeSongs(data::Database &db, SongLibrary &songs, const QByteArra
                 song.ccli = ccli;
             if (const QString key = s.value(QStringLiteral("key")).toString(); !key.isEmpty())
                 song.key = key;
+            // Repaired since an earlier collection ("was": the text it had):
+            // the library's copy is brought up to date while it is still
+            // that text, never once the church has edited it.
+            if (const QString was = s.value(QStringLiteral("was")).toString(); !was.isEmpty()) {
+                auto old = parseTextSong(was, title);
+                if (old.ok()) {
+                    old.value().title = title;
+                    auto id = songs.find(old.value());
+                    if (id.ok() && !id.value().isEmpty()) {
+                        QStringList oldLines;
+                        for (const ParsedSection &section : old.value().sections)
+                            oldLines << section.texts();
+                        auto stored = songs.lyricLines(id.value());
+                        if (stored.ok() && stored.value() == oldLines && songs.replaceLyrics(id.value(), song).ok())
+                            ++added;
+                        continue;
+                    }
+                }
+            }
             auto one = songs.add(song);
             if (one.ok() && !one.value().duplicate)
                 ++added;

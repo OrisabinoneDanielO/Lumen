@@ -134,48 +134,115 @@ Result<ImportedSong> SongLibrary::add(const ParsedSong &song, const QString &lib
             return presentation.error();
         presentationId = presentation.value().id;
 
-        QHash<QString, QString> groupIds; // label -> id
-        int groupPosition = 0;
-        for (const ParsedSection &section : song.sections) {
-            auto group = Repository<Group>(m_db).create(
-                {.presentationId = presentationId, .position = groupPosition++, .label = section.label});
-            if (!group.ok())
-                return group.error();
-            groupIds.insert(section.label, group.value().id);
-
-            int slidePosition = 0;
-            for (const auto &block : section.blocks) {
-                for (const auto &lines : splitIntoSlides(block, m_linesPerSlide)) {
-                    auto slide = Repository<Slide>(m_db).create(
-                        {.groupId = group.value().id, .position = slidePosition++, .chords = slideChords(lines)});
-                    QStringList texts;
-                    for (const LyricLine &line : lines)
-                        texts << line.text;
-                    if (!slide.ok())
-                        return slide.error();
-                    auto element = Repository<Element>(m_db).create(
-                        {.slideId = slide.value().id, .type = ElementType::Text,
-                         .frame = QRectF(96, 96, 1728, 888), .content = texts.join(u'\n')});
-                    if (!element.ok())
-                        return element.error();
-                }
-            }
-        }
-
-        QStringList order;
-        for (const QString &label : song.order) {
-            if (groupIds.contains(label))
-                order << groupIds.value(label);
-        }
-        auto arrangement = Repository<Arrangement>(m_db).create(
-            {.presentationId = presentationId, .name = "Default", .isDefault = true, .groupIds = order});
-        if (!arrangement.ok())
-            return arrangement.error();
+        if (Status sections = storeSections(presentationId, song); !sections.ok())
+            return sections;
         return reindex(presentationId);
     });
     if (!stored.ok())
         return stored.error();
     return ImportedSong{presentationId, song.title, false};
+}
+
+Status SongLibrary::storeSections(const QString &presentationId, const ParsedSong &song)
+{
+    QHash<QString, QString> groupIds; // label -> id
+    int groupPosition = 0;
+    for (const ParsedSection &section : song.sections) {
+        auto group = Repository<Group>(m_db).create(
+            {.presentationId = presentationId, .position = groupPosition++, .label = section.label});
+        if (!group.ok())
+            return group.error();
+        groupIds.insert(section.label, group.value().id);
+
+        int slidePosition = 0;
+        for (const auto &block : section.blocks) {
+            for (const auto &lines : splitIntoSlides(block, m_linesPerSlide)) {
+                auto slide = Repository<Slide>(m_db).create(
+                    {.groupId = group.value().id, .position = slidePosition++, .chords = slideChords(lines)});
+                QStringList texts;
+                for (const LyricLine &line : lines)
+                    texts << line.text;
+                if (!slide.ok())
+                    return slide.error();
+                auto element = Repository<Element>(m_db).create(
+                    {.slideId = slide.value().id, .type = ElementType::Text,
+                     .frame = QRectF(96, 96, 1728, 888), .content = texts.join(u'\n')});
+                if (!element.ok())
+                    return element.error();
+            }
+        }
+    }
+
+    QStringList order;
+    for (const QString &label : song.order) {
+        if (groupIds.contains(label))
+            order << groupIds.value(label);
+    }
+    // The default play order: the one there is (plans may name it), else a new one.
+    auto arrangements = Repository<Arrangement>(m_db).listChildren(presentationId);
+    if (arrangements.ok()) {
+        for (Arrangement a : arrangements.value()) {
+            if (!a.isDefault)
+                continue;
+            a.groupIds = order;
+            if (auto updated = Repository<Arrangement>(m_db).update(a); !updated.ok())
+                return updated;
+            return success();
+        }
+    }
+    auto arrangement = Repository<Arrangement>(m_db).create(
+        {.presentationId = presentationId, .name = "Default", .isDefault = true, .groupIds = order});
+    if (!arrangement.ok())
+        return arrangement.error();
+    return success();
+}
+
+Result<QString> SongLibrary::find(const ParsedSong &song) const
+{
+    QSqlQuery query(m_db.connection());
+    query.prepare(QStringLiteral("SELECT presentation_id FROM song_index WHERE title = ? AND first_line = ?"));
+    query.addBindValue(normaliseForSearch(song.title));
+    query.addBindValue(normaliseForSearch(firstLine(song)));
+    if (!query.exec())
+        return sqlFailure(query, QStringLiteral("Finding a song"));
+    return query.next() ? query.value(0).toString() : QString();
+}
+
+Result<QStringList> SongLibrary::lyricLines(const QString &presentationId) const
+{
+    QStringList out;
+    auto groups = Repository<Group>(m_db).listChildren(presentationId);
+    if (!groups.ok())
+        return groups.error();
+    for (const Group &group : groups.value()) {
+        auto slides = Repository<Slide>(m_db).listChildren(group.id);
+        if (!slides.ok())
+            return slides.error();
+        for (const Slide &slide : slides.value()) {
+            auto elements = Repository<Element>(m_db).listChildren(slide.id);
+            if (!elements.ok())
+                return elements.error();
+            for (const Element &e : elements.value())
+                if (e.type == ElementType::Text)
+                    out << e.content.split(u'\n');
+        }
+    }
+    return out;
+}
+
+Status SongLibrary::replaceLyrics(const QString &presentationId, const ParsedSong &song)
+{
+    return m_db.inTransaction([&]() -> Status {
+        auto groups = Repository<Group>(m_db).listChildren(presentationId);
+        if (!groups.ok())
+            return groups.error();
+        for (const Group &g : groups.value())
+            if (auto removed = Repository<Group>(m_db).remove(g.id); !removed.ok())
+                return removed;
+        if (Status sections = storeSections(presentationId, song); !sections.ok())
+            return sections;
+        return reindex(presentationId);
+    });
 }
 
 ImportReport SongLibrary::importFiles(const QStringList &paths)

@@ -24,4 +24,10 @@ python3 -I tools/songs/build_free_songs.py --worshipcommons catalog.json \
     --openlp OpenLP/Songs --out songs/free/songs.json
 ```
 
-Raise `version` in the file (the script writes 1) when the collection changes, so libraries pick up the new songs. Checked 2026-11-27.
+Then repair the lyrics: some WorshipCommons songs have later verses that run on in long lines, or carry the chorus inside each verse. This lays them out again like the song's first verse and plays the chorus after the verse instead, keeping each original as `was`:
+
+```
+python3 -I tools/songs/clean_free_songs.py songs/free/songs.json
+```
+
+Raise `version` in the file (the script writes 1; it is 2 now) when the collection changes, so libraries pick up the new songs. A library's copy of a repaired song is updated only while it is still the original text, never once the church has edited it. Checked 2026-11-29.

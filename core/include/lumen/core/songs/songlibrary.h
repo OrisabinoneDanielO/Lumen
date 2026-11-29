@@ -57,6 +57,16 @@ public:
     // the same title and first line as one in the library is not added again.
     Result<ImportedSong> add(const ParsedSong &song, const QString &libraryId = {});
 
+    // The song with this one's title and first line (the duplicate rule), or
+    // an empty id.
+    Result<QString> find(const ParsedSong &song) const;
+    // Every line of a song's lyrics, in group and slide order.
+    Result<QStringList> lyricLines(const QString &presentationId) const;
+    // New lyrics for a song already stored: its groups and slides are made
+    // again and its default play order follows the new lyrics; the song
+    // keeps its id, title, details and the plans it is in.
+    Status replaceLyrics(const QString &presentationId, const ParsedSong &song);
+
     // Imports files and folders (folders: every .txt and .xml inside).
     ImportReport importFiles(const QStringList &paths);
 
@@ -74,6 +84,8 @@ public:
     Result<QString> defaultLibraryId();
 
 private:
+    // Groups, slides and the default play order for a stored song.
+    Status storeSections(const QString &presentationId, const ParsedSong &song);
     data::Database &m_db;
     int m_linesPerSlide;
 };
