@@ -304,3 +304,14 @@ target_compile_definitions(tst_shared_screen PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CU
 # The free songs every library starts with.
 lumen_add_test(tst_free_songs tst_free_songs.cpp)
 target_link_libraries(tst_free_songs PRIVATE Lumen::Operator Lumen::Songs)
+
+# The firewalld service file must be well-formed XML (firewalld refuses to
+# reload otherwise; a "--" in a comment once broke it).
+if(UNIX AND NOT APPLE)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME firewalld_service_xml
+                 COMMAND ${Python3_EXECUTABLE} -I -c "import sys, xml.dom.minidom as m; d = m.parse(sys.argv[1]); assert d.documentElement.tagName == 'service'; assert len(d.getElementsByTagName('port')) == 4"
+                         ${CMAKE_SOURCE_DIR}/packaging/linux/lumen-presenter-firewalld.xml)
+    endif()
+endif()
