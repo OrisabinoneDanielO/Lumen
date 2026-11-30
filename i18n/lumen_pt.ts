@@ -425,6 +425,18 @@
         <translation>Usar como fundo</translation>
     </message>
     <message>
+        <source>When it ends:</source>
+        <translation>Ao terminar:</translation>
+    </message>
+    <message>
+        <source>Play once</source>
+        <translation>Tocar uma vez</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Em loop</translation>
+    </message>
+    <message>
         <source>Camera ▾</source>
         <translation>Câmera ▾</translation>
     </message>
@@ -497,10 +509,6 @@
         <translation>Apresentação: %1</translation>
     </message>
     <message>
-        <source>No camera found. Connect a webcam or capture card, then try again.</source>
-        <translation>Nenhuma câmera encontrada. Conecte uma webcam ou placa de captura e tente de novo.</translation>
-    </message>
-    <message>
         <source>Show %1 as background</source>
         <translation>Mostrar %1 como fundo</translation>
     </message>
@@ -545,6 +553,10 @@
         <translation>Loop · %1</translation>
     </message>
     <message>
+        <source>Once · %1</source>
+        <translation>Uma vez · %1</translation>
+    </message>
+    <message>
         <source>1 slide</source>
         <translation>1 slide</translation>
     </message>
@@ -583,6 +595,14 @@
     <message>
         <source>OpenLP library (songs.sqlite)</source>
         <translation>Biblioteca OpenLP (songs.sqlite)</translation>
+    </message>
+    <message>
+        <source>No camera found. Connect a webcam, a USB camera or an HDMI capture card, then press Camera ▾ again.</source>
+        <translation>Nenhuma câmera encontrada. Conecte uma webcam, uma câmera USB ou uma placa de captura HDMI e toque de novo em Câmera ▾.</translation>
+    </message>
+    <message>
+        <source>Stop camera</source>
+        <translation>Parar a câmera</translation>
     </message>
     <message>
         <source>EasyWorship library (Songs.db)</source>
@@ -757,6 +777,10 @@
         <translation>Veja Roteiro ▾ → Telas…</translation>
     </message>
     <message>
+        <source>Not reaching %1&apos;s screen: %2</source>
+        <translation>Não chega à tela de %1: %2</translation>
+    </message>
+    <message>
         <source>On %1&apos;s screen</source>
         <translation>Na tela de %1</translation>
     </message>
@@ -823,6 +847,10 @@
     <message>
         <source>Stop</source>
         <translation>Parar</translation>
+    </message>
+    <message>
+        <source>Stop camera</source>
+        <translation>Parar a câmera</translation>
     </message>
     <message>
         <source>Fast</source>
@@ -1565,6 +1593,14 @@
         <translation>Código para o outro computador</translation>
     </message>
     <message>
+        <source>New code</source>
+        <translation>Novo código</translation>
+    </message>
+    <message>
+        <source>Addresses: %1</source>
+        <translation>Endereços: %1</translation>
+    </message>
+    <message>
         <source>Address: %1</source>
         <translation>Endereço: %1</translation>
     </message>
@@ -1611,6 +1647,10 @@
     <message>
         <source>&quot;%1&quot; lets you put your slides on its screen.</source>
         <translation>&quot;%1&quot; permite que você coloque seus slides na tela dele.</translation>
+    </message>
+    <message>
+        <source>To put your slides on &quot;%1&quot;&apos;s screen, click Allow in its Share panel; this updates by itself.</source>
+        <translation>Para pôr seus slides na tela de &quot;%1&quot;, clique em Permitir no painel Compartilhar dele; isto se atualiza sozinho.</translation>
     </message>
     <message>
         <source>Stop sending</source>
@@ -1702,6 +1742,10 @@
     <message>
         <source>Up a semitone</source>
         <translation>Subir um semitom</translation>
+    </message>
+    <message>
+        <source>When it ends:</source>
+        <translation>Ao terminar:</translation>
     </message>
     <message>
         <source>Play once</source>

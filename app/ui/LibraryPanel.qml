@@ -306,6 +306,36 @@ Rectangle {
                 enabled: root.controller.selectedMedia >= 0
                 onClicked: root.controller.useAsBackground(root.controller.selectedMedia)
             }
+            // The video chosen: when it ends, stop on its last frame or play
+            // again (kept with the video, as above the slides).
+            Row {
+                objectName: "mediaVideoEnd"
+                visible: root.page === 2 && root.controller.shownIsVideo
+                spacing: 4
+                LText {
+                    height: 32
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("When it ends:")
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                }
+                LButton {
+                    objectName: "mediaVideoOnce"
+                    text: qsTr("Play once")
+                    variant: root.controller.shownVideoLoops ? "default" : "primary"
+                    implicitHeight: 32
+                    radius: 6
+                    onClicked: root.controller.shownVideoLoops = false
+                }
+                LButton {
+                    objectName: "mediaVideoLoop"
+                    text: qsTr("Loop")
+                    variant: root.controller.shownVideoLoops ? "primary" : "default"
+                    implicitHeight: 32
+                    radius: 6
+                    onClicked: root.controller.shownVideoLoops = true
+                }
+            }
             // A live camera behind the slides.
             LButton {
                 objectName: "cameraButton"
@@ -723,7 +753,7 @@ Rectangle {
                         dragSource: "media"
                         dragRow: index
                         badge: kind === "audio" ? (loop ? qsTr("Audio · Loop · %1").arg(duration) : qsTr("Audio · %1").arg(duration))
-                               : duration === "" ? "" : loop ? qsTr("Loop · %1").arg(duration) : duration
+                               : duration === "" ? "" : loop ? qsTr("Loop · %1").arg(duration) : qsTr("Once · %1").arg(duration)
                         selected: index === root.controller.selectedMedia
                         // Click: in Preview. Double-click: on the screen now.
                         // Pointed at: the output opens it already, so it
