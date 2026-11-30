@@ -76,6 +76,10 @@ elseif(APPLE)
 else()
     install(FILES linux/lumen-presenter.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
     install(FILES linux/lumen-presenter.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+    # firewalld: the ports Lumen uses on the local network, as a service
+    # the operator turns on (docs/user-guide.md).
+    install(FILES linux/lumen-presenter-firewalld.xml DESTINATION lib/firewalld/services
+            RENAME lumen-presenter.xml)
     install(FILES linux/lumen-presenter.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo
             RENAME io.github.OrisabinoneDanielO.Lumen.metainfo.xml)
 endif()
@@ -107,6 +111,11 @@ if(WIN32)
     set(CPACK_WIX_PROPERTY_ARPURLINFOABOUT "${CPACK_PACKAGE_HOMEPAGE_URL}")
     set(CPACK_WIX_PROPERTY_ARPHELPLINK "${CPACK_PACKAGE_HOMEPAGE_URL}/issues")
     set(CPACK_CREATE_DESKTOP_LINKS lumen)
+    # Windows Firewall: lumen.exe allowed from the local network (sharing,
+    # the phone remote), so nobody has to answer Windows' prompt.
+    set(CPACK_WIX_EXTENSIONS WixFirewallExtension)
+    set(CPACK_WIX_CUSTOM_XMLNS "fire=http://schemas.microsoft.com/wix/FirewallExtension")
+    set(CPACK_WIX_PATCH_FILE ${CMAKE_CURRENT_SOURCE_DIR}/windows/firewall-patch.xml)
 elseif(APPLE)
     set(CPACK_GENERATOR DragNDrop)
     set(CPACK_PACKAGE_FILE_NAME "Lumen-Presenter-${PROJECT_VERSION}-macos")
@@ -137,7 +146,8 @@ else()
     set(CPACK_RPM_PACKAGE_AUTOREQ ON)
     set(CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION
         /usr/share/applications /usr/share/icons /usr/share/icons/hicolor /usr/share/icons/hicolor/scalable
-        /usr/share/icons/hicolor/scalable/apps /usr/share/metainfo)
+        /usr/share/icons/hicolor/scalable/apps /usr/share/metainfo
+        /usr/lib/firewalld /usr/lib/firewalld/services) # firewalld's folders; we add one file
 endif()
 
 include(CPack)

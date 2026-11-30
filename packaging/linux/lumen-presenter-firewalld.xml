@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen Presenter's local-network features, for firewalld. Installed with
+     the .rpm and .deb; turn it on with:
+       sudo firewall-cmd --permanent --add-service=lumen-presenter
+       sudo firewall-cmd --reload -->
+<service>
+  <short>Lumen Presenter</short>
+  <description>Lumen Presenter on the local network: sharing and two operators on one screen (TCP 45460), finding other Lumen computers (UDP 45459), the phone remote (TCP 8180) and OSC control (UDP 8000).</description>
+  <port protocol="tcp" port="45460"/>
+  <port protocol="udp" port="45459"/>
+  <port protocol="tcp" port="8180"/>
+  <port protocol="udp" port="8000"/>
+</service>

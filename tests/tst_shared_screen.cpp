@@ -79,6 +79,25 @@ private slots:
         QVERIFY(slideText(m_hostShow).isEmpty());
     }
 
+    // A send that does not get there is a problem (shown red under Live)
+    // until one does again.
+    void problemsShowUntilSendsGetThrough()
+    {
+        QVERIFY(m_link->start(QHostAddress::LocalHost, m_sharing->port(), m_sharing->code(), QStringLiteral("Church PC")));
+        QTRY_VERIFY(!m_link->problem().isEmpty()); // not allowed yet
+        QVERIFY(m_link->problem().contains(QStringLiteral("does not take a screen")));
+        m_sharing->setTakesScreen(true);
+        m_laptopShow.setContent(Layer::Slide, Content::textContent(QStringLiteral("John 3:16")));
+        QTRY_COMPARE(slideText(m_hostShow), QStringLiteral("John 3:16"));
+        QTRY_VERIFY(m_link->problem().isEmpty());
+        // The screen goes away: a problem again.
+        m_sharing->setEnabled(false);
+        m_laptopShow.setContent(Layer::Slide, Content::textContent(QStringLiteral("John 3:17")));
+        QTRY_VERIFY_WITH_TIMEOUT(!m_link->problem().isEmpty(), 8000);
+        m_link->stop();
+        QVERIFY(m_link->problem().isEmpty());
+    }
+
     // What goes live on the laptop shows on the screen; what the screen's
     // operator does shows on the laptop.
     void bothOperatorsShareTheScreen()

@@ -396,14 +396,19 @@ private slots:
         QVERIFY(ui.click("shareCopyPlan-0"));
         QTRY_COMPARE(int(Repository<Plan>(ui.database()).list().value().size()), before + 1);
 
-        // Two operators, one screen: not offered until the screen allows it.
-        QVERIFY(!ui.item("screenLinkToggle")->isVisible());
+        // Two operators, one screen: shown once connected, but it cannot be
+        // pressed until the screen allows it (the hint says to press Allow
+        // there); Allow is then noticed without connecting again.
+        QVERIFY(ui.item("screenLinkToggle")->isVisible());
+        QVERIFY(!ui.item("screenLinkToggle")->isEnabled());
+        QVERIFY(ui.item("screenLinkStatus")->property("text").toString().contains(QStringLiteral("Allow")));
+        QVERIFY(ui.click("screenLinkToggle"));
+        QVERIFY(!ui.screenLink->active());
         QVERIFY(ui.click("shareTakesScreen"));
         QVERIFY(ui.sharing->takesScreen());
-        QVERIFY(ui.click("shareConnect")); // again, to learn it takes a screen
-        QTRY_VERIFY(ui.sharing->remoteTakesScreen());
+        QTRY_VERIFY_WITH_TIMEOUT(ui.sharing->remoteTakesScreen(), 10000);
         ui.settle();
-        QTRY_VERIFY(ui.item("screenLinkToggle")->isVisible());
+        QTRY_VERIFY(ui.item("screenLinkToggle")->isEnabled());
         QVERIFY(ui.click("screenLinkToggle"));
         QTRY_VERIFY(ui.screenLink->active());
         QTRY_VERIFY(ui.screenLink->status().startsWith(QStringLiteral("Live goes to Test PC")));

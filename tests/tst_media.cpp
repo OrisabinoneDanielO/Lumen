@@ -651,6 +651,14 @@ private slots:
         QCOMPARE(background.volume, 0.0);
         QCOMPARE(layerValue(*h.controller, QStringLiteral("Background")), QStringLiteral("Camera: Front camera"));
         QVERIFY(!h.controller->useCameraAsBackground(QString()));
+        // Stop camera: next to the background in Layers.
+        QVERIFY(h.controller->useCameraAsBackground(QStringLiteral("Front camera")));
+        QVERIFY(h.controller->cameraBackground());
+        h.settle();
+        QVERIFY(h.item(QStringLiteral("cameraStop"))->isVisible());
+        h.controller->stopCamera(); // (the Layers list is scrolled out of the test window)
+        QVERIFY(!h.controller->cameraBackground());
+        QVERIFY(!h.show.scene().layer(Layer::Background).content.videoPath.startsWith(QLatin1String("camera:")));
     }
 
     void mediaTabShowsCards()

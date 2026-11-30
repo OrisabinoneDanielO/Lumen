@@ -12,6 +12,7 @@
 #include <QLocale>
 #include <QNetworkInterface>
 #include <QPointer>
+#include <QRegularExpression>
 #include <QRandomGenerator>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -35,6 +36,45 @@ QByteArray line(const QJsonObject &object)
     return QJsonDocument(object).toJson(QJsonDocument::Compact) + '\n';
 }
 
+bool validCode(const QString &code)
+{
+    static const QRegularExpression six(QStringLiteral("^\\d{6}$"));
+    return six.match(code).hasMatch();
+}
+
+// The network adapters other computers can reach this one on: up, with an
+// IPv4 address, not loopback, VPN tunnels or virtual-machine and container
+// bridges (Hyper-V, WSL, VirtualBox, VMware, Docker, Podman, libvirt).
+QList<QNetworkInterface> realInterfaces()
+{
+    static const QRegularExpression virtualName(
+        QStringLiteral("vethernet|virtualbox|vmware|vmnet|vbox|docker|podman|virbr|veth|^br-|cni|flannel|"
+                       "tailscale|zerotier|wireguard|^wg|^tun|^tap|^utun|hyper-v|wsl|loopback|bluetooth"),
+        QRegularExpression::CaseInsensitiveOption);
+    QList<QNetworkInterface> out;
+    for (const QNetworkInterface &i : QNetworkInterface::allInterfaces()) {
+        const auto flags = i.flags();
+        if (!(flags & QNetworkInterface::IsUp) || !(flags & QNetworkInterface::IsRunning)
+            || (flags & QNetworkInterface::IsLoopBack) || (flags & QNetworkInterface::IsPointToPoint)
+            || i.type() == QNetworkInterface::Virtual
+            || virtualName.match(i.name()).hasMatch() || virtualName.match(i.humanReadableName()).hasMatch())
+            continue;
+        bool ipv4 = false;
+        for (const QNetworkAddressEntry &e : i.addressEntries())
+            ipv4 = ipv4 || (e.ip().protocol() == QAbstractSocket::IPv4Protocol && !e.ip().isLinkLocal());
+        if (ipv4)
+            out << i;
+    }
+    // Wi-Fi and Ethernet first.
+    std::stable_sort(out.begin(), out.end(), [](const QNetworkInterface &a, const QNetworkInterface &b) {
+        auto rank = [](const QNetworkInterface &i) {
+            return i.type() == QNetworkInterface::Ethernet || i.type() == QNetworkInterface::Wifi ? 0 : 1;
+        };
+        return rank(a) < rank(b);
+    });
+    return out;
+}
+
 } // namespace
 
 Sharing::Sharing(Database &db, QString name, QString importFolder, Options options, QObject *parent)
@@ -47,6 +87,16 @@ Sharing::Sharing(Database &db, QString name, QString importFolder, Options optio
         announce();
         refreshPeers();
     });
+    m_helloTimer.setInterval(m_options.helloMs);
+    connect(&m_helloTimer, &QTimer::timeout, this, &Sharing::hello);
+}
+
+void Sharing::newCode()
+{
+    m_code = QStringLiteral("%1").arg(QRandomGenerator::system()->bounded(1000000), 6, 10, QLatin1Char('0'));
+    m_options.code = m_code;
+    emit codeChanged(m_code);
+    emit changed();
 }
 
 Sharing::~Sharing()
@@ -61,13 +111,24 @@ quint16 Sharing::port() const
 
 QString Sharing::address() const
 {
+    const QStringList all = addresses();
+    return all.isEmpty() ? QString() : all.front();
+}
+
+QStringList Sharing::addresses() const
+{
     if (!m_server)
         return {};
-    for (const QHostAddress &a : QNetworkInterface::allAddresses()) {
-        if (a.protocol() == QAbstractSocket::IPv4Protocol && !a.isLoopback() && !a.isLinkLocal())
-            return QStringLiteral("%1:%2").arg(a.toString()).arg(port());
+    QStringList out;
+    for (const QNetworkInterface &i : realInterfaces()) {
+        for (const QNetworkAddressEntry &e : i.addressEntries()) {
+            if (e.ip().protocol() == QAbstractSocket::IPv4Protocol && !e.ip().isLinkLocal())
+                out << QStringLiteral("%1:%2").arg(e.ip().toString()).arg(port());
+        }
     }
-    return QStringLiteral("127.0.0.1:%1").arg(port());
+    if (out.isEmpty()) // no network: this computer only
+        out << QStringLiteral("127.0.0.1:%1").arg(port());
+    return out;
 }
 
 void Sharing::setEnabled(bool on)
@@ -90,7 +151,8 @@ void Sharing::setEnabled(bool on)
         return;
     }
     m_server = new QTcpServer(this);
-    if (!m_server->listen(QHostAddress::Any, m_options.port)) {
+    // The fixed port (a firewall rule can let it in), else any free one.
+    if (!m_server->listen(QHostAddress::Any, m_options.port) && !(m_options.port != 0 && m_server->listen(QHostAddress::Any, 0))) {
         m_status = tr("Sharing could not start: %1").arg(m_server->errorString());
         delete m_server;
         m_server = nullptr;
@@ -101,7 +163,11 @@ void Sharing::setEnabled(bool on)
         while (QTcpSocket *socket = m_server->nextPendingConnection())
             serve(socket);
     });
-    m_code = QStringLiteral("%1").arg(QRandomGenerator::system()->bounded(1000000), 6, 10, QLatin1Char('0'));
+    // The same code as last time (kept), else a new one.
+    if (validCode(m_options.code))
+        m_code = m_options.code;
+    else
+        newCode();
 
     // Finding each other: announcements on a local multicast group.
     m_status.clear();
@@ -129,7 +195,12 @@ void Sharing::listen()
         m_status = tr("Other computers cannot be found automatically here; type their address");
         return;
     }
-    if (!m_udp->joinMulticastGroup(m_options.group))
+    // On every real adapter (Wi-Fi and Ethernet both, not a VPN's), else the
+    // computer's default one.
+    bool joined = false;
+    for (const QNetworkInterface &i : realInterfaces())
+        joined = m_udp->joinMulticastGroup(m_options.group, i) || joined;
+    if (!joined && !m_udp->joinMulticastGroup(m_options.group))
         m_status = tr("Other computers cannot be found automatically here; type their address");
     m_udp->setSocketOption(QAbstractSocket::MulticastLoopbackOption, 1);
     connect(m_udp, &QUdpSocket::readyRead, this, &Sharing::readAnnouncements);
@@ -139,9 +210,19 @@ void Sharing::announce()
 {
     if (!m_udp || !m_server)
         return;
-    const QByteArray datagram = QJsonDocument(QJsonObject{{"lumen", 1}, {"id", m_id}, {"name", m_name},
-                                                          {"port", int(port())}}).toJson(QJsonDocument::Compact);
-    m_udp->writeDatagram(datagram, m_options.group, m_options.discoveryPort);
+    const QByteArray datagram =
+        QJsonDocument(QJsonObject{{"lumen", 1}, {"id", m_id}, {"name", m_name}, {"port", int(port())},
+                                  {"screen", bool(m_screenHandler) && m_takesScreen}})
+            .toJson(QJsonDocument::Compact);
+    // Out of every real adapter, so computers on the Wi-Fi and on the cable
+    // both hear it.
+    const QList<QNetworkInterface> interfaces = realInterfaces();
+    for (const QNetworkInterface &i : interfaces) {
+        m_udp->setMulticastInterface(i);
+        m_udp->writeDatagram(datagram, m_options.group, m_options.discoveryPort);
+    }
+    if (interfaces.isEmpty())
+        m_udp->writeDatagram(datagram, m_options.group, m_options.discoveryPort);
 }
 
 void Sharing::readAnnouncements()
@@ -157,6 +238,12 @@ void Sharing::readAnnouncements()
         Peer &peer = m_peers[id];
         peer = {id, json.value("name").toString().left(80), QHostAddress(from.toIPv4Address()),
                 quint16(json.value("port").toInt()), m_clock.elapsed()};
+        // The connected computer turned Allow on or off.
+        if (peer.address == m_remoteHost && peer.port == m_remotePort && json.contains("screen")
+            && json.value("screen").toBool() != m_remoteTakesScreen) {
+            m_remoteTakesScreen = json.value("screen").toBool();
+            emit changed();
+        }
     }
     refreshPeers();
 }
@@ -184,8 +271,16 @@ void Sharing::serve(QTcpSocket *socket)
     auto header = std::make_shared<QJsonObject>();
     auto expected = std::make_shared<qint64>(-1);
     connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
-    QTimer::singleShot(m_options.timeoutMs * 8, socket, [socket] { socket->abort(); });
-    connect(socket, &QTcpSocket::readyRead, this, [this, socket, buffer, header, expected] {
+    // Given up only once it stops moving (a long video over slow Wi-Fi takes
+    // as long as it takes).
+    auto *idle = new QTimer(socket);
+    idle->setSingleShot(true);
+    idle->setInterval(m_options.timeoutMs);
+    connect(idle, &QTimer::timeout, socket, [socket] { socket->abort(); });
+    connect(socket, &QTcpSocket::bytesWritten, idle, qOverload<>(&QTimer::start));
+    idle->start();
+    connect(socket, &QTcpSocket::readyRead, this, [this, socket, buffer, header, expected, idle] {
+        idle->start();
         buffer->append(socket->readAll());
         if (*expected < 0) {
             const qsizetype end = buffer->indexOf('\n');
@@ -241,6 +336,8 @@ QJsonObject Sharing::handle(const QString &caller, const QJsonObject &request, c
             return {{"ok", false}, {"error", "this computer does not take a screen from others"}};
         return m_screenHandler(cmd, request, payload);
     }
+    if (cmd == QLatin1String("hello"))
+        return {{"ok", true}, {"name", m_name}, {"screen", bool(m_screenHandler) && m_takesScreen}};
     QTemporaryDir dir;
     const QString file = dir.filePath(QStringLiteral("shared.lumen"));
     if (cmd == QLatin1String("list")) {
@@ -336,6 +433,7 @@ Result<QJsonObject> Sharing::request(const QJsonObject &request, const QByteArra
             loop.quit();
         }
     });
+    connect(&socket, &QTcpSocket::bytesWritten, &loop, [&] { timeout.start(m_options.timeoutMs); }); // still sending
     connect(&socket, &QTcpSocket::disconnected, &loop, &QEventLoop::quit);
     connect(&socket, &QTcpSocket::errorOccurred, &loop, [&](QAbstractSocket::SocketError error) {
         if (error != QAbstractSocket::RemoteHostClosedError)
@@ -373,6 +471,44 @@ Result<QJsonObject> Sharing::request(const QJsonObject &request, const QByteArra
     return reply;
 }
 
+void Sharing::hello()
+{
+    // Never waits: asked in the background, answered or not.
+    if (m_helloBusy || m_remoteHost.isNull() || m_remotePort == 0)
+        return;
+    m_helloBusy = true;
+    auto *socket = new QTcpSocket(this);
+    auto buffer = std::make_shared<QByteArray>();
+    auto finished = std::make_shared<bool>(false);
+    auto done = [this, socket, finished] {
+        if (*finished)
+            return;
+        *finished = true;
+        m_helloBusy = false;
+        socket->abort();
+        socket->deleteLater();
+    };
+    QTimer::singleShot(m_options.timeoutMs, socket, done);
+    connect(socket, &QTcpSocket::connected, socket, [this, socket] {
+        socket->write(line({{"lumen", 1}, {"code", m_remoteCode}, {"cmd", "hello"}}));
+    });
+    connect(socket, &QTcpSocket::readyRead, socket, [this, socket, buffer, done] {
+        buffer->append(socket->readAll());
+        const qsizetype end = buffer->indexOf('\n');
+        if (end < 0)
+            return;
+        const QJsonObject reply = QJsonDocument::fromJson(buffer->left(end)).object();
+        // (An older Lumen answers "unknown request": nothing learnt.)
+        if (reply.value("ok").toBool() && reply.value("screen").toBool() != m_remoteTakesScreen) {
+            m_remoteTakesScreen = reply.value("screen").toBool();
+            emit changed();
+        }
+        done();
+    });
+    connect(socket, &QTcpSocket::errorOccurred, socket, [done](QAbstractSocket::SocketError) { done(); });
+    socket->connectToHost(m_remoteHost, m_remotePort);
+}
+
 bool Sharing::fail(const QString &message)
 {
     m_status = message;
@@ -400,6 +536,8 @@ bool Sharing::connectToAddress(const QString &hostAndPort, const QString &code)
     m_remoteCode = code.trimmed();
     auto reply = request({{"cmd", "list"}});
     if (!reply.ok()) {
+        m_helloTimer.stop();
+        m_remoteTakesScreen = false;
         m_planModel.setRows({});
         m_songModel.setRows({});
         return fail(reply.error().message);
@@ -418,6 +556,7 @@ bool Sharing::connectToAddress(const QString &hostAndPort, const QString &code)
     m_songModel.setRows(songRows);
     m_remoteName = reply.value().value("name").toString();
     m_remoteTakesScreen = reply.value().value("screen").toBool();
+    m_helloTimer.start(); // notices Allow being turned on or off there
     m_status = tr("Connected to \"%1\": %2 plans, %3 songs")
                    .arg(reply.value().value("name").toString())
                    .arg(plansRows.size())

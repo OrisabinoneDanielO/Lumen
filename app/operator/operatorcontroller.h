@@ -114,6 +114,7 @@ class OperatorController : public QObject
     Q_PROPERTY(QString logoMedia READ logoMedia NOTIFY stateChanged)
     // Live goes to another computer's screen (its name), or "".
     Q_PROPERTY(QString remoteScreen READ remoteScreen NOTIFY stateChanged)
+    Q_PROPERTY(QString remoteScreenProblem READ remoteScreenProblem NOTIFY stateChanged)
     Q_PROPERTY(double liveVideoPositionMs READ liveVideoPositionMs NOTIFY videoPositionChanged)
     Q_PROPERTY(double liveVideoDurationMs READ liveVideoDurationMs NOTIFY videoPositionChanged)
     Q_PROPERTY(bool liveVideoPlaying READ liveVideoPlaying NOTIFY videoPositionChanged)
@@ -257,13 +258,16 @@ public:
     Q_INVOKABLE bool setShownVideoTrim(const QString &start, const QString &end);
     bool liveVideo() const;
     QString remoteScreen() const { return m_remoteScreen; }
-    void setRemoteScreen(const QString &name)
+    void setRemoteScreen(const QString &name, const QString &problem = {})
     {
-        if (name == m_remoteScreen)
+        if (name == m_remoteScreen && problem == m_remoteScreenProblem)
             return;
         m_remoteScreen = name;
+        m_remoteScreenProblem = problem;
         emit stateChanged();
     }
+    // Why what goes live here is not reaching that screen (empty: it is).
+    QString remoteScreenProblem() const { return m_remoteScreenProblem; }
     double liveVideoPositionMs() const { return liveVideo() ? double(m_livePositionMs) : 0.0; }
     double liveVideoDurationMs() const { return liveVideo() ? double(m_liveDurationMs) : 0.0; }
     bool liveVideoPlaying() const { return liveVideo() && m_livePlaying; }
@@ -356,6 +360,11 @@ public:
     // the cameras this computer has, when asked.
     Q_INVOKABLE QStringList cameras() const;
     Q_INVOKABLE bool useCameraAsBackground(const QString &name);
+    // A camera is the background now; Stop camera takes it off (the
+    // item's own or theme background comes back with the next slide).
+    Q_PROPERTY(bool cameraBackground READ cameraBackground NOTIFY stateChanged)
+    bool cameraBackground() const;
+    Q_INVOKABLE void stopCamera();
     Q_INVOKABLE bool exportPlan(const QUrl &file);
     Q_INVOKABLE bool importPlan(const QUrl &file);
 
@@ -507,6 +516,7 @@ private:
     QHash<QString, QString> m_videoErrors; // local path -> why the output could not play it
     QString m_livePath; // the video the last status was about
     QString m_remoteScreen;
+    QString m_remoteScreenProblem;
     QString m_logoMedia;
     QTimer m_advanceTimer; // auto-advance of the live item
     // goLive's work for any item: the selected one, or (auto-advance) the

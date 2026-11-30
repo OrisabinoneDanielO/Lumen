@@ -379,3 +379,16 @@ The user asked for each translation's reference and its copyright line under its
 - **Start-up screen:** a new output starts black, with the church's own Logo (F6) up if one is set, instead of the navy "Lumen Presenter" test frame the congregation could see. `tst_render_survives_ui_kill` (batch 4) now starts lumen with `--logo` (a new option: a Logo for that run only, not kept) and checks that the logo picture is kept through a UI kill and restart, so it still compares a real picture rather than plain black.
 - **Setting renamed:** `experimental/editor` is now `editor/enabled` (the editor has been on by default since batch 16); the old key is still read.
 - **Translations:** the scripture reference hints (core) are translatable (`lumen_scripture` added to the translation sources); the default plan name and the theme preview's lower third are too.
+
+## 2026-11-30: sharing on real networks
+
+After the first test between two real laptops (connected, but the scripture sent did not show):
+- **Fixed ports:** sharing listens on TCP 45460 (any free port if taken); discovery stays UDP 45459. Firewall rules ship with the packages: a firewalld service (`/usr/lib/firewalld/services/lumen-presenter.xml`, turned on by the operator) and a Windows Firewall exception for lumen.exe from the local subnet (WiX FirewallExtension, `packaging/windows/firewall-patch.xml`).
+- **Addresses and multicast** use only real adapters (not VPN, Hyper-V/WSL, VirtualBox, VMware, Docker, Podman, libvirt), and announcements go out on each of them; `Sharing::addresses()` lists every one.
+- **The code is kept** (`sharing/code`) until **New code**.
+- **Allow is noticed without reconnecting:** announcements carry `"screen"`, and the connected computer asks `"hello"` every 4 s (a new request; an older Lumen answers "unknown request", which is ignored).
+- **Inactivity timeouts** replace the fixed per-connection limit (server: 15 s without data; the screen link: 30 s for big files), so long transfers over slow Wi-Fi finish.
+- **Problems show under Live** (`ScreenLink::problem`, `OperatorController::remoteScreenProblem`), red until a send gets through.
+
+Not changed: received files are still held in memory until complete (a very large video needs that much free memory on the screen computer).
+- `tst_plans::sharePopover` (batch 18 follow-up) changed with it: "Send my live output there" is now shown, disabled, as soon as the computers are connected (with a hint to press Allow on the other one), instead of hidden; the test checks it is disabled until Allow and that Allow is noticed without connecting again.
