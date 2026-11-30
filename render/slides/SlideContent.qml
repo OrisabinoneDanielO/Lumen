@@ -207,7 +207,12 @@ Item {
                         volume: view.volume
                         muted: view.volume <= 0
                     }
-                    Component.onCompleted: play()
+                    // A network camera: as little buffering as the player allows.
+                    Component.onCompleted: {
+                        if (videoItem.live)
+                            StreamTuning.lowLatency(player)
+                        play()
+                    }
                     onErrorOccurred: (error, errorString) => view.videoFailed(view.video.toString(), errorString)
                 }
                 VideoOutput {
