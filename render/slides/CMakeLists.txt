@@ -9,5 +9,8 @@ qt_add_qml_module(lumen_slides
         SlideContent.qml
         ComposedSlide.qml
         timertext.js
+    SOURCES
+        streamtuning.h
+        streamtuning.cpp
 )
 target_link_libraries(lumen_slides PUBLIC Qt6::Quick Qt6::Multimedia PRIVATE lumen_warnings)
