@@ -698,6 +698,21 @@ private slots:
         QVERIFY(h.show.scene().layer(Layer::Media).content.videoPath.endsWith(QLatin1String("loop-1080p-vp9.webm")));
         h.controller->clearLayer(QStringLiteral("media"));
 
+        // When it ends: Play once or Loop, right in the Media tab too (the
+        // card says which).
+        QVERIFY(h.item(QStringLiteral("mediaVideoEnd"))->isVisible());
+        QVERIFY(h.click(QStringLiteral("mediaVideoOnce")));
+        QVERIFY(!h.controller->shownVideoLoops());
+        QVERIFY(h.item(QStringLiteral("mediaCard-%1").arg(loop))->property("badge").toString().startsWith(QStringLiteral("Once")));
+        QVERIFY(h.click(QStringLiteral("mediaVideoLoop")));
+        QVERIFY(h.controller->shownVideoLoops());
+        QTRY_VERIFY(h.item(QStringLiteral("mediaCard-%1").arg(loop))->property("badge").toString().startsWith(QStringLiteral("Loop")));
+        // A picture has no such choice.
+        QVERIFY(h.click(QStringLiteral("mediaCard-%1").arg(mediaRow(*h.controller, QStringLiteral("bars-720p")))));
+        h.settle();
+        QVERIFY(!h.item(QStringLiteral("mediaVideoEnd"))->isVisible());
+        QVERIFY(h.click(QStringLiteral("mediaCard-%1").arg(loop)));
+
         // Use as background puts it on the Background layer, looping.
         QVERIFY(h.click(QStringLiteral("useAsBackground")));
         QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Video);

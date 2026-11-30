@@ -159,6 +159,14 @@ Item {
                     Layout.alignment: Qt.AlignBottom
                     visible: root.controller.shownIsVideo
                     spacing: 4
+                    LText {
+                        height: 28
+                        verticalAlignment: Text.AlignVCenter
+                        rightPadding: 2
+                        text: qsTr("When it ends:")
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                    }
                     LButton {
                         objectName: "videoOnce"
                         text: qsTr("Play once")

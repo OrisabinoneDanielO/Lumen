@@ -425,6 +425,18 @@
         <translation>Utiliser comme fond</translation>
     </message>
     <message>
+        <source>When it ends:</source>
+        <translation>À la fin :</translation>
+    </message>
+    <message>
+        <source>Play once</source>
+        <translation>Lire une fois</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>En boucle</translation>
+    </message>
+    <message>
         <source>Camera ▾</source>
         <translation>Caméra ▾</translation>
     </message>
@@ -497,10 +509,6 @@
         <translation>Présentation : %1</translation>
     </message>
     <message>
-        <source>No camera found. Connect a webcam or capture card, then try again.</source>
-        <translation>Aucune caméra trouvée. Branchez une webcam ou une carte d&apos;acquisition, puis réessayez.</translation>
-    </message>
-    <message>
         <source>Show %1 as background</source>
         <translation>Afficher %1 comme fond</translation>
     </message>
@@ -545,6 +553,10 @@
         <translation>Boucle · %1</translation>
     </message>
     <message>
+        <source>Once · %1</source>
+        <translation>Une fois · %1</translation>
+    </message>
+    <message>
         <source>1 slide</source>
         <translation>1 diapositive</translation>
     </message>
@@ -583,6 +595,14 @@
     <message>
         <source>OpenLP library (songs.sqlite)</source>
         <translation>Bibliothèque OpenLP (songs.sqlite)</translation>
+    </message>
+    <message>
+        <source>No camera found. Connect a webcam, a USB camera or an HDMI capture card, then press Camera ▾ again.</source>
+        <translation>Aucune caméra trouvée. Branchez une webcam, une caméra USB ou une carte de capture HDMI, puis appuyez de nouveau sur Caméra ▾.</translation>
+    </message>
+    <message>
+        <source>Stop camera</source>
+        <translation>Arrêter la caméra</translation>
     </message>
     <message>
         <source>EasyWorship library (Songs.db)</source>
@@ -757,6 +777,10 @@
         <translation>Voir Plan ▾ → Écrans…</translation>
     </message>
     <message>
+        <source>Not reaching %1&apos;s screen: %2</source>
+        <translation>L&apos;écran de %1 ne reçoit rien : %2</translation>
+    </message>
+    <message>
         <source>On %1&apos;s screen</source>
         <translation>Sur l&apos;écran de %1</translation>
     </message>
@@ -823,6 +847,10 @@
     <message>
         <source>Stop</source>
         <translation>Arrêter</translation>
+    </message>
+    <message>
+        <source>Stop camera</source>
+        <translation>Arrêter la caméra</translation>
     </message>
     <message>
         <source>Fast</source>
@@ -1565,6 +1593,14 @@
         <translation>Code pour l&apos;autre ordinateur</translation>
     </message>
     <message>
+        <source>New code</source>
+        <translation>Nouveau code</translation>
+    </message>
+    <message>
+        <source>Addresses: %1</source>
+        <translation>Adresses : %1</translation>
+    </message>
+    <message>
         <source>Address: %1</source>
         <translation>Adresse : %1</translation>
     </message>
@@ -1611,6 +1647,10 @@
     <message>
         <source>&quot;%1&quot; lets you put your slides on its screen.</source>
         <translation>« %1 » vous permet d&apos;afficher vos diapos sur son écran.</translation>
+    </message>
+    <message>
+        <source>To put your slides on &quot;%1&quot;&apos;s screen, click Allow in its Share panel; this updates by itself.</source>
+        <translation>Pour mettre vos diapos sur l&apos;écran de « %1 », cliquez sur Autoriser dans son panneau Partage ; cela se met à jour tout seul.</translation>
     </message>
     <message>
         <source>Stop sending</source>
@@ -1702,6 +1742,10 @@
     <message>
         <source>Up a semitone</source>
         <translation>Monter d&apos;un demi-ton</translation>
+    </message>
+    <message>
+        <source>When it ends:</source>
+        <translation>À la fin :</translation>
     </message>
     <message>
         <source>Play once</source>

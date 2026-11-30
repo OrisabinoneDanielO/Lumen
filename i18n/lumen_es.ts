@@ -425,6 +425,18 @@
         <translation>Usar como fondo</translation>
     </message>
     <message>
+        <source>When it ends:</source>
+        <translation>Al terminar:</translation>
+    </message>
+    <message>
+        <source>Play once</source>
+        <translation>Reproducir una vez</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>En bucle</translation>
+    </message>
+    <message>
         <source>Camera ▾</source>
         <translation>Cámara ▾</translation>
     </message>
@@ -497,10 +509,6 @@
         <translation>Presentación: %1</translation>
     </message>
     <message>
-        <source>No camera found. Connect a webcam or capture card, then try again.</source>
-        <translation>No se encontró ninguna cámara. Conecta una webcam o capturadora y vuelve a intentarlo.</translation>
-    </message>
-    <message>
         <source>Show %1 as background</source>
         <translation>Mostrar %1 como fondo</translation>
     </message>
@@ -545,6 +553,10 @@
         <translation>Bucle · %1</translation>
     </message>
     <message>
+        <source>Once · %1</source>
+        <translation>Una vez · %1</translation>
+    </message>
+    <message>
         <source>1 slide</source>
         <translation>1 diapositiva</translation>
     </message>
@@ -583,6 +595,14 @@
     <message>
         <source>OpenLP library (songs.sqlite)</source>
         <translation>Biblioteca de OpenLP (songs.sqlite)</translation>
+    </message>
+    <message>
+        <source>No camera found. Connect a webcam, a USB camera or an HDMI capture card, then press Camera ▾ again.</source>
+        <translation>No se encontró ninguna cámara. Conecte una webcam, una cámara USB o una capturadora HDMI y pulse de nuevo Cámara ▾.</translation>
+    </message>
+    <message>
+        <source>Stop camera</source>
+        <translation>Detener la cámara</translation>
     </message>
     <message>
         <source>EasyWorship library (Songs.db)</source>
@@ -757,6 +777,10 @@
         <translation>Ver Plan ▾ → Pantallas…</translation>
     </message>
     <message>
+        <source>Not reaching %1&apos;s screen: %2</source>
+        <translation>No llega a la pantalla de %1: %2</translation>
+    </message>
+    <message>
         <source>On %1&apos;s screen</source>
         <translation>En la pantalla de %1</translation>
     </message>
@@ -823,6 +847,10 @@
     <message>
         <source>Stop</source>
         <translation>Detener</translation>
+    </message>
+    <message>
+        <source>Stop camera</source>
+        <translation>Detener la cámara</translation>
     </message>
     <message>
         <source>Fast</source>
@@ -1565,6 +1593,14 @@
         <translation>Código para la otra computadora</translation>
     </message>
     <message>
+        <source>New code</source>
+        <translation>Código nuevo</translation>
+    </message>
+    <message>
+        <source>Addresses: %1</source>
+        <translation>Direcciones: %1</translation>
+    </message>
+    <message>
         <source>Address: %1</source>
         <translation>Dirección: %1</translation>
     </message>
@@ -1611,6 +1647,10 @@
     <message>
         <source>&quot;%1&quot; lets you put your slides on its screen.</source>
         <translation>&quot;%1&quot; te permite poner tus diapositivas en su pantalla.</translation>
+    </message>
+    <message>
+        <source>To put your slides on &quot;%1&quot;&apos;s screen, click Allow in its Share panel; this updates by itself.</source>
+        <translation>Para poner sus diapositivas en la pantalla de &quot;%1&quot;, pulse Permitir en su panel Compartir; esto se actualiza solo.</translation>
     </message>
     <message>
         <source>Stop sending</source>
@@ -1702,6 +1742,10 @@
     <message>
         <source>Up a semitone</source>
         <translation>Subir un semitono</translation>
+    </message>
+    <message>
+        <source>When it ends:</source>
+        <translation>Al terminar:</translation>
     </message>
     <message>
         <source>Play once</source>

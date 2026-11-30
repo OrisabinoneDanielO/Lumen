@@ -425,6 +425,18 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>When it ends:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play once</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Camera ▾</source>
         <translation type="unfinished"></translation>
     </message>
@@ -497,10 +509,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No camera found. Connect a webcam or capture card, then try again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Show %1 as background</source>
         <translation type="unfinished"></translation>
     </message>
@@ -545,6 +553,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Once · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>1 slide</source>
         <translation type="unfinished"></translation>
     </message>
@@ -582,6 +594,14 @@
     </message>
     <message>
         <source>OpenLP library (songs.sqlite)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No camera found. Connect a webcam, a USB camera or an HDMI capture card, then press Camera ▾ again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop camera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -757,6 +777,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not reaching %1&apos;s screen: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>On %1&apos;s screen</source>
         <translation type="unfinished"></translation>
     </message>
@@ -822,6 +846,10 @@
     </message>
     <message>
         <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop camera</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1565,6 +1593,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>New code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Addresses: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Address: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1610,6 +1646,10 @@
     </message>
     <message>
         <source>&quot;%1&quot; lets you put your slides on its screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To put your slides on &quot;%1&quot;&apos;s screen, click Allow in its Share panel; this updates by itself.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1701,6 +1741,10 @@
     </message>
     <message>
         <source>Up a semitone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When it ends:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
