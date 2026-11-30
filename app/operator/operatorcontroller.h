@@ -365,6 +365,16 @@ public:
     // the cameras this computer has, when asked.
     Q_INVOKABLE QStringList cameras() const;
     Q_INVOKABLE bool useCameraAsBackground(const QString &name);
+    // A network camera (RTSP, HTTP, SRT...) on this network as the
+    // background, by its address; addresses outside the local network are
+    // refused (Lumen uses no internet). Used ones are offered again.
+    Q_INVOKABLE bool useStreamAsBackground(const QString &address);
+    Q_PROPERTY(QStringList recentStreams READ recentStreams NOTIFY stateChanged)
+    QStringList recentStreams() const;
+    Q_PROPERTY(QString streamProblem READ streamProblem NOTIFY stateChanged)
+    QString streamProblem() const { return m_streamProblem; }
+    // rtsp://, http:// ... to a local-network address.
+    static bool isLocalStream(const QString &address, QString *why = nullptr);
     // A camera is the background now; Stop camera takes it off (the
     // item's own or theme background comes back with the next slide).
     Q_PROPERTY(bool cameraBackground READ cameraBackground NOTIFY stateChanged)
@@ -545,7 +555,8 @@ private:
     // Plan undo: the plan's items before each change (plan id, items).
     std::vector<std::pair<QString, std::vector<core::data::PlanItem>>> m_planUndo;
     bool m_undoGrouped = false;
-    QString m_songCollection; // inside one change made of several (add, then move)
+    QString m_songCollection;
+    QString m_streamProblem; // inside one change made of several (add, then move)
     void rememberPlan();
     void applyTransition();
 

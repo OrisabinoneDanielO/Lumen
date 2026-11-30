@@ -651,6 +651,32 @@ private slots:
         QCOMPARE(background.volume, 0.0);
         QCOMPARE(layerValue(*h.controller, QStringLiteral("Background")), QStringLiteral("Camera: Front camera"));
         QVERIFY(!h.controller->useCameraAsBackground(QString()));
+        // A network camera: only on this network.
+        using Op = app::OperatorController;
+        QVERIFY(Op::isLocalStream(QStringLiteral("rtsp://192.168.1.50/stream")));
+        QVERIFY(Op::isLocalStream(QStringLiteral("rtsp://10.0.0.7:554/live")));
+        QVERIFY(Op::isLocalStream(QStringLiteral("http://172.20.1.2/video.mjpg")));
+        QVERIFY(Op::isLocalStream(QStringLiteral("srt://camera.local:9000")));
+        QVERIFY(Op::isLocalStream(QStringLiteral("rtsp://ptzcam/stream1")));
+        QVERIFY(Op::isLocalStream(QStringLiteral("rtsp://[fd12::5]/s")));
+        QString why;
+        QVERIFY(!Op::isLocalStream(QStringLiteral("rtsp://8.8.8.8/stream"), &why));
+        QVERIFY(why.contains(QStringLiteral("internet")));
+        QVERIFY(!Op::isLocalStream(QStringLiteral("https://example.com/live.m3u8")));
+        QVERIFY(!Op::isLocalStream(QStringLiteral("file:///tmp/x.mp4")));
+        QVERIFY(!Op::isLocalStream(QStringLiteral("192.168.1.50")));
+        QVERIFY(!h.controller->useStreamAsBackground(QStringLiteral("rtsp://203.0.113.9/cam")));
+        QVERIFY(!h.controller->streamProblem().isEmpty());
+        QVERIFY(h.controller->useStreamAsBackground(QStringLiteral("rtsp://192.168.1.50/stream")));
+        QVERIFY(h.controller->streamProblem().isEmpty());
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.videoPath, QStringLiteral("rtsp://192.168.1.50/stream"));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.volume, 0.0);
+        QCOMPARE(layerValue(*h.controller, QStringLiteral("Background")), QStringLiteral("Network camera: 192.168.1.50"));
+        QVERIFY(h.controller->cameraBackground());
+        QCOMPARE(h.controller->recentStreams().front(), QStringLiteral("rtsp://192.168.1.50/stream"));
+        h.controller->stopCamera();
+        QVERIFY(!h.controller->cameraBackground());
+
         // Stop camera: next to the background in Layers.
         QVERIFY(h.controller->useCameraAsBackground(QStringLiteral("Front camera")));
         QVERIFY(h.controller->cameraBackground());

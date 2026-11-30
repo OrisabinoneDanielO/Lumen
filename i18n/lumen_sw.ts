@@ -529,6 +529,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Network camera, e.g. rtsp://192.168.1.50/stream</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show network camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>All songs</source>
         <translation type="unfinished"></translation>
     </message>
@@ -649,10 +657,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Songs and libraries (*.txt *.docx *.odt *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Videos, pictures and audio (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp3 *.wav *.m4a *.aac *.ogg *.oga *.flac *.opus *.wma)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -666,6 +670,10 @@
     </message>
     <message>
         <source>Stop camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2658,6 +2666,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Give the camera&apos;s address, e.g. rtsp://192.168.1.50/stream</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lumen only shows cameras on this network, not from the internet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Not removed: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2715,6 +2731,10 @@
     </message>
     <message>
         <source>Camera: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network camera: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
