@@ -120,6 +120,11 @@ public:
     // Songs: each group's lines in even slides of "lines per slide"
     // (songs/linesPerSlide), in the lyrics.
     Q_INVOKABLE void autoSplit();
+    // Slide size for songs: 2 or 4 lines, or 0 (as many as fit the screen);
+    // used by Auto-split, saving and imports; remembered.
+    Q_PROPERTY(int linesPerSlide READ linesPerSlide WRITE setLinesPerSlide NOTIFY linesPerSlideChanged)
+    int linesPerSlide() const;
+    void setLinesPerSlide(int lines);
     Q_INVOKABLE void addToArrangement(const QString &label);
     Q_INVOKABLE void removeFromArrangement(int index);
     Q_INVOKABLE void moveInArrangement(int from, int to);
@@ -134,6 +139,7 @@ public:
     static QString toSongText(const QString &lyrics);
 
 signals:
+    void linesPerSlideChanged();
     void changed();
 
 private:

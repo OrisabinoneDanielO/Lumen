@@ -532,6 +532,41 @@ private slots:
         QVERIFY(hits.ok() && !hits.value().empty());
     }
 
+    // Slide size "fit": as many lines as fit, shared evenly; without a fit
+    // check, 4 lines.
+    void splitToFit()
+    {
+        auto db = std::move(Database::open(Database::inMemory())).value();
+        SongLibrary library(*db, 0);
+        std::vector<LyricLine> mixed;
+        for (const char *t : {"short one", "short two", "a much longer line of words here", "short four", "five", "six"})
+            mixed.push_back({QString::fromLatin1(t), {}});
+        QCOMPARE(sizes(library.split(mixed)), (QList<int>{3, 3})); // no check: 4 at most, evenly
+        // Fits: at most 40 letters a slide.
+        library.setFitCheck([](const QStringList &l) { return l.join(QString()).size() <= 40; });
+        const auto slides = library.split(mixed);
+        int total = 0;
+        for (const auto &slide : slides) {
+            QStringList texts;
+            for (const LyricLine &l : slide)
+                texts << l.text;
+            QVERIFY2(texts.join(QString()).size() <= 40, qPrintable(texts.join(u'|')));
+            total += int(slide.size());
+        }
+        QCOMPARE(total, 6);
+        QVERIFY(slides.size() >= 3);
+        // Short lines: several to a slide, evenly (7 lines that fit 4 at a
+        // time: 4 + 3, not 4 + 2 + 1).
+        library.setFitCheck([](const QStringList &l) { return l.size() <= 4; });
+        QCOMPARE(sizes(library.split(lines(7))), (QList<int>{4, 3}));
+        // A line too long for any slide still goes on one, alone.
+        library.setFitCheck([](const QStringList &l) { return l.size() <= 1 && l.front().size() < 20; });
+        QCOMPARE(int(library.split(std::vector<LyricLine>{{QStringLiteral("x").repeated(50), {}}, {QStringLiteral("y"), {}}}).size()), 2);
+        // Lines a slide: as set.
+        library.setLinesPerSlide(2);
+        QCOMPARE(sizes(library.split(lines(5))), (QList<int>{2, 2, 1}));
+    }
+
     void importFilesReportsEachFile()
     {
         QTemporaryDir dir;

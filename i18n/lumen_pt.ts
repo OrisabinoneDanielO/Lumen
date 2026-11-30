@@ -166,6 +166,22 @@
         <translation>Final</translation>
     </message>
     <message>
+        <source>Slide size</source>
+        <translation>Tamanho do slide</translation>
+    </message>
+    <message>
+        <source>2 lines</source>
+        <translation>2 linhas</translation>
+    </message>
+    <message>
+        <source>4 lines</source>
+        <translation>4 linhas</translation>
+    </message>
+    <message>
+        <source>Fit screen</source>
+        <translation>Ajustar à tela</translation>
+    </message>
+    <message>
         <source>Auto-split slides</source>
         <translation>Dividir slides automaticamente</translation>
     </message>
