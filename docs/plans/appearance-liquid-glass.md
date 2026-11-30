@@ -58,6 +58,18 @@ The look the user chose is the iPhone's (iOS 26) Liquid Glass: controls float ab
 
 The user asked to stop using orange (#F08A24) for a warmer colour. Proposed in the mockup: **Coral** (suggested; red means "on air" on broadcast and stage equipment), Amber or Rose, each with a darker version for text in the light looks and its own colour for text on it. It replaces orange for Live, the primary button, the selected tile size, the brand mark and Clear All's caution tint; Next stays blue. In Theme: `accentLive`, `accentLiveText`, `onAccentLive`, `warning*` per mode.
 
+## Design principles (so it does not look generic)
+
+- **For the volunteer at 9:55 on Sunday:** what is live and what is next first; everything else quieter. Clarity over decoration.
+- **One warm accent and one blue; neutrals do the rest,** warmed slightly to suit the accent (not cold blue-grey). Colour only means something (live, next, warning).
+- **From real equipment:** Live as a tally light (the one signature glow), Preview/Next in blue, as on broadcast switchers and stage gear.
+- **Glass only on floating controls** (toolbar capsules, segmented controls, Previous/Next, popovers); content solid.
+- **A backdrop from the church, never colour blobs:** a warm neutral (default), a heavily blurred picture of what is live, or the church's colours (from its logo).
+- **Type does the hierarchy:** a small scale, weight before size, tabular figures for times and verse numbers; a typeface with character, bundled under the OFL (compare Inter, IBM Plex Sans, Public Sans, Atkinson Hyperlegible in the mockup).
+- **Pro-tool density:** a 4/8 px grid, aligned edges, less padding; three corner sizes (6 buttons, 10 cards, 14 panels; capsules only for floating controls); thin borders, almost no shadow.
+- **Real content and human wording;** visible focus; aligned numbers; consistent icon strokes or text labels.
+- References: Dieter Rams ("less, but better"), Refactoring UI, Apple's HIG on Liquid Glass (controls, not content), Linear, Rauno Freiberg and Emil Kowalski for interaction detail.
+
 ## Motion and detail (after Emil Kowalski's principles)
 
 - Short, ease-out motion (150–250 ms, `cubic-bezier(0.23, 1, 0.32, 1)`), transform and opacity only, interruptible; never slow or bouncy.
@@ -88,6 +100,8 @@ The user asked to stop using orange (#F08A24) for a warmer colour. Proposed in t
 4. Should the scripture window and the editor get glass too, or only the main window to start?
 5. Approve the light and glass mockups before building (CLAUDE.md asks for mockups first).
 6. The warm accent: Coral, Amber or Rose.
+7. Behind the glass: warm neutral, what is live, or church colours (or a choice in Lumen).
+8. Typeface: Inter, IBM Plex Sans, Public Sans or Atkinson Hyperlegible.
 
 ## Order and size
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lumen Appearance</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
 <style>
 /* Proposal for the liquid-glass branch (docs/plans/appearance-liquid-glass.md):
    the operator window in Dark (today), Light, and either with Glass.
@@ -202,6 +202,61 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
 [data-look="dark-glass"] .pop { background: rgba(26, 30, 40, 0.78); }
 [data-look="light-glass"] .pop { background: rgba(255, 255, 255, 0.8); }
 [data-look="dark"] .pop, [data-look="light"] .pop { border: 1px solid var(--stroke); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); border-radius: 12px; }
+
+/* ==== Refinements: less generic, more Lumen ====
+   Warm neutrals to suit the warm accent; glass only on floating controls,
+   content solid; a backdrop from the church (warm neutral, what is live, or
+   its colours) instead of colour blobs; three corner sizes; tighter, aligned
+   spacing like a pro tool; one signature detail: the Live tally glow. */
+[data-look="dark"] { --backdrop: #121110; --surface: #1A1816; --surface-raised: #23201D; --surface-sunken: #121110;
+  --stroke: #302C27; --selected: #2A2622; --text: #EFEBE5; --text-2: #A9A196; }
+[data-look="light"] { --backdrop: #F3F0EA; --surface: #FFFDF9; --surface-raised: #F4F0E9; --surface-sunken: #ECE7DE;
+  --stroke: #DDD5C9; --selected: #EFE7DA; --text: #1D1A16; --text-2: #6A6358; }
+[data-look="dark-glass"] { --content: rgba(26, 24, 22, 0.93); --text: #F2EEE8; --text-2: #B3AB9F;
+  --lg-tint: rgba(38, 35, 31, 0.4); --selected: rgba(255, 240, 220, 0.08); --stroke: rgba(255, 245, 230, 0.1);
+  --surface-raised: rgba(255, 245, 230, 0.06); --surface-sunken: rgba(0, 0, 0, 0.2); }
+[data-look="light-glass"] { --content: rgba(255, 253, 249, 0.94); --text: #1B1814; --text-2: #5F584D;
+  --selected: rgba(120, 90, 40, 0.08); --surface-raised: rgba(255, 250, 242, 0.7); }
+
+/* The backdrop behind the glass, from the church: */
+[data-backdrop="neutral"][data-look="dark-glass"] { --backdrop: radial-gradient(90% 60% at 50% -10%, #2C2823 0%, transparent 70%), #13110F; }
+[data-backdrop="neutral"][data-look="light-glass"] { --backdrop: radial-gradient(90% 60% at 50% -10%, #FFFFFF 0%, transparent 70%), #E9E3D8; }
+[data-backdrop="live"][data-look="dark-glass"] { --backdrop: radial-gradient(55% 45% at 72% 38%, #2B4280 0%, transparent 70%),
+  radial-gradient(45% 40% at 28% 72%, #1B2A55 0%, transparent 70%), #0D1222; }
+[data-backdrop="live"][data-look="light-glass"] { --backdrop: radial-gradient(55% 45% at 72% 38%, #C3D0EE 0%, transparent 70%),
+  radial-gradient(45% 40% at 28% 72%, #D6DDEF 0%, transparent 70%), #E8EBF2; }
+[data-backdrop="church"][data-look="dark-glass"] { --backdrop: radial-gradient(55% 50% at 20% 25%, #1F4A3A 0%, transparent 70%),
+  radial-gradient(45% 45% at 80% 75%, #5E4A1D 0%, transparent 70%), #10140F; }
+[data-backdrop="church"][data-look="light-glass"] { --backdrop: radial-gradient(55% 50% at 20% 25%, #D3E6DA 0%, transparent 70%),
+  radial-gradient(45% 45% at 80% 75%, #F0E2BE 0%, transparent 70%), #F1EFE7; }
+
+/* Three corner sizes; capsules only for floating controls. */
+:root { --r-sm: 6px; --r-md: 10px; --r-lg: 14px; }
+.btn { border-radius: var(--r-sm); min-height: 30px; }
+.card, .frame, [data-look$="glass"] .card, [data-look$="glass"] .frame { border-radius: var(--r-md); }
+.plan-row { border-radius: var(--r-sm); padding: 7px 8px; }
+aside, section { padding: 12px; }
+.grid { gap: 10px; }
+[data-look$="glass"] .window { --gap: 8px; --pad: 8px; }
+[data-look$="glass"] aside.glass, [data-look$="glass"] section.glass, [data-look$="glass"] footer.glass {
+  border-radius: var(--r-lg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(20px) saturate(115%); -webkit-backdrop-filter: blur(20px) saturate(115%); }
+[data-look$="glass"] .pop { border-radius: 16px; }
+
+/* The one signature: Live glows like a tally light. */
+[data-accent="coral"] { --live-glow: rgba(242, 104, 90, 0.5); }
+[data-accent="amber"] { --live-glow: rgba(237, 176, 69, 0.5); }
+[data-accent="rose"]  { --live-glow: rgba(238, 103, 130, 0.5); }
+.card.live, .frame.live { box-shadow: 0 0 0 1px var(--live), 0 0 24px -6px var(--live-glow); }
+.plan-row.on small::before { text-shadow: 0 0 8px var(--live-glow); }
+
+/* Typeface: Inter (today) or something with more character, all free (OFL). */
+.window, .pop { font-family: var(--font, Inter), system-ui, sans-serif; }
+[data-font="plex"] { --font: "IBM Plex Sans"; }
+[data-font="public"] { --font: "Public Sans"; }
+[data-font="atkinson"] { --font: "Atkinson Hyperlegible"; }
+.tnum { font-variant-numeric: tabular-nums; }
+
 .notes { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; color: #C9D0DB; }
 .notes h2 { font-size: 15px; margin: 18px 0 6px; color: #fff; }
 .notes li { margin: 4px 0; }
@@ -224,8 +279,19 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
   <button data-accent-set="rose" aria-pressed="false">Rose</button>
   <button id="replay" aria-pressed="false" style="margin-left: 16px">Open Timers again (motion)</button>
 </div>
+<div class="picker" role="group" aria-label="Backdrop and typeface">
+  <b>Behind the glass:</b>
+  <button data-backdrop-set="neutral" aria-pressed="true">Warm neutral</button>
+  <button data-backdrop-set="live" aria-pressed="false">What is live (blurred)</button>
+  <button data-backdrop-set="church" aria-pressed="false">Church colours</button>
+  <b style="margin-left: 16px">Typeface:</b>
+  <button data-font-set="inter" aria-pressed="true">Inter</button>
+  <button data-font-set="plex" aria-pressed="false">IBM Plex Sans</button>
+  <button data-font-set="public" aria-pressed="false">Public Sans</button>
+  <button data-font-set="atkinson" aria-pressed="false">Atkinson Hyperlegible</button>
+</div>
 
-<div id="look" data-look="dark" data-accent="coral" style="position: relative">
+<div id="look" data-look="dark" data-accent="coral" data-backdrop="neutral" data-font="inter" style="position: relative">
 <div class="window">
 
   <header class="glass bar">
@@ -234,7 +300,7 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
       Lumen
     </div>
     <div class="seg capsule lg"><span class="on">Show</span><span>Edit</span></div>
-    <div><div style="font-weight: 600">Sunday Service</div><div class="muted" style="font-size: 12px">30/11/26 · 9 items</div></div>
+    <div><div style="font-weight: 600">Sunday Service</div><div class="muted tnum" style="font-size: 12px">30/11/26 · 9 items</div></div>
     <div class="grow"></div>
     <div class="capsule lg"><button class="btn">Timers</button><button class="btn">Props</button><button class="btn">Message</button></div>
     <div class="capsule lg"><button class="btn">Clear BG</button><button class="btn">Clear Slide</button>
@@ -245,7 +311,7 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
   <main>
     <aside class="glass">
       <p class="label">SERVICE PLAN</p>
-      <div class="plan-row"><small>TIMER</small><div>Before the service<span>Countdown to 10:30</span></div></div>
+      <div class="plan-row"><small>TIMER</small><div>Before the service<span class="tnum">Countdown to 10:30</span></div></div>
       <div class="plan-row"><small>SLIDES</small><div>Welcome<span>Announcements</span></div></div>
       <div class="plan-row on"><small>SONG</small><div>Amazing Grace<span>John Newton</span></div></div>
       <div class="plan-row"><small>SONG</small><div>Holy, Holy, Holy<span>Reginald Heber</span></div></div>
@@ -321,6 +387,15 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
     <li>Popovers and menus are more solid glass than the panels, because they sit over busy content and must stay readable.</li>
     <li>In Lumen, glass turns itself off where it would be slow or hard to read (the software renderer, "reduce transparency"), leaving the plain Dark or Light look.</li>
   </ul>
+  <h2>Less generic, more Lumen</h2>
+  <ul>
+    <li><b>Behind the glass</b> is the church's, not colour blobs: a warm neutral (suggested), a heavily blurred picture of what is live (the room's own content tints the window), or the church's own colours (here a green and gold logo, as an example).</li>
+    <li><b>Warm neutrals:</b> the greys lean warm to suit the accent, instead of cold blue-grey.</li>
+    <li><b>Glass only where it does a job:</b> the floating controls (toolbar capsules, Show/Edit, tile sizes, Previous/Next, popovers). The plan, slides, Preview/Live and library are solid, so lyrics read at a glance.</li>
+    <li><b>Three corner sizes</b> (buttons, cards, panels) and tighter, aligned spacing, like a pro tool rather than a web page.</li>
+    <li><b>One signature detail:</b> Live glows like a tally light on stage equipment. Nothing else glows.</li>
+    <li><b>Typeface:</b> compare Inter (today) with IBM Plex Sans, Public Sans and Atkinson Hyperlegible (made for readability); all free to bundle. Dates and times use tabular figures.</li>
+  </ul>
   <h2>The warm colour</h2>
   <ul>
     <li>Orange is replaced by a warm accent used for Live, the main button (Next slide), the selected tile size and the Lumen mark. <b>Coral</b> is suggested: warm, and red means "on air" on broadcast and stage equipment; <b>Amber</b> and <b>Rose</b> are there to compare. Next stays blue, so Live and Next are never confused.</li>
@@ -340,6 +415,8 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
     <li>The backdrop: these soft gradients, or (optionally) a blurred picture of what is live?</li>
     <li>Glass for the Scripture window and the editor too, or the main window first?</li>
     <li>The warm colour: Coral, Amber or Rose?</li>
+    <li>Behind the glass: warm neutral, what is live, or church colours (or a choice in Lumen)?</li>
+    <li>Typeface: Inter, IBM Plex Sans, Public Sans or Atkinson Hyperlegible?</li>
   </ol>
 </div>
 
@@ -354,15 +431,23 @@ function accent(name) {
   document.querySelectorAll('[data-accent-set]').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.accentSet === name)));
 }
 document.querySelectorAll('[data-accent-set]').forEach(b => b.addEventListener('click', () => accent(b.dataset.accentSet)));
+function choose(attr, name) {
+  document.getElementById('look').dataset[attr] = name;
+  document.querySelectorAll(`[data-${attr}-set]`).forEach(o => o.setAttribute('aria-pressed', String(o.dataset[attr + 'Set'] === name)));
+}
+document.querySelectorAll('[data-backdrop-set]').forEach(b => b.addEventListener('click', () => choose('backdrop', b.dataset.backdropSet)));
+document.querySelectorAll('[data-font-set]').forEach(b => b.addEventListener('click', () => choose('font', b.dataset.fontSet)));
 document.getElementById('replay').addEventListener('click', () => {
   const pop = document.getElementById('pop');
   pop.classList.remove('opening'); void pop.offsetWidth; pop.classList.add('opening');
 });
 // Appearance.html#light-glass or #light-glass,amber opens that look and colour.
 if (location.hash.length > 1) {
-  const [look, colour] = decodeURIComponent(location.hash.slice(1)).split(',');
+  const [look, colour, backdrop, font] = decodeURIComponent(location.hash.slice(1)).split(',');
   show(look);
   if (colour) accent(colour);
+  if (backdrop) choose('backdrop', backdrop);
+  if (font) choose('font', font);
 }
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
 </script>
