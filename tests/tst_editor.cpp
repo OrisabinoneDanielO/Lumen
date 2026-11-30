@@ -316,6 +316,33 @@ private slots:
         QVERIFY(hits.ok() && !hits.value().empty());
     }
 
+    // Find & replace in the Songs tab: the songs with the words, ticked;
+    // one left out; replaced in the rest; the plan shows the new words.
+    void findAndReplaceFromTheLibrary()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(true, &error), qPrintable(error));
+        ui.settle();
+        QVERIFY(ui.click("findReplaceButton"));
+        ui.settle();
+        QVERIFY(ui.item("findReplace")->isVisible());
+        ui.item("findText")->setProperty("text", QStringLiteral("grace"));
+        ui.item("replaceText")->setProperty("text", QStringLiteral("mercy"));
+        QVERIFY(ui.click("findGo"));
+        ui.settle();
+        const QVariantList results = ui.item("findReplace")->property("results").toList();
+        QVERIFY(!results.isEmpty());
+        QVERIFY(ui.item("findResult-0"));
+        QVERIFY(ui.click("replaceGo"));
+        QVERIFY(ui.controller->findInLyrics(QStringLiteral("grace"), false, true).isEmpty());
+        QVERIFY(!ui.controller->findInLyrics(QStringLiteral("mercy"), false, true).isEmpty());
+        ui.controller->selectItem(2); // Amazing Grace in the plan: the new words
+        const QStringList words = ui.songs->lyricLines(ui.controller->selectedPresentationId()).value();
+        QVERIFY2(words.join(u' ').contains(QStringLiteral("mercy"), Qt::CaseInsensitive), qPrintable(words.join(u'|')));
+        QVERIFY(ui.controller->previewText().contains(QStringLiteral("mercy"), Qt::CaseInsensitive));
+    }
+
     // Slide size: 2 or 4 lines, or what fits the screen; Auto-split and
     // saving follow it.
     void slideSizes()

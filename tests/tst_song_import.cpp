@@ -532,6 +532,45 @@ private slots:
         QVERIFY(hits.ok() && !hits.value().empty());
     }
 
+    // Find and replace in every song's words: whole words or not, case or
+    // not; chords stay; search follows.
+    void findAndReplaceInLyrics()
+    {
+        auto db = std::move(Database::open(Database::inMemory())).value();
+        SongLibrary library(*db);
+        const QString a = library.add(parse(QStringLiteral("Title: One\n\n[G]Thou art my [C]God\nthou art holy\n"))).value().presentationId;
+        const QString b = library.add(parse(QStringLiteral("Title: Two\n\nThough the night\nThou art near\n"))).value().presentationId;
+        library.add(parse(QStringLiteral("Title: Three\n\nNothing here\n")));
+        SongLibrary::FindOptions whole{false, true};
+        auto found = library.findInLyrics(QStringLiteral("thou"), whole);
+        QVERIFY(found.ok());
+        QCOMPARE(int(found.value().size()), 2);
+        QCOMPARE(found.value()[0].title, QStringLiteral("One"));
+        QCOMPARE(found.value()[0].count, 2);
+        QCOMPARE(found.value()[1].count, 1); // "Though" is another word
+        QCOMPARE(found.value()[1].sample, QStringLiteral("Thou art near"));
+        // Not whole words: "Though" too.
+        QCOMPARE(library.findInLyrics(QStringLiteral("thou"), {false, false}).value()[1].count, 2);
+        // Match case: "thou" only, not "Thou".
+        QCOMPARE(library.findInLyrics(QStringLiteral("thou"), {true, true}).value()[0].count, 1);
+
+        // Replace in song One only.
+        auto changed = library.replaceInLyrics({a}, QStringLiteral("thou art"), QStringLiteral("You are"), whole);
+        QVERIFY(changed.ok());
+        QCOMPARE(changed.value(), 2);
+        QCOMPARE(library.lyricLines(a).value(), (QStringList{"You are my God", "You are holy"}));
+        QCOMPARE(library.lyricLines(b).value(), (QStringList{"Though the night", "Thou art near"}));
+        // Chords kept where they were.
+        const auto groups = Repository<Group>(*db).listChildren(a).value();
+        const auto slides = Repository<Slide>(*db).listChildren(groups.front().id).value();
+        QVERIFY2(slides.front().chords.contains(QStringLiteral("[C]God")), qPrintable(slides.front().chords));
+        // Search finds the new words.
+        auto hits = library.search(QStringLiteral("you are holy"));
+        QVERIFY(hits.ok() && !hits.value().empty());
+        QCOMPARE(hits.value().front().presentationId, a);
+        QCOMPARE(library.replaceInLyrics({a}, QString(), QStringLiteral("x"), whole).value(), 0);
+    }
+
     // Slide size "fit": as many lines as fit, shared evenly; without a fit
     // check, 4 lines.
     void splitToFit()

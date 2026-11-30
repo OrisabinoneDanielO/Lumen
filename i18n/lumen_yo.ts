@@ -533,7 +533,55 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Find &amp; replace…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Collections for this song…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No song has those words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 song</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 songs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find in the words of every song</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Match case</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Whole words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replaced in 1 place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replaced in %1 places</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2558,6 +2606,10 @@
     </message>
     <message>
         <source>%1 uses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not replaced: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

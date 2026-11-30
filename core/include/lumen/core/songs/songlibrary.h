@@ -84,6 +84,25 @@ public:
     Result<QStringList> collectionsOf(const QString &presentationId) const;
     Status setInCollection(const QString &presentationId, const QString &name, bool in);
 
+    // Find and replace in every song's words (not titles or credits), as
+    // the audience sees them; chords stay where they are.
+    struct LyricMatch
+    {
+        QString presentationId;
+        QString title;
+        int count = 0;  // places in the song
+        QString sample; // the first line it is in
+    };
+    struct FindOptions
+    {
+        bool matchCase = false;
+        bool wholeWords = false;
+    };
+    Result<std::vector<LyricMatch>> findInLyrics(const QString &text, FindOptions options) const;
+    // In the songs given; returns how many places changed.
+    Result<int> replaceInLyrics(const QStringList &presentationIds, const QString &text, const QString &with,
+                                FindOptions options);
+
     // Imports files and folders (folders: every .txt and .xml inside).
     ImportReport importFiles(const QStringList &paths);
 
