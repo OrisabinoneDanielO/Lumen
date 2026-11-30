@@ -54,6 +54,19 @@ The look the user chose is the iPhone's (iOS 26) Liquid Glass: controls float ab
 - Motion: a light hover sheen and a slight press, both off with "reduce motion".
 - Done when: the main window, editor and popovers show glass in both modes, with no measurable slowdown (below).
 
+## The warm accent (replacing orange)
+
+The user asked to stop using orange (#F08A24) for a warmer colour. Proposed in the mockup: **Coral** (suggested; red means "on air" on broadcast and stage equipment), Amber or Rose, each with a darker version for text in the light looks and its own colour for text on it. It replaces orange for Live, the primary button, the selected tile size, the brand mark and Clear All's caution tint; Next stays blue. In Theme: `accentLive`, `accentLiveText`, `onAccentLive`, `warning*` per mode.
+
+## Motion and detail (after Emil Kowalski's principles)
+
+- Short, ease-out motion (150–250 ms, `cubic-bezier(0.23, 1, 0.32, 1)`), transform and opacity only, interruptible; never slow or bouncy.
+- Buttons press to 97%; popovers and menus grow from the control that opened them (scale 0.96 → 1 with a fade, 200 ms).
+- Nothing animates for frequent or keyboard actions: going live, Next, Previous, item changes stay instant (and `tst_send_live_latency` keeps them under 50 ms).
+- Nothing animates while a window opens; "reduce motion" turns all motion off.
+- Restraint: soft borders, one radius per kind of element, focus rings always visible.
+- In QML: shared `Motion.qml` (durations, easing as `Easing.Bezier`), `Behavior` only on hover and press states, popover enter/exit transitions, a global switch for reduce motion.
+
 ## Phase 4: polish and accessibility
 
 - Contrast of text on glass checked against the lightest and darkest backdrop parts (a minimum tint opacity guarantees AA).
@@ -74,6 +87,7 @@ The look the user chose is the iPhone's (iOS 26) Liquid Glass: controls float ab
 3. The backdrop: plain gradients, or a blurred picture of the live slide as an option?
 4. Should the scripture window and the editor get glass too, or only the main window to start?
 5. Approve the light and glass mockups before building (CLAUDE.md asks for mockups first).
+6. The warm accent: Coral, Amber or Rose.
 
 ## Order and size
 

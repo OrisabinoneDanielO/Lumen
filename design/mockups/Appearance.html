@@ -62,6 +62,40 @@
   --lg-sheen: rgba(255, 255, 255, 0.65); --lg-sheen-2: rgba(255, 255, 255, 0.25);
   --content: rgba(255, 255, 255, 0.72);
 }
+/* ---- The warm accent (was orange #F08A24). Live, the primary button and
+   the brand mark use it; Next stays blue. Coral is the suggestion: warm, and
+   red is what "on air" means on broadcast and stage equipment. ---- */
+[data-accent="coral"][data-look^="dark"]  { --live: #F2685A; --live-text: #FF9286; --on-live: #200806;
+  --warn-bg: rgba(242, 104, 90, 0.16); --warn-stroke: rgba(242, 104, 90, 0.45); --warn-text: #FFC2BA; }
+[data-accent="coral"][data-look^="light"] { --live: #E2503F; --live-text: #B23526; --on-live: #FFFFFF;
+  --warn-bg: #FFEDEA; --warn-stroke: #F5B3AA; --warn-text: #9E2A1D; }
+[data-accent="amber"][data-look^="dark"]  { --live: #EDB045; --live-text: #FFCB6B; --on-live: #1E1503;
+  --warn-bg: rgba(237, 176, 69, 0.16); --warn-stroke: rgba(237, 176, 69, 0.45); --warn-text: #FFE2AE; }
+[data-accent="amber"][data-look^="light"] { --live: #D08A12; --live-text: #8A5600; --on-live: #1E1503;
+  --warn-bg: #FFF4E0; --warn-stroke: #F0CE8E; --warn-text: #7A4A00; }
+[data-accent="rose"][data-look^="dark"]   { --live: #EE6782; --live-text: #FF95AA; --on-live: #21060C;
+  --warn-bg: rgba(238, 103, 130, 0.16); --warn-stroke: rgba(238, 103, 130, 0.45); --warn-text: #FFC4D0; }
+[data-accent="rose"][data-look^="light"]  { --live: #D6476A; --live-text: #A82C4B; --on-live: #FFFFFF;
+  --warn-bg: #FFECF1; --warn-stroke: #F2B1C1; --warn-text: #962440; }
+
+/* ---- Motion and detail, after Emil Kowalski: short, ease-out, purposeful;
+   transform and opacity only; things done often or by keyboard (going live)
+   are instant; none at all with "reduce motion". ---- */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+.btn, .picker button { transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease; }
+.btn:active, .picker button:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--next); outline-offset: 2px; }
+.plan-row { transition: background-color 150ms ease; }
+.plan-row:hover { background: var(--selected); }
+.pop { transform-origin: 40px -8px; }
+.pop.opening { animation: pop-in 200ms var(--ease-out); }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96) translateY(-4px); } }
+/* Nothing animates while the page opens (only after it is ready). */
+body:not(.ready) *, body:not(.ready) *::before { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
 * { box-sizing: border-box; }
 body { margin: 0; font: 13px/1.35 Inter, system-ui, sans-serif; background: #0B0D12; color: #E9ECF1; }
 .picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; background: #0B0D12; border-bottom: 1px solid #222; }
@@ -87,7 +121,7 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding
 .btn { font: inherit; font-size: 12px; min-height: 34px; padding: 0 12px; border-radius: 9px; color: var(--text);
        background: var(--surface-raised); border: 1px solid var(--stroke); }
 .btn.warn { background: var(--warn-bg); border-color: var(--warn-stroke); color: var(--warn-text); font-weight: 600; }
-.btn.primary { background: var(--live); border-color: var(--live); color: #1B1205; font-weight: 600; }
+.btn.primary { background: var(--live); border-color: var(--live); color: var(--on-live); font-weight: 600; }
 .btn.black { background: #000; color: #E9ECF1; border-color: #333; }
 .muted { color: var(--text-2); }
 .grow { flex: 1; }
@@ -151,7 +185,7 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
 [data-look$="glass"] .capsule.lg .btn { background: transparent; border-color: transparent; border-radius: 999px; }
 [data-look$="glass"] .capsule.lg .btn.warn { background: var(--warn-bg); color: var(--warn-text); }
 [data-look$="glass"] .capsule.lg .btn.black { background: #000; color: #E9ECF1; }
-[data-look$="glass"] .capsule.lg .btn.primary { background: var(--live); color: #1B1205; }
+[data-look$="glass"] .capsule.lg .btn.primary { background: var(--live); color: var(--on-live); }
 [data-look$="glass"] .seg { background: transparent; border: 0; }
 [data-look$="glass"] .seg span { border-radius: 999px; }
 [data-look$="glass"] .seg span.on { background: rgba(255, 255, 255, 0.22); box-shadow: inset 1px 1px 0 var(--lg-rim-soft); }
@@ -183,8 +217,15 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
   <button data-set="light-glass" aria-pressed="false">Light + Liquid Glass</button>
   <span>Slides, Preview and Live keep the slide's own colours in every look.</span>
 </div>
+<div class="picker" role="group" aria-label="Warm colour">
+  <b>Warm colour:</b>
+  <button data-accent-set="coral" aria-pressed="true">Coral (suggested)</button>
+  <button data-accent-set="amber" aria-pressed="false">Amber</button>
+  <button data-accent-set="rose" aria-pressed="false">Rose</button>
+  <button id="replay" aria-pressed="false" style="margin-left: 16px">Open Timers again (motion)</button>
+</div>
 
-<div id="look" data-look="dark" style="position: relative">
+<div id="look" data-look="dark" data-accent="coral" style="position: relative">
 <div class="window">
 
   <header class="glass bar">
@@ -262,7 +303,7 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
 </div>
 
 <!-- A popover (Timers), to show glass over glass. -->
-<div class="glass pop">
+<div class="glass pop" id="pop">
   <p class="label">BEFORE THE SERVICE</p>
   <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 10px"><span class="muted">Starts at</span><button class="btn">10:30</button></div>
   <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px"><button class="btn">No video</button><button class="btn primary">Ocean loop</button><button class="btn">Piano worship</button></div>
@@ -280,23 +321,50 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
     <li>Popovers and menus are more solid glass than the panels, because they sit over busy content and must stay readable.</li>
     <li>In Lumen, glass turns itself off where it would be slow or hard to read (the software renderer, "reduce transparency"), leaving the plain Dark or Light look.</li>
   </ul>
+  <h2>The warm colour</h2>
+  <ul>
+    <li>Orange is replaced by a warm accent used for Live, the main button (Next slide), the selected tile size and the Lumen mark. <b>Coral</b> is suggested: warm, and red means "on air" on broadcast and stage equipment; <b>Amber</b> and <b>Rose</b> are there to compare. Next stays blue, so Live and Next are never confused.</li>
+    <li>Each colour has a darker version for text in the light looks, so it stays readable on white.</li>
+  </ul>
+  <h2>Motion and detail (after Emil Kowalski)</h2>
+  <ul>
+    <li>Short, ease-out motion that starts fast and settles (150–250 ms), never slow or bouncy; only position, size and fade, so it never stutters.</li>
+    <li>Buttons press in slightly (97%) when clicked; popovers grow quickly from the button that opened them (try "Open Timers again").</li>
+    <li>Nothing animates for things done many times or from the keyboard: going live, Next and Previous stay instant.</li>
+    <li>"Reduce motion" on the computer turns all of it off. Restraint everywhere: soft borders, one corner radius per kind of thing, focus rings that are always visible.</li>
+  </ul>
   <h2>To decide</h2>
   <ol>
     <li>Default: follow the computer (System), or dark as today?</li>
     <li>Glass on by default where the computer can, or something to turn on?</li>
     <li>The backdrop: these soft gradients, or (optionally) a blurred picture of what is live?</li>
     <li>Glass for the Scripture window and the editor too, or the main window first?</li>
+    <li>The warm colour: Coral, Amber or Rose?</li>
   </ol>
 </div>
 
 <script>
 function show(look) {
   document.getElementById('look').dataset.look = look;
-  document.querySelectorAll('.picker button').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.set === look)));
+  document.querySelectorAll('[data-set]').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.set === look)));
 }
-document.querySelectorAll('.picker button').forEach(b => b.addEventListener('click', () => show(b.dataset.set)));
-// Appearance.html#light-glass opens that look.
-if (location.hash.length > 1) show(location.hash.slice(1));
+document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => show(b.dataset.set)));
+function accent(name) {
+  document.getElementById('look').dataset.accent = name;
+  document.querySelectorAll('[data-accent-set]').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.accentSet === name)));
+}
+document.querySelectorAll('[data-accent-set]').forEach(b => b.addEventListener('click', () => accent(b.dataset.accentSet)));
+document.getElementById('replay').addEventListener('click', () => {
+  const pop = document.getElementById('pop');
+  pop.classList.remove('opening'); void pop.offsetWidth; pop.classList.add('opening');
+});
+// Appearance.html#light-glass or #light-glass,amber opens that look and colour.
+if (location.hash.length > 1) {
+  const [look, colour] = decodeURIComponent(location.hash.slice(1)).split(',');
+  show(look);
+  if (colour) accent(colour);
+}
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
 </script>
 </body>
 </html>
