@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QImage>
 #include <QJsonObject>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -53,6 +54,16 @@ private:
     }
 
 private slots:
+    // Remembered settings (network camera addresses) need a name to be kept
+    // under: on Windows QSettings keeps nothing without one. Its own, so a
+    // real Lumen's settings are never touched.
+    void initTestCase()
+    {
+        QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
+        QCoreApplication::setApplicationName(QStringLiteral("tst_media"));
+        QSettings().remove(QStringLiteral("camera"));
+    }
+
     void importReadsLengthAndMakesThumbnails()
     {
         auto db = emptyLibrary();
@@ -712,6 +723,7 @@ private slots:
         QCOMPARE(h.show.scene().layer(Layer::Background).content.volume, 0.0);
         QCOMPARE(layerValue(*h.controller, QStringLiteral("Background")), QStringLiteral("Network camera: 192.168.1.50"));
         QVERIFY(h.controller->cameraBackground());
+        QVERIFY(!h.controller->recentStreams().isEmpty());
         QCOMPARE(h.controller->recentStreams().front(), QStringLiteral("rtsp://192.168.1.50/stream"));
         h.controller->stopCamera();
         QVERIFY(!h.controller->cameraBackground());
