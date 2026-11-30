@@ -160,6 +160,32 @@ Item {
                     onTriggered: view.videoPosition(view.video.toString(), player.position, videoItem.end(),
                                                     player.playbackState === MediaPlayer.PlayingState)
                 }
+                // A network camera (not a file): if its frames stop coming (Wi-Fi
+                // hiccup, phone app paused) or it ends or fails, it connects
+                // again by itself, every few seconds until it is back.
+                readonly property bool live: !view.video.toString().startsWith("file:")
+                property real lastFrameMs: Date.now()
+                function reconnect() {
+                    player.stop()
+                    player.source = ""
+                    player.source = view.video
+                    lastFrameMs = Date.now()
+                    player.play()
+                }
+                Connections {
+                    target: output.videoSink
+                    enabled: videoItem.live
+                    function onVideoFrameChanged() { videoItem.lastFrameMs = Date.now() }
+                }
+                Timer {
+                    interval: 1000
+                    repeat: true
+                    running: videoItem.live && videoItem.visible
+                    onTriggered: {
+                        if (Date.now() - videoItem.lastFrameMs > 4000)
+                            videoItem.reconnect()
+                    }
+                }
                 MediaPlayer {
                     id: player
                     source: view.video
