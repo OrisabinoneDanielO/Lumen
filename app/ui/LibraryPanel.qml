@@ -845,6 +845,14 @@ Rectangle {
                 found = root.controller.songsToPair(root.controller.selectedSong, pairSearch.text)
             }
             visible: shown && root.page === 0
+            // Another song picked while open: about that song now.
+            Connections {
+                target: root.controller
+                enabled: pairEditor.shown
+                function onStateChanged() {
+                    pairEditor.current = root.controller.secondLanguageOf(root.controller.selectedSong)
+                }
+            }
             Layout.fillWidth: true
             Layout.topMargin: 6
             Layout.preferredHeight: pairColumn.implicitHeight + 16

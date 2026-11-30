@@ -97,9 +97,18 @@ QJsonObject TimerController::specFor(const QString &id) const
         return {};
     QJsonObject spec{{"id", id}, {"mode", modeName(timer->mode)}};
     if (timer->mode == TimerMode::CountdownToTime) {
-        // Today's time of day, in local time: always counting.
+        // The next time it is that time of day (local time): always counting.
+        // A time already past means the next one: the afternoon one if that
+        // is within 3 hours ("3:30" at 3:09 pm is 3:30 pm), else tomorrow's
+        // ("10:00" set in the afternoon is tomorrow morning).
         const QTime target = timer->targetTime.value_or(QTime(0, 0));
-        spec.insert("endsAtMs", QDateTime(QDate::currentDate(), target).toMSecsSinceEpoch());
+        const QDateTime now = QDateTime::currentDateTime();
+        QDateTime ends(QDate::currentDate(), target);
+        if (ends <= now)
+            ends = target.hour() < 12 && ends.addSecs(12 * 3600) > now && ends.addSecs(12 * 3600) <= now.addSecs(3 * 3600)
+                       ? ends.addSecs(12 * 3600)
+                       : ends.addDays(1);
+        spec.insert("endsAtMs", ends.toMSecsSinceEpoch());
         return spec;
     }
     const State state = m_states.value(id);
@@ -184,6 +193,18 @@ void TimerController::hide()
     emit statesChanged();
 }
 
+QTime TimerController::parseTimeOfDay(const QString &text)
+{
+    // "10:30", "15:30", "3:30 pm", "3:30pm", "3pm"
+    const QString t = text.trimmed().toLower().remove(u' ').replace(u'.', u':');
+    for (const char *format : {"H:mm", "h:mmap", "hap", "H"}) {
+        const QTime time = QLocale::c().toTime(t, QLatin1String(format));
+        if (time.isValid())
+            return time;
+    }
+    return {};
+}
+
 bool TimerController::add(const QString &name, const QString &mode, const QString &value)
 {
     if (!m_db || name.trimmed().isEmpty())
@@ -197,7 +218,7 @@ bool TimerController::add(const QString &name, const QString &mode, const QStrin
         timer.mode = TimerMode::Countdown;
         timer.durationMs = qint64(minutes * 60000);
     } else if (mode == QLatin1String("countdownToTime")) {
-        const QTime time = QTime::fromString(value.trimmed(), QStringLiteral("H:mm"));
+        const QTime time = parseTimeOfDay(value);
         if (!time.isValid())
             return false;
         timer.mode = TimerMode::CountdownToTime;
@@ -217,7 +238,7 @@ bool TimerController::add(const QString &name, const QString &mode, const QStrin
 bool TimerController::addPreServiceCountdown(const QString &startTime, const QString &videoPath,
                                              const QString &posterPath, const QString &musicPath, bool show)
 {
-    const QTime time = QTime::fromString(startTime.trimmed(), QStringLiteral("H:mm"));
+    const QTime time = parseTimeOfDay(startTime);
     if (!m_db || !time.isValid() || !m_op.songLibrary())
         return false;
     const QString hhmm = time.toString(QStringLiteral("HH:mm"));

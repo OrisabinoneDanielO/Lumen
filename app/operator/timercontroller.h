@@ -8,6 +8,7 @@
 #include <QHash>
 #include <QJsonObject>
 #include <QObject>
+#include <QTime>
 #include <QTimer>
 
 #include <functional>
@@ -56,6 +57,8 @@ public:
     // a count-up clock. Returns false (and adds nothing) if they make no sense.
     Q_INVOKABLE bool add(const QString &name, const QString &mode, const QString &value);
     Q_INVOKABLE bool remove(int row);
+    // A time of day as people type it: "10:30", "15:30", "3:30 pm", "3pm".
+    static QTime parseTimeOfDay(const QString &text);
     // Before the service, in one step: a countdown slide to a time of day
     // ("10:00"), over a looping video and with music if given (local
     // files; empty: none), first in the plan; on the screen at once if

@@ -392,3 +392,7 @@ After the first test between two real laptops (connected, but the scripture sent
 
 Not changed: received files are still held in memory until complete (a very large video needs that much free memory on the screen computer).
 - `tst_plans::sharePopover` (batch 18 follow-up) changed with it: "Send my live output there" is now shown, disabled, as soon as the computers are connected (with a hint to press Allow on the other one), instead of hidden; the test checks it is disabled until Allow and that Allow is noticed without connecting again.
+
+## 2026-11-30: countdowns to a time of day count to the next one
+
+A countdown to "10:00" used today's 10:00 even after it had passed, so it sat at 0:00 (reported: the pre-service countdown "does not count down"; "3:30" meant 3:30 am on a 24-hour clock). It now counts to the next one: the afternoon time if that is within 3 hours, else tomorrow's. Times are read as typed ("15:30", "3:30 pm", "3pm"). `tst_timers::countdownSlide` (batch 12) changed with it: it expects the next 10:00 instead of today's.
