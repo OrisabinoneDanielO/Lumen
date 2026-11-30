@@ -41,6 +41,15 @@ Window {
     readonly property string hint: qsTr("%1: Space for the chapter").arg(root.scripture.bookFor(bookInput.text))
 
     function refresh() { root.scripture.lookup(root.composed()) }
+    // A passage from Recent, Bookmarks or Verse ◀ ▶ into the three parts.
+    function setParts(parts) {
+        if (!parts || parts.book === undefined)
+            return
+        bookInput.text = parts.book
+        chapterInput.text = String(parts.chapter)
+        verseInput.text = parts.verse
+        root.refresh()
+    }
     function escaped(text) {
         return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     }
@@ -629,6 +638,92 @@ Window {
                         y: 16
                         width: parent.width - 40
                         spacing: 8
+                    // One verse back or on (on the screen too if it was sent there),
+                    // a bookmark, and the passages used lately or bookmarked.
+                    Flow {
+                        objectName: "scriptureQuickRow"
+                        width: parent.width
+                        spacing: 6
+                        LButton {
+                            objectName: "versePrevious"
+                            text: qsTr("◀ Verse")
+                            enabled: root.scripture.label !== ""
+                            implicitHeight: 28
+                            radius: 6
+                            fontSize: 11
+                            onClicked: root.setParts(root.scripture.step(-1))
+                        }
+                        LButton {
+                            objectName: "verseNext"
+                            text: qsTr("Verse ▶")
+                            enabled: root.scripture.label !== ""
+                            implicitHeight: 28
+                            radius: 6
+                            fontSize: 11
+                            onClicked: root.setParts(root.scripture.step(1))
+                        }
+                        LButton {
+                            objectName: "bookmarkToggle"
+                            text: root.scripture.bookmarked ? qsTr("★ Bookmarked") : qsTr("☆ Bookmark")
+                            variant: root.scripture.bookmarked ? "primary" : "default"
+                            enabled: root.scripture.label !== ""
+                            implicitHeight: 28
+                            radius: 6
+                            fontSize: 11
+                            onClicked: root.scripture.toggleBookmark()
+                        }
+                        LText {
+                            visible: root.scripture.bookmarks.length > 0
+                            height: 28
+                            leftPadding: 8
+                            verticalAlignment: Text.AlignVCenter
+                            text: qsTr("Bookmarks")
+                            font.pixelSize: 11
+                            color: Theme.textMuted
+                        }
+                        Repeater {
+                            model: root.scripture.bookmarks
+                            delegate: LButton {
+                                required property var modelData
+                                required property int index
+                                objectName: "bookmark-" + index
+                                text: "★ " + modelData.label
+                                implicitHeight: 28
+                                radius: 14
+                                fontSize: 11
+                                onClicked: root.setParts(modelData)
+                                // Right-click: no longer bookmarked.
+                                TapHandler {
+                                    acceptedButtons: Qt.RightButton
+                                    onTapped: root.scripture.removeBookmark(index)
+                                }
+                            }
+                        }
+                        LText {
+                            visible: root.scripture.recent.length > 0
+                            height: 28
+                            leftPadding: 8
+                            verticalAlignment: Text.AlignVCenter
+                            text: qsTr("Recent")
+                            font.pixelSize: 11
+                            color: Theme.textMuted
+                        }
+                        Repeater {
+                            model: root.scripture.recent.slice(0, 6)
+                            delegate: LButton {
+                                required property var modelData
+                                required property int index
+                                objectName: "recent-" + index
+                                text: modelData.label
+                                variant: "ghost"
+                                implicitHeight: 28
+                                radius: 14
+                                fontSize: 11
+                                onClicked: root.setParts(modelData)
+                            }
+                        }
+                    }
+
 
                         // Finding a verse by its words ("love one another";
                         // a phrase in quotes), in the chosen translation.

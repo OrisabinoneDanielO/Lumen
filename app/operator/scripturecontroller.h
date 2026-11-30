@@ -56,6 +56,12 @@ class ScriptureController : public QObject
     // Typing ahead (see completeReference): the passage the typing most
     // likely leads to, and what Space turns the typing into.
     Q_PROPERTY(QString suggestion READ suggestion NOTIFY changed)
+    // Passages shown, previewed or added lately (newest first, ten), and
+    // bookmarked ones (a sermon's readings, set up before the service):
+    // [{label, book, chapter, verse}], kept between runs.
+    Q_PROPERTY(QVariantList recent READ recent NOTIFY changed)
+    Q_PROPERTY(QVariantList bookmarks READ bookmarks NOTIFY changed)
+    Q_PROPERTY(bool bookmarked READ bookmarked NOTIFY changed)
     Q_PROPERTY(QString completionStep READ completionStep NOTIFY changed)
 
 public:
@@ -103,6 +109,16 @@ public:
     const ItemView &item() const { return m_item; }
 
     Q_INVOKABLE void lookup(const QString &text);
+    QVariantList recent() const { return m_recent; }
+    QVariantList bookmarks() const { return m_bookmarks; }
+    bool bookmarked() const;
+    // The passage shown is bookmarked, or not any more.
+    Q_INVOKABLE void toggleBookmark();
+    Q_INVOKABLE void removeBookmark(int index);
+    // The verse after (+1) or before (-1) the passage, as reference parts
+    // {book, chapter, verse} for the window to show; it goes on the screen
+    // too if the passage was sent there last. Empty at either end of the Bible.
+    Q_INVOKABLE QVariantMap step(int direction);
     // For a remote (a phone): a reference's verses ("kind": "passage",
     // "label", "verses" [{number, text}], "translation"), or verses with
     // those words ("kind": "words", "results" [{label, text}], "summary"),
@@ -173,6 +189,11 @@ public:
     static QString shortCredit(const core::scripture::Translation &t);
 private:
     std::optional<core::scripture::Passage> m_passage;
+    QVariantList m_recent;
+    QVariantList m_bookmarks;
+    bool m_followLive = false; // shown last (not just previewed): Verse ▶ shows the next
+    QVariantMap partsOf(const core::scripture::Passage &passage) const;
+    void remember(); // into recent
     std::optional<core::scripture::Passage> m_secondPassage; // the same verses
     ItemView m_item;
     QString m_addSummary;

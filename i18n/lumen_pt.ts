@@ -1183,6 +1183,30 @@
         <translation>Outra… ▾</translation>
     </message>
     <message>
+        <source>◀ Verse</source>
+        <translation>◀ Versículo</translation>
+    </message>
+    <message>
+        <source>Verse ▶</source>
+        <translation>Versículo ▶</translation>
+    </message>
+    <message>
+        <source>★ Bookmarked</source>
+        <translation>★ Nos favoritos</translation>
+    </message>
+    <message>
+        <source>☆ Bookmark</source>
+        <translation>☆ Favoritar</translation>
+    </message>
+    <message>
+        <source>Bookmarks</source>
+        <translation>Favoritos</translation>
+    </message>
+    <message>
+        <source>Recent</source>
+        <translation>Recentes</translation>
+    </message>
+    <message>
         <source>Find words, e.g. love one another</source>
         <translation>Buscar palavras, ex.: amai-vos uns aos outros</translation>
     </message>

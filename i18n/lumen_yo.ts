@@ -1183,6 +1183,30 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>◀ Verse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verse ▶</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>★ Bookmarked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>☆ Bookmark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bookmarks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Find words, e.g. love one another</source>
         <translation type="unfinished"></translation>
     </message>

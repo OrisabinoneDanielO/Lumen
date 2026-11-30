@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
+#include <QSettings>
 
 namespace lumen::app {
 
@@ -45,7 +46,11 @@ QString slideText(const std::vector<PassageVerse> &verses)
 
 ScriptureController::ScriptureController(OperatorController &op, QObject *parent)
     : QObject(parent), m_op(op)
-{}
+{
+    const QSettings settings;
+    m_recent = settings.value(QStringLiteral("scripture/recent")).toList();
+    m_bookmarks = settings.value(QStringLiteral("scripture/bookmarks")).toList();
+}
 
 void ScriptureController::setStores(BibleStore *bundled, BibleStore *user)
 {
@@ -306,8 +311,12 @@ bool ScriptureController::showFor(const QString &text, int translation, bool sho
 
 void ScriptureController::lookup(const QString &text)
 {
+    const QString before = m_passage ? m_passage->label : QString();
     m_query = text;
     refresh();
+    // Another passage: Verse ▶ follows the screen again only once it is shown.
+    if (!m_passage || m_passage->label != before)
+        m_followLive = false;
 }
 
 void ScriptureController::refresh()
@@ -487,12 +496,116 @@ bool ScriptureController::showNow()
 {
     if (!m_passage || !m_op.showItem(m_item))
         return false;
-    return m_op.goLive(0);
+    if (!m_op.goLive(0))
+        return false;
+    m_followLive = true;
+    remember();
+    return true;
 }
 
 bool ScriptureController::preview()
 {
-    return m_passage && m_op.showItem(m_item);
+    if (!m_passage || !m_op.showItem(m_item))
+        return false;
+    m_followLive = false;
+    remember();
+    return true;
+}
+
+QVariantMap ScriptureController::partsOf(const Passage &passage) const
+{
+    const Reference &r = passage.reference;
+    QString verse;
+    if (r.verse > 0) {
+        verse = QString::number(r.verse);
+        if (r.endChapter == r.chapter && r.endVerse > r.verse)
+            verse += QStringLiteral("-%1").arg(r.endVerse);
+    }
+    return {{"label", passage.label}, {"book", passage.bookName}, {"chapter", r.chapter}, {"verse", verse}};
+}
+
+void ScriptureController::remember()
+{
+    if (!m_passage)
+        return;
+    const QVariantMap parts = partsOf(*m_passage);
+    m_recent.removeIf([&](const QVariant &v) { return v.toMap().value("label") == parts.value("label"); });
+    m_recent.prepend(parts);
+    while (m_recent.size() > 10)
+        m_recent.removeLast();
+    QSettings().setValue(QStringLiteral("scripture/recent"), m_recent);
+    emit changed();
+}
+
+bool ScriptureController::bookmarked() const
+{
+    if (!m_passage)
+        return false;
+    return std::any_of(m_bookmarks.begin(), m_bookmarks.end(),
+                       [&](const QVariant &v) { return v.toMap().value("label").toString() == m_passage->label; });
+}
+
+void ScriptureController::toggleBookmark()
+{
+    if (!m_passage)
+        return;
+    if (bookmarked())
+        m_bookmarks.removeIf([&](const QVariant &v) { return v.toMap().value("label").toString() == m_passage->label; });
+    else
+        m_bookmarks.append(partsOf(*m_passage));
+    QSettings().setValue(QStringLiteral("scripture/bookmarks"), m_bookmarks);
+    emit changed();
+}
+
+void ScriptureController::removeBookmark(int index)
+{
+    if (index < 0 || index >= m_bookmarks.size())
+        return;
+    m_bookmarks.removeAt(index);
+    QSettings().setValue(QStringLiteral("scripture/bookmarks"), m_bookmarks);
+    emit changed();
+}
+
+QVariantMap ScriptureController::step(int direction)
+{
+    if (!m_passage || m_sources.empty() || direction == 0)
+        return {};
+    const Source &source = m_sources[std::size_t(m_translation)];
+    const Reference &r = m_passage->reference;
+    const auto single = [&](int chapter, int verse) -> std::optional<Passage> {
+        if (chapter < 1 || verse < 1)
+            return std::nullopt;
+        Reference one{r.book, chapter, verse, chapter, verse};
+        auto passage = source.store->passage(source.translation.id, one);
+        if (!passage.ok() || passage.value().verses.empty() || passage.value().reference.verse != verse
+            || passage.value().reference.chapter != chapter)
+            return std::nullopt;
+        return std::move(passage).value();
+    };
+    std::optional<Passage> next;
+    if (direction > 0) {
+        const int chapter = r.endChapter > 0 ? r.endChapter : r.chapter;
+        const int verse = r.verse == 0 ? 1 : (r.endVerse > 0 ? r.endVerse : r.verse) + 1;
+        next = r.verse == 0 ? single(chapter + 1, 1) : single(chapter, verse);
+        if (!next)
+            next = single(chapter + 1, 1);
+    } else {
+        next = r.verse > 1 ? single(r.chapter, r.verse - 1) : std::nullopt;
+        if (!next && r.chapter > 1) {
+            // The last verse of the chapter before.
+            Reference whole{r.book, r.chapter - 1, 0, r.chapter - 1, 0};
+            if (auto chapter = source.store->passage(source.translation.id, whole); chapter.ok() && !chapter.value().verses.empty())
+                next = single(r.chapter - 1, chapter.value().verses.back().verse);
+        }
+    }
+    if (!next)
+        return {};
+    const QVariantMap parts = partsOf(*next);
+    const bool follow = m_followLive;
+    lookup(QStringLiteral("%1 %2:%3").arg(parts.value("book").toString()).arg(parts.value("chapter").toInt()).arg(parts.value("verse").toString()));
+    if (follow)
+        showNow();
+    return parts;
 }
 
 bool ScriptureController::addToPlan()
@@ -579,7 +692,10 @@ bool ScriptureController::addToPlan()
         qWarning("Scripture not added to the plan: %s", qPrintable(stored.error().message));
         return false;
     }
-    return m_op.addPresentationToPlan(presentationId);
+    if (!m_op.addPresentationToPlan(presentationId))
+        return false;
+    remember();
+    return true;
 }
 
 QString ScriptureController::addBible(const QUrl &location)
