@@ -674,6 +674,16 @@ Rectangle {
                 onClicked: findReplace.shown = !findReplace.shown
             }
             LButton {
+                objectName: "secondLanguageButton"
+                text: qsTr("Second language…")
+                variant: pairEditor.shown ? "primary" : "ghost"
+                enabled: root.controller.selectedSong >= 0
+                implicitHeight: 26
+                radius: 13
+                fontSize: 11
+                onClicked: pairEditor.toggle()
+            }
+            LButton {
                 objectName: "songCollectionsButton"
                 text: qsTr("Collections for this song…")
                 variant: collectionEditor.visible ? "primary" : "ghost"
@@ -812,6 +822,82 @@ Rectangle {
                                 findReplace.chosen = parent.on ? findReplace.chosen.filter(c => c !== id)
                                                                : findReplace.chosen.concat([id])
                             }
+                        }
+                    }
+                }
+            }
+        }
+        // The same song in another language, shown under each slide's lines
+        // (English with Yoruba, say).
+        Rectangle {
+            id: pairEditor
+            objectName: "pairEditor"
+            property bool shown: false
+            property string current: ""
+            property var found: []
+            function toggle() {
+                shown = !shown
+                if (shown)
+                    refresh()
+            }
+            function refresh() {
+                current = root.controller.secondLanguageOf(root.controller.selectedSong)
+                found = root.controller.songsToPair(root.controller.selectedSong, pairSearch.text)
+            }
+            visible: shown && root.page === 0
+            Layout.fillWidth: true
+            Layout.topMargin: 6
+            Layout.preferredHeight: pairColumn.implicitHeight + 16
+            radius: 8
+            color: Theme.raised
+            border.color: Theme.next
+            ColumnLayout {
+                id: pairColumn
+                anchors.fill: parent
+                anchors.margins: 8
+                spacing: 6
+                RowLayout {
+                    Layout.fillWidth: true
+                    LText {
+                        objectName: "pairCurrent"
+                        Layout.fillWidth: true
+                        text: pairEditor.current === ""
+                              ? qsTr("Shown on its own. Choose the same song in another language to show it under each slide.")
+                              : qsTr("Shown with \"%1\" under it.").arg(pairEditor.current)
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 12
+                    }
+                    LButton {
+                        objectName: "pairRemove"
+                        visible: pairEditor.current !== ""
+                        text: qsTr("On its own")
+                        implicitHeight: 26
+                        radius: 6
+                        fontSize: 11
+                        onClicked: if (root.controller.setSecondLanguage(root.controller.selectedSong, "")) pairEditor.refresh()
+                    }
+                }
+                SearchField {
+                    id: pairSearch
+                    objectName: "pairSearch"
+                    Layout.fillWidth: true
+                    placeholder: qsTr("Find the song in the other language")
+                    onTextChanged: pairEditor.refresh()
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: 4
+                    Repeater {
+                        model: pairEditor.found.slice(0, 12)
+                        delegate: LButton {
+                            required property var modelData
+                            required property int index
+                            objectName: "pairChoice-" + index
+                            text: modelData.title
+                            implicitHeight: 26
+                            radius: 13
+                            fontSize: 11
+                            onClicked: if (root.controller.setSecondLanguage(root.controller.selectedSong, modelData.id)) pairEditor.refresh()
                         }
                     }
                 }

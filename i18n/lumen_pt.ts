@@ -545,6 +545,10 @@
         <translation>Localizar e substituir…</translation>
     </message>
     <message>
+        <source>Second language…</source>
+        <translation>Segundo idioma…</translation>
+    </message>
+    <message>
         <source>Collections for this song…</source>
         <translation>Coleções desta música…</translation>
     </message>
@@ -591,6 +595,22 @@
     <message>
         <source>Replaced in %1 places</source>
         <translation>Substituído em %1 lugares</translation>
+    </message>
+    <message>
+        <source>Shown on its own. Choose the same song in another language to show it under each slide.</source>
+        <translation>Exibida sozinha. Escolha a mesma música em outro idioma para mostrá-la abaixo de cada slide.</translation>
+    </message>
+    <message>
+        <source>Shown with &quot;%1&quot; under it.</source>
+        <translation>Exibida com &quot;%1&quot; embaixo.</translation>
+    </message>
+    <message>
+        <source>On its own</source>
+        <translation>Sozinha</translation>
+    </message>
+    <message>
+        <source>Find the song in the other language</source>
+        <translation>Encontrar a música no outro idioma</translation>
     </message>
     <message>
         <source>New collection, then Enter</source>

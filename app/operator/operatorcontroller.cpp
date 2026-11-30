@@ -319,6 +319,63 @@ int OperatorController::replaceInLyrics(const QStringList &presentationIds, cons
     return changed.value();
 }
 
+QString OperatorController::secondLanguageOf(int row) const
+{
+    using namespace core::data;
+    const QString id = m_songModel.get(row).value(QStringLiteral("presentationId")).toString();
+    if (!m_db || id.isEmpty())
+        return {};
+    auto p = Repository<Presentation>(*m_db).get(id);
+    if (!p.ok())
+        return {};
+    const QString paired = p.value().metadata.value(QStringLiteral("secondLanguage")).toString();
+    if (paired.isEmpty())
+        return {};
+    auto other = Repository<Presentation>(*m_db).get(paired);
+    return other.ok() ? other.value().title : QString();
+}
+
+bool OperatorController::setSecondLanguage(int row, const QString &pairedId)
+{
+    using namespace core::data;
+    const QString id = m_songModel.get(row).value(QStringLiteral("presentationId")).toString();
+    if (!m_db || id.isEmpty() || pairedId == id || m_editMode)
+        return false;
+    auto p = Repository<Presentation>(*m_db).get(id);
+    if (!p.ok())
+        return false;
+    if (!pairedId.isEmpty()) {
+        auto other = Repository<Presentation>(*m_db).get(pairedId);
+        if (!other.ok() || other.value().kind != PresentationKind::Song)
+            return false;
+    }
+    Presentation song = p.value();
+    if (pairedId.isEmpty())
+        song.metadata.remove(QStringLiteral("secondLanguage"));
+    else
+        song.metadata.insert(QStringLiteral("secondLanguage"), pairedId);
+    if (!Repository<Presentation>(*m_db).update(song).ok())
+        return false;
+    refreshAfterEdit(); // plans and Preview show both languages
+    emit stateChanged();
+    return true;
+}
+
+QVariantList OperatorController::songsToPair(int row, const QString &query) const
+{
+    QVariantList out;
+    const QString id = m_songModel.get(row).value(QStringLiteral("presentationId")).toString();
+    if (!m_songs)
+        return out;
+    auto hits = m_songs->search(query, 30);
+    if (!hits.ok())
+        return out;
+    for (const auto &hit : hits.value())
+        if (hit.presentationId != id)
+            out << QVariantMap{{"id", hit.presentationId}, {"title", hit.title}, {"author", hit.author}};
+    return out;
+}
+
 QStringList OperatorController::collectionsOfSong(int row) const
 {
     const QString id = m_songModel.get(row).value(QStringLiteral("presentationId")).toString();

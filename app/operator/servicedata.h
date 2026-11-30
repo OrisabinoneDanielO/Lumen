@@ -51,6 +51,8 @@ struct SlideView
     // A song slide's lines with inline chords ("[G]Amazing [C]grace"), for
     // the stage display; empty if none.
     QString chords{};
+    // A song in two languages: the second language's lines on this slide.
+    QString secondLanguage{};
 };
 
 // The JSON for composed content from a slide's stored elements, bottom
@@ -109,6 +111,11 @@ QJsonArray sideBySideElements(const core::show::TextStyle &style, const QString 
 // with the current one and the item's theme. metadata: the scripture
 // presentation's (credits, abbreviations). False if it is not one.
 bool relayoutSideBySide(SlideView &slide, const core::show::TextStyle &style, const QJsonObject &metadata);
+// A song in two languages: the first language's lines, the second's under
+// them (smaller, in the theme's footer colour), and the credit line, laid
+// out where the theme puts a slide's text.
+QJsonArray twoLanguageElements(const core::show::TextStyle &style, const QString &first, const QString &second,
+                               const QString &footer);
 
 struct PlanView
 {

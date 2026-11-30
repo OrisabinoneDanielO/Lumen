@@ -220,12 +220,61 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
         }
     }
 
+    // A song paired with the same song in another language: each slide
+    // shows both (the matching section's slide, by label, else by place).
+    const QString pairId = meta.value(QStringLiteral("secondLanguage")).toString();
+    std::vector<std::pair<QString, QStringList>> pairGroups; // label -> slide texts
+    if (p.kind == PresentationKind::Song && !pairId.isEmpty() && pairId != presentationId) {
+        if (auto groups = Repository<Group>(db).listChildren(pairId); groups.ok()) {
+            for (const Group &g : groups.value()) {
+                QStringList texts;
+                if (auto slides = Repository<Slide>(db).listChildren(g.id); slides.ok())
+                    for (const Slide &s : slides.value())
+                        if (auto elements = Repository<Element>(db).listChildren(s.id); elements.ok()) {
+                            QStringList lines;
+                            for (const Element &e : elements.value())
+                                if (e.type == ElementType::Text)
+                                    lines << e.content;
+                            texts << lines.join(u'\n');
+                        }
+                pairGroups.push_back({g.label, texts});
+            }
+        }
+    }
+
     if (const auto theme = themeFor(db, p)) {
         // Scripture keeps the reference where it was put.
         const QString position = meta.value(QStringLiteral("referencePosition")).toString();
         const core::show::TextStyle style =
             p.kind == PresentationKind::Scripture ? scriptureStyle(theme->style, position) : theme->style;
         applyTheme(view, style, theme->background);
+        if (!pairGroups.empty()) {
+            // Group order of this song, for matching by place.
+            QStringList ownOrder;
+            if (auto groups = Repository<Group>(db).listChildren(presentationId); groups.ok())
+                for (const Group &g : groups.value())
+                    ownOrder << g.label;
+            QString lastGroup;
+            int index = 0;
+            for (SlideView &slide : view.slides) {
+                index = slide.group == lastGroup ? index + 1 : 0;
+                lastGroup = slide.group;
+                const QStringList *texts = nullptr;
+                for (const auto &[label, list] : pairGroups)
+                    if (label.compare(slide.group, Qt::CaseInsensitive) == 0)
+                        texts = &list;
+                if (!texts) {
+                    const qsizetype place = ownOrder.indexOf(slide.group);
+                    if (place >= 0 && place < qsizetype(pairGroups.size()))
+                        texts = &pairGroups[std::size_t(place)].second;
+                }
+                const QString second = texts && index < texts->size() ? texts->at(index) : QString();
+                if (!slide.mediaKind.isEmpty() || !slide.elements.isEmpty())
+                    continue;
+                slide.elements = twoLanguageElements(style, slide.text, second, slide.footer);
+                slide.secondLanguage = second;
+            }
+        }
         // Side by side scripture, in the current layout (also when stored
         // in an older one) and this theme.
         if (p.kind == PresentationKind::Scripture) {
@@ -372,6 +421,66 @@ QJsonArray sideBySideElements(const core::show::TextStyle &style, const QString 
                                     {"style", creditStyle},
                                     {"text", credit},
                                     {"column", i}});
+    }
+    return elements;
+}
+
+QJsonArray twoLanguageElements(const core::show::TextStyle &style, const QString &first, const QString &second,
+                               const QString &footer)
+{
+    using core::show::TextStyle;
+    const auto areas = core::show::textAreas(style, core::show::referenceSize, !footer.isEmpty());
+    const auto colour = [](const QColor &c) { return c.name(c.alpha() == 255 ? QColor::HexRgb : QColor::HexArgb); };
+    const auto frame = [](const QRectF &r) {
+        return QJsonArray{std::round(r.x()), std::round(r.y()), std::round(r.width()), std::round(r.height())};
+    };
+    // One size for the pair: the largest at which the first language and the
+    // second (at 3/4 of it) both fit, one under the other.
+    const double gap = 36;
+    const QRectF body = areas.body;
+    const bool both = !second.trimmed().isEmpty();
+    const double wrap = body.width() * 0.97 - 2.0 * style.outline;
+    int firstSize = qMax(8, style.minSize / 2);
+    for (int size = style.maxSize; size >= qMax(8, style.minSize / 2); size -= 2) {
+        const double need = core::show::textHeight(first, style, size, wrap)
+                            + (both ? gap + core::show::textHeight(second, style, size * 3 / 4, wrap) : 0);
+        if (need <= body.height()) {
+            firstSize = size;
+            break;
+        }
+    }
+    const int secondSize = both ? firstSize * 3 / 4 : 0;
+    const double h1 = std::ceil(core::show::textHeight(first, style, firstSize, wrap)) + 4;
+    const double h2 = both ? std::ceil(core::show::textHeight(second, style, secondSize, wrap)) + 4 : 0;
+    const double block = h1 + (h2 > 0 ? gap + h2 : 0);
+    const double top = style.valign == QLatin1String("top")      ? body.top()
+                       : style.valign == QLatin1String("bottom") ? body.bottom() - block
+                                                                 : body.top() + (body.height() - block) / 2;
+    QJsonObject textStyle{{"font", style.font},          {"size", firstSize},
+                          {"bold", style.weight >= 600}, {"colour", colour(style.colour)},
+                          {"align", style.align},        {"valign", "top"},
+                          {"shadow", style.shadow},      {"outline", style.outline},
+                          {"outlineColour", colour(style.outlineColour)},
+                          {"lineHeight", style.lineHeight}, {"fit", false}};
+    QJsonArray elements;
+    elements.append(QJsonObject{{"type", "text"}, {"frame", frame(QRectF(body.left(), top, body.width(), h1))},
+                                {"style", textStyle}, {"text", first}});
+    if (h2 > 0) {
+        QJsonObject secondStyle = textStyle;
+        secondStyle.insert("size", secondSize);
+        secondStyle.insert("colour", colour(style.footerColour));
+        secondStyle.insert("bold", false);
+        elements.append(QJsonObject{{"type", "text"}, {"frame", frame(QRectF(body.left(), top + h1 + gap, body.width(), h2))},
+                                    {"style", secondStyle}, {"text", second}, {"language", 2}});
+    }
+    if (!footer.isEmpty() && !areas.footer.isEmpty()) {
+        QJsonObject footerStyle = textStyle;
+        footerStyle.insert("size", style.footerSize);
+        footerStyle.insert("colour", colour(style.footerColour));
+        footerStyle.insert("bold", false);
+        footerStyle.insert("lineHeight", 1.0);
+        footerStyle.insert("fit", true);
+        elements.append(QJsonObject{{"type", "text"}, {"frame", frame(areas.footer)}, {"style", footerStyle}, {"text", footer}});
     }
     return elements;
 }
