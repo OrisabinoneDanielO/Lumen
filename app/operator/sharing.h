@@ -37,8 +37,13 @@ namespace lumen::app {
 // ...}; for "send" the .lumen file's bytes follow ("size" of them). The
 // server answers one JSON line {"ok": true | false, ...}; for "plan" and
 // "songs" the file's bytes follow ("size").
-// Announcements (UDP multicast 239.255.76.77): {"lumen": 1, "id", "name",
-// "port"} every two seconds while sharing.
+// Announcements (UDP multicast 239.255.76.77, sent on every real network
+// adapter): {"lumen": 1, "id", "name", "port", "screen"} every two seconds
+// while sharing. Ports are fixed (TCP 45460, UDP 45459) so a firewall rule
+// can let them in (packaging/linux/lumen-presenter-firewalld.xml, the
+// Windows installer); TCP falls back to any free port if 45460 is taken.
+// "hello" answers {"name", "screen"}: the connected computer asks every few
+// seconds, so it notices Allow being turned on or off.
 class Sharing : public QObject
 {
     Q_OBJECT
@@ -46,6 +51,9 @@ class Sharing : public QObject
     Q_PROPERTY(QString code READ code NOTIFY changed)
     Q_PROPERTY(QString name READ name CONSTANT)
     Q_PROPERTY(QString address READ address NOTIFY changed)
+    // Every address this computer can be reached at ("192.168.1.20:45460"),
+    // real network adapters first (not VPN or virtual-machine ones).
+    Q_PROPERTY(QStringList addresses READ addresses NOTIFY changed)
     Q_PROPERTY(QObject *peers READ peers CONSTANT)
     Q_PROPERTY(QObject *remotePlans READ remotePlans CONSTANT)
     Q_PROPERTY(QObject *remoteSongs READ remoteSongs CONSTANT)
@@ -62,8 +70,10 @@ public:
     {
         quint16 discoveryPort = 45459;
         QHostAddress group = QHostAddress(QStringLiteral("239.255.76.77"));
-        quint16 port = 0; // TCP port to listen on (0: any free one)
-        int timeoutMs = 15000;
+        quint16 port = 45460; // TCP port to listen on (taken: any free one; 0: any)
+        int timeoutMs = 15000; // a connection that stops moving this long is given up
+        QString code;          // the code to use (six digits); empty: a new one
+        int helloMs = 4000;    // how often the connected computer is asked "hello"
     };
 
     Sharing(core::data::Database &db, QString name, QString importFolder, Options options, QObject *parent = nullptr);
@@ -77,6 +87,9 @@ public:
     QString name() const { return m_name; }
     quint16 port() const;
     QString address() const; // "192.168.1.20:45460", for typing in by hand
+    QStringList addresses() const;
+    // A new code (the old one stops working); kept until changed again.
+    Q_INVOKABLE void newCode();
     QObject *peers() { return &m_peerModel; }
     QObject *remotePlans() { return &m_planModel; }
     QObject *remoteSongs() { return &m_songModel; }
@@ -129,8 +142,12 @@ public:
 signals:
     void changed();
     void imported(); // something was added to this library (plans, songs, media)
+    void codeChanged(const QString &code); // to keep it
 
 private:
+    void hello();          // asks the connected computer what it allows
+    bool m_helloBusy = false;
+    QTimer m_helloTimer;
     struct Peer
     {
         QString id;

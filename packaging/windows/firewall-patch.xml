@@ -1,0 +1,9 @@
+<!-- Lumen Presenter's local-network features (sharing, two operators on one
+     screen, the phone remote, OSC): Windows Firewall lets lumen.exe in from
+     the local network only. -->
+<CPackWiXPatch>
+  <CPackWiXFragment Id="CM_FP_lumen.exe">
+    <fire:FirewallException Id="LumenPresenterLan" Name="Lumen Presenter (local network)"
+                            Scope="localSubnet" IgnoreFailure="yes"/>
+  </CPackWiXFragment>
+</CPackWiXPatch>

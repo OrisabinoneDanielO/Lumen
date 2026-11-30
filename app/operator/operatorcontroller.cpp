@@ -921,6 +921,18 @@ bool OperatorController::useCameraAsBackground(const QString &name)
     return true;
 }
 
+bool OperatorController::cameraBackground() const
+{
+    const Content &background = m_show.scene().layer(Layer::Background).content;
+    return background.kind == Content::Kind::Video && background.videoPath.startsWith(QLatin1String("camera:"));
+}
+
+void OperatorController::stopCamera()
+{
+    if (cameraBackground())
+        clearLayer(QStringLiteral("background"));
+}
+
 void OperatorController::setLogoMedia(const QString &path)
 {
     using core::show::Content;
@@ -1461,7 +1473,8 @@ QVariantList OperatorController::layers() const
         }
         return {{"name", layerName(layer).replace(0, 1, layerName(layer).at(0).toUpper())},
                 {"value", value},
-                {"active", !content.isEmpty()}};
+                {"active", !content.isEmpty()},
+                {"key", layerName(layer)}};
     };
     // Top to bottom, as in the mockup.
     QVariantList list{describe(Layer::Messages), describe(Layer::Props), describe(Layer::Slide),

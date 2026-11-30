@@ -87,16 +87,33 @@ Rectangle {
                         font.pixelSize: 11
                         color: Theme.textMuted
                     }
-                    LText {
-                        objectName: "shareCode"
-                        text: root.sharing.code
-                        font.pixelSize: 28
-                        font.weight: Font.Bold
-                        font.features: { "tnum": 1 }
-                        font.letterSpacing: 4
+                    RowLayout {
+                        Layout.fillWidth: true
+                        LText {
+                            objectName: "shareCode"
+                            Layout.fillWidth: true
+                            text: root.sharing.code
+                            font.pixelSize: 28
+                            font.weight: Font.Bold
+                            font.features: { "tnum": 1 }
+                            font.letterSpacing: 4
+                        }
+                        // The code stays the same until changed here.
+                        Small {
+                            objectName: "shareNewCode"
+                            text: qsTr("New code")
+                            onClicked: root.sharing.newCode()
+                        }
                     }
+                    // Every address it can be reached at (to type on the
+                    // other computer if it does not appear by itself).
                     LText {
-                        text: qsTr("Address: %1").arg(root.sharing.address)
+                        objectName: "shareAddresses"
+                        Layout.fillWidth: true
+                        text: root.sharing.addresses.length > 1
+                              ? qsTr("Addresses: %1").arg(root.sharing.addresses.join("  ·  "))
+                              : qsTr("Address: %1").arg(root.sharing.address)
+                        wrapMode: Text.WordWrap
                         font.pixelSize: 11
                         color: Theme.textMuted
                     }
@@ -220,14 +237,16 @@ Rectangle {
 
             // Send what goes live here to the connected computer's screen.
             RowLayout {
-                visible: root.screenLink !== null && (root.screenLink.active || root.sharing.remoteTakesScreen)
+                visible: root.screenLink !== null && (root.screenLink.active || root.sharing.remoteName !== "")
                 Layout.fillWidth: true
                 spacing: 8
                 LText {
                     objectName: "screenLinkStatus"
                     Layout.fillWidth: true
                     text: root.screenLink && root.screenLink.active ? root.screenLink.status
-                          : qsTr("\"%1\" lets you put your slides on its screen.").arg(root.sharing.remoteName)
+                          : root.sharing.remoteTakesScreen
+                            ? qsTr("\"%1\" lets you put your slides on its screen.").arg(root.sharing.remoteName)
+                            : qsTr("To put your slides on \"%1\"'s screen, click Allow in its Share panel; this updates by itself.").arg(root.sharing.remoteName)
                     wrapMode: Text.WordWrap
                     font.pixelSize: 12
                 }
@@ -236,6 +255,7 @@ Rectangle {
                     text: root.screenLink && root.screenLink.active ? qsTr("Stop sending")
                                                                    : qsTr("Send my live output there")
                     variant: root.screenLink && root.screenLink.active ? "default" : "primary"
+                    enabled: (root.screenLink && root.screenLink.active) || root.sharing.remoteTakesScreen
                     onClicked: root.screenLink.active ? root.screenLink.stop() : root.screenLink.start(root.sharing)
                 }
             }

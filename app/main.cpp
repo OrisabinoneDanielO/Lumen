@@ -407,8 +407,14 @@ int main(int argc, char *argv[])
 
     // Sharing with other Lumen computers on the local network (batch 18):
     // off unless the operator turned it on (remembered).
+    // The code is kept, so the other computer's stays right after a restart.
+    app::Sharing::Options sharingOptions;
+    sharingOptions.code = settings.value(QStringLiteral("sharing/code")).toString();
     app::Sharing sharing(*library, QSysInfo::machineHostName(),
-                         QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(QStringLiteral("imported")));
+                         QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(QStringLiteral("imported")),
+                         sharingOptions);
+    QObject::connect(&sharing, &app::Sharing::codeChanged, &app,
+                     [](const QString &code) { QSettings().setValue(QStringLiteral("sharing/code"), code); });
     if (settings.value(QLatin1String(sharingEnabledKey), false).toBool())
         sharing.setEnabled(true);
     QObject::connect(&sharing, &app::Sharing::changed, &app, [&sharing] {
@@ -439,7 +445,7 @@ int main(int argc, char *argv[])
     // Or: this computer sends to another's screen.
     app::ScreenLink screenLink(show);
     QObject::connect(&screenLink, &app::ScreenLink::changed, &controller, [&] {
-        controller.setRemoteScreen(screenLink.active() ? screenLink.target() : QString());
+        controller.setRemoteScreen(screenLink.active() ? screenLink.target() : QString(), screenLink.active() ? screenLink.problem() : QString());
     });
     QObject::connect(&controller, &app::OperatorController::videoControlRequested, &screenLink, &app::ScreenLink::videoControl);
     QObject::connect(&screenLink, &app::ScreenLink::remoteStatus, &controller, &app::OperatorController::setOutputStatus);

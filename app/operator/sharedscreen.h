@@ -68,6 +68,8 @@ class ScreenLink : public QObject
     Q_PROPERTY(bool active READ active NOTIFY changed)
     Q_PROPERTY(QString target READ target NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
+    // Why the last send did not get there (shown under Live); empty once one does.
+    Q_PROPERTY(QString problem READ problem NOTIFY changed)
 
 public:
     explicit ScreenLink(core::show::ShowController &show, QObject *parent = nullptr);
@@ -75,6 +77,7 @@ public:
     bool active() const { return m_active; }
     QString target() const { return m_target; }
     QString status() const { return m_status; }
+    QString problem() const { return m_problem; }
 
     // Starts sending to the computer Sharing is connected to (it must take
     // a screen: Sharing::remoteTakesScreen).
@@ -112,6 +115,7 @@ private:
     bool m_applying = false; // taking on the screen's scene
     QString m_target;
     QString m_status;
+    QString m_problem;
     QHostAddress m_host;
     quint16 m_port = 0;
     QString m_code;

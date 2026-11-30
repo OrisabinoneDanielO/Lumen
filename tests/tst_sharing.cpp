@@ -10,6 +10,9 @@
 #include <QProcess>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QTcpSocket>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QTest>
 #include <QTimer>
 #include <QUdpSocket>
@@ -226,6 +229,119 @@ private slots:
         server.setEnabled(false);
         QVERIFY(server.code().isEmpty());
         QVERIFY(!client.connectToAddress(address, wrong));
+    }
+
+    // The code stays the same (kept by the app between runs) until New code;
+    // the port is the fixed one a firewall rule lets in, or any free one if
+    // it is taken; every address is listed.
+    void codeAndPortStay()
+    {
+        auto library = sampleLibrary();
+        QTemporaryDir media;
+        Sharing::Options options;
+        options.code = QStringLiteral("482915");
+        Sharing server(*library, QStringLiteral("Office"), media.path(), options);
+        QSignalSpy kept(&server, &Sharing::codeChanged);
+        server.setEnabled(true);
+        QCOMPARE(server.code(), QStringLiteral("482915"));
+        QCOMPARE(kept.count(), 0);
+        QVERIFY(server.port() > 0);
+        QVERIFY(!server.addresses().isEmpty());
+        for (const QString &a : server.addresses())
+            QVERIFY2(a.endsWith(QStringLiteral(":%1").arg(server.port())), qPrintable(a));
+        QCOMPARE(server.address(), server.addresses().front());
+        // Off and on again: the same code.
+        server.setEnabled(false);
+        server.setEnabled(true);
+        QCOMPARE(server.code(), QStringLiteral("482915"));
+        // New code: a different one, kept.
+        server.newCode();
+        QVERIFY(server.code() != QLatin1String("482915"));
+        QCOMPARE(server.code().size(), 6);
+        QCOMPARE(kept.count(), 1);
+        QCOMPARE(kept.front().front().toString(), server.code());
+        // A second computer on the same machine: the fixed port is taken,
+        // it uses another.
+        Sharing second(*library, QStringLiteral("Second"), media.path());
+        second.setEnabled(true);
+        QVERIFY(second.enabled());
+        QVERIFY(second.port() != server.port());
+        // A broken kept code: a new one.
+        Sharing::Options broken;
+        broken.code = QStringLiteral("12ab");
+        Sharing third(*library, QStringLiteral("Third"), media.path(), broken);
+        third.setEnabled(true);
+        QCOMPARE(third.code().size(), 6);
+        QVERIFY(third.code() != QLatin1String("12ab"));
+    }
+
+    // Allow turned on after the other computer connected: it notices by
+    // itself (no reconnecting), and Stop too.
+    void allowIsNoticedWithoutReconnecting()
+    {
+        auto library = sampleLibrary();
+        QTemporaryDir media;
+        Sharing server(*library, QStringLiteral("Projector"), media.path());
+        server.setScreenHandler([](const QString &, const QJsonObject &, const QByteArray &) {
+            return QJsonObject{{"ok", true}};
+        });
+        server.setEnabled(true);
+        auto other = Database::open(Database::inMemory());
+        Sharing::Options fast;
+        fast.helloMs = 200;
+        Sharing laptop(*other.value(), QStringLiteral("Laptop"), media.path(), fast);
+        QVERIFY2(laptop.connectToAddress(QStringLiteral("127.0.0.1:%1").arg(server.port()), server.code()),
+                 qPrintable(laptop.status()));
+        QVERIFY(!laptop.remoteTakesScreen());
+        server.setTakesScreen(true);
+        QTRY_VERIFY_WITH_TIMEOUT(laptop.remoteTakesScreen(), 3000);
+        server.setTakesScreen(false);
+        QTRY_VERIFY_WITH_TIMEOUT(!laptop.remoteTakesScreen(), 3000);
+    }
+
+    // A slow transfer that keeps moving is never cut off (before, every
+    // connection ended after a fixed time: a big video over slow Wi-Fi
+    // failed); one that stops is.
+    void slowTransfersThatKeepMovingFinish()
+    {
+        auto library = sampleLibrary();
+        QTemporaryDir media;
+        Sharing::Options options;
+        options.timeoutMs = 400; // the old fixed limit was 8 times this: 3.2 s
+        Sharing server(*library, QStringLiteral("Projector"), media.path(), options);
+        QByteArray received;
+        server.setScreenHandler([&received](const QString &, const QJsonObject &, const QByteArray &payload) {
+            received = payload;
+            return QJsonObject{{"ok", true}};
+        });
+        server.setTakesScreen(true);
+        server.setEnabled(true);
+
+        QTcpSocket socket;
+        socket.connectToHost(QHostAddress::LocalHost, server.port());
+        QVERIFY(socket.waitForConnected(2000));
+        const QByteArray chunk(1000, 'x');
+        const int chunks = 20; // 20 x 250 ms = 5 s in all
+        socket.write(QJsonDocument(QJsonObject{{"lumen", 1}, {"code", server.code()}, {"cmd", "screenFile"},
+                                               {"ref", "lumen-file:test"}, {"size", chunks * chunk.size()}})
+                         .toJson(QJsonDocument::Compact)
+                     + '\n');
+        for (int i = 0; i < chunks; ++i) {
+            socket.write(chunk);
+            socket.flush();
+            QTest::qWait(250);
+        }
+        QTRY_VERIFY_WITH_TIMEOUT(socket.canReadLine() || socket.waitForReadyRead(100), 3000);
+        QVERIFY(socket.readLine().contains("\"ok\":true"));
+        QCOMPARE(received.size(), chunks * chunk.size());
+
+        // One that stops sending is given up.
+        QTcpSocket stalled;
+        stalled.connectToHost(QHostAddress::LocalHost, server.port());
+        QVERIFY(stalled.waitForConnected(2000));
+        stalled.write("{\"lumen\":1,");
+        stalled.flush();
+        QTRY_VERIFY_WITH_TIMEOUT(stalled.state() == QAbstractSocket::UnconnectedState, 3000);
     }
 
     // Computers find each other on the local network (multicast). Skipped

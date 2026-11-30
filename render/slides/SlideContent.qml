@@ -196,8 +196,9 @@ Item {
         }
     }
 
-    // A live camera as the picture (a webcam or capture card, by name; the
-    // computer's default camera if that one is gone). Silent.
+    // A live camera as the picture (a webcam, USB camera or capture card,
+    // by name). Silent. If that camera is unplugged: black, never another
+    // camera (the laptop's own would show the operator).
     Loader {
         id: cameraHost
         anchors.fill: parent
@@ -206,16 +207,17 @@ Item {
             MediaDevices { id: devices }
             CaptureSession {
                 camera: Camera {
-                    active: true
-                    cameraDevice: {
+                    readonly property var chosen: {
                         const name = decodeURIComponent(view.video.toString().slice(7))
                         const inputs = devices.videoInputs
                         for (let i = 0; i < inputs.length; ++i) {
                             if (inputs[i].description === name)
                                 return inputs[i]
                         }
-                        return devices.defaultVideoInput
+                        return null
                     }
+                    active: chosen !== null
+                    cameraDevice: chosen !== null ? chosen : devices.defaultVideoInput
                     onErrorOccurred: (error, errorString) => view.videoFailed(view.video.toString(), errorString)
                 }
                 videoOutput: cameraOutput

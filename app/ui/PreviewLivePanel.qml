@@ -221,14 +221,17 @@ Rectangle {
                         anchors.margins: 3
                         height: Math.max(24, remoteText.implicitHeight + 6)
                         visible: root.controller.remoteScreen !== ""
-                        color: "#CC17325A"
+                        // Red while sends are not getting there.
+                        color: root.controller.remoteScreenProblem !== "" ? "#CCB3261E" : "#CC17325A"
                         LText {
                             id: remoteText
                             anchors.centerIn: parent
                             width: parent.width - 8
                             horizontalAlignment: Text.AlignHCenter
                             wrapMode: Text.WordWrap
-                            text: qsTr("On %1's screen").arg(root.controller.remoteScreen)
+                            text: root.controller.remoteScreenProblem !== ""
+                                  ? qsTr("Not reaching %1's screen: %2").arg(root.controller.remoteScreen, root.controller.remoteScreenProblem)
+                                  : qsTr("On %1's screen").arg(root.controller.remoteScreen)
                             color: "#FFFFFF"
                             font.pixelSize: 11
                         }
@@ -498,6 +501,19 @@ Rectangle {
                             fontSize: 11
                             text: qsTr("Stop")
                             onClicked: root.controller.clearAudio()
+                        }
+                        // A camera behind the slides: switched off here (or F1).
+                        LButton {
+                            objectName: layerRow.modelData.key === "background" ? "cameraStop" : ""
+                            visible: layerRow.modelData.key === "background" && root.controller.cameraBackground
+                            anchors.right: parent.right
+                            anchors.rightMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            implicitHeight: 26
+                            radius: 6
+                            fontSize: 11
+                            text: qsTr("Stop camera")
+                            onClicked: root.controller.stopCamera()
                         }
                     }
                 }

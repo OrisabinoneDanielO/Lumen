@@ -532,9 +532,19 @@ Rectangle {
                     visible: cameraChooser.names.length === 0
                     height: 26
                     verticalAlignment: Text.AlignVCenter
-                    text: qsTr("No camera found. Connect a webcam or capture card, then try again.")
+                    text: qsTr("No camera found. Connect a webcam, a USB camera or an HDMI capture card, then press Camera ▾ again.")
                     font.pixelSize: 11
                     color: Theme.textMuted
+                }
+                LButton {
+                    objectName: "cameraStopInChooser"
+                    visible: root.controller.cameraBackground
+                    text: qsTr("Stop camera")
+                    variant: "primary"
+                    implicitHeight: 26
+                    radius: 13
+                    fontSize: 11
+                    onClicked: root.controller.stopCamera()
                 }
                 Repeater {
                     model: cameraChooser.names

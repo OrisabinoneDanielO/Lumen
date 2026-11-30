@@ -239,6 +239,7 @@ void ScreenLink::stop()
         return;
     m_active = false;
     m_poll.stop();
+    m_problem.clear();
     m_status = tr("Live stays on this computer");
     emit changed();
     emit remoteStatus({});
@@ -258,6 +259,7 @@ void ScreenLink::videoControl(const QString &action, qint64 positionMs)
 void ScreenLink::fail(const QString &message)
 {
     m_status = m_target.isEmpty() ? message : tr("%1: %2").arg(m_target, message);
+    m_problem = message;
     emit changed();
 }
 
@@ -267,16 +269,26 @@ void ScreenLink::request(const QJsonObject &request, const QByteArray &payload, 
     auto *socket = new QTcpSocket(this);
     auto buffer = std::make_shared<QByteArray>();
     auto finished = std::make_shared<bool>(false);
-    auto finish = [socket, finished, done](const QJsonObject &reply, const QString &error) {
+    auto finish = [this, socket, finished, done](const QJsonObject &reply, const QString &error) {
         if (*finished)
             return;
         *finished = true;
         socket->abort();
         socket->deleteLater();
+        if (error.isEmpty() && !m_problem.isEmpty()) { // got through again
+            m_problem.clear();
+            emit changed();
+        }
         done(reply, error);
     };
-    QTimer::singleShot(payload.size() > 1024 * 1024 ? 10 * 60 * 1000 : timeoutMs, socket,
-                       [finish] { finish({}, tr("it did not answer")); });
+    // Given up once nothing moves for a while (a big video takes as long as
+    // it takes over slow Wi-Fi).
+    auto *idle = new QTimer(socket);
+    idle->setSingleShot(true);
+    idle->setInterval(payload.size() > 1024 * 1024 ? 30000 : timeoutMs);
+    connect(idle, &QTimer::timeout, socket, [finish] { finish({}, tr("it did not answer")); });
+    connect(socket, &QTcpSocket::bytesWritten, idle, qOverload<>(&QTimer::start));
+    idle->start();
     connect(socket, &QTcpSocket::connected, socket, [socket, request, payload, code = m_code] {
         QJsonObject header = request;
         header.insert("lumen", 1);
@@ -286,7 +298,8 @@ void ScreenLink::request(const QJsonObject &request, const QByteArray &payload, 
         socket->write(line(header));
         socket->write(payload);
     });
-    connect(socket, &QTcpSocket::readyRead, socket, [socket, buffer, finish] {
+    connect(socket, &QTcpSocket::readyRead, socket, [socket, buffer, finish, idle] {
+        idle->start();
         buffer->append(socket->readAll());
         const qsizetype end = buffer->indexOf('\n');
         if (end < 0)
