@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QImage>
 #include <QJsonObject>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
@@ -53,6 +54,16 @@ private:
     }
 
 private slots:
+    // Remembered settings (network camera addresses) need a name to be kept
+    // under: on Windows QSettings keeps nothing without one. Its own, so a
+    // real Lumen's settings are never touched.
+    void initTestCase()
+    {
+        QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
+        QCoreApplication::setApplicationName(QStringLiteral("tst_media"));
+        QSettings().remove(QStringLiteral("camera"));
+    }
+
     void importReadsLengthAndMakesThumbnails()
     {
         auto db = emptyLibrary();
@@ -569,7 +580,8 @@ private slots:
 
     // Undo for the plan; a background dropped on a plan item; collections;
     // the search box finding media; a camera as the background.
-    void planUndoCollectionsSearchAndCamera()
+    // Undo for the plan; a background dropped on a plan item.
+    void planUndoAndPlanBackgrounds()
     {
         OperatorHarness h;
         QString error;
@@ -617,7 +629,27 @@ private slots:
         QVERIFY(h.drag(QStringLiteral("mediaCard-0"), QStringLiteral("planItem-2"), {0.5, 0.05}));
         QCOMPARE(titles().size(), original.size() + 1);
 
+    }
+
+    // The search box finding media; collections.
+    void searchAndCollections()
+    {
+        OperatorHarness h;
+        QString error;
+        QVERIFY2(h.load(false, &error), qPrintable(error));
+        h.controller->importMedia({QUrl::fromLocalFile(media("bars-720p.png"))});
+        auto *plan = qobject_cast<app::RowModel *>(h.controller->plan());
+        auto titles = [&] {
+            QStringList out;
+            for (int i = 0; i < plan->count(); ++i)
+                out << plan->get(i).value(QStringLiteral("title")).toString();
+            return out;
+        };
+        const QStringList original = titles();
+        QVERIFY(!h.controller->canUndoPlan());
+
         // The search box also finds videos and pictures by name.
+        h.settle();
         QVERIFY(h.click(QStringLiteral("libraryTab-0")));
         h.controller->searchSongs(QStringLiteral("bars"));
         QCOMPARE(h.controller->otherMatches().size(), 1);
@@ -642,8 +674,26 @@ private slots:
         QVERIFY(h.click(QStringLiteral("collection-all")));
         QCOMPARE(songs->count(), all);
 
+    }
+
+    // A camera or network camera as the background; Stop camera.
+    void cameraBackgrounds()
+    {
+        OperatorHarness h;
+        QString error;
+        QVERIFY2(h.load(false, &error), qPrintable(error));
+        h.controller->importMedia({QUrl::fromLocalFile(media("bars-720p.png"))});
+        auto *plan = qobject_cast<app::RowModel *>(h.controller->plan());
+        auto titles = [&] {
+            QStringList out;
+            for (int i = 0; i < plan->count(); ++i)
+                out << plan->get(i).value(QStringLiteral("title")).toString();
+            return out;
+        };
+        const QStringList original = titles();
+        QVERIFY(!h.controller->canUndoPlan());
+
         // A camera as the background (by name; the output shows it live).
-        h.controller->cameras(); // whatever this computer has (none on CI)
         QVERIFY(h.controller->useCameraAsBackground(QStringLiteral("Front camera")));
         const Content background = h.show.scene().layer(Layer::Background).content;
         QCOMPARE(background.kind, Content::Kind::Video);
@@ -673,6 +723,7 @@ private slots:
         QCOMPARE(h.show.scene().layer(Layer::Background).content.volume, 0.0);
         QCOMPARE(layerValue(*h.controller, QStringLiteral("Background")), QStringLiteral("Network camera: 192.168.1.50"));
         QVERIFY(h.controller->cameraBackground());
+        QVERIFY(!h.controller->recentStreams().isEmpty());
         QCOMPARE(h.controller->recentStreams().front(), QStringLiteral("rtsp://192.168.1.50/stream"));
         h.controller->stopCamera();
         QVERIFY(!h.controller->cameraBackground());
@@ -685,6 +736,16 @@ private slots:
         h.controller->stopCamera(); // (the Layers list is scrolled out of the test window)
         QVERIFY(!h.controller->cameraBackground());
         QVERIFY(!h.show.scene().layer(Layer::Background).content.videoPath.startsWith(QLatin1String("camera:")));
+        }
+
+    // The cameras this computer has (none on CI): listing them must work.
+    void listingCameras()
+    {
+        OperatorHarness h;
+        QString error;
+        QVERIFY2(h.load(false, &error), qPrintable(error));
+        const QStringList cameras = h.controller->cameras();
+        qInfo("%lld cameras", qlonglong(cameras.size()));
     }
 
     void mediaTabShowsCards()
