@@ -248,6 +248,62 @@ bool ScriptureController::previewTyped(const QString &text)
     return preview();
 }
 
+QJsonObject ScriptureController::find(const QString &text, int translation) const
+{
+    if (m_sources.empty())
+        return {{"ok", false}, {"error", tr("No Bibles are installed.")}};
+    const int index = translation >= 0 && translation < int(m_sources.size()) ? translation : m_translation;
+    const Source &source = m_sources[std::size_t(index)];
+    const QString query = text.trimmed();
+    if (query.isEmpty())
+        return {{"ok", false}, {"error", tr("Type a reference or some words")}};
+    if (isReference(query)) {
+        auto reference = parseReference(query, m_names);
+        auto passage = reference.ok() ? source.store->passage(source.translation.id, reference.value())
+                                      : Result<Passage>(reference.error());
+        if (!passage.ok())
+            return {{"ok", false}, {"error", passage.error().message}};
+        QJsonArray verses;
+        const bool manyChapters = passage.value().reference.endChapter != passage.value().reference.chapter;
+        for (const PassageVerse &v : passage.value().verses)
+            verses.append(QJsonObject{{"number", manyChapters ? QStringLiteral("%1:%2").arg(v.chapter).arg(v.verse)
+                                                              : QString::number(v.verse)},
+                                      {"text", v.text}});
+        return {{"ok", true}, {"kind", "passage"}, {"label", passage.value().label},
+                {"translation", source.translation.abbreviation}, {"verses", verses}};
+    }
+    int total = 0;
+    auto hits = source.store->search(source.translation.id, query, 30, &total);
+    if (!hits.ok())
+        return {{"ok", false}, {"error", hits.error().message}};
+    QJsonArray results;
+    for (const VerseHit &hit : hits.value())
+        results.append(QJsonObject{{"label", QStringLiteral("%1 %2:%3").arg(hit.bookName).arg(hit.chapter).arg(hit.verse)},
+                                   {"text", hit.text}});
+    return {{"ok", true}, {"kind", "words"}, {"translation", source.translation.abbreviation}, {"results", results},
+            {"summary", total == 0 ? tr("No verses in %1 have those words").arg(source.translation.abbreviation)
+                        : total > 30 ? tr("%1 verses in %2; the first 30 shown").arg(total).arg(source.translation.abbreviation)
+                                     : tr("%1 verses in %2").arg(total).arg(source.translation.abbreviation)}};
+}
+
+bool ScriptureController::showFor(const QString &text, int translation, bool show, QString *error)
+{
+    if (!isReference(text.trimmed())) {
+        if (error)
+            *error = tr("Not a reference: %1").arg(text);
+        return false;
+    }
+    if (translation >= 0 && translation < int(m_sources.size()) && translation != m_translation)
+        setTranslation(translation);
+    lookup(text.trimmed());
+    if (!m_passage) {
+        if (error)
+            *error = m_error;
+        return false;
+    }
+    return show ? showNow() : preview();
+}
+
 void ScriptureController::lookup(const QString &text)
 {
     m_query = text;

@@ -25,6 +25,9 @@ class LiveControl;
 //   GET  /                   the remote page
 //   GET  /api/state          what is live, next and in the plan
 //   POST /api/<command>      a LiveControl command; JSON body: its arguments
+//   GET  /api/scripture?q=   a reference's verses, or verses with those words
+//                            (&translation=index); POST /api/scripture shows one
+//   GET  /api/translations   the Bibles to choose from
 // The code goes in an "X-Lumen-Code" header (or "?code=").
 class RemoteServer : public QObject
 {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
@@ -8,6 +9,7 @@
 namespace lumen::app {
 
 class OperatorController;
+class ScriptureController;
 
 // The live actions other devices can ask for (batch 19): the phone remote
 // (HTTP), OSC and MIDI all come through here, so they do exactly what the
@@ -23,6 +25,8 @@ class OperatorController;
 //   clear {"layer"}        background, slide, props, messages
 //   clearAll, logo, black
 //   message {"text"}, hideMessage
+//   scripture {"reference", "show": bool, "translation": index}
+//                          a passage in Preview, or on the screen (show)
 class LiveControl : public QObject
 {
     Q_OBJECT
@@ -39,12 +43,20 @@ public:
     // live and what is next.
     QJsonObject state() const;
 
+    // The Bibles, for scripture from a remote (none: those commands refuse).
+    void setScripture(ScriptureController *scripture) { m_scripture = scripture; }
+    // A reference's verses or a word search (ScriptureController::find).
+    QJsonObject findScripture(const QString &text, int translation) const;
+    // The translations to choose from: [{index, abbreviation, title, language}].
+    QJsonArray translations() const;
+
 signals:
     // A command came from a device (for the operator's status line).
     void ran(const QString &command, const QString &from);
 
 private:
     OperatorController &m_op;
+    ScriptureController *m_scripture = nullptr;
 };
 
 } // namespace lumen::app

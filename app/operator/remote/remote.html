@@ -32,6 +32,12 @@
   .tabs { display: flex; gap: 8px; margin: 14px 0 8px; }
   .tabs button { padding: 10px; }
   .list { display: flex; flex-direction: column; gap: 6px; }
+  #bible input, #bible select { font: 17px system-ui, sans-serif; padding: 10px; border-radius: 10px;
+          border: 1px solid var(--border); background: var(--raised); color: var(--text); min-width: 0; }
+  #bibleQuery { flex: 1; }
+  #bibleText { line-height: 1.45; font-size: 16px; padding: 4px 2px; }
+  #bibleText sup { color: var(--muted); font-size: 11px; margin-right: 2px; }
+  #bibleLabel { font-weight: 700; margin: 6px 0 2px; }
   .item { text-align: left; padding: 12px 14px; font-weight: 500; white-space: pre-line; }
   .item small { display: block; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .06em; }
   .item.current { border-color: var(--next); }
@@ -77,9 +83,26 @@
   <div class="tabs">
     <button id="tabSlides" class="on">Slides</button>
     <button id="tabPlan">Plan</button>
+    <button id="tabBible">Bible</button>
   </div>
   <div id="slides" class="list"></div>
   <div id="planList" class="list hidden"></div>
+  <div id="bible" class="hidden">
+    <div class="row">
+      <input id="bibleQuery" type="search" enterkeyhint="search" autocomplete="off"
+             placeholder="John 3:16, Ps 23 or words" aria-label="Reference or words">
+      <select id="bibleTranslation" aria-label="Translation"></select>
+    </div>
+    <div class="row"><button class="primary" id="bibleFind">Find</button></div>
+    <div id="bibleLabel"></div>
+    <div id="bibleText"></div>
+    <div class="row hidden" id="bibleActions">
+      <button id="biblePreview">Preview</button>
+      <button class="primary" id="bibleShow">Show now</button>
+    </div>
+    <div id="bibleResults" class="list"></div>
+    <div id="bibleMessage" style="color: var(--muted); font-size: 13px; margin-top: 8px"></div>
+  </div>
   <div id="status" style="color: var(--muted); font-size: 13px; margin-top: 10px"></div>
 </div>
 
@@ -162,8 +185,72 @@ function render(s) {
 function showTab(which) {
   $("slides").classList.toggle("hidden", which !== "slides");
   $("planList").classList.toggle("hidden", which !== "plan");
+  $("bible").classList.toggle("hidden", which !== "bible");
   $("tabSlides").classList.toggle("on", which === "slides");
   $("tabPlan").classList.toggle("on", which === "plan");
+  $("tabBible").classList.toggle("on", which === "bible");
+  if (which === "bible" && !$("bibleTranslation").options.length) loadTranslations();
+}
+
+// Bible: look up a reference or search words; nothing changes on the
+// screen until Preview or Show now.
+let bibleReference = "";
+async function loadTranslations() {
+  try {
+    const reply = await call("translations");
+    const select = $("bibleTranslation");
+    select.replaceChildren(...(reply.translations || []).map(t => {
+      const o = document.createElement("option");
+      o.value = t.index;
+      o.textContent = t.abbreviation;
+      o.title = t.title;
+      o.selected = t.chosen;
+      return o;
+    }));
+  } catch (e) {}
+}
+async function findBible(text) {
+  const q = (text !== undefined ? text : $("bibleQuery").value).trim();
+  if (!q) return;
+  $("bibleQuery").value = q;
+  $("bibleMessage").textContent = "";
+  try {
+    const reply = await call("scripture?q=" + encodeURIComponent(q) + "&translation=" + $("bibleTranslation").value);
+    $("bibleResults").replaceChildren();
+    $("bibleText").replaceChildren();
+    $("bibleLabel").textContent = "";
+    $("bibleActions").classList.add("hidden");
+    if (!reply.ok) { $("bibleMessage").textContent = reply.error || "Not found"; return; }
+    if (reply.kind === "passage") {
+      bibleReference = q;
+      $("bibleLabel").textContent = reply.label + " (" + reply.translation + ")";
+      $("bibleText").append(...reply.verses.flatMap(v => {
+        const n = document.createElement("sup");
+        n.textContent = v.number;
+        return [n, document.createTextNode(v.text + " ")];
+      }));
+      $("bibleActions").classList.remove("hidden");
+    } else {
+      $("bibleMessage").textContent = reply.summary || "";
+      $("bibleResults").replaceChildren(...reply.results.map(r => {
+        const b = document.createElement("button");
+        b.className = "item";
+        const label = document.createElement("small");
+        label.textContent = r.label;
+        b.append(label, document.createTextNode(r.text));
+        b.onclick = () => findBible(r.label);
+        return b;
+      }));
+    }
+  } catch (e) {}
+}
+async function showBible(show) {
+  if (!bibleReference) return;
+  try {
+    const reply = await call("scripture", { reference: bibleReference, show: show,
+                                            translation: Number($("bibleTranslation").value) });
+    $("bibleMessage").textContent = reply.ok ? (show ? "On the screen." : "In Preview.") : (reply.error || "Not shown");
+  } catch (e) {}
 }
 
 document.querySelectorAll("button[data-cmd]").forEach(b => {
@@ -174,6 +261,12 @@ document.querySelectorAll("button[data-cmd]").forEach(b => {
 });
 $("tabSlides").onclick = () => showTab("slides");
 $("tabPlan").onclick = () => showTab("plan");
+$("tabBible").onclick = () => showTab("bible");
+$("bibleFind").onclick = () => findBible();
+$("bibleQuery").addEventListener("keydown", e => { if (e.key === "Enter") findBible(); });
+$("biblePreview").onclick = () => showBible(false);
+$("bibleShow").onclick = () => showBible(true);
+$("bibleTranslation").onchange = () => { if ($("bibleQuery").value.trim()) findBible(); };
 $("logout").onclick = () => { showLogin(""); $("code").value = ""; $("code").focus(); };
 $("connect").onclick = () => {
   code = $("code").value.trim();

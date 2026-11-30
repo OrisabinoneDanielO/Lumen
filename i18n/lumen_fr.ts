@@ -2421,6 +2421,10 @@
         <translation>Calque inconnu « %1 »</translation>
     </message>
     <message>
+        <source>No Bibles are installed</source>
+        <translation>Aucune Bible n&apos;est installée</translation>
+    </message>
+    <message>
         <source>Unknown command &quot;%1&quot;</source>
         <translation>Commande inconnue « %1 »</translation>
     </message>
@@ -2928,6 +2932,18 @@
     <message>
         <source>No Bibles are installed.</source>
         <translation>Aucune Bible installée.</translation>
+    </message>
+    <message>
+        <source>Type a reference or some words</source>
+        <translation>Tapez une référence ou quelques mots</translation>
+    </message>
+    <message>
+        <source>%1 verses in %2; the first 30 shown</source>
+        <translation>%1 versets dans %2 ; les 30 premiers affichés</translation>
+    </message>
+    <message>
+        <source>Not a reference: %1</source>
+        <translation>Pas une référence : %1</translation>
     </message>
     <message>
         <source>Bibles cannot be added: the user Bible file is not open.</source>

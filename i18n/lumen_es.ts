@@ -2421,6 +2421,10 @@
         <translation>Capa desconocida &quot;%1&quot;</translation>
     </message>
     <message>
+        <source>No Bibles are installed</source>
+        <translation>No hay Biblias instaladas</translation>
+    </message>
+    <message>
         <source>Unknown command &quot;%1&quot;</source>
         <translation>Comando desconocido &quot;%1&quot;</translation>
     </message>
@@ -2928,6 +2932,18 @@
     <message>
         <source>No Bibles are installed.</source>
         <translation>No hay Biblias instaladas.</translation>
+    </message>
+    <message>
+        <source>Type a reference or some words</source>
+        <translation>Escriba una referencia o algunas palabras</translation>
+    </message>
+    <message>
+        <source>%1 verses in %2; the first 30 shown</source>
+        <translation>%1 versículos en %2; se muestran los 30 primeros</translation>
+    </message>
+    <message>
+        <source>Not a reference: %1</source>
+        <translation>No es una referencia: %1</translation>
     </message>
     <message>
         <source>Bibles cannot be added: the user Bible file is not open.</source>
