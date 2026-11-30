@@ -257,6 +257,42 @@ aside, section { padding: 12px; }
 [data-font="atkinson"] { --font: "Atkinson Hyperlegible"; }
 .tnum { font-variant-numeric: tabular-nums; }
 
+/* ---- The Scripture window ---- */
+.scripture-view { display: none; min-height: 860px; background: var(--backdrop); padding: 28px; }
+[data-view="scripture"] .main-view, [data-view="scripture"] .pop { display: none; }
+[data-view="scripture"] .scripture-view { display: block; }
+.sw { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--text); border-radius: var(--r-lg);
+      font-family: var(--font, Inter), system-ui, sans-serif; }
+[data-look="dark"] .sw, [data-look="light"] .sw { border: 1px solid var(--stroke); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+[data-look$="glass"] .sw { background: var(--content); border: 1px solid var(--lg-rim-soft);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3), inset 1px 1px 0 var(--lg-rim-soft); }
+.sw-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ref { flex: 1; padding: 6px; border: 1px solid var(--next); border-radius: var(--r-md); }
+[data-look$="glass"] .ref { border-radius: 999px; border-color: var(--next); }
+.part { padding: 4px 8px; border-radius: var(--r-sm); background: var(--surface-raised); font-size: 17px; }
+.part.on { outline: 1px solid var(--next); }
+.sw-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.sw-label { width: 90px; font-size: 12px; }
+.sw-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.sw-left, .sw-right { padding: 12px; border-radius: var(--r-md); }
+[data-look="dark"] .sw-left, [data-look="dark"] .sw-right, [data-look="light"] .sw-left, [data-look="light"] .sw-right
+  { background: var(--surface-sunken); border: 1px solid var(--stroke); }
+[data-look$="glass"] .sw-left, [data-look$="glass"] .sw-right { background: var(--surface-sunken); border: 1px solid var(--stroke);
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+.sw-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+.chip2 { font-size: 11px; padding: 4px 9px; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--stroke); }
+.chip2.ghost { background: transparent; }
+.sw-find { width: 100%; font: inherit; padding: 9px 10px; border-radius: var(--r-sm); border: 1px solid var(--stroke);
+           background: var(--surface); color: var(--text); }
+.verse { display: grid; grid-template-columns: 30px 1fr; gap: 6px; padding: 9px 10px; border-radius: var(--r-sm); margin-bottom: 6px;
+         background: var(--surface-raised); line-height: 1.45; }
+.verse b { color: var(--text-2); }
+.verse.on { outline: 1px solid var(--live); background: var(--warn-bg); }
+.verse.on b { color: var(--live-text); }
+.sw-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; font-size: 12px; }
+.sw-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+.capsule { flex-wrap: wrap; }
+
 .notes { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; color: #C9D0DB; }
 .notes h2 { font-size: 15px; margin: 18px 0 6px; color: #fff; }
 .notes li { margin: 4px 0; }
@@ -279,6 +315,11 @@ aside, section { padding: 12px; }
   <button data-accent-set="rose" aria-pressed="false">Rose</button>
   <button id="replay" aria-pressed="false" style="margin-left: 16px">Open Timers again (motion)</button>
 </div>
+<div class="picker" role="group" aria-label="Window">
+  <b>Window:</b>
+  <button data-view-set="main" aria-pressed="true">Main window</button>
+  <button data-view-set="scripture" aria-pressed="false">Scripture window</button>
+</div>
 <div class="picker" role="group" aria-label="Backdrop and typeface">
   <b>Behind the glass:</b>
   <button data-backdrop-set="neutral" aria-pressed="true">Warm neutral</button>
@@ -291,8 +332,8 @@ aside, section { padding: 12px; }
   <button data-font-set="atkinson" aria-pressed="false">Atkinson Hyperlegible</button>
 </div>
 
-<div id="look" data-look="dark" data-accent="coral" data-backdrop="neutral" data-font="inter" style="position: relative">
-<div class="window">
+<div id="look" data-look="dark" data-accent="coral" data-backdrop="neutral" data-font="inter" data-view="main" style="position: relative">
+<div class="window main-view">
 
   <header class="glass bar">
     <div class="brand capsule lg" style="padding: 6px 14px">
@@ -375,6 +416,61 @@ aside, section { padding: 12px; }
   <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px"><button class="btn">No video</button><button class="btn primary">Ocean loop</button><button class="btn">Piano worship</button></div>
   <div style="display: flex; gap: 8px; justify-content: flex-end"><button class="btn">Add to plan</button><button class="btn primary">Show now</button></div>
 </div>
+
+<!-- The Scripture window (its own window beside the operator window). -->
+<div class="scripture-view">
+ <div class="sw glass">
+  <div class="sw-head">
+    <div style="font-weight: 700; font-size: 16px">Scripture</div>
+    <div class="ref capsule lg">
+      <span class="muted" style="font-size: 12px; padding: 0 6px">Reference</span>
+      <span class="part">Romans</span><span class="part tnum">8</span><span class="muted">:</span><span class="part tnum on">28–30</span>
+      <span class="grow"></span><span class="muted tnum" style="font-size: 12px; padding-right: 8px">Romans 8:28–30</span>
+    </div>
+    <button class="btn" aria-label="Close">×</button>
+  </div>
+  <div class="sw-row">
+    <span class="muted sw-label">Translation</span>
+    <div class="capsule lg">
+      <button class="btn primary">WEB</button><button class="btn">KJV</button><button class="btn">BSB</button>
+      <button class="btn">Yorùbá</button><button class="btn">Hausa</button><button class="btn">Igbo</button><button class="btn">All (44) ▾</button>
+    </div>
+  </div>
+  <div class="sw-row">
+    <span class="muted sw-label">Side by side</span>
+    <div class="capsule lg"><button class="btn primary">Off</button><button class="btn">KJV</button><button class="btn">Yorùbá</button><button class="btn">Other ▾</button></div>
+  </div>
+  <div class="sw-body">
+    <div class="sw-left glass">
+      <div class="capsule lg" style="margin-bottom: 10px">
+        <button class="btn">◀ Verse</button><button class="btn">Verse ▶</button><button class="btn">☆ Bookmark</button>
+      </div>
+      <div class="sw-chips">
+        <span class="muted" style="font-size: 11px">Bookmarks</span><span class="chip2">★ John 3:16</span><span class="chip2">★ Psalms 23</span>
+        <span class="muted" style="font-size: 11px; margin-left: 6px">Recent</span><span class="chip2 ghost">Romans 8:28</span><span class="chip2 ghost">John 1:1</span>
+      </div>
+      <input class="sw-find" placeholder="Find words, e.g. love one another">
+      <p class="label" style="margin-top: 12px">VERSES · ONE PER SLIDE</p>
+      <div class="verse on"><b class="tnum">28</b>We know that all things work together for good for those who love God, for those who are called according to his purpose.</div>
+      <div class="verse"><b class="tnum">29</b>For whom he foreknew, he also predestined to be conformed to the image of his Son, that he might be the firstborn among many brothers.</div>
+      <div class="verse"><b class="tnum">30</b>Whom he predestined, those he also called. Whom he called, those he also justified. Whom he justified, those he also glorified.</div>
+    </div>
+    <div class="sw-right glass">
+      <p class="label">SLIDE PREVIEW</p>
+      <div class="frame" style="border-color: var(--stroke)"><div class="slide" style="font-size: 12px">We know that all things work together for good for those who love God, for those who are called according to his purpose.<br><small style="opacity: .7; font-weight: 400; margin-top: 6px; display: block">Romans 8:28 (WEB)</small></div></div>
+      <div class="muted" style="font-size: 12px; margin-bottom: 12px">World English Bible. Public domain.</div>
+      <div class="sw-opt"><span class="muted">Verses per slide</span><div class="capsule lg"><button class="btn primary">1</button><button class="btn">2</button><button class="btn">Fit</button></div></div>
+      <div class="sw-opt"><span class="muted">Reference</span><div class="capsule lg"><button class="btn primary">Below</button><button class="btn">Above</button><button class="btn">Lower third</button></div></div>
+      <div class="sw-opt"><span class="muted">Copyright line</span><div class="capsule lg"><button class="btn primary">Show</button><button class="btn">Hide</button></div></div>
+    </div>
+  </div>
+  <div class="sw-foot">
+    <div class="capsule lg">
+      <button class="btn">Add to plan</button><button class="btn">Preview (Enter)</button><button class="btn primary">Show now (Shift+Enter)</button>
+    </div>
+  </div>
+ </div>
+</div>
 </div>
 
 <div class="notes">
@@ -395,6 +491,10 @@ aside, section { padding: 12px; }
     <li><b>Three corner sizes</b> (buttons, cards, panels) and tighter, aligned spacing, like a pro tool rather than a web page.</li>
     <li><b>One signature detail:</b> Live glows like a tally light on stage equipment. Nothing else glows.</li>
     <li><b>Typeface:</b> compare Inter (today) with IBM Plex Sans, Public Sans and Atkinson Hyperlegible (made for readability); all free to bundle. Dates and times use tabular figures.</li>
+  </ul>
+  <h2>The Scripture window</h2>
+  <ul>
+    <li>Follows the same look, colour, backdrop and typeface as the main window (Window: Scripture window at the top). Its controls (the reference, translations, side by side, Verse ◀ ▶ and Bookmark, the options and the Add to plan / Preview / Show now bar) are glass capsules; the verse list and slide preview stay solid, the preview in the slide's real colours. The verse that goes on the screen is marked in the warm colour; verse numbers line up (tabular figures).</li>
   </ul>
   <h2>The warm colour</h2>
   <ul>
@@ -437,17 +537,19 @@ function choose(attr, name) {
 }
 document.querySelectorAll('[data-backdrop-set]').forEach(b => b.addEventListener('click', () => choose('backdrop', b.dataset.backdropSet)));
 document.querySelectorAll('[data-font-set]').forEach(b => b.addEventListener('click', () => choose('font', b.dataset.fontSet)));
+document.querySelectorAll('[data-view-set]').forEach(b => b.addEventListener('click', () => choose('view', b.dataset.viewSet)));
 document.getElementById('replay').addEventListener('click', () => {
   const pop = document.getElementById('pop');
   pop.classList.remove('opening'); void pop.offsetWidth; pop.classList.add('opening');
 });
 // Appearance.html#light-glass or #light-glass,amber opens that look and colour.
 if (location.hash.length > 1) {
-  const [look, colour, backdrop, font] = decodeURIComponent(location.hash.slice(1)).split(',');
+  const [look, colour, backdrop, font, view] = decodeURIComponent(location.hash.slice(1)).split(',');
   show(look);
   if (colour) accent(colour);
   if (backdrop) choose('backdrop', backdrop);
   if (font) choose('font', font);
+  if (view) choose('view', view);
 }
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
 </script>
