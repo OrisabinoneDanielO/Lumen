@@ -1070,6 +1070,10 @@
         <translation>e digite o código</translation>
     </message>
     <message>
+        <source>New code</source>
+        <translation type="unfinished">Novo código</translation>
+    </message>
+    <message>
         <source>OSC</source>
         <translation>OSC</translation>
     </message>

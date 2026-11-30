@@ -7,6 +7,7 @@
 #include <QJsonObject>
 #include <QNetworkInterface>
 #include <QRandomGenerator>
+#include <QRegularExpression>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTimer>
@@ -68,6 +69,14 @@ QStringList RemoteServer::addresses() const
     return out;
 }
 
+void RemoteServer::newCode()
+{
+    m_code = QStringLiteral("%1").arg(QRandomGenerator::system()->bounded(1000000), 6, 10, QLatin1Char('0'));
+    m_keptCode = m_code;
+    emit codeChanged(m_code);
+    emit changed();
+}
+
 void RemoteServer::setEnabled(bool on)
 {
     if (on == enabled())
@@ -92,7 +101,11 @@ void RemoteServer::setEnabled(bool on)
         while (QTcpSocket *socket = m_server->nextPendingConnection())
             serve(socket);
     });
-    m_code = QStringLiteral("%1").arg(QRandomGenerator::system()->bounded(1000000), 6, 10, QLatin1Char('0'));
+    static const QRegularExpression six(QStringLiteral("^\\d{6}$"));
+    if (six.match(m_keptCode).hasMatch())
+        m_code = m_keptCode;
+    else
+        newCode();
     m_status = tr("Open the address on a phone on this network and enter the code");
     emit changed();
 }

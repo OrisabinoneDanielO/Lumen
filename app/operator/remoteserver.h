@@ -44,6 +44,11 @@ public:
     bool enabled() const { return m_server != nullptr; }
     void setEnabled(bool on);
     QString code() const { return m_code; }
+    // The code to use when turned on (kept by the app, so phones stay
+    // connected after a restart); empty or not six digits: a new one.
+    void setKeptCode(const QString &code) { m_keptCode = code; }
+    // A new code (phones must enter it again).
+    Q_INVOKABLE void newCode();
     quint16 port() const;
     // Where phones open the remote: "http://192.168.1.20:8180/".
     QStringList addresses() const;
@@ -51,6 +56,7 @@ public:
 
 signals:
     void changed();
+    void codeChanged(const QString &code); // to keep it
 
 private:
     void serve(QTcpSocket *socket);
@@ -61,6 +67,7 @@ private:
     quint16 m_port;
     QTcpServer *m_server = nullptr;
     QString m_code;
+    QString m_keptCode;
     QString m_status;
     QElapsedTimer m_clock;
     QHash<QString, std::pair<int, qint64>> m_wrongCodes;

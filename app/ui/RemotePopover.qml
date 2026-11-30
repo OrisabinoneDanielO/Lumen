@@ -95,13 +95,25 @@ Rectangle {
                         font.pixelSize: 11
                         color: Theme.textMuted
                     }
-                    LText {
-                        objectName: "remoteCode"
-                        text: root.remote.code
-                        font.pixelSize: 28
-                        font.weight: Font.Bold
-                        font.letterSpacing: 4
-                        font.features: { "tnum": 1 }
+                    RowLayout {
+                        LText {
+                            objectName: "remoteCode"
+                            Layout.fillWidth: true
+                            text: root.remote.code
+                            font.pixelSize: 28
+                            font.weight: Font.Bold
+                            font.letterSpacing: 4
+                            font.features: { "tnum": 1 }
+                        }
+                        // Kept until changed here (phones then enter it again).
+                        LButton {
+                            objectName: "remoteNewCode"
+                            text: qsTr("New code")
+                            implicitHeight: 28
+                            radius: 6
+                            fontSize: 11
+                            onClicked: root.remote.newCode()
+                        }
                     }
                 }
             }

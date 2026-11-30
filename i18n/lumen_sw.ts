@@ -1070,6 +1070,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>New code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>OSC</source>
         <translation type="unfinished"></translation>
     </message>

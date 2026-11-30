@@ -1070,6 +1070,10 @@
         <translation>e introduce el código</translation>
     </message>
     <message>
+        <source>New code</source>
+        <translation type="unfinished">Código nuevo</translation>
+    </message>
+    <message>
         <source>OSC</source>
         <translation>OSC</translation>
     </message>
