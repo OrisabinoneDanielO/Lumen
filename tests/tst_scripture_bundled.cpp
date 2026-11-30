@@ -561,6 +561,73 @@ private slots:
         QVERIFY(!refused.value("error").toString().isEmpty());
     }
 
+    // Verse ◀ ▶ (on the screen too once shown), bookmarks for the
+    // sermon's readings, and the passages used lately.
+    void versesBookmarksAndRecent()
+    {
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QTest::keyClick(ui.window, Qt::Key_B, Qt::ControlModifier);
+        QTRY_VERIFY(ui.item("scriptureDialog"));
+        QVERIFY(ui.click("translation-engwebp"));
+        app::ScriptureController &scripture = *ui.scripture;
+        scripture.lookup(QStringLiteral("john 3:16"));
+        // Previewed: Verse ▶ only moves along.
+        QVERIFY(scripture.preview());
+        QCOMPARE(scripture.recent().first().toMap().value("label").toString(), scripture.label());
+        ui.settle();
+        QVERIFY(ui.click("verseNext"));
+        QCOMPARE(scripture.label(), QStringLiteral("John 3:17"));
+        const auto liveText = [&] { return ui.show.scene().layer(lumen::core::show::Layer::Slide).content.text; };
+        QVERIFY(!liveText().contains(QStringLiteral("judge the world")));
+        // Shown: Verse ▶ shows the next one too.
+        QVERIFY(scripture.showNow());
+        QVERIFY(liveText().contains(QStringLiteral("judge the world")));
+        QVERIFY(ui.click("verseNext"));
+        QCOMPARE(scripture.label(), QStringLiteral("John 3:18"));
+        QVERIFY2(liveText().contains(QStringLiteral("believes")), qPrintable(liveText()));
+        QVERIFY(ui.click("versePrevious"));
+        QCOMPARE(scripture.label(), QStringLiteral("John 3:17"));
+        QVERIFY2(liveText().contains(QStringLiteral("judge the world")), qPrintable(liveText()));
+        QCOMPARE(scripture.recent().first().toMap().value("label").toString(), QStringLiteral("John 3:17"));
+        // Across chapters, both ways.
+        scripture.lookup(QStringLiteral("john 3:36"));
+        QCOMPARE(scripture.step(1).value("label").toString(), QStringLiteral("John 4:1"));
+        QCOMPARE(scripture.step(-1).value("label").toString(), QStringLiteral("John 3:36"));
+        scripture.lookup(QStringLiteral("rev 22:21"));
+        QVERIFY(scripture.step(1).isEmpty()); // the end of the Bible
+        scripture.lookup(QStringLiteral("gen 1:1"));
+        QVERIFY(scripture.step(-1).isEmpty());
+        // A range goes on after its last verse.
+        scripture.lookup(QStringLiteral("ps 23:1-3"));
+        QCOMPARE(scripture.step(1).value("label").toString(), QStringLiteral("Psalms 23:4"));
+
+        // Bookmarks.
+        scripture.lookup(QStringLiteral("rom 8:28"));
+        const int before = scripture.bookmarks().size();
+        if (scripture.bookmarked())
+            scripture.toggleBookmark();
+        ui.settle();
+        QVERIFY(ui.click("bookmarkToggle"));
+        QVERIFY(scripture.bookmarked());
+        const int at = int(scripture.bookmarks().size()) - 1;
+        QCOMPARE(scripture.bookmarks().at(at).toMap().value("label").toString(), QStringLiteral("Romans 8:28"));
+        scripture.lookup(QStringLiteral("john 1:1"));
+        ui.settle();
+        QVERIFY(ui.click(QStringLiteral("bookmark-%1").arg(at)));
+        QCOMPARE(scripture.label(), QStringLiteral("Romans 8:28"));
+        scripture.removeBookmark(at);
+        QVERIFY(!scripture.bookmarked());
+        QVERIFY(scripture.bookmarks().size() <= before);
+        // Recent: newest first, no repeats, ten at most.
+        QCOMPARE(scripture.recent().first().toMap().value("label").toString(), QStringLiteral("John 3:17"));
+        QVERIFY(scripture.recent().size() <= 10);
+        QVERIFY(ui.click("recent-0"));
+        QCOMPARE(scripture.label(), QStringLiteral("John 3:17"));
+    }
+
     void findVersesByWords()
     {
         // The store: quick, in Bible order, accents and case ignored.
