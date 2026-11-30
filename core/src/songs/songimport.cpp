@@ -8,7 +8,9 @@
 #include <QRegularExpression>
 #include <QStringDecoder>
 #include <QXmlStreamReader>
+#include <cctype>
 #include <QBuffer>
+#include <QSet>
 #include <private/qzipreader_p.h>
 
 #include <algorithm>
@@ -708,6 +710,130 @@ Result<QString> textFromDocument(const QByteArray &bytes)
     if (xml.hasError())
         return invalid(QStringLiteral("The document could not be read: %1").arg(xml.errorString()));
     return lines.join(u'\n');
+}
+
+Result<QString> textFromRtf(const QByteArray &bytes)
+{
+    if (!bytes.startsWith("{\\rtf"))
+        return invalid(QStringLiteral("Not an RTF file"));
+    // Groups whose text is not the document's: fonts, colours, styles,
+    // document details, pictures, and any {\\* ...} destination.
+    static const QSet<QByteArray> skipped{"fonttbl", "colortbl", "stylesheet", "info", "pict", "header", "footer",
+                                          "headerl", "headerr", "footerl", "footerr", "listtable", "listoverridetable",
+                                          "rsidtbl", "themedata", "colorschememapping", "latentstyles", "datastore",
+                                          "xmlnstbl", "generator", "object", "fldinst"};
+    QString out;
+    QByteArray pendingBytes; // \'hh bytes, decoded together (Windows-1252)
+    struct State { bool skip = false; int ucSkip = 1; };
+    std::vector<State> stack{{}};
+    int skipChars = 0; // after \uN: the fallback characters to leave out
+    auto flush = [&] {
+        if (!pendingBytes.isEmpty()) {
+            if (!stack.back().skip) {
+                // Windows-1252 for the common characters (curly quotes, dashes).
+                for (unsigned char b : pendingBytes) {
+                    static const char16_t cp1252[32] = {0x20AC, 0, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021,
+                                                        0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0, 0x017D, 0,
+                                                        0, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
+                                                        0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0, 0x017E, 0x0178};
+                    out += (b >= 0x80 && b < 0xA0 && cp1252[b - 0x80]) ? QChar(cp1252[b - 0x80]) : QChar(b);
+                }
+            }
+            pendingBytes.clear();
+        }
+    };
+    for (qsizetype i = 0; i < bytes.size(); ++i) {
+        const char c = bytes[i];
+        if (c == '{') {
+            flush();
+            stack.push_back(stack.back());
+            // {\\* ...}: an optional destination, never text.
+            if (i + 2 < bytes.size() && bytes[i + 1] == '\\' && bytes[i + 2] == '*')
+                stack.back().skip = true;
+        } else if (c == '}') {
+            flush();
+            if (stack.size() > 1)
+                stack.pop_back();
+        } else if (c == '\\' && i + 1 < bytes.size()) {
+            const char n = bytes[i + 1];
+            if (n == '\'' && i + 3 < bytes.size()) { // \'hh
+                if (skipChars > 0) {
+                    --skipChars;
+                } else {
+                    pendingBytes += char(bytes.mid(i + 2, 2).toInt(nullptr, 16));
+                }
+                i += 3;
+                continue;
+            }
+            flush();
+            if (n == '\\' || n == '{' || n == '}') {
+                if (!stack.back().skip)
+                    out += QChar::fromLatin1(n);
+                ++i;
+                continue;
+            }
+            if (n == '~') { if (!stack.back().skip) out += QChar(0xA0); ++i; continue; }
+            if (n == '-' || n == '_' || n == '*') { ++i; continue; }
+            if (n == '\n' || n == '\r') { if (!stack.back().skip) out += u'\n'; ++i; continue; }
+            // A control word and its number.
+            qsizetype j = i + 1;
+            while (j < bytes.size() && std::isalpha(static_cast<unsigned char>(bytes[j])))
+                ++j;
+            const QByteArray word = bytes.mid(i + 1, j - i - 1);
+            qsizetype k = j;
+            if (k < bytes.size() && (bytes[k] == '-' || std::isdigit(static_cast<unsigned char>(bytes[k])))) {
+                ++k;
+                while (k < bytes.size() && std::isdigit(static_cast<unsigned char>(bytes[k])))
+                    ++k;
+            }
+            const int number = bytes.mid(j, k - j).toInt();
+            if (k < bytes.size() && bytes[k] == ' ')
+                ++k; // the space ending a control word
+            i = k - 1;
+            if (skipped.contains(word)) {
+                stack.back().skip = true;
+            } else if (stack.back().skip) {
+                // nothing
+            } else if (word == "par" || word == "line" || word == "sect" || word == "page") {
+                out += u'\n';
+            } else if (word == "tab") {
+                out += u' ';
+            } else if (word == "uc") {
+                stack.back().ucSkip = number;
+            } else if (word == "u") {
+                out += QChar(char16_t(number < 0 ? number + 65536 : number));
+                skipChars = stack.back().ucSkip;
+            } else if (word == "emdash") {
+                out += QChar(0x2014);
+            } else if (word == "endash") {
+                out += QChar(0x2013);
+            } else if (word == "lquote") {
+                out += QChar(0x2018);
+            } else if (word == "rquote") {
+                out += QChar(0x2019);
+            } else if (word == "ldblquote") {
+                out += QChar(0x201C);
+            } else if (word == "rdblquote") {
+                out += QChar(0x201D);
+            }
+        } else if (c == '\r' || c == '\n') {
+            // line breaks in the file itself mean nothing
+        } else {
+            flush();
+            if (skipChars > 0) {
+                --skipChars;
+                continue;
+            }
+            if (!stack.back().skip)
+                out += QChar::fromLatin1(c);
+        }
+    }
+    flush();
+    // Trailing spaces on each line, and runs of blank lines, go.
+    QStringList lines = out.split(u'\n');
+    for (QString &line : lines)
+        line = line.trimmed();
+    return lines.join(u'\n').trimmed();
 }
 
 } // namespace lumen::core::songs

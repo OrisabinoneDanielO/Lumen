@@ -8,6 +8,9 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
+#include <QProcess>
+#include <QTemporaryDir>
+#include <QUrl>
 #include <QSqlError>
 #include <QJsonArray>
 #include <QRegularExpression>
@@ -68,9 +71,38 @@ Result<ParsedSong> SongLibrary::parseFile(const QString &path) const
             return text.error();
         return parseTextSong(text.value(), titleFromFileName(path));
     }
-    if (suffix == QLatin1String("doc") || suffix == QLatin1String("rtf"))
-        return Error{Error::Code::Invalid, QStringLiteral("Old Word (.doc) and RTF files cannot be read; in Word choose "
-                                                          "File > Save As > Word Document (.docx) and import that")};
+    if (suffix == QLatin1String("rtf")) {
+        auto text = textFromRtf(bytes);
+        if (!text.ok())
+            return text.error();
+        return parseTextSong(text.value(), titleFromFileName(path));
+    }
+    if (suffix == QLatin1String("doc")) {
+        // Old Word: LibreOffice turns it into plain text, if installed.
+        if (m_soffice.isEmpty())
+            return Error{Error::Code::Invalid,
+                         QStringLiteral("Old Word (.doc) files need LibreOffice to be read; install it, or in Word choose "
+                                        "File > Save As > Word Document (.docx) and import that")};
+        QTemporaryDir out;
+        QTemporaryDir profile; // its own, so a LibreOffice the user has open is untouched
+        QProcess office;
+        office.start(m_soffice, {QStringLiteral("--headless"), QStringLiteral("--norestore"), QStringLiteral("--nologo"),
+                                 QStringLiteral("-env:UserInstallation=") + QUrl::fromLocalFile(profile.path()).toString(),
+                                 QStringLiteral("--convert-to"), QStringLiteral("txt:Text (encoded):UTF8"),
+                                 QStringLiteral("--outdir"), out.path(), path});
+        if (!office.waitForStarted(10000) || !office.waitForFinished(60000)) {
+            office.kill();
+            office.waitForFinished(3000);
+            return Error{Error::Code::Unavailable, QStringLiteral("LibreOffice could not convert the .doc file")};
+        }
+        QFile text(QDir(out.path()).filePath(QFileInfo(path).completeBaseName() + QStringLiteral(".txt")));
+        if (!text.open(QIODevice::ReadOnly))
+            return Error{Error::Code::Unavailable, QStringLiteral("LibreOffice could not convert the .doc file")};
+        QString words = QString::fromUtf8(text.readAll());
+        if (words.startsWith(QChar(0xFEFF)))
+            words.remove(0, 1);
+        return parseTextSong(words, titleFromFileName(path));
+    }
     if (suffix == QLatin1String("pro"))
         return Error{Error::Code::Invalid, QStringLiteral("ProPresenter 7 documents cannot be read; in ProPresenter "
                                                           "export the song as text and import that")};
@@ -461,7 +493,8 @@ ImportReport SongLibrary::importFiles(const QStringList &paths)
         const QFileInfo info(path);
         if (info.isDir()) {
             // Song files, and other programs' songs and libraries (batch 17).
-            QDirIterator it(path, {QStringLiteral("*.txt"), QStringLiteral("*.docx"), QStringLiteral("*.odt"), QStringLiteral("*.xml"), QStringLiteral("*.pro6"),
+            QDirIterator it(path, {QStringLiteral("*.txt"), QStringLiteral("*.docx"), QStringLiteral("*.odt"),
+                                   QStringLiteral("*.rtf"), QStringLiteral("*.doc"), QStringLiteral("*.xml"), QStringLiteral("*.pro6"),
                                    QStringLiteral("*.pro5"), QStringLiteral("*.pro"), QStringLiteral("songs.sqlite"),
                                    QStringLiteral("Songs.db")},
                             QDir::Files, QDirIterator::Subdirectories);

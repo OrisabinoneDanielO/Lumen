@@ -74,6 +74,9 @@ QString slideBreaksFromBlankLines(const QString &text);
 // The text of a word-processor document, one paragraph per line: Word
 // (.docx) or OpenDocument (.odt). Errors for anything else.
 Result<QString> textFromDocument(const QByteArray &bytes);
+// The text of an RTF document (WordPad, older Word, Pages exports), one
+// paragraph per line.
+Result<QString> textFromRtf(const QByteArray &bytes);
 
 // Plain-text lyrics. See songimport.cpp for the accepted layouts.
 Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTitle);
