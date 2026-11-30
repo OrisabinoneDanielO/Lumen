@@ -75,13 +75,29 @@ private slots:
         QVERIFY(remote.enabled());
         QCOMPARE(remote.code().size(), 6);
         QVERIFY(!remote.addresses().isEmpty());
-        const QString base = QStringLiteral("http://127.0.0.1:%1").arg(remote.port());
+        QString base = QStringLiteral("http://127.0.0.1:%1").arg(remote.port());
 
         // The page, for any phone browser, with no internet.
         const Http page = call(base + QStringLiteral("/"));
         QCOMPARE(page.status, 200);
         QVERIFY(page.body.contains("<title>Lumen Remote</title>"));
         QVERIFY(!page.body.contains("http://") && !page.body.contains("https://")); // nothing from the internet
+
+        // The code is kept: turned off and on (or Lumen restarted with the
+        // kept code), phones need not enter it again; New code changes it.
+        {
+            const QString kept = remote.code();
+            remote.setEnabled(false);
+            remote.setKeptCode(kept);
+            remote.setEnabled(true);
+            QCOMPARE(remote.code(), kept);
+            base = QStringLiteral("http://127.0.0.1:%1").arg(remote.port()); // (any free port here)
+            QSignalSpy changedCode(&remote, &RemoteServer::codeChanged);
+            remote.newCode();
+            QVERIFY(remote.code() != kept || changedCode.count() == 1);
+            QCOMPARE(changedCode.count(), 1);
+            QCOMPARE(changedCode.front().front().toString(), remote.code());
+        }
 
         // No code, no state.
         QCOMPARE(call(base + QStringLiteral("/api/state")).status, 401);

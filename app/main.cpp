@@ -471,6 +471,10 @@ int main(int argc, char *argv[])
     app::OscServer osc(liveControl, quint16(settings.value(QLatin1String(oscPortKey), 8000).toInt()));
     app::MidiInput midi(liveControl);
     midi.setMappingsJson(QJsonDocument::fromJson(settings.value(QLatin1String(midiMappingKey)).toByteArray()).array());
+    // Its code is kept, so phones stay connected after a restart.
+    remote.setKeptCode(settings.value(QStringLiteral("remote/code")).toString());
+    QObject::connect(&remote, &app::RemoteServer::codeChanged, &app,
+                     [](const QString &code) { QSettings().setValue(QStringLiteral("remote/code"), code); });
     remote.setEnabled(settings.value(QLatin1String(remoteEnabledKey), false).toBool());
     osc.setEnabled(settings.value(QLatin1String(oscEnabledKey), false).toBool());
     midi.setEnabled(settings.value(QLatin1String(midiEnabledKey), false).toBool());
