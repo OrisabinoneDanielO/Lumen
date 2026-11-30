@@ -354,6 +354,11 @@ public:
     // A library song into or out of a collection (a new name makes one).
     Q_INVOKABLE bool setSongInCollection(int row, const QString &name, bool in);
     Q_INVOKABLE QStringList collectionsOfSong(int row) const;
+    // A library song shown with the same song in another language under it
+    // (each slide: its lines, then the paired song's matching lines).
+    Q_INVOKABLE QString secondLanguageOf(int row) const;           // the paired song's title, or empty
+    Q_INVOKABLE bool setSecondLanguage(int row, const QString &pairedId); // empty: on its own again
+    Q_INVOKABLE QVariantList songsToPair(int row, const QString &query) const; // [{id, title, author}]
     // Find and replace in every song's words: [{presentationId, title,
     // count, sample}], then replace in the songs chosen (how many places).
     Q_INVOKABLE QVariantList findInLyrics(const QString &text, bool matchCase, bool wholeWords) const;
@@ -432,6 +437,7 @@ public:
     bool libraryAvailable() const { return m_songs != nullptr; }
     core::songs::SongLibrary *songLibrary() const { return m_songs; }
     int planCount() const { return m_plan ? int(m_plan->items.size()) : 0; }
+    const ItemView *selectedView() const { return item(m_current); } // the item shown in the grid
     // CCLI reporting: the songs shown live in the last `months` months (0:
     // all), as a CSV file. Says how many in the plan's message line.
     Q_INVOKABLE bool exportSongUsage(const QUrl &file, int months);

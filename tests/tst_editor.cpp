@@ -316,6 +316,70 @@ private slots:
         QVERIFY(hits.ok() && !hits.value().empty());
     }
 
+    // A song in two languages: Amazing Grace paired with its Yoruba version;
+    // each slide shows its lines and the matching Yoruba lines under them.
+    void songInTwoLanguages()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(true, &error), qPrintable(error));
+        QTemporaryDir dir;
+        QFile file(dir.filePath(QStringLiteral("Oore-ofe.txt")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("Title: Oore-ofe iyanu\n\n[Verse 1]\nOore-ofe iyanu, bi o ti dun to\nTo gba elese bi emi\n---\n"
+                   "Mo ti sonu ri, sugbon o ri mi\nMo foju, sugbon mo riran\n\n"
+                   "[Verse 2]\nOore-ofe lo ko okan mi ni beru\nOore-ofe si mu beru lo\n");
+        file.close();
+        QCOMPARE(ui.controller->importSongs({QUrl::fromLocalFile(file.fileName())}), QStringLiteral("1 imported"));
+        ui.controller->setMode(QStringLiteral("show"));
+        ui.controller->searchSongs(QStringLiteral("Amazing Grace"));
+        auto *songs = qobject_cast<app::RowModel *>(ui.controller->songs());
+        QVERIFY(songs->count() >= 1);
+        ui.controller->showSong(0);
+        ui.settle();
+        QVERIFY(ui.click("secondLanguageButton"));
+        ui.settle();
+        QVERIFY(ui.item("pairCurrent")->property("text").toString().contains(QStringLiteral("on its own")));
+        ui.item("pairSearch")->setProperty("text", QStringLiteral("oore"));
+        ui.settle();
+        QVERIFY(ui.click("pairChoice-0"));
+        QCOMPARE(ui.controller->secondLanguageOf(0), QStringLiteral("Oore-ofe iyanu"));
+        QVERIFY(ui.item("pairCurrent")->property("text").toString().contains(QStringLiteral("Oore-ofe iyanu")));
+
+        // In the plan: Verse 1's slides with the Yoruba Verse 1, slide by
+        // slide; Verse 2 with Verse 2; a part the Yoruba lacks on its own.
+        ui.controller->selectItem(2);
+        const auto *view = ui.controller->selectedView();
+        QVERIFY(view);
+        QCOMPARE(view->slides[0].secondLanguage, QStringLiteral("Oore-ofe iyanu, bi o ti dun to\nTo gba elese bi emi"));
+        QCOMPARE(view->slides[1].secondLanguage, QStringLiteral("Mo ti sonu ri, sugbon o ri mi\nMo foju, sugbon mo riran"));
+        QVERIFY(view->slides[2].secondLanguage.startsWith(QStringLiteral("Oore-ofe lo ko")));
+        QVERIFY(view->slides.back().secondLanguage.isEmpty()); // the Tag: no Yoruba
+        // Drawn as both: the first language, then the second (smaller).
+        const QJsonArray elements = view->slides[0].elements;
+        QVERIFY(elements.size() >= 2);
+        QCOMPARE(elements[0].toObject().value("text").toString(), view->slides[0].text);
+        QCOMPARE(elements[1].toObject().value("text").toString(), view->slides[0].secondLanguage);
+        QVERIFY(elements[1].toObject().value("style").toObject().value("size").toInt()
+                < elements[0].toObject().value("style").toObject().value("size").toInt());
+        QVERIFY(ui.controller->goLive(0));
+        QCOMPARE(ui.show.scene().layer(lumen::core::show::Layer::Slide).content.kind, lumen::core::show::Content::Kind::Composed);
+        // LUMEN_SCREENSHOT_DIR: the slide as the output draws it.
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty()) {
+            ui.settle();
+            QTest::qWait(200);
+            QVERIFY(ui.item("liveFrame")->window()->grabWindow().save(dir + QStringLiteral("/two-languages.png")));
+        }
+
+        // On its own again.
+        ui.controller->searchSongs(QStringLiteral("Amazing Grace"));
+        ui.controller->showSong(0);
+        QVERIFY(ui.controller->setSecondLanguage(0, QString()));
+        ui.controller->selectItem(2);
+        QVERIFY(ui.controller->selectedView()->slides[0].elements.isEmpty());
+        QVERIFY(!ui.controller->setSecondLanguage(0, QStringLiteral("nope")));
+    }
+
     // Find & replace in the Songs tab: the songs with the words, ticked;
     // one left out; replaced in the rest; the plan shows the new words.
     void findAndReplaceFromTheLibrary()

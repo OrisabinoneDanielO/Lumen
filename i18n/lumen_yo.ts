@@ -545,6 +545,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Second language…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Collections for this song…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -590,6 +594,22 @@
     </message>
     <message>
         <source>Replaced in %1 places</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shown on its own. Choose the same song in another language to show it under each slide.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shown with &quot;%1&quot; under it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On its own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find the song in the other language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
