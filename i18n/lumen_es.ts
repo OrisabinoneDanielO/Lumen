@@ -2270,6 +2270,38 @@
         <source>Give a name and a time such as 10:30.</source>
         <translation>Indica un nombre y una hora como 10:30.</translation>
     </message>
+    <message>
+        <source>BEFORE THE SERVICE</source>
+        <translation>ANTES DEL CULTO</translation>
+    </message>
+    <message>
+        <source>No video</source>
+        <translation>Sin vídeo</translation>
+    </message>
+    <message>
+        <source>No music</source>
+        <translation>Sin música</translation>
+    </message>
+    <message>
+        <source>Starts at</source>
+        <translation>Empieza a las</translation>
+    </message>
+    <message>
+        <source>10:00</source>
+        <translation>10:00</translation>
+    </message>
+    <message>
+        <source>Give the start time, such as 10:00.</source>
+        <translation>Indique la hora de inicio, p. ej. 10:00.</translation>
+    </message>
+    <message>
+        <source>Add to plan</source>
+        <translation>Añadir al plan</translation>
+    </message>
+    <message>
+        <source>Show now</source>
+        <translation>Mostrar ahora</translation>
+    </message>
 </context>
 <context>
     <name>Toolbar</name>
@@ -3218,6 +3250,26 @@ Título o cargo</translation>
     <message>
         <source>Elapsed</source>
         <translation>Transcurrido</translation>
+    </message>
+    <message>
+        <source>Service starts %1</source>
+        <translation>Inicio del culto %1</translation>
+    </message>
+    <message>
+        <source>Countdown to %1</source>
+        <translation>Cuenta atrás hasta las %1</translation>
+    </message>
+    <message>
+        <source>Before the service</source>
+        <translation>Antes del culto</translation>
+    </message>
+    <message>
+        <source>Countdown</source>
+        <translation>Cuenta atrás</translation>
+    </message>
+    <message>
+        <source>The service starts in</source>
+        <translation>El culto empieza en</translation>
     </message>
     <message>
         <source>to %1</source>

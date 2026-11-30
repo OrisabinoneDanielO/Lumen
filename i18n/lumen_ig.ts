@@ -2270,6 +2270,38 @@
         <source>Give a name and a time such as 10:30.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>BEFORE THE SERVICE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No music</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starts at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>10:00</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give the start time, such as 10:00.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show now</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Toolbar</name>
@@ -3213,6 +3245,26 @@ Title or role</source>
     </message>
     <message>
         <source>Elapsed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Service starts %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Countdown to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Before the service</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Countdown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The service starts in</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

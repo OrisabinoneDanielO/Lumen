@@ -299,6 +299,51 @@ private slots:
         QTRY_VERIFY(rowOf(ui.timers->timers(), "Offering") >= 0);
     }
 
+    // Before the service, in one step: a countdown to the start time over a
+    // looping video, with music, first in the plan; Show now puts it on.
+    void preServiceCountdown()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.controller->importMedia({QUrl::fromLocalFile(QStringLiteral(LUMEN_MEDIA_DIR "/loop-1080p-vp9.webm")),
+                                    QUrl::fromLocalFile(QStringLiteral(LUMEN_MEDIA_DIR "/tone-2s.wav"))});
+        const int itemsBefore = ui.controller->planCount();
+        QVERIFY(ui.click("timersButton"));
+        ui.settle();
+        // No time: refused, with a reason.
+        QVERIFY(ui.click("countdownAdd"));
+        QVERIFY(ui.item("countdownError")->isVisible());
+        QCOMPARE(ui.controller->planCount(), itemsBefore);
+        ui.item("countdownStart")->setProperty("text", QStringLiteral("10:30"));
+        QVERIFY(ui.click("countdownVideo-1"));
+        QVERIFY(ui.click("countdownMusic-1"));
+        QVERIFY(ui.click("countdownShow"));
+        QCOMPARE(ui.controller->planCount(), itemsBefore + 1);
+        // First in the plan, a countdown, on the screen.
+        auto *plan = qobject_cast<RowModel *>(ui.controller->plan());
+        QCOMPARE(plan->get(0).value("kind").toString(), QStringLiteral("TIMER"));
+        QCOMPARE(ui.controller->liveItem(), 0);
+        const Content slide = ui.show.scene().layer(Layer::Slide).content;
+        QCOMPARE(slide.kind, Content::Kind::Timer);
+        QCOMPARE(slide.text, QStringLiteral("The service starts in"));
+        QCOMPARE(slide.timer.value("mode").toString(), QStringLiteral("countdownToTime"));
+        // Over the looping video, silent; the music playing, looping.
+        const Content background = ui.show.scene().layer(Layer::Background).content;
+        QCOMPARE(background.kind, Content::Kind::Video);
+        QVERIFY(background.videoPath.endsWith(QLatin1String("loop-1080p-vp9.webm")));
+        QCOMPARE(background.volume, 0.0);
+        QVERIFY(ui.show.scene().audio.videoPath.endsWith(QLatin1String("tone-2s.wav")));
+        QVERIFY(ui.show.scene().audio.loop);
+        // Its timer, kept with the others.
+        QVERIFY(rowOf(ui.timers->timers(), "Service starts 10:30") >= 0);
+        // A second one for the same time reuses the timer.
+        const int timers = qobject_cast<RowModel *>(ui.timers->timers())->rowCount();
+        QVERIFY(ui.timers->addPreServiceCountdown(QStringLiteral("10:30"), {}, {}, {}, false));
+        QCOMPARE(qobject_cast<RowModel *>(ui.timers->timers())->rowCount(), timers);
+        QVERIFY(!ui.timers->addPreServiceCountdown(QStringLiteral("soon"), {}, {}, {}, false));
+    }
+
     void outputLightTogglesOutput()
     {
         test::OperatorHarness ui;

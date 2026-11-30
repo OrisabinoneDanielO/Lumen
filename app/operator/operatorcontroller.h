@@ -431,6 +431,7 @@ public:
     bool editAvailable() const { return m_editAvailable; }
     bool libraryAvailable() const { return m_songs != nullptr; }
     core::songs::SongLibrary *songLibrary() const { return m_songs; }
+    int planCount() const { return m_plan ? int(m_plan->items.size()) : 0; }
     // CCLI reporting: the songs shown live in the last `months` months (0:
     // all), as a CSV file. Says how many in the plan's message line.
     Q_INVOKABLE bool exportSongUsage(const QUrl &file, int months);

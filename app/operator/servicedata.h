@@ -86,6 +86,7 @@ struct ItemView
     QJsonObject background;                     // from the item's theme, or its own
     bool ownBackground = false;                 // the song's own (dragged onto it), over the theme's
     int textScale = 100;                        // per cent: text made bigger or smaller for this item
+    QString music;                              // a file played (looping) whenever it goes live
 };
 
 // Gives an item a theme's style and background, and fits each slide's text

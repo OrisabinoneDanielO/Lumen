@@ -1727,6 +1727,9 @@ bool OperatorController::goLiveFrom(const ItemView &item, int itemIndex, int ind
 
     const quint64 before = m_show.scene().sequence;
     m_show.setContents(changes);
+    // Its music (a pre-service countdown's), looping, unless already playing.
+    if (!view->music.isEmpty() && m_show.scene().audio.videoPath != view->music && QFileInfo::exists(view->music))
+        m_show.setAudio(Content::video(view->music, true, 1.0));
     if (m_show.scene().sequence == before)
         emit stateChanged(); // same text, new position (e.g. a repeated chorus)
     restartAdvance(*view);
