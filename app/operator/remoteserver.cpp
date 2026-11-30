@@ -167,6 +167,19 @@ QByteArray RemoteServer::respond(const QByteArray &method, const QByteArray &tar
             return json(405, {{"ok", false}, {"error", "use GET"}});
         return json(200, {{"ok", true}, {"state", m_control.state()}});
     }
+    // Scripture: look up a reference or search words (nothing changes on
+    // the operator's screen until "scripture" is posted).
+    if (command == QLatin1String("scripture") && method == "GET") {
+        const QUrlQuery query(url);
+        const QString translation = query.queryItemValue(QStringLiteral("translation"));
+        return json(200, m_control.findScripture(query.queryItemValue(QStringLiteral("q"), QUrl::FullyDecoded),
+                                                 translation.isEmpty() ? -1 : translation.toInt()));
+    }
+    if (command == QLatin1String("translations")) {
+        if (method != "GET")
+            return json(405, {{"ok", false}, {"error", "use GET"}});
+        return json(200, {{"ok", true}, {"translations", m_control.translations()}});
+    }
     if (method != "POST")
         return json(405, {{"ok", false}, {"error", "use POST"}});
     if (!LiveControl::commands().contains(command))

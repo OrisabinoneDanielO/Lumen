@@ -2421,6 +2421,10 @@
         <translation>Camada desconhecida &quot;%1&quot;</translation>
     </message>
     <message>
+        <source>No Bibles are installed</source>
+        <translation>Nenhuma Bíblia instalada</translation>
+    </message>
+    <message>
         <source>Unknown command &quot;%1&quot;</source>
         <translation>Comando desconhecido &quot;%1&quot;</translation>
     </message>
@@ -2928,6 +2932,18 @@
     <message>
         <source>No Bibles are installed.</source>
         <translation>Nenhuma Bíblia instalada.</translation>
+    </message>
+    <message>
+        <source>Type a reference or some words</source>
+        <translation>Digite uma referência ou algumas palavras</translation>
+    </message>
+    <message>
+        <source>%1 verses in %2; the first 30 shown</source>
+        <translation>%1 versículos em %2; os 30 primeiros exibidos</translation>
+    </message>
+    <message>
+        <source>Not a reference: %1</source>
+        <translation>Não é uma referência: %1</translation>
     </message>
     <message>
         <source>Bibles cannot be added: the user Bible file is not open.</source>

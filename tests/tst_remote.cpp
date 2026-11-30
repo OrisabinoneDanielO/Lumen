@@ -105,6 +105,10 @@ private slots:
         QCOMPARE(liveText(ui), first);
         call(base + QStringLiteral("/api/slide"), "POST", remote.code(), {{"index", 3}});
         QCOMPARE(ui.controller->liveSlide(), 3);
+        // Scripture with no Bibles here: a reason, nothing shown.
+        QCOMPARE(call(base + QStringLiteral("/api/scripture?q=john%203:16"), "GET", remote.code()).json().value("ok").toBool(), false);
+        QCOMPARE(call(base + QStringLiteral("/api/scripture"), "POST", remote.code(), {{"reference", "john 3:16"}}).json().value("ok").toBool(), false);
+        QVERIFY(call(base + QStringLiteral("/api/translations"), "GET", remote.code()).json().value("translations").toArray().isEmpty());
         call(base + QStringLiteral("/api/black"), "POST", remote.code());
         QVERIFY(ui.controller->blackOn());
         call(base + QStringLiteral("/api/black"), "POST", remote.code());

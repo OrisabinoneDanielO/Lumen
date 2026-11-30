@@ -458,6 +458,7 @@ int main(int argc, char *argv[])
     cueController.attach(*library);
 
     app::LiveControl liveControl(controller);
+    liveControl.setScripture(&scriptureController); // the phone remote can look up and show passages
     app::RemoteServer remote(liveControl, quint16(settings.value(QLatin1String(remotePortKey), 8180).toInt()));
     app::OscServer osc(liveControl, quint16(settings.value(QLatin1String(oscPortKey), 8000).toInt()));
     app::MidiInput midi(liveControl);

@@ -1,6 +1,7 @@
 #include "livecontrol.h"
 
 #include "operatorcontroller.h"
+#include "scripturecontroller.h"
 #include "rowmodel.h"
 
 #include <QJsonArray>
@@ -12,7 +13,7 @@ LiveControl::LiveControl(OperatorController &op, QObject *parent) : QObject(pare
 QStringList LiveControl::commands()
 {
     return {"next", "previous", "nextItem", "previousItem", "item", "slide", "section", "group",
-            "clear", "clearAll", "logo", "black", "message", "hideMessage"};
+            "clear", "clearAll", "logo", "black", "message", "hideMessage", "scripture"};
 }
 
 bool LiveControl::run(const QString &command, const QJsonObject &arguments, QString *error)
@@ -60,12 +61,41 @@ bool LiveControl::run(const QString &command, const QJsonObject &arguments, QStr
         done = m_op.showMessage(arguments.value("text").toString(), arguments.value("ticker").toBool());
     } else if (command == QLatin1String("hideMessage")) {
         m_op.hideMessage();
+    } else if (command == QLatin1String("scripture")) {
+        if (!m_scripture || !m_scripture->available())
+            return failed(tr("No Bibles are installed"));
+        QString why;
+        if (!m_scripture->showFor(arguments.value("reference").toString(), arguments.value("translation").toInt(-1),
+                                  arguments.value("show").toBool(), &why))
+            return failed(why.isEmpty() ? tr("Nothing to do") : why);
     } else {
         return failed(tr("Unknown command \"%1\"").arg(command));
     }
     if (!done)
         return failed(tr("Nothing to do"));
     return true;
+}
+
+QJsonObject LiveControl::findScripture(const QString &text, int translation) const
+{
+    if (!m_scripture || !m_scripture->available())
+        return {{"ok", false}, {"error", tr("No Bibles are installed")}};
+    return m_scripture->find(text, translation);
+}
+
+QJsonArray LiveControl::translations() const
+{
+    QJsonArray out;
+    if (!m_scripture)
+        return out;
+    const QVariantList all = m_scripture->translations();
+    for (int i = 0; i < all.size(); ++i) {
+        const QVariantMap t = all[i].toMap();
+        out.append(QJsonObject{{"index", i}, {"abbreviation", t.value("abbreviation").toString()},
+                               {"title", t.value("title").toString()}, {"language", t.value("language").toString()},
+                               {"chosen", m_scripture->translation() == i}});
+    }
+    return out;
 }
 
 QJsonObject LiveControl::state() const

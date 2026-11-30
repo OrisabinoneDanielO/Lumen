@@ -1,4 +1,6 @@
 #include "operatorharness.h"
+#include "livecontrol.h"
+#include "remoteserver.h"
 
 #include "lumen/core/scripture/biblestore.h"
 
@@ -11,7 +13,11 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QEventLoop>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
 #include <QTest>
+#include <QUrlQuery>
 
 using namespace lumen;
 using namespace lumen::core::scripture;
@@ -483,6 +489,76 @@ private slots:
         QVERIFY(ui.item(QStringLiteral("matchScripture"))->isVisible());
         QVERIFY(ui.click(QStringLiteral("matchScripture")));
         QVERIFY2(ui.controller->previewText().contains(QStringLiteral("loved the world")), qPrintable(ui.controller->previewText()));
+    }
+
+    // The phone remote's Bible tab: a reference's verses or a word search,
+    // without changing what the operator sees; then Preview or Show now.
+    void scriptureFromThePhone()
+    {
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        lumen::app::LiveControl control(*ui.controller);
+        control.setScripture(ui.scripture.get());
+        lumen::app::RemoteServer remote(control, 0);
+        remote.setEnabled(true);
+        const QString base = QStringLiteral("http://127.0.0.1:%1/api/").arg(remote.port());
+        auto http = [&](const QString &path, const QJsonObject *body = nullptr) {
+            QNetworkAccessManager network;
+            QNetworkRequest request{QUrl(base + path)};
+            request.setRawHeader("X-Lumen-Code", remote.code().toUtf8());
+            request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+            QNetworkReply *reply = body ? network.post(request, QJsonDocument(*body).toJson()) : network.get(request);
+            QEventLoop loop;
+            QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
+            loop.exec();
+            const QJsonObject json = QJsonDocument::fromJson(reply->readAll()).object();
+            reply->deleteLater();
+            return json;
+        };
+        const QString before = ui.controller->previewText();
+
+        // The translations, with the one chosen here marked.
+        const QJsonArray translations = http(QStringLiteral("translations")).value("translations").toArray();
+        QVERIFY(translations.size() >= 10);
+        int web = -1;
+        for (const QJsonValue &t : translations)
+            if (t.toObject().value("abbreviation").toString() == QLatin1String("WEB"))
+                web = t.toObject().value("index").toInt();
+        QVERIFY(web >= 0);
+
+        // A reference: its verses. Nothing changes on the operator's side.
+        QJsonObject found = http(QStringLiteral("scripture?q=%1&translation=%2")
+                                     .arg(QString::fromLatin1(QUrl::toPercentEncoding(QStringLiteral("john 3:16-17"))))
+                                     .arg(web));
+        QVERIFY2(found.value("ok").toBool(), qPrintable(found.value("error").toString()));
+        QCOMPARE(found.value("kind").toString(), QStringLiteral("passage"));
+        QCOMPARE(found.value("verses").toArray().size(), 2);
+        QVERIFY(found.value("verses").toArray().first().toObject().value("text").toString().contains(QStringLiteral("loved the world")));
+        QCOMPARE(ui.controller->previewText(), before);
+        // Words: matching verses.
+        found = http(QStringLiteral("scripture?q=%1&translation=%2")
+                         .arg(QString::fromLatin1(QUrl::toPercentEncoding(QStringLiteral("love one another")))).arg(web));
+        QCOMPARE(found.value("kind").toString(), QStringLiteral("words"));
+        QVERIFY(!found.value("results").toArray().isEmpty());
+        // Nonsense: a reason.
+        found = http(QStringLiteral("scripture?q=%1").arg(QString::fromLatin1(QUrl::toPercentEncoding(QStringLiteral("zzz 99:99")))));
+        QVERIFY(!found.value("ok").toBool() || found.value("kind").toString() == QLatin1String("words"));
+
+        // Preview, then Show now.
+        QJsonObject body{{"reference", "john 3:16"}, {"show", false}, {"translation", web}};
+        QVERIFY(http(QStringLiteral("scripture"), &body).value("ok").toBool());
+        QVERIFY2(ui.controller->previewText().contains(QStringLiteral("loved the world")), qPrintable(ui.controller->previewText()));
+        body.insert("show", true);
+        QVERIFY(http(QStringLiteral("scripture"), &body).value("ok").toBool());
+        QVERIFY(ui.show.scene().layer(lumen::core::show::Layer::Slide).content.text.contains(QStringLiteral("loved the world"))
+                || !ui.show.scene().layer(lumen::core::show::Layer::Slide).content.elements.isEmpty());
+        // Not a reference: refused with a reason.
+        body.insert("reference", "love one another");
+        const QJsonObject refused = http(QStringLiteral("scripture"), &body);
+        QVERIFY(!refused.value("ok").toBool());
+        QVERIFY(!refused.value("error").toString().isEmpty());
     }
 
     void findVersesByWords()

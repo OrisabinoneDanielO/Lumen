@@ -2421,6 +2421,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No Bibles are installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Unknown command &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2927,6 +2931,18 @@
     </message>
     <message>
         <source>No Bibles are installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a reference or some words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 verses in %2; the first 30 shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not a reference: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -103,6 +103,15 @@ public:
     const ItemView &item() const { return m_item; }
 
     Q_INVOKABLE void lookup(const QString &text);
+    // For a remote (a phone): a reference's verses ("kind": "passage",
+    // "label", "verses" [{number, text}], "translation"), or verses with
+    // those words ("kind": "words", "results" [{label, text}], "summary"),
+    // in a translation (an index; -1: the one chosen here). Changes nothing
+    // the operator sees.
+    QJsonObject find(const QString &text, int translation = -1) const;
+    // A remote puts a passage in Preview, or on the screen (show): as the
+    // operator would here, in that translation (-1: the one chosen here).
+    bool showFor(const QString &text, int translation, bool show, QString *error);
     // For the library's search box: true if the text is a Bible reference
     // with a chapter ("john 3:16", "ps 23"), and that passage put in Preview.
     Q_INVOKABLE bool isReference(const QString &text) const;

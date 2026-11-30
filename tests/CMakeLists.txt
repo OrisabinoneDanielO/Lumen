@@ -107,7 +107,7 @@ target_link_libraries(tst_scripture PRIVATE Lumen::Scripture)
 
 # Done when: "jn 3 16-18" shows the right verses in every bundled Bible.
 lumen_add_test(tst_scripture_bundled tst_scripture_bundled.cpp operatorharness.h)
-target_link_libraries(tst_scripture_bundled PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_link_libraries(tst_scripture_bundled PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest Qt6::Network)
 target_compile_definitions(tst_scripture_bundled PRIVATE
     LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}"
     LUMEN_BIBLES_MANIFEST="${CMAKE_SOURCE_DIR}/bibles/manifest.json")
