@@ -312,6 +312,34 @@ Rectangle {
                             }
                         }
                     }
+                    // How much goes on a slide: Auto-split, saving and new
+                    // imports follow it.
+                    Flow {
+                        objectName: "slideSizeRow"
+                        Layout.fillWidth: true
+                        spacing: 4
+                        LText {
+                            height: 26
+                            verticalAlignment: Text.AlignVCenter
+                            rightPadding: 4
+                            text: qsTr("Slide size")
+                            font.pixelSize: 11
+                            color: Theme.textMuted
+                        }
+                        Repeater {
+                            model: [{ n: 2, t: qsTr("2 lines") }, { n: 4, t: qsTr("4 lines") }, { n: 0, t: qsTr("Fit screen") }]
+                            delegate: LButton {
+                                required property var modelData
+                                objectName: "slideSize-" + modelData.n
+                                text: modelData.t
+                                variant: root.ready && root.editor.linesPerSlide === modelData.n ? "primary" : "default"
+                                implicitHeight: 26
+                                radius: 6
+                                fontSize: 11
+                                onClicked: root.editor.linesPerSlide = modelData.n
+                            }
+                        }
+                    }
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 6

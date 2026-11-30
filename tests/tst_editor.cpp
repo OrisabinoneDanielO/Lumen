@@ -316,6 +316,42 @@ private slots:
         QVERIFY(hits.ok() && !hits.value().empty());
     }
 
+    // Slide size: 2 or 4 lines, or what fits the screen; Auto-split and
+    // saving follow it.
+    void slideSizes()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(true, &error), qPrintable(error));
+        ui.controller->selectItem(2); // Amazing Grace
+        EditorController &editor = *ui.editor;
+        QVERIFY(editor.openSelected());
+        ui.controller->setMode(QStringLiteral("edit"));
+        ui.settle();
+        editor.setLyrics(QStringLiteral("[Verse 1]\none\ntwo\nthree\nfour\nfive\nsix\nseven\neight"));
+        const auto slideLines = [&] {
+            QList<int> out;
+            for (const QString &slide : editor.lyrics().split(QStringLiteral("\n\n")))
+                out << int(slide.split(u'\n').size()) - (slide.startsWith(u'[') ? 1 : 0);
+            return out;
+        };
+        QVERIFY(ui.click("slideSize-4"));
+        QCOMPARE(editor.linesPerSlide(), 4);
+        QVERIFY(ui.click("autoSplit"));
+        QCOMPARE(slideLines(), (QList<int>{4, 4}));
+        QVERIFY(editor.save());
+        QCOMPARE(ui.controller->slides()->property("count").toInt(), 2); // saving keeps 4-line slides
+        // Fit: by what fits (here, 3 lines a slide).
+        ui.songs->setFitCheck([](const QStringList &l) { return l.size() <= 3; });
+        QVERIFY(ui.click("slideSize-0"));
+        QCOMPARE(editor.linesPerSlide(), 0);
+        QVERIFY(ui.click("autoSplit"));
+        QCOMPARE(slideLines(), (QList<int>{3, 3, 2}));
+        QVERIFY(ui.click("slideSize-2"));
+        QVERIFY(ui.click("autoSplit"));
+        QCOMPARE(slideLines(), (QList<int>{2, 2, 2, 2}));
+    }
+
     // One song imported (a Word document, say): it opens in the editor to
     // check its parts, and the + Verse / + Chorus buttons mark where each
     // part starts.

@@ -166,6 +166,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Slide size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>4 lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Auto-split slides</source>
         <translation type="unfinished"></translation>
     </message>

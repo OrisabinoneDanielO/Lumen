@@ -8,6 +8,8 @@
 
 #include "lumen/core/data/repository.h"
 #include "lumen/core/songs/songimport.h"
+
+#include <QSettings>
 #include "lumen/core/songs/songlibrary.h"
 
 #include <QFileInfo>
@@ -364,11 +366,24 @@ void EditorController::resetArrangement()
     arrangementEdited();
 }
 
+int EditorController::linesPerSlide() const
+{
+    return m_songs ? m_songs->linesPerSlide() : 2;
+}
+
+void EditorController::setLinesPerSlide(int lines)
+{
+    if (!m_songs || lines < 0 || lines == m_songs->linesPerSlide())
+        return;
+    m_songs->setLinesPerSlide(lines);
+    QSettings().setValue(QStringLiteral("songs/linesPerSlide"), lines);
+    emit linesPerSlideChanged();
+}
+
 void EditorController::autoSplit()
 {
     if (!isOpen() || !isSong())
         return;
-    const int perSlide = qMax(1, m_songs ? m_songs->linesPerSlide() : 2);
     // Each group: its header (if any) and every line, breaks ignored.
     std::vector<std::pair<QString, QStringList>> groups{{QString(), {}}};
     for (const QString &line : m_lyrics.split(u'\n')) {
@@ -383,9 +398,20 @@ void EditorController::autoSplit()
     for (const auto &[header, lines] : groups) {
         if (header.isEmpty() && lines.isEmpty())
             continue;
+        // By the slide size chosen (2 lines, 4, or what fits the screen).
+        std::vector<songs::LyricLine> lyricLines;
+        for (const QString &line : lines) {
+            const auto split = songs::splitChords(line);
+            lyricLines.push_back({split.text, line});
+        }
+        const auto chunks = m_songs ? m_songs->split(lyricLines) : songs::splitIntoSlides(lyricLines, 2);
         QStringList slides;
-        for (qsizetype i = 0; i < lines.size(); i += perSlide)
-            slides << lines.mid(i, perSlide).join(u'\n');
+        for (const auto &chunk : chunks) {
+            QStringList chunkLines;
+            for (const songs::LyricLine &l : chunk)
+                chunkLines << l.chords; // as typed, chords kept
+            slides << chunkLines.join(u'\n');
+        }
         out << (header.isEmpty() ? slides.join(QStringLiteral("\n\n"))
                                  : slides.isEmpty() ? header : header + u'\n' + slides.join(QStringLiteral("\n\n")));
     }
@@ -740,7 +766,6 @@ Status EditorController::saveSong()
         if (auto removed = Repository<Group>(*m_db).remove(g.id); !removed.ok())
             return removed;
     }
-    const int linesPerSlide = m_songs ? m_songs->linesPerSlide() : 2;
     QHash<QString, QString> groupIds;
     int groupPosition = 0;
     for (const songs::ParsedSection &section : song.sections) {
@@ -751,7 +776,7 @@ Status EditorController::saveSong()
         groupIds.insert(section.label, group.value().id);
         int slidePosition = 0;
         for (const auto &block : section.blocks) {
-            for (const auto &lines : songs::splitIntoSlides(block, linesPerSlide)) {
+            for (const auto &lines : m_songs ? m_songs->split(block) : songs::splitIntoSlides(block, 2)) {
                 QStringList texts;
                 for (const songs::LyricLine &line : lines)
                     texts << line.text;

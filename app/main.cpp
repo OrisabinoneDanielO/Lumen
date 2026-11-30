@@ -331,6 +331,14 @@ int main(int argc, char *argv[])
     app::OperatorController controller(
         show, settings.value(QLatin1String(editorKey), settings.value(QStringLiteral("experimental/editor"), true)).toBool());
     songs::SongLibrary songLibrary(*library, settings.value(QLatin1String(linesPerSlideKey), 2).toInt());
+    // Slide size "fit": what fits the song theme at a size the back of the
+    // room reads (at least halfway between its smallest and largest text).
+    songLibrary.setFitCheck([db = library.get()](const QStringList &lines) {
+        const auto theme = app::defaultTheme(*db, data::ThemeTarget::Song);
+        const show::TextStyle style = theme ? theme->style : show::TextStyle{};
+        const show::Fit fit = show::fitText(lines.join(u'\n'), style, true);
+        return fit.fits && fit.pixelSize >= (style.minSize + style.maxSize) / 2;
+    });
     if (auto indexed = songLibrary.indexMissing(); !indexed.ok())
         qWarning("Song search index not updated: %s", qPrintable(indexed.error().message));
     controller.attachLibrary(*library, songLibrary);

@@ -166,6 +166,22 @@
         <translation>Fin</translation>
     </message>
     <message>
+        <source>Slide size</source>
+        <translation>Taille des diapos</translation>
+    </message>
+    <message>
+        <source>2 lines</source>
+        <translation>2 lignes</translation>
+    </message>
+    <message>
+        <source>4 lines</source>
+        <translation>4 lignes</translation>
+    </message>
+    <message>
+        <source>Fit screen</source>
+        <translation>Selon l&apos;écran</translation>
+    </message>
+    <message>
         <source>Auto-split slides</source>
         <translation>Découpage auto des diapos</translation>
     </message>

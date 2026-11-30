@@ -47,7 +47,7 @@ QString ImportReport::summary() const
 }
 
 SongLibrary::SongLibrary(Database &db, int linesPerSlide)
-    : m_db(db), m_linesPerSlide(qMax(1, linesPerSlide))
+    : m_db(db), m_linesPerSlide(qMax(0, linesPerSlide))
 {}
 
 Result<ParsedSong> SongLibrary::parseFile(const QString &path) const
@@ -157,7 +157,7 @@ Status SongLibrary::storeSections(const QString &presentationId, const ParsedSon
 
         int slidePosition = 0;
         for (const auto &block : section.blocks) {
-            for (const auto &lines : splitIntoSlides(block, m_linesPerSlide)) {
+            for (const auto &lines : split(block)) {
                 auto slide = Repository<Slide>(m_db).create(
                     {.groupId = group.value().id, .position = slidePosition++, .chords = slideChords(lines)});
                 QStringList texts;
@@ -196,6 +196,42 @@ Status SongLibrary::storeSections(const QString &presentationId, const ParsedSon
     if (!arrangement.ok())
         return arrangement.error();
     return success();
+}
+
+std::vector<std::vector<LyricLine>> SongLibrary::split(const std::vector<LyricLine> &lines) const
+{
+    if (m_linesPerSlide > 0 || !m_fits)
+        return splitIntoSlides(lines, m_linesPerSlide > 0 ? m_linesPerSlide : 4);
+    const auto texts = [&](std::size_t from, std::size_t to) {
+        QStringList out;
+        for (std::size_t i = from; i < to; ++i)
+            out << lines[i].text;
+        return out;
+    };
+    // As many as fit on each slide...
+    std::vector<std::vector<LyricLine>> greedy;
+    for (std::size_t i = 0; i < lines.size();) {
+        std::size_t j = i + 1;
+        while (j < lines.size() && m_fits(texts(i, j + 1)))
+            ++j;
+        greedy.emplace_back(lines.begin() + qsizetype(i), lines.begin() + qsizetype(j));
+        i = j;
+    }
+    if (greedy.size() <= 1)
+        return greedy;
+    // ...then shared evenly over that many slides (5 lines: 3 + 2, not 4 + 1),
+    // if those fit too.
+    const int perSlide = int((lines.size() + greedy.size() - 1) / greedy.size());
+    auto even = splitIntoSlides(lines, perSlide);
+    if (even.size() != greedy.size())
+        return greedy;
+    std::size_t at = 0;
+    for (const auto &slide : even) {
+        if (!m_fits(texts(at, at + slide.size())))
+            return greedy;
+        at += slide.size();
+    }
+    return even;
 }
 
 Result<QString> SongLibrary::find(const ParsedSong &song) const

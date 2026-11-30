@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+
 #include "lumen/core/data/database.h"
 #include "lumen/core/result.h"
 #include "lumen/core/songs/songimport.h"
@@ -46,8 +48,16 @@ public:
     // the back of the room).
     explicit SongLibrary(data::Database &db, int linesPerSlide = 2);
 
+    // 0: as many lines as fit the screen at a comfortable size (the fit
+    // check below says what fits), shared evenly between the slides.
     int linesPerSlide() const { return m_linesPerSlide; }
-    void setLinesPerSlide(int lines) { m_linesPerSlide = qMax(1, lines); }
+    void setLinesPerSlide(int lines) { m_linesPerSlide = qMax(0, lines); }
+    // Whether these lines fit one slide (the song theme's text at a size the
+    // back of the room can read); without one, "fit" means 4 lines.
+    using FitCheck = std::function<bool(const QStringList &lines)>;
+    void setFitCheck(FitCheck check) { m_fits = std::move(check); }
+    // A block of lines into slides, by the setting above.
+    std::vector<std::vector<LyricLine>> split(const std::vector<LyricLine> &lines) const;
 
     // Reads a .txt or OpenLyrics .xml file.
     Result<ParsedSong> parseFile(const QString &path) const;
@@ -95,6 +105,7 @@ private:
     Status storeSections(const QString &presentationId, const ParsedSong &song);
     data::Database &m_db;
     int m_linesPerSlide;
+    FitCheck m_fits;
 };
 
 } // namespace lumen::core::songs
