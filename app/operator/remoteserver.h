@@ -28,6 +28,8 @@ class LiveControl;
 //   GET  /api/scripture?q=   a reference's verses, or verses with those words
 //                            (&translation=index); POST /api/scripture shows one
 //   GET  /api/translations   the Bibles to choose from
+//   GET  /api/songs?q=       library songs by title, words or author; POST
+//                            /api/song {"id", "show" | "addToPlan"} uses one
 // The code goes in an "X-Lumen-Code" header (or "?code=").
 class RemoteServer : public QObject
 {

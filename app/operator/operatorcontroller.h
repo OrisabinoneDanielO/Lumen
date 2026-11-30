@@ -420,6 +420,7 @@ public:
     void setMode(const QString &mode);
     bool editAvailable() const { return m_editAvailable; }
     bool libraryAvailable() const { return m_songs != nullptr; }
+    core::songs::SongLibrary *songLibrary() const { return m_songs; }
     // CCLI reporting: the songs shown live in the last `months` months (0:
     // all), as a CSV file. Says how many in the plan's message line.
     Q_INVOKABLE bool exportSongUsage(const QUrl &file, int months);
@@ -435,6 +436,8 @@ public:
     // Shows a song from the list in the slide grid, ready to send live,
     // without adding it to the plan.
     Q_INVOKABLE bool showSong(int row);
+    // A library song by its id (a remote's choice): in Preview, or live.
+    bool showSongById(const QString &presentationId, bool live);
     // Appends a song from the list to the plan (creating today's plan if
     // there is none).
     Q_INVOKABLE bool addSongToPlan(int row);

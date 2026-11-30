@@ -32,6 +32,8 @@
   .tabs { display: flex; gap: 8px; margin: 14px 0 8px; }
   .tabs button { padding: 10px; }
   .list { display: flex; flex-direction: column; gap: 6px; }
+  #songsPane input { font: 17px system-ui, sans-serif; padding: 10px; border-radius: 10px; flex: 1; min-width: 0;
+          border: 1px solid var(--border); background: var(--raised); color: var(--text); }
   #bible input, #bible select { font: 17px system-ui, sans-serif; padding: 10px; border-radius: 10px;
           border: 1px solid var(--border); background: var(--raised); color: var(--text); min-width: 0; }
   #bibleQuery { flex: 1; }
@@ -83,10 +85,25 @@
   <div class="tabs">
     <button id="tabSlides" class="on">Slides</button>
     <button id="tabPlan">Plan</button>
+    <button id="tabSongs">Songs</button>
     <button id="tabBible">Bible</button>
   </div>
   <div id="slides" class="list"></div>
   <div id="planList" class="list hidden"></div>
+  <div id="songsPane" class="hidden">
+    <div class="row">
+      <input id="songQuery" type="search" enterkeyhint="search" autocomplete="off"
+             placeholder="Title, words or author" aria-label="Find a song">
+    </div>
+    <div class="row hidden" id="songActions">
+      <button id="songPreview">Preview</button>
+      <button class="primary" id="songShow">Show now</button>
+      <button id="songAdd">Add to plan</button>
+    </div>
+    <div id="songChosen" style="font-weight: 700; margin: 4px 0"></div>
+    <div id="songList" class="list"></div>
+    <div id="songMessage" style="color: var(--muted); font-size: 13px; margin-top: 8px"></div>
+  </div>
   <div id="bible" class="hidden">
     <div class="row">
       <input id="bibleQuery" type="search" enterkeyhint="search" autocomplete="off"
@@ -186,10 +203,46 @@ function showTab(which) {
   $("slides").classList.toggle("hidden", which !== "slides");
   $("planList").classList.toggle("hidden", which !== "plan");
   $("bible").classList.toggle("hidden", which !== "bible");
+  $("songsPane").classList.toggle("hidden", which !== "songs");
+  $("tabSongs").classList.toggle("on", which === "songs");
+  if (which === "songs" && !$("songList").children.length) findSongs();
   $("tabSlides").classList.toggle("on", which === "slides");
   $("tabPlan").classList.toggle("on", which === "plan");
   $("tabBible").classList.toggle("on", which === "bible");
   if (which === "bible" && !$("bibleTranslation").options.length) loadTranslations();
+}
+
+// Songs: find one in the library, then Preview, Show now or Add to plan.
+let chosenSong = null;
+let songTimer = 0;
+async function findSongs() {
+  try {
+    const reply = await call("songs?q=" + encodeURIComponent($("songQuery").value.trim()));
+    $("songList").replaceChildren(...(reply.songs || []).map(song => {
+      const b = document.createElement("button");
+      b.className = "item" + (chosenSong && chosenSong.id === song.id ? " current" : "");
+      const author = document.createElement("small");
+      author.textContent = song.author || " ";
+      b.append(author, document.createTextNode(song.title));
+      b.onclick = () => {
+        chosenSong = song;
+        $("songChosen").textContent = song.title;
+        $("songActions").classList.remove("hidden");
+        $("songMessage").textContent = "";
+        document.querySelectorAll("#songList .item").forEach(i => i.classList.remove("current"));
+        b.classList.add("current");
+      };
+      return b;
+    }));
+    $("songMessage").textContent = (reply.songs || []).length ? "" : "No songs found";
+  } catch (e) {}
+}
+async function useSong(args, done) {
+  if (!chosenSong) return;
+  try {
+    const reply = await call("song", Object.assign({ id: chosenSong.id }, args));
+    $("songMessage").textContent = reply.ok ? done : (reply.error || "Not done");
+  } catch (e) {}
 }
 
 // Bible: look up a reference or search words; nothing changes on the
@@ -262,6 +315,12 @@ document.querySelectorAll("button[data-cmd]").forEach(b => {
 $("tabSlides").onclick = () => showTab("slides");
 $("tabPlan").onclick = () => showTab("plan");
 $("tabBible").onclick = () => showTab("bible");
+$("tabSongs").onclick = () => showTab("songs");
+$("songQuery").addEventListener("input", () => { clearTimeout(songTimer); songTimer = setTimeout(findSongs, 250); });
+$("songQuery").addEventListener("keydown", e => { if (e.key === "Enter") { clearTimeout(songTimer); findSongs(); } });
+$("songPreview").onclick = () => useSong({ show: false }, "In Preview.");
+$("songShow").onclick = () => useSong({ show: true }, "On the screen.");
+$("songAdd").onclick = () => useSong({ addToPlan: true }, "Added to the plan.");
 $("bibleFind").onclick = () => findBible();
 $("bibleQuery").addEventListener("keydown", e => { if (e.key === "Enter") findBible(); });
 $("biblePreview").onclick = () => showBible(false);
