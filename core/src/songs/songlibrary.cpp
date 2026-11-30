@@ -10,6 +10,7 @@
 #include <QJsonDocument>
 #include <QSqlError>
 #include <QJsonArray>
+#include <QRegularExpression>
 #include <QSqlQuery>
 
 namespace lumen::core::songs {
@@ -292,6 +293,110 @@ QStringList collectionNames(const QJsonObject &metadata)
     return out;
 }
 } // namespace
+
+namespace {
+int countMatches(const QRegularExpression &pattern, const QString &text)
+{
+    int n = 0;
+    for (auto it = pattern.globalMatch(text); it.hasNext(); it.next())
+        ++n;
+    return n;
+}
+
+QRegularExpression findPattern(const QString &text, SongLibrary::FindOptions options)
+{
+    QString pattern = QRegularExpression::escape(text);
+    if (options.wholeWords)
+        pattern = QStringLiteral("(?<![\\p{L}\\p{N}'’])") + pattern + QStringLiteral("(?![\\p{L}\\p{N}'’])");
+    return QRegularExpression(pattern, (options.matchCase ? QRegularExpression::NoPatternOption
+                                                          : QRegularExpression::CaseInsensitiveOption)
+                                           | QRegularExpression::UseUnicodePropertiesOption);
+}
+} // namespace
+
+Result<std::vector<SongLibrary::LyricMatch>> SongLibrary::findInLyrics(const QString &text, FindOptions options) const
+{
+    std::vector<LyricMatch> out;
+    if (text.trimmed().isEmpty())
+        return out;
+    const QRegularExpression pattern = findPattern(text, options);
+    auto all = Repository<Presentation>(m_db).list();
+    if (!all.ok())
+        return all.error();
+    for (const Presentation &p : all.value()) {
+        if (p.kind != PresentationKind::Song)
+            continue;
+        auto lines = lyricLines(p.id);
+        if (!lines.ok())
+            continue;
+        LyricMatch match{p.id, p.title, 0, {}};
+        for (const QString &line : lines.value()) {
+            const int n = countMatches(pattern, line);
+            if (n > 0 && match.sample.isEmpty())
+                match.sample = line;
+            match.count += n;
+        }
+        if (match.count > 0)
+            out.push_back(match);
+    }
+    std::sort(out.begin(), out.end(), [](const LyricMatch &a, const LyricMatch &b) {
+        return a.title.localeAwareCompare(b.title) < 0;
+    });
+    return out;
+}
+
+Result<int> SongLibrary::replaceInLyrics(const QStringList &presentationIds, const QString &text, const QString &with,
+                                         FindOptions options)
+{
+    if (text.isEmpty())
+        return 0;
+    const QRegularExpression pattern = findPattern(text, options);
+    int changed = 0;
+    const Status stored = m_db.inTransaction([&]() -> Status {
+        for (const QString &id : presentationIds) {
+            auto groups = Repository<Group>(m_db).listChildren(id);
+            if (!groups.ok())
+                return groups.error();
+            bool songChanged = false;
+            for (const Group &group : groups.value()) {
+                auto slides = Repository<Slide>(m_db).listChildren(group.id);
+                if (!slides.ok())
+                    return slides.error();
+                for (Slide slide : slides.value()) {
+                    auto elements = Repository<Element>(m_db).listChildren(slide.id);
+                    if (!elements.ok())
+                        return elements.error();
+                    for (Element e : elements.value()) {
+                        if (e.type != ElementType::Text)
+                            continue;
+                        const int n = countMatches(pattern, e.content);
+                        if (n == 0)
+                            continue;
+                        e.content.replace(pattern, with);
+                        if (auto updated = Repository<Element>(m_db).update(e); !updated.ok())
+                            return updated;
+                        changed += n;
+                        songChanged = true;
+                    }
+                    // The band's chord chart: the same words, chords kept
+                    // (a match broken by a chord is left alone there).
+                    if (!slide.chords.isEmpty() && pattern.match(slide.chords).hasMatch()) {
+                        slide.chords.replace(pattern, with);
+                        if (auto updated = Repository<Slide>(m_db).update(slide); !updated.ok())
+                            return updated;
+                    }
+                }
+            }
+            if (songChanged)
+                if (Status indexed = reindex(id); !indexed.ok())
+                    return indexed;
+        }
+        return success();
+    });
+    if (!stored.ok())
+        return stored.error();
+    return changed;
+}
 
 Result<QStringList> SongLibrary::collections() const
 {

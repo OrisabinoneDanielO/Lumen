@@ -533,8 +533,56 @@
         <translation>Todas as músicas</translation>
     </message>
     <message>
+        <source>Find &amp; replace…</source>
+        <translation>Localizar e substituir…</translation>
+    </message>
+    <message>
         <source>Collections for this song…</source>
         <translation>Coleções desta música…</translation>
+    </message>
+    <message>
+        <source>No song has those words</source>
+        <translation>Nenhuma música tem essas palavras</translation>
+    </message>
+    <message>
+        <source>1 song</source>
+        <translation>1 música</translation>
+    </message>
+    <message>
+        <source>%1 songs</source>
+        <translation>%1 músicas</translation>
+    </message>
+    <message>
+        <source>Find in the words of every song</source>
+        <translation>Localizar na letra de todas as músicas</translation>
+    </message>
+    <message>
+        <source>Replace with</source>
+        <translation>Substituir por</translation>
+    </message>
+    <message>
+        <source>Match case</source>
+        <translation>Diferenciar maiúsculas</translation>
+    </message>
+    <message>
+        <source>Whole words</source>
+        <translation>Palavras inteiras</translation>
+    </message>
+    <message>
+        <source>Find</source>
+        <translation>Localizar</translation>
+    </message>
+    <message>
+        <source>Replace in %1</source>
+        <translation>Substituir em %1</translation>
+    </message>
+    <message>
+        <source>Replaced in 1 place</source>
+        <translation>Substituído em 1 lugar</translation>
+    </message>
+    <message>
+        <source>Replaced in %1 places</source>
+        <translation>Substituído em %1 lugares</translation>
     </message>
     <message>
         <source>New collection, then Enter</source>
@@ -2560,6 +2608,10 @@
     <message>
         <source>%1 uses</source>
         <translation>%1 usos</translation>
+    </message>
+    <message>
+        <source>Not replaced: %1</source>
+        <translation>Não substituído: %1</translation>
     </message>
     <message>
         <source>The song could not be opened: %1</source>

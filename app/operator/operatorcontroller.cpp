@@ -287,6 +287,37 @@ bool OperatorController::setSongInCollection(int row, const QString &name, bool 
     return true;
 }
 
+QVariantList OperatorController::findInLyrics(const QString &text, bool matchCase, bool wholeWords) const
+{
+    QVariantList out;
+    if (!m_songs)
+        return out;
+    auto found = m_songs->findInLyrics(text, {matchCase, wholeWords});
+    if (!found.ok())
+        return out;
+    for (const auto &m : found.value())
+        out << QVariantMap{{"presentationId", m.presentationId}, {"title", m.title}, {"count", m.count}, {"sample", m.sample}};
+    return out;
+}
+
+int OperatorController::replaceInLyrics(const QStringList &presentationIds, const QString &text, const QString &with,
+                                        bool matchCase, bool wholeWords)
+{
+    if (!m_songs || m_editMode)
+        return 0;
+    auto changed = m_songs->replaceInLyrics(presentationIds, text, with, {matchCase, wholeWords});
+    if (!changed.ok()) {
+        m_planMessage = tr("Not replaced: %1").arg(changed.error().message);
+        emit stateChanged();
+        return 0;
+    }
+    if (changed.value() > 0) {
+        refreshAfterEdit(); // plans and Preview show the new words
+        searchSongs(m_search);
+    }
+    return changed.value();
+}
+
 QStringList OperatorController::collectionsOfSong(int row) const
 {
     const QString id = m_songModel.get(row).value(QStringLiteral("presentationId")).toString();

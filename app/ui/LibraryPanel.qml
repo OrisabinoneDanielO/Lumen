@@ -625,6 +625,15 @@ Rectangle {
                 }
             }
             LButton {
+                objectName: "findReplaceButton"
+                text: qsTr("Find & replace…")
+                variant: findReplace.shown ? "primary" : "ghost"
+                implicitHeight: 26
+                radius: 13
+                fontSize: 11
+                onClicked: findReplace.shown = !findReplace.shown
+            }
+            LButton {
                 objectName: "songCollectionsButton"
                 text: qsTr("Collections for this song…")
                 variant: collectionEditor.visible ? "primary" : "ghost"
@@ -633,6 +642,139 @@ Rectangle {
                 radius: 13
                 fontSize: 11
                 onClicked: collectionEditor.toggle()
+            }
+        }
+        // Find and replace in every song's words (a misspelling in many
+        // songs, an old name for God, a typo in the free songs).
+        Rectangle {
+            id: findReplace
+            objectName: "findReplace"
+            property bool shown: false
+            property var results: []
+            property var chosen: []
+            property string summary: ""
+            function find() {
+                results = root.controller.findInLyrics(findText.text, matchCase.checked, wholeWords.checked)
+                chosen = results.map(r => r.presentationId)
+                summary = findText.text === "" ? "" : results.length === 0 ? qsTr("No song has those words")
+                        : results.length === 1 ? qsTr("1 song") : qsTr("%1 songs").arg(results.length)
+            }
+            visible: shown && root.page === 0
+            Layout.fillWidth: true
+            Layout.topMargin: 6
+            Layout.preferredHeight: findColumn.implicitHeight + 16
+            radius: 8
+            color: Theme.raised
+            border.color: Theme.next
+            ColumnLayout {
+                id: findColumn
+                anchors.fill: parent
+                anchors.margins: 8
+                spacing: 6
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    SearchField {
+                        id: findText
+                        objectName: "findText"
+                        Layout.fillWidth: true
+                        placeholder: qsTr("Find in the words of every song")
+                        onAccepted: findReplace.find()
+                    }
+                    SearchField {
+                        id: replaceText
+                        objectName: "replaceText"
+                        Layout.fillWidth: true
+                        placeholder: qsTr("Replace with")
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    LButton {
+                        id: matchCase
+                        objectName: "findMatchCase"
+                        property bool checked: false
+                        text: qsTr("Match case")
+                        variant: checked ? "primary" : "default"
+                        implicitHeight: 26
+                        radius: 6
+                        fontSize: 11
+                        onClicked: { checked = !checked; findReplace.find() }
+                    }
+                    LButton {
+                        id: wholeWords
+                        objectName: "findWholeWords"
+                        property bool checked: true
+                        text: qsTr("Whole words")
+                        variant: checked ? "primary" : "default"
+                        implicitHeight: 26
+                        radius: 6
+                        fontSize: 11
+                        onClicked: { checked = !checked; findReplace.find() }
+                    }
+                    LText {
+                        Layout.fillWidth: true
+                        text: findReplace.summary
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                    }
+                    LButton {
+                        objectName: "findGo"
+                        text: qsTr("Find")
+                        implicitHeight: 26
+                        radius: 6
+                        fontSize: 11
+                        onClicked: findReplace.find()
+                    }
+                    LButton {
+                        objectName: "replaceGo"
+                        text: qsTr("Replace in %1").arg(findReplace.chosen.length)
+                        variant: "primary"
+                        enabled: findReplace.chosen.length > 0 && findText.text !== ""
+                        implicitHeight: 26
+                        radius: 6
+                        fontSize: 11
+                        onClicked: {
+                            const n = root.controller.replaceInLyrics(findReplace.chosen, findText.text, replaceText.text,
+                                                                      matchCase.checked, wholeWords.checked)
+                            findReplace.find()
+                            findReplace.summary = n === 1 ? qsTr("Replaced in 1 place") : qsTr("Replaced in %1 places").arg(n)
+                        }
+                    }
+                }
+                // The songs found: each one ticked (click to leave it out).
+                Repeater {
+                    model: findReplace.results.slice(0, 50)
+                    delegate: Rectangle {
+                        required property var modelData
+                        required property int index
+                        readonly property bool on: findReplace.chosen.indexOf(modelData.presentationId) >= 0
+                        objectName: "findResult-" + index
+                        Layout.fillWidth: true
+                        implicitHeight: resultText.implicitHeight + 8
+                        radius: 6
+                        color: on ? Theme.selected : "transparent"
+                        LText {
+                            id: resultText
+                            x: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - 16
+                            text: (parent.on ? "✓ " : "   ") + modelData.title + " (" + modelData.count + ") — " + modelData.sample
+                            elide: Text.ElideRight
+                            font.pixelSize: 12
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                const id = modelData.presentationId
+                                findReplace.chosen = parent.on ? findReplace.chosen.filter(c => c !== id)
+                                                               : findReplace.chosen.concat([id])
+                            }
+                        }
+                    }
+                }
             }
         }
         Rectangle {

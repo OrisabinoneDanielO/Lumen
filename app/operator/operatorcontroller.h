@@ -354,6 +354,11 @@ public:
     // A library song into or out of a collection (a new name makes one).
     Q_INVOKABLE bool setSongInCollection(int row, const QString &name, bool in);
     Q_INVOKABLE QStringList collectionsOfSong(int row) const;
+    // Find and replace in every song's words: [{presentationId, title,
+    // count, sample}], then replace in the songs chosen (how many places).
+    Q_INVOKABLE QVariantList findInLyrics(const QString &text, bool matchCase, bool wholeWords) const;
+    Q_INVOKABLE int replaceInLyrics(const QStringList &presentationIds, const QString &text, const QString &with,
+                                    bool matchCase, bool wholeWords);
     // A picture or video dropped on a plan item: that item's own background.
     Q_INVOKABLE bool setItemBackgroundAt(int index, int mediaRow);
     // A live camera (a webcam, a capture card) as the background, by name;
