@@ -28,9 +28,10 @@
   --glass-blur: 0px; --glass-highlight: transparent; --shadow: none; --radius: 0px;
 }
 [data-look="dark-glass"] {
-  --backdrop: radial-gradient(60% 70% at 15% 20%, #2E3F8F 0%, transparent 60%),
-              radial-gradient(50% 60% at 85% 15%, #6B2E7A 0%, transparent 60%),
-              radial-gradient(60% 70% at 70% 90%, #10606B 0%, transparent 60%), #0B0D12;
+  --backdrop: radial-gradient(45% 55% at 12% 18%, #3A55D6 0%, transparent 62%),
+              radial-gradient(40% 50% at 88% 12%, #A43BB8 0%, transparent 62%),
+              radial-gradient(50% 60% at 72% 92%, #0E8C8C 0%, transparent 62%),
+              radial-gradient(35% 45% at 40% 60%, #E0703A55 0%, transparent 60%), #090B10;
   --surface: rgba(22, 26, 34, 0.55); --surface-raised: rgba(255, 255, 255, 0.07); --surface-sunken: rgba(0, 0, 0, 0.25);
   --stroke: rgba(255, 255, 255, 0.12); --selected: rgba(120, 160, 255, 0.18);
   --text: #F1F4F8; --text-2: #B4BDCB;
@@ -38,11 +39,17 @@
   --warn-bg: rgba(240, 138, 36, 0.18); --warn-stroke: rgba(240, 138, 36, 0.45); --warn-text: #FFD8B0;
   --glass-blur: 28px; --glass-highlight: rgba(255, 255, 255, 0.18);
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35); --radius: 16px;
+  /* iPhone-style liquid glass: clearer, a bright rim and a sheen */
+  --lg-tint: rgba(30, 34, 46, 0.34); --lg-blur: 12px; --lg-bright: 1.1;
+  --lg-rim: rgba(255, 255, 255, 0.6); --lg-rim-soft: rgba(255, 255, 255, 0.16); --lg-glow: rgba(255, 255, 255, 0.07);
+  --lg-sheen: rgba(255, 255, 255, 0.24); --lg-sheen-2: rgba(255, 255, 255, 0.07);
+  --content: rgba(16, 19, 26, 0.62);
 }
 [data-look="light-glass"] {
-  --backdrop: radial-gradient(60% 70% at 15% 20%, #FFD6B8 0%, transparent 60%),
-              radial-gradient(50% 60% at 85% 15%, #C9D8FF 0%, transparent 60%),
-              radial-gradient(60% 70% at 70% 90%, #E2CCFF 0%, transparent 60%), #F3F4F8;
+  --backdrop: radial-gradient(45% 55% at 12% 18%, #FFC49A 0%, transparent 62%),
+              radial-gradient(40% 50% at 88% 12%, #9DB8FF 0%, transparent 62%),
+              radial-gradient(50% 60% at 72% 92%, #D4B2FF 0%, transparent 62%),
+              radial-gradient(35% 45% at 40% 60%, #8FE3D655 0%, transparent 60%), #F2F3F7;
   --surface: rgba(255, 255, 255, 0.62); --surface-raised: rgba(255, 255, 255, 0.55); --surface-sunken: rgba(255, 255, 255, 0.35);
   --stroke: rgba(255, 255, 255, 0.75); --selected: rgba(37, 99, 235, 0.12);
   --text: #141821; --text-2: #4F5867;
@@ -50,6 +57,10 @@
   --warn-bg: rgba(224, 122, 18, 0.12); --warn-stroke: rgba(224, 122, 18, 0.4); --warn-text: #8A4200;
   --glass-blur: 28px; --glass-highlight: rgba(255, 255, 255, 0.9);
   --shadow: 0 10px 30px rgba(40, 50, 80, 0.15); --radius: 16px;
+  --lg-tint: rgba(255, 255, 255, 0.4); --lg-blur: 12px; --lg-bright: 1.06;
+  --lg-rim: rgba(255, 255, 255, 0.98); --lg-rim-soft: rgba(255, 255, 255, 0.6); --lg-glow: rgba(255, 255, 255, 0.35);
+  --lg-sheen: rgba(255, 255, 255, 0.65); --lg-sheen-2: rgba(255, 255, 255, 0.25);
+  --content: rgba(255, 255, 255, 0.72);
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 13px/1.35 Inter, system-ui, sans-serif; background: #0B0D12; color: #E9ECF1; }
@@ -116,10 +127,46 @@ table { width: 100%; border-collapse: collapse; }
 td, th { text-align: left; padding: 6px 4px; }
 th { color: var(--text-2); font-weight: 600; font-size: 12px; }
 
+/* ---- iPhone-style liquid glass (the two glass looks) ----
+   Controls float above the content as clear, rim-lit glass capsules; content
+   areas are a calmer, more solid frosted layer so text stays easy to read. */
+.capsule { display: flex; align-items: center; gap: 4px; }
+[data-look$="glass"] header.bar { background: transparent; border: 0; box-shadow: none; padding: 2px 0;
+                                  backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-look$="glass"] .lg, [data-look$="glass"] .pop {
+  position: relative; isolation: isolate;
+  background: var(--lg-tint);
+  border: 1px solid var(--lg-rim-soft);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28), inset 1.5px 1.5px 0 var(--lg-rim),
+              inset -1px -1px 0 var(--lg-rim-soft), inset 0 0 24px var(--lg-glow);
+  backdrop-filter: blur(var(--lg-blur)) saturate(190%) brightness(var(--lg-bright));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(190%) brightness(var(--lg-bright));
+}
+[data-look$="glass"] .lg::before, [data-look$="glass"] .pop::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(120% 70% at 0% 0%, var(--lg-sheen) 0%, transparent 46%),
+              linear-gradient(165deg, var(--lg-sheen-2) 0%, transparent 38%);
+}
+[data-look$="glass"] .capsule.lg { border-radius: 999px; padding: 5px; }
+[data-look$="glass"] .capsule.lg .btn { background: transparent; border-color: transparent; border-radius: 999px; }
+[data-look$="glass"] .capsule.lg .btn.warn { background: var(--warn-bg); color: var(--warn-text); }
+[data-look$="glass"] .capsule.lg .btn.black { background: #000; color: #E9ECF1; }
+[data-look$="glass"] .capsule.lg .btn.primary { background: var(--live); color: #1B1205; }
+[data-look$="glass"] .seg { background: transparent; border: 0; }
+[data-look$="glass"] .seg span { border-radius: 999px; }
+[data-look$="glass"] .seg span.on { background: rgba(255, 255, 255, 0.22); box-shadow: inset 1px 1px 0 var(--lg-rim-soft); }
+[data-look$="glass"] aside.glass, [data-look$="glass"] section.glass, [data-look$="glass"] footer.glass {
+  background: var(--content); border-radius: 26px; border-color: var(--lg-rim-soft);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18), inset 1px 1px 0 var(--lg-rim-soft);
+  backdrop-filter: blur(30px) saturate(150%); -webkit-backdrop-filter: blur(30px) saturate(150%);
+}
+[data-look$="glass"] .card, [data-look$="glass"] .frame { border-radius: 14px; }
+[data-look$="glass"] .pop { border-radius: 24px; position: absolute; }
+
 .pop { position: absolute; left: 600px; top: 132px; width: 300px; padding: 14px; z-index: 5; }
 /* Popovers and menus sit over busy content: more solid glass, so they read. */
-[data-look="dark-glass"] .pop { background: rgba(22, 26, 34, 0.9); }
-[data-look="light-glass"] .pop { background: rgba(255, 255, 255, 0.86); }
+[data-look="dark-glass"] .pop { background: rgba(26, 30, 40, 0.78); }
+[data-look="light-glass"] .pop { background: rgba(255, 255, 255, 0.8); }
 [data-look="dark"] .pop, [data-look="light"] .pop { border: 1px solid var(--stroke); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); border-radius: 12px; }
 .notes { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; color: #C9D0DB; }
 .notes h2 { font-size: 15px; margin: 18px 0 6px; color: #fff; }
@@ -132,26 +179,26 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
   <b>Look:</b>
   <button data-set="dark" aria-pressed="true">Dark (today)</button>
   <button data-set="light" aria-pressed="false">Light</button>
-  <button data-set="dark-glass" aria-pressed="false">Dark + Glass</button>
-  <button data-set="light-glass" aria-pressed="false">Light + Glass</button>
+  <button data-set="dark-glass" aria-pressed="false">Dark + Liquid Glass</button>
+  <button data-set="light-glass" aria-pressed="false">Light + Liquid Glass</button>
   <span>Slides, Preview and Live keep the slide's own colours in every look.</span>
 </div>
 
 <div id="look" data-look="dark" style="position: relative">
 <div class="window">
 
-  <header class="glass">
-    <div class="brand">
+  <header class="glass bar">
+    <div class="brand capsule lg" style="padding: 6px 14px">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke: var(--live); stroke-width: 2; stroke-linecap: round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>
       Lumen
     </div>
-    <div class="seg"><span class="on">Show</span><span>Edit</span></div>
+    <div class="seg capsule lg"><span class="on">Show</span><span>Edit</span></div>
     <div><div style="font-weight: 600">Sunday Service</div><div class="muted" style="font-size: 12px">30/11/26 · 9 items</div></div>
     <div class="grow"></div>
-    <button class="btn">Timers</button><button class="btn">Props</button><button class="btn">Message</button>
-    <button class="btn">Clear BG</button><button class="btn">Clear Slide</button>
-    <button class="btn warn">Clear All</button><button class="btn">Logo</button><button class="btn black">Black</button>
-    <span class="muted" style="font-size: 12px">● Main ● Stage ● Stream</span>
+    <div class="capsule lg"><button class="btn">Timers</button><button class="btn">Props</button><button class="btn">Message</button></div>
+    <div class="capsule lg"><button class="btn">Clear BG</button><button class="btn">Clear Slide</button>
+      <button class="btn warn">Clear All</button><button class="btn">Logo</button><button class="btn black">Black</button></div>
+    <div class="capsule lg" style="padding: 8px 14px"><span class="muted" style="font-size: 12px">● Main ● Stage ● Stream</span></div>
   </header>
 
   <main>
@@ -170,7 +217,7 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
       <p class="title">Amazing Grace</p>
       <div class="muted">John Newton · Public domain · with Oore-ọfẹ iyanu</div>
       <div class="chips">
-        <button class="btn">S</button><button class="btn primary">M</button><button class="btn">L</button>
+        <span class="capsule lg"><button class="btn">S</button><button class="btn primary">M</button><button class="btn">L</button></span>
         <span class="muted" style="margin-left: 8px">Arrangement</span>
         <span class="chip" style="background: #3B5BA9">V1</span><span class="chip" style="background: #2F7D72">V2</span>
         <span class="chip" style="background: #6B4FA0">V3</span><span class="chip" style="background: #A0592A">V4</span>
@@ -196,7 +243,7 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
       <div class="frame"><div class="slide">I once was lost, but now am found;<br>Was blind, but now I see.</div></div>
       <p class="label" style="color: var(--live-text)">LIVE</p>
       <div class="frame live"><div class="slide">Amazing grace! How sweet the sound<br>That saved a wretch like me!</div></div>
-      <div style="display: flex; gap: 8px">
+      <div class="capsule lg">
         <button class="btn" style="flex: 1">Previous (←)</button>
         <button class="btn primary" style="flex: 2">Next slide (Space)</button>
       </div>
@@ -227,7 +274,8 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
   <h2>What this shows</h2>
   <ul>
     <li><b>Dark</b> is Lumen today. <b>Light</b> uses the same layout with light surfaces; Live orange and Next blue are darker where they are text, so they stay readable on white.</li>
-    <li><b>Glass</b> turns the toolbar, panels, library and popovers into translucent, blurred panels with a light top edge, rounded corners and space between them, over a soft colour backdrop. The Timers popover shows glass over glass.</li>
+    <li><b>Liquid Glass</b>, in the style of the iPhone (iOS 26): the controls float above the content as clear glass capsules with a bright rim and a soft sheen (the toolbar becomes separate capsules; Show/Edit, the tile sizes and Previous/Next too). The content areas (plan, slides, Preview/Live, library) are a calmer frosted layer, so text stays easy to read. Popovers are liquid glass too.</li>
+    <li>In Lumen the sheen and rim are drawn by the GPU (Qt effects and a small shader), the blur worked out once and kept, not every frame.</li>
     <li>Slide cards, Preview and Live stay solid and show the slide's real colours in every look; glass is never drawn over moving pictures.</li>
     <li>Popovers and menus are more solid glass than the panels, because they sit over busy content and must stay readable.</li>
     <li>In Lumen, glass turns itself off where it would be slow or hard to read (the software renderer, "reduce transparency"), leaving the plain Dark or Light look.</li>

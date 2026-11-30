@@ -37,7 +37,10 @@ Branch: `liquid-glass` (from 0.2.4). Operator windows only: the audience output,
 - Screenshot tests in both modes (extend `tst_mainwindow`'s `fit-*` screenshots and the README screenshot tests with `-light`/`-dark`).
 - Done when: the mockups are approved and the app matches them in both modes at 1024 to 1920 px wide.
 
-## Phase 3: Liquid Glass
+## Phase 3: Liquid Glass (iPhone style, as in `design/mockups/Appearance.html`)
+
+The look the user chose is the iPhone's (iOS 26) Liquid Glass: controls float above the content as **clear glass capsules** (less blur than frosted glass, more colour from behind), with a **bright rim** (strongest top-left), a **soft sheen** across the surface and soft depth; the toolbar becomes separate capsules (brand, Show/Edit, Timers/Props/Message, the Clear/Logo/Black group, the output lights), and Show/Edit, tile sizes and Previous/Next are capsules too. Content areas (plan, slides, Preview/Live, library) stay a calmer, more solid frosted layer so text reads easily; popovers and menus are liquid glass but more opaque. In Qt: the blur and tint as below; the rim and sheen as gradients and a small shader (`GlassRim.frag`), optionally a gentle edge refraction (a displacement shader sampling the cached backdrop), all off with the fallbacks.
+
 
 - **A backdrop** behind the operator window: a soft colour gradient per mode (glass needs something behind it to look like glass). Optionally a calm, blurred picture of what is live, off by default.
 - **`GlassPanel.qml`**, one component used everywhere:
