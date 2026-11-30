@@ -48,6 +48,11 @@ QUrl ContentModel::video() const
     // A live camera ("camera:<name>"): shown by the output, not played as a file.
     if (m_content.videoPath.startsWith(QLatin1String("camera:")))
         return QUrl(QStringLiteral("camera:") + QString::fromLatin1(QUrl::toPercentEncoding(m_content.videoPath.mid(7))));
+    // A network camera (rtsp://, http://...): played from its address.
+    static const QStringList schemes{"rtsp", "rtsps", "rtmp", "http", "https", "srt", "udp", "rtp"};
+    const qsizetype colon = m_content.videoPath.indexOf(QLatin1String("://"));
+    if (colon > 0 && schemes.contains(m_content.videoPath.left(colon).toLower()))
+        return QUrl(m_content.videoPath);
     return QUrl::fromLocalFile(m_content.videoPath);
 }
 

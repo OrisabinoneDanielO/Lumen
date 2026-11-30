@@ -20,6 +20,7 @@
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QCameraDevice>
+#include <QHostAddress>
 #include <QMediaDevices>
 #include <QScopeGuard>
 #include <QSettings>
@@ -972,7 +973,63 @@ bool OperatorController::useCameraAsBackground(const QString &name)
 bool OperatorController::cameraBackground() const
 {
     const Content &background = m_show.scene().layer(Layer::Background).content;
-    return background.kind == Content::Kind::Video && background.videoPath.startsWith(QLatin1String("camera:"));
+    return background.kind == Content::Kind::Video
+           && (background.videoPath.startsWith(QLatin1String("camera:")) || isLocalStream(background.videoPath));
+}
+
+bool OperatorController::isLocalStream(const QString &address, QString *why)
+{
+    const auto refuse = [why](const QString &reason) {
+        if (why)
+            *why = reason;
+        return false;
+    };
+    const QUrl url(address.trimmed());
+    static const QStringList schemes{"rtsp", "rtsps", "rtmp", "http", "https", "srt", "udp", "rtp"};
+    if (!url.isValid() || !schemes.contains(url.scheme().toLower()) || url.host().isEmpty())
+        return refuse(tr("Give the camera's address, e.g. rtsp://192.168.1.50/stream"));
+    const QString host = url.host().toLower();
+    const QHostAddress ip(host);
+    if (!ip.isNull()) {
+        const bool local = ip.isLoopback() || ip.isLinkLocal() || ip.isUniqueLocalUnicast() || ip.isPrivateUse()
+                           || ip.isInSubnet(QHostAddress(QStringLiteral("10.0.0.0")), 8)
+                           || ip.isInSubnet(QHostAddress(QStringLiteral("172.16.0.0")), 12)
+                           || ip.isInSubnet(QHostAddress(QStringLiteral("192.168.0.0")), 16)
+                           || ip.isInSubnet(QHostAddress(QStringLiteral("169.254.0.0")), 16);
+        if (!local)
+            return refuse(tr("Lumen only shows cameras on this network, not from the internet"));
+        return true;
+    }
+    // A name: this network's own (camera.local, or a plain name with no dots).
+    if (host.endsWith(QLatin1String(".local")) || host.endsWith(QLatin1String(".lan")) || host.endsWith(QLatin1String(".home.arpa"))
+        || !host.contains(u'.'))
+        return true;
+    return refuse(tr("Lumen only shows cameras on this network, not from the internet"));
+}
+
+bool OperatorController::useStreamAsBackground(const QString &address)
+{
+    QString why;
+    if (m_editMode || !isLocalStream(address, &why)) {
+        m_streamProblem = why;
+        emit stateChanged();
+        return false;
+    }
+    m_streamProblem.clear();
+    const QString url = address.trimmed();
+    m_manualBackground = true;
+    m_show.setContent(Layer::Background, Content::video(url, true, 0.0));
+    QStringList recent = recentStreams();
+    recent.removeAll(url);
+    recent.prepend(url);
+    QSettings().setValue(QStringLiteral("camera/streams"), QStringList(recent.mid(0, 5)));
+    emit stateChanged();
+    return true;
+}
+
+QStringList OperatorController::recentStreams() const
+{
+    return QSettings().value(QStringLiteral("camera/streams")).toStringList();
 }
 
 void OperatorController::stopCamera()
@@ -1495,6 +1552,7 @@ QVariantList OperatorController::layers() const
         case Content::Kind::Video:
             value = content.videoPath.startsWith(QLatin1String("camera:"))
                         ? tr("Camera: %1").arg(content.videoPath.mid(7))
+                    : isLocalStream(content.videoPath) ? tr("Network camera: %1").arg(QUrl(content.videoPath).host())
                         : (content.loop ? tr("Motion loop: %1") : tr("Video: %1")).arg(QFileInfo(content.videoPath).completeBaseName());
             break;
         case Content::Kind::Text:

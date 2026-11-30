@@ -580,6 +580,7 @@ Rectangle {
                     model: cameraChooser.names
                     delegate: LButton {
                         required property string modelData
+                        objectName: "cameraDevice-" + modelData
                         text: qsTr("Show %1 as background").arg(modelData)
                         implicitHeight: 26
                         radius: 13
@@ -589,6 +590,45 @@ Rectangle {
                             cameraChooser.shown = false
                         }
                     }
+                }
+                // A camera on the church network (IP camera, encoder): by its
+                // address; only this network's, never the internet.
+                SearchField {
+                    id: streamAddress
+                    objectName: "streamAddress"
+                    width: 300
+                    placeholder: qsTr("Network camera, e.g. rtsp://192.168.1.50/stream")
+                    onAccepted: if (root.controller.useStreamAsBackground(text)) cameraChooser.shown = false
+                }
+                LButton {
+                    objectName: "streamShow"
+                    text: qsTr("Show network camera")
+                    enabled: streamAddress.text.trim() !== ""
+                    implicitHeight: 26
+                    radius: 13
+                    fontSize: 11
+                    onClicked: if (root.controller.useStreamAsBackground(streamAddress.text)) cameraChooser.shown = false
+                }
+                Repeater {
+                    model: root.controller.recentStreams
+                    delegate: LButton {
+                        required property string modelData
+                        text: modelData
+                        variant: "ghost"
+                        implicitHeight: 26
+                        radius: 13
+                        fontSize: 11
+                        onClicked: if (root.controller.useStreamAsBackground(modelData)) cameraChooser.shown = false
+                    }
+                }
+                LText {
+                    objectName: "streamProblem"
+                    visible: root.controller.streamProblem !== ""
+                    height: 26
+                    verticalAlignment: Text.AlignVCenter
+                    text: root.controller.streamProblem
+                    font.pixelSize: 11
+                    color: Theme.warnText
                 }
             }
         }

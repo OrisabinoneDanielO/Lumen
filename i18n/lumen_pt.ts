@@ -529,6 +529,14 @@
         <translation>Mostrar %1 como fundo</translation>
     </message>
     <message>
+        <source>Network camera, e.g. rtsp://192.168.1.50/stream</source>
+        <translation>Câmera de rede, ex.: rtsp://192.168.1.50/stream</translation>
+    </message>
+    <message>
+        <source>Show network camera</source>
+        <translation>Mostrar câmera de rede</translation>
+    </message>
+    <message>
         <source>All songs</source>
         <translation>Todas as músicas</translation>
     </message>
@@ -649,10 +657,6 @@
         <translation>Importar músicas</translation>
     </message>
     <message>
-        <source>Songs and libraries (*.txt *.docx *.odt *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</source>
-        <translation>Músicas e bibliotecas (*.txt *.docx *.odt *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</translation>
-    </message>
-    <message>
         <source>Videos, pictures and audio (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp3 *.wav *.m4a *.aac *.ogg *.oga *.flac *.opus *.wma)</source>
         <translation>Vídeos, imagens e áudio (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp3 *.wav *.m4a *.aac *.ogg *.oga *.flac *.opus *.wma)</translation>
     </message>
@@ -667,6 +671,10 @@
     <message>
         <source>Stop camera</source>
         <translation>Parar a câmera</translation>
+    </message>
+    <message>
+        <source>Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</source>
+        <translation>Músicas e bibliotecas (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</translation>
     </message>
     <message>
         <source>EasyWorship library (Songs.db)</source>
@@ -2658,6 +2666,14 @@
         <translation>Não mantido: %1</translation>
     </message>
     <message>
+        <source>Give the camera&apos;s address, e.g. rtsp://192.168.1.50/stream</source>
+        <translation>Informe o endereço da câmera, ex.: rtsp://192.168.1.50/stream</translation>
+    </message>
+    <message>
+        <source>Lumen only shows cameras on this network, not from the internet</source>
+        <translation>O Lumen só mostra câmeras desta rede, não da internet</translation>
+    </message>
+    <message>
         <source>Not removed: %1</source>
         <translation>Não removido: %1</translation>
     </message>
@@ -2716,6 +2732,10 @@
     <message>
         <source>Camera: %1</source>
         <translation>Câmera: %1</translation>
+    </message>
+    <message>
+        <source>Network camera: %1</source>
+        <translation>Câmera de rede: %1</translation>
     </message>
     <message>
         <source>Motion loop: %1</source>
