@@ -40,11 +40,11 @@ Lumen was built in the 20 batches of the design doc's build plan, each with test
 
 ## Tested only on one machine, or with stand-ins
 
-Everything has run on the developer's laptop (Fedora 45, Intel Iris Xe, Wayland). Not yet tried:
+Everything has run on the developer's laptop (Fedora 45, Intel Iris Xe, Wayland). Since tried on real devices (2026-11-29/30): two laptops on home Wi-Fi with two operators on one screen (scripture sent live from one appeared on the other), and the phone remote from a real phone (slides and the Bible tab). Not yet tried:
 
 - **Windows and macOS**: built, tested and installed by CI only; not yet used on a real Windows PC or Mac.
 - **Real song libraries** from EasyWorship, ProPresenter and OpenLP (tests use files written to each program's layout).
-- **Real MIDI hardware** (tests use a virtual MIDI port), **a real phone** with the remote (the page was checked in a desktop browser at phone size), **two physical PCs** sharing (tests use two processes), **real extra screens** for the screens setup and the stage display (tests use virtual screens).
+- **Real MIDI hardware** (tests use a virtual MIDI port), **real extra screens** for the screens setup and the stage display (tests use virtual screens).
 - **PowerPoint conversion through Microsoft PowerPoint** on Windows (LibreOffice conversion is tested).
 - **NDI**: written against the NDI Runtime's exported functions but never run with one; behind the `experimental/ndi` setting.
 - **The installers** (`.msi`, `.dmg`, AppImage, Flatpak, `.deb`, `.rpm`): built, installed and checked with `lumen --check-install` by CI on clean machines; not yet installed on a church's computers.

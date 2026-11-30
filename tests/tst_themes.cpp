@@ -246,8 +246,10 @@ private slots:
         OperatorHarness ui;
         QString error;
         QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.controller->setOutputConnected(true); // as with a projector (no "Output off" note)
         QVERIFY(ui.click("planItem-2"));
         QVERIFY(ui.click("slide-2"));
+        QTest::mouseMove(ui.window, QPoint(2, ui.window->height() - 2)); // off the slides
         ui.settle();
         QTest::qWait(100);
         QVERIFY(ui.window->grabWindow().save(dir + QStringLiteral("/themed-main.png")));

@@ -25,13 +25,15 @@ Item {
             width: parent.width
             spacing: 14
 
-            RowLayout {
+            // The title on its own line; the item's controls under it, wrapping on
+            // narrow windows (the title is never cut short by them).
+            Column {
                 width: parent.width
                 visible: root.controller.itemTitle !== ""
-                spacing: 12
+                spacing: 8
 
                 ColumnLayout {
-                    Layout.fillWidth: true
+                    width: parent.width
                     spacing: 4
                     LText {
                         Layout.fillWidth: true
@@ -46,6 +48,10 @@ Item {
                         color: Theme.textMuted
                     }
                 }
+                Flow {
+                    width: parent.width
+                    spacing: 8
+
 
                 // The item's own background (dropped on it): taken off again here.
                 LButton {
@@ -297,6 +303,7 @@ Item {
                             }
                         }
                     }
+                }
                 }
             }
 

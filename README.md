@@ -8,26 +8,29 @@ Licensed under GPL-3.0 (see [LICENSE](LICENSE)). Built with C++20 and Qt 6 (QML)
 
 ## What it does
 
-- **Songs:** import plain text, OpenLyrics, OpenLP, EasyWorship and ProPresenter 5/6 libraries; sections split into slides automatically; arrangements (V1 C V2 C B C); search by title, author or any words of the lyrics, ignoring accents.
-- **Scripture:** type `jn 3 16-18` and press Enter. Ten free Bibles are bundled (English WEB, KJV, BSB, ASV; Yoruba, Hausa, Igbo, Swahili; French; Spanish), with each one's copyright line; add more USFM/USFX Bibles from a folder.
+- **Songs:** about 1,200 free hymns and songs with chords come with every library. Import plain text, Word (`.docx`, `.doc`), LibreOffice (`.odt`), RTF, OpenLyrics, and OpenLP, EasyWorship and ProPresenter 5/6 libraries; parts labelled as people type them (`VERSE ONE`, `Chorus x2`) are recognised, and **+ Verse / + Chorus** buttons name the rest. Slides of 2 or 4 lines, or as many as fit the screen; arrangements (V1 C V2 C B C); collections (Christmas, Youth); find and replace across every song; search by title, author or any words, ignoring accents.
+- **Scripture:** type `jn 3 16-18` and press Enter. 44 free Bibles are bundled (15 English; Yoruba, Hausa, Igbo, Twi, Ewe, Swahili, Lingala, Luganda, Chichewa, Shona, Kikuyu, Dholuo, Ndebele; French, Spanish, Portuguese, German and more), each with its copyright line. Two translations side by side, verses found by their words, **Verse ◀ ▶** to follow a reading, bookmarks and recent passages; add your own USFM, USFX, Zefania, OpenSong or OpenLP Bibles.
 - **Themes:** fonts, colours, outline, shadow, safe area and footers; text shrinks to fit; Yoruba, Igbo and Hausa letters and tone marks drawn correctly.
-- **Media:** videos and pictures as slides or looping motion backgrounds, hardware-decoded, preloaded so they start at once.
+- **Media:** videos and pictures as slides or looping backgrounds (play once or loop), hardware-decoded and preloaded; a song's own background dragged onto it; a live camera or capture card behind the slides; music beside the slides.
 - **Presentations:** PowerPoint and PDF imported as slides in show order.
-- **Service plans:** headers, notes, reordering, duplicating, `.lumen` files to carry a plan (with its songs and media) to another computer; saved as you go, daily backups, crash recovery.
-- **Live control:** layered output (background, media, slide, props, messages), fades, Clear per layer, Logo and Black, keyboard shortcuts; timers and countdowns; messages and templates ("Parent of {number}…") as a banner or ticker; lower thirds and logos that stay up across slides.
-- **Outputs:** the audience screen in a separate process (a crashed or frozen operator window never freezes the screen); a stage display for musicians and the speaker; a stream output with transparency as key and fill (NDI experimental).
-- **Slide editor:** text boxes, shapes, pictures, videos, clocks and countdowns placed and styled on a canvas; songs edited as lyrics.
-- **On the local network (all off until turned on):** share plans and songs between computers; a phone and tablet remote in any browser; MIDI controllers (with learn); OSC; an HTTP API.
+- **Service plans:** drag and drop, headers, notes, undo, printing (order of service, lyrics, chord charts), `.lumen` files to carry a plan with its songs and media to another computer; saved as you go, daily backups, crash recovery.
+- **Live control:** layered output (background, media, slide, props, messages), transitions, Clear per layer, Logo and Black, keyboard shortcuts; text bigger or smaller on the fly; a slide's words fixed in place; timers and countdowns; messages and templates ("Parent of {number}…") as a banner or ticker; lower thirds that stay up across slides; auto-advancing announcement loops.
+- **Outputs:** the audience screen in a separate process (a crashed or frozen operator window never freezes the screen); a stage display with chords for the band; a stream output with transparency as key and fill (NDI experimental).
+- **Slide editor:** text boxes, shapes, pictures, videos, clocks and countdowns placed and styled on a canvas; songs edited as lyrics with chords.
+- **On the local network (all off until turned on):** two operators on one screen (a laptop running scripture sends to the projector computer); share plans and songs between computers; a phone and tablet remote in any browser, with songs and Bible look-up; MIDI controllers (with learn); OSC; an HTTP API. The installers come with firewall rules for these.
+- **In your language:** the interface in English, French, Spanish and Portuguese.
 - **Timecode cues** (optional, off by default): slides that follow a backing track to the frame.
 
 See the [user guide](docs/user-guide.md) for how to use each part.
 
 | | |
 | --- | --- |
-| ![Slide editor](docs/images/editor.png) | ![Stage display](docs/images/stage-display.png) |
-| The slide editor | The stage display |
+| ![Slide editor](docs/images/editor.png) | ![Scripture](docs/images/scripture.png) |
+| The song editor | Scripture, in its own window |
 | ![Theme editor](docs/images/theme-editor.png) | ![Phone remote](docs/images/phone-remote.png) |
 | The theme editor | The phone remote |
+| ![Stage display](docs/images/stage-display.png) | |
+| The stage display | |
 
 ## Install
 
@@ -111,7 +114,7 @@ After installing, Lumen Presenter is in your desktop's app list (or run `lumen`)
 The [user guide](docs/user-guide.md) explains every part. To get going:
 
 1. **Connect the screens.** Plug in the projector, TV or stage monitor and set each one as an *extended* display (not mirrored) in your system's display settings. The first time Lumen starts with these screens, every screen shows its number in large type and the **Screens** panel asks what each one is for: **Main output** (what the congregation sees), **Stage** (current and next slide, clock and messages for the musicians and the speaker) or **Not used**. Lumen remembers your choice for these screens and puts the outputs back on them at every start; change it any time with **Plan ▾ → Screens…**. With only one screen, the output opens in a window. Click **Main** in the toolbar to turn the output off or on.
-2. **Add songs.** In the library, **Import songs…** reads plain-text lyrics, OpenLyrics, and libraries from OpenLP, EasyWorship 6/7 and ProPresenter 5/6. **Import folder…** reads a whole folder. Sections are split into slides automatically.
+2. **Add songs.** About 1,200 free hymns and songs are already in the library. **Import songs…** reads plain-text lyrics, Word, LibreOffice and RTF documents, OpenLyrics, and libraries from OpenLP, EasyWorship 6/7 and ProPresenter 5/6; **Import folder…** reads a whole folder. Sections are split into slides automatically; one song imported opens in the editor to check its parts.
 3. **Add media and slides.** The **Media** tab takes videos and pictures (as slides or looping backgrounds). The **Presentations** tab takes PowerPoint and PDF files.
 4. **Make a service plan.** Choose **Plan ▾ → New plan…** above the service plan. Drag songs, videos, pictures and presentations from the library onto the plan where they belong (or pick one and click **Add to plan**; **+ Add** says where to find each kind), then drag items up or down to change the order. **Plan ▾ → Add header…** separates parts of the service (Worship, Sermon). Everything is saved as you go, with a daily backup.
 5. **Run the service.** Click a slide to send it live, or use the keyboard. Clicking a song, video, picture or plan item puts it in Preview; double-clicking puts it on the screen at once. The **Transition** box chooses cut, fade, push, wipe or zoom.
@@ -125,7 +128,7 @@ The [user guide](docs/user-guide.md) explains every part. To get going:
    | F6 / F7 | Logo / Black |
    | Ctrl+B (Cmd+B on a Mac) | scripture, in its own window: book, chapter and verse (`j` Space `3` Space `16`), ← and ↑ to go back, Enter for Preview, Shift+Enter to show it now |
 
-6. **More:** in the toolbar, **Timers** (countdowns and clocks), **Message** (for example "Parent of 42, please come to the nursery") and **Props** (lower thirds and logos). The **Stage** and **Stream** lights beside **Main** set up a screen for the musicians and the speaker, and an output with transparency for live streams. **Plan ▾ → Remote control and MIDI…** sets up the phone remote, MIDI and OSC; **Plan ▾ → Share with other computers…** shares plans and songs on the local network. Each of these is off until you turn it on.
+6. **More:** in the toolbar, **Timers** (countdowns and clocks), **Message** (for example "Parent of 42, please come to the nursery") and **Props** (lower thirds and logos). The **Stage** and **Stream** lights beside **Main** set up a screen for the musicians and the speaker, and an output with transparency for live streams. **Plan ▾ → Remote control and MIDI…** sets up the phone remote, MIDI and OSC; **Plan ▾ → Share with other computers…** shares plans and songs on the local network and lets a second computer put its slides on this screen. Each of these is off until you turn it on. On Linux, let them through the firewall once with `sudo firewall-cmd --permanent --add-service=lumen-presenter` and `sudo firewall-cmd --reload` (the Windows installer does this itself).
 
 **Your library** (songs, plans, media, backups) is kept on your computer:
 
@@ -141,7 +144,7 @@ To move a service to another computer, choose **Plan ▾ → Export plan…** to
 
 ## Status
 
-All 20 batches of the design doc's build plan are built, each with tests for its "Done when" condition, followed by installers for every system and a screen setup; 41 tests run on every build, and CI runs them on Windows, macOS and Linux and installs and checks every installer. Some things have only been tested on the developer's Fedora laptop or with stand-ins (virtual MIDI, generated song libraries, two processes instead of two PCs): [docs/status.md](docs/status.md) lists exactly what has been tested how, and what has not. The MVP gate in the design doc (10 pilot churches, 4 Sundays) has not started.
+All 20 batches of the design doc's build plan are built, each with tests for its "Done when" condition, followed by installers for every system and a screen setup; 48 tests run on every build, and CI runs them on Windows, macOS and Linux and installs and checks every installer. Some things have only been tested on the developer's Fedora laptop or with stand-ins (virtual MIDI, generated song libraries, two processes instead of two PCs): [docs/status.md](docs/status.md) lists exactly what has been tested how, and what has not. The MVP gate in the design doc (10 pilot churches, 4 Sundays) has not started.
 
 ## Building
 
