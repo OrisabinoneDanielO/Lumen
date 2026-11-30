@@ -69,7 +69,7 @@ Press **Ctrl+B** (Cmd+B on macOS): Scripture opens in a window of its own beside
 
 ## Songs from other software
 
-**Import songs…** (or **Import folder…**) also reads an OpenLP library (`songs.sqlite`), an EasyWorship 6/7 library (`Songs.db` with `SongWords.db` beside it, in EasyWorship's `Databases/Data` folder) and ProPresenter 5 and 6 documents (`.pro5`, `.pro6`), with their sections, order, authors, copyright and CCLI numbers. ProPresenter 7 documents cannot be read: export the songs as text from ProPresenter and import those. SongSelect import waits for the CCLI partner agreement.
+Songs typed in a word processor import too: Word (`.docx`, and old `.doc` when LibreOffice is installed), LibreOffice (`.odt`) and RTF (`.rtf`, from WordPad or Pages), with their parts recognised as people type them (`VERSE ONE`, `Chorus x2`, `(Repeat Chorus)`, `Verse 1: Amazing grace…`); one song imported opens in the editor to check its parts. **Import songs…** (or **Import folder…**) also reads an OpenLP library (`songs.sqlite`), an EasyWorship 6/7 library (`Songs.db` with `SongWords.db` beside it, in EasyWorship's `Databases/Data` folder) and ProPresenter 5 and 6 documents (`.pro5`, `.pro6`), with their sections, order, authors, copyright and CCLI numbers. ProPresenter 7 documents cannot be read: export the songs as text from ProPresenter and import those. SongSelect import waits for the CCLI partner agreement.
 
 ## Media
 

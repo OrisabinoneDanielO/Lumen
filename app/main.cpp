@@ -3,6 +3,7 @@
 #include "language.h"
 #include "servicedata.h"
 #include "themecontroller.h"
+#include "deckimporter.h"
 #include "themes.h"
 #include "editorcontroller.h"
 #include "messagetemplates.h"
@@ -331,6 +332,7 @@ int main(int argc, char *argv[])
     app::OperatorController controller(
         show, settings.value(QLatin1String(editorKey), settings.value(QStringLiteral("experimental/editor"), true)).toBool());
     songs::SongLibrary songLibrary(*library, settings.value(QLatin1String(linesPerSlideKey), 2).toInt());
+    songLibrary.setOfficeConverter(app::DeckImporter::findLibreOffice()); // old Word .doc songs
     // Slide size "fit": what fits the song theme at a size the back of the
     // room reads (at least halfway between its smallest and largest text).
     songLibrary.setFitCheck([db = library.get()](const QStringList &lines) {

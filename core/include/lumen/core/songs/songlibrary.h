@@ -59,6 +59,10 @@ public:
     // A block of lines into slides, by the setting above.
     std::vector<std::vector<LyricLine>> split(const std::vector<LyricLine> &lines) const;
 
+    // LibreOffice (soffice), to read old Word .doc files by converting them;
+    // without it they are refused with how to save them as .docx.
+    void setOfficeConverter(const QString &soffice) { m_soffice = soffice; }
+
     // Reads a .txt or OpenLyrics .xml file.
     Result<ParsedSong> parseFile(const QString &path) const;
 
@@ -125,6 +129,7 @@ private:
     data::Database &m_db;
     int m_linesPerSlide;
     FitCheck m_fits;
+    QString m_soffice;
 };
 
 } // namespace lumen::core::songs

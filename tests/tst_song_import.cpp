@@ -7,6 +7,9 @@
 #include <private/qzipwriter_p.h>
 #include <QFile>
 #include <QTemporaryDir>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QUrl>
 #include <QTest>
 
 using namespace lumen::core;
@@ -277,6 +280,60 @@ private slots:
         auto refused = library.parseFile(old.fileName());
         QVERIFY(!refused.ok());
         QVERIFY(refused.error().message.contains(QLatin1String(".docx")));
+    }
+
+    // RTF (WordPad, older Word, Pages): the text, paragraph by paragraph,
+    // without fonts, colours or document details; curly quotes and accents.
+    void rtfSongs()
+    {
+        const QByteArray rtf =
+            "{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0\\fswiss Arial;}}{\\colortbl;\\red0\\green0\\blue0;}"
+            "{\\*\\generator Riched20 10.0;}{\\info{\\title Hidden}}\\viewkind4\\uc1\\pard\\f0\\fs24 "
+            "VERSE 1\\par\r\nIt\\'92s well\\line with my \\b soul\\b0\\par\r\n\\par\r\n"
+            "Chorus x2\\par\r\n\\u8220?O\\u8221? Jes\\'f9 \\{amen\\}\\par\r\n}";
+        auto text = textFromRtf(rtf);
+        QVERIFY(text.ok());
+        QCOMPARE(text.value(), QStringLiteral("VERSE 1\nIt\u2019s well\nwith my soul\n\nChorus x2\n\u201cO\u201d Jes\u00f9 {amen}"));
+        QVERIFY(!textFromRtf("plain text").ok());
+
+        QTemporaryDir dir;
+        QFile file(dir.filePath(QStringLiteral("It Is Well.rtf")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(rtf);
+        file.close();
+        auto db = std::move(Database::open(Database::inMemory())).value();
+        SongLibrary library(*db);
+        auto song = library.parseFile(file.fileName());
+        QVERIFY2(song.ok(), song.ok() ? "" : qPrintable(song.error().message));
+        QCOMPARE(song.value().title, QStringLiteral("It Is Well"));
+        QCOMPARE(labels(song.value()), (QStringList{"Verse 1", "Chorus"}));
+
+        // Old Word .doc: needs LibreOffice; without it, how to get on.
+        QFile doc(dir.filePath(QStringLiteral("Old.doc")));
+        QVERIFY(doc.open(QIODevice::WriteOnly));
+        doc.write("x");
+        doc.close();
+        library.setOfficeConverter(QString());
+        auto refused = library.parseFile(doc.fileName());
+        QVERIFY(!refused.ok());
+        QVERIFY(refused.error().message.contains(QLatin1String("LibreOffice")));
+        QVERIFY(refused.error().message.contains(QLatin1String(".docx")));
+        // With LibreOffice (where installed): a .doc made from the RTF reads
+        // the same.
+        const QString soffice = QStandardPaths::findExecutable(QStringLiteral("soffice"));
+        if (soffice.isEmpty())
+            return;
+        QProcess make;
+        QTemporaryDir profile;
+        make.start(soffice, {QStringLiteral("--headless"), QStringLiteral("-env:UserInstallation=") + QUrl::fromLocalFile(profile.path()).toString(),
+                             QStringLiteral("--convert-to"), QStringLiteral("doc"), QStringLiteral("--outdir"), dir.path(), file.fileName()});
+        if (!make.waitForFinished(120000) || !QFile::exists(dir.filePath(QStringLiteral("It Is Well.doc"))))
+            QSKIP("LibreOffice could not make a .doc here");
+        library.setOfficeConverter(soffice);
+        auto fromDoc = library.parseFile(dir.filePath(QStringLiteral("It Is Well.doc")));
+        QVERIFY2(fromDoc.ok(), fromDoc.ok() ? "" : qPrintable(fromDoc.error().message));
+        QCOMPARE(labels(fromDoc.value()), (QStringList{"Verse 1", "Chorus"}));
+        QCOMPARE(fromDoc.value().sections[0].blocks[0][0].text, QStringLiteral("It\u2019s well"));
     }
 
     void textHeaderOnlyRepeatsASection()

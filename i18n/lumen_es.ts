@@ -1071,7 +1071,7 @@
     </message>
     <message>
         <source>New code</source>
-        <translation type="unfinished">Código nuevo</translation>
+        <translation>Código nuevo</translation>
     </message>
     <message>
         <source>OSC</source>
