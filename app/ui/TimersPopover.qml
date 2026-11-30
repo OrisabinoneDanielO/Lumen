@@ -198,6 +198,109 @@ Rectangle {
                 font.pixelSize: 11
                 color: Theme.live
             }
+
+            // Before the service, in one step: a countdown to the start time
+            // over a looping video, with music, first in the plan.
+            SectionLabel {
+                Layout.topMargin: 10
+                text: qsTr("BEFORE THE SERVICE")
+            }
+            // The library's videos and audio, to choose from.
+            property var videos: []
+            property var tracks: []
+            function refreshMedia() {
+                const v = [{ title: qsTr("No video"), path: "", poster: "" }]
+                const t = [{ title: qsTr("No music"), path: "" }]
+                const m = root.controller.media
+                for (let i = 0; i < m.count; ++i) {
+                    const row = m.get(i)
+                    if (row.kind === "video")
+                        v.push({ title: row.title, path: row.path, poster: String(row.thumbnail) })
+                    else if (row.kind === "audio")
+                        t.push({ title: row.title, path: row.path })
+                }
+                videos = v
+                tracks = t
+            }
+            Component.onCompleted: refreshMedia()
+            property int videoIndex: 0
+            property int trackIndex: 0
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                LText {
+                    text: qsTr("Starts at")
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                }
+                SearchField {
+                    id: startField
+                    objectName: "countdownStart"
+                    Layout.preferredWidth: 90
+                    placeholder: qsTr("10:00")
+                }
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: parent.parent.videos
+                    delegate: Small {
+                        required property var modelData
+                        required property int index
+                        objectName: "countdownVideo-" + index
+                        text: modelData.title
+                        variant: parent.parent.videoIndex === index ? "primary" : "default"
+                        onClicked: parent.parent.videoIndex = index
+                    }
+                }
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: parent.parent.tracks
+                    delegate: Small {
+                        required property var modelData
+                        required property int index
+                        objectName: "countdownMusic-" + index
+                        text: modelData.title
+                        variant: parent.parent.trackIndex === index ? "primary" : "default"
+                        onClicked: parent.parent.trackIndex = index
+                    }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                LText {
+                    id: countdownError
+                    objectName: "countdownError"
+                    Layout.fillWidth: true
+                    visible: false
+                    text: qsTr("Give the start time, such as 10:00.")
+                    font.pixelSize: 11
+                    color: Theme.live
+                }
+                Item { Layout.fillWidth: !countdownError.visible }
+                Small {
+                    objectName: "countdownAdd"
+                    text: qsTr("Add to plan")
+                    onClicked: parent.parent.makeCountdown(false)
+                }
+                Small {
+                    objectName: "countdownShow"
+                    text: qsTr("Show now")
+                    variant: "primary"
+                    onClicked: parent.parent.makeCountdown(true)
+                }
+            }
+            function makeCountdown(show) {
+                const video = videos[videoIndex] || { path: "", poster: "" }
+                const track = tracks[trackIndex] || { path: "" }
+                const ok = root.timers.addPreServiceCountdown(startField.text, video.path, video.poster, track.path, show)
+                countdownError.visible = !ok
+            }
         }
     }
 }

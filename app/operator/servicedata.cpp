@@ -238,6 +238,7 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
     // Text made bigger or smaller for this item (per cent): smaller scales
     // the fitted size down; bigger lets it grow, still fitting the screen.
     view.textScale = std::clamp(meta.value(QStringLiteral("textScale")).toInt(100), 50, 200);
+    view.music = meta.value(QStringLiteral("music")).toString();
     if (view.textScale != 100 && view.style) {
         core::show::TextStyle bigger = *view.style;
         bigger.maxSize = std::max(8, view.style->maxSize * view.textScale / 100);

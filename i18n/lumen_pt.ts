@@ -2270,6 +2270,38 @@
         <source>Give a name and a time such as 10:30.</source>
         <translation>Informe um nome e um horário como 10:30.</translation>
     </message>
+    <message>
+        <source>BEFORE THE SERVICE</source>
+        <translation>ANTES DO CULTO</translation>
+    </message>
+    <message>
+        <source>No video</source>
+        <translation>Sem vídeo</translation>
+    </message>
+    <message>
+        <source>No music</source>
+        <translation>Sem música</translation>
+    </message>
+    <message>
+        <source>Starts at</source>
+        <translation>Começa às</translation>
+    </message>
+    <message>
+        <source>10:00</source>
+        <translation>10:00</translation>
+    </message>
+    <message>
+        <source>Give the start time, such as 10:00.</source>
+        <translation>Informe a hora de início, ex.: 10:00.</translation>
+    </message>
+    <message>
+        <source>Add to plan</source>
+        <translation>Adicionar ao roteiro</translation>
+    </message>
+    <message>
+        <source>Show now</source>
+        <translation>Mostrar agora</translation>
+    </message>
 </context>
 <context>
     <name>Toolbar</name>
@@ -3218,6 +3250,26 @@ Título ou função</translation>
     <message>
         <source>Elapsed</source>
         <translation>Decorrido</translation>
+    </message>
+    <message>
+        <source>Service starts %1</source>
+        <translation>Início do culto %1</translation>
+    </message>
+    <message>
+        <source>Countdown to %1</source>
+        <translation>Contagem regressiva até %1</translation>
+    </message>
+    <message>
+        <source>Before the service</source>
+        <translation>Antes do culto</translation>
+    </message>
+    <message>
+        <source>Countdown</source>
+        <translation>Contagem regressiva</translation>
+    </message>
+    <message>
+        <source>The service starts in</source>
+        <translation>O culto começa em</translation>
     </message>
     <message>
         <source>to %1</source>

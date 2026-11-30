@@ -174,6 +174,7 @@ set_tests_properties(tst_plans PROPERTIES TIMEOUT 180)
 # Timers and basic messages (batch 12).
 lumen_add_test(tst_timers tst_timers.cpp operatorharness.h rendercheck.h)
 target_link_libraries(tst_timers PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_timers PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 
 # The MVP stand-in (batch 12): a whole scripted service on the real renderer
 # with zero output failures. LUMEN_REHEARSAL_SECONDS=3600 for a full hour.

@@ -6,7 +6,9 @@
 #include "lumen/core/show/showcontroller.h"
 
 #include <QDateTime>
+#include <QJsonObject>
 #include <QLocale>
+#include <QUrl>
 
 namespace lumen::app {
 
@@ -209,6 +211,70 @@ bool TimerController::add(const QString &name, const QString &mode, const QStrin
         return false;
     load();
     emit statesChanged();
+    return true;
+}
+
+bool TimerController::addPreServiceCountdown(const QString &startTime, const QString &videoPath,
+                                             const QString &posterPath, const QString &musicPath, bool show)
+{
+    const QTime time = QTime::fromString(startTime.trimmed(), QStringLiteral("H:mm"));
+    if (!m_db || !time.isValid() || !m_op.songLibrary())
+        return false;
+    const QString hhmm = time.toString(QStringLiteral("HH:mm"));
+    // Its timer: a countdown to that time (one per start time, reused).
+    const QString timerName = tr("Service starts %1").arg(hhmm);
+    bool haveTimer = false;
+    if (auto timers = Repository<Timer>(*m_db).list(); timers.ok())
+        for (const Timer &t : timers.value())
+            haveTimer = haveTimer || t.name == timerName;
+    if (!haveTimer && !add(timerName, QStringLiteral("countdownToTime"), hhmm))
+        return false;
+    auto library = m_op.songLibrary()->defaultLibraryId();
+    if (!library.ok())
+        return false;
+    QJsonObject metadata{{"subtitle", tr("Countdown to %1").arg(hhmm)}};
+    if (!videoPath.isEmpty()) {
+        const QUrl poster(posterPath); // a file:// URL from the media list, or a path
+        metadata.insert(QStringLiteral("background"),
+                        QJsonObject{{"video", videoPath}, {"poster", poster.isLocalFile() ? poster.toLocalFile() : posterPath}});
+    }
+    if (!musicPath.isEmpty())
+        metadata.insert(QStringLiteral("music"), musicPath);
+    QString presentationId;
+    const core::Status stored = m_db->inTransaction([&]() -> core::Status {
+        auto p = Repository<Presentation>(*m_db).create({.libraryId = library.value(), .kind = PresentationKind::Slides,
+                                                         .title = tr("Before the service"), .metadata = metadata});
+        if (!p.ok())
+            return p.error();
+        presentationId = p.value().id;
+        auto group = Repository<Group>(*m_db).create({.presentationId = presentationId, .label = tr("Countdown")});
+        if (!group.ok())
+            return group.error();
+        auto slide = Repository<Slide>(*m_db).create({.groupId = group.value().id});
+        if (!slide.ok())
+            return slide.error();
+        if (auto text = Repository<Element>(*m_db).create({.slideId = slide.value().id, .type = ElementType::Text,
+                                                           .frame = QRectF(96, 96, 1728, 888),
+                                                           .content = tr("The service starts in")});
+            !text.ok())
+            return text.error();
+        if (auto timer = Repository<Element>(*m_db).create({.slideId = slide.value().id, .type = ElementType::Timer,
+                                                            .zOrder = 1, .content = timerName});
+            !timer.ok())
+            return timer.error();
+        auto arrangement = Repository<Arrangement>(*m_db).create(
+            {.presentationId = presentationId, .name = "Default", .isDefault = true, .groupIds = {group.value().id}});
+        return arrangement.ok() ? core::success() : core::Status(arrangement.error());
+    });
+    if (!stored.ok() || !m_op.addPresentationToPlan(presentationId))
+        return false;
+    // First in the plan, where a service starts.
+    const int last = m_op.planCount() - 1;
+    if (last > 0)
+        m_op.moveItem(last, 0);
+    m_op.selectItem(0);
+    if (show)
+        return m_op.goLive(0);
     return true;
 }
 
