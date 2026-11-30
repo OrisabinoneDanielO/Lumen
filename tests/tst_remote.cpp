@@ -121,6 +121,27 @@ private slots:
         QCOMPARE(liveText(ui), first);
         call(base + QStringLiteral("/api/slide"), "POST", remote.code(), {{"index", 3}});
         QCOMPARE(ui.controller->liveSlide(), 3);
+        // Songs: find one in the library, then Preview, Show now, Add to plan.
+        {
+            const QJsonArray found = call(base + QStringLiteral("/api/songs?q=amazing"), "GET", remote.code()).json().value("songs").toArray();
+            QVERIFY(!found.isEmpty());
+            const QJsonObject song = found.first().toObject();
+            QCOMPARE(song.value("title").toString(), QStringLiteral("Amazing Grace"));
+            const QString id = song.value("id").toString();
+            QVERIFY(call(base + QStringLiteral("/api/song"), "POST", remote.code(), {{"id", id}, {"show", false}}).json().value("ok").toBool());
+            QCOMPARE(ui.controller->itemTitle(), QStringLiteral("Amazing Grace"));
+            const QString firstSlide = ui.controller->previewText();
+            QVERIFY(call(base + QStringLiteral("/api/song"), "POST", remote.code(), {{"id", id}, {"show", true}}).json().value("ok").toBool());
+            QCOMPARE(liveText(ui), firstSlide);
+            const int items = qobject_cast<RowModel *>(ui.controller->plan())->rowCount();
+            QVERIFY(call(base + QStringLiteral("/api/song"), "POST", remote.code(), {{"id", id}, {"addToPlan", true}}).json().value("ok").toBool());
+            QCOMPARE(qobject_cast<RowModel *>(ui.controller->plan())->rowCount(), items + 1);
+            // An unknown song: refused.
+            QVERIFY(!call(base + QStringLiteral("/api/song"), "POST", remote.code(), {{"id", "nope"}}).json().value("ok").toBool());
+            // Everything, when nothing is typed.
+            QVERIFY(call(base + QStringLiteral("/api/songs"), "GET", remote.code()).json().value("songs").toArray().size() > 1);
+        }
+
         // Scripture with no Bibles here: a reason, nothing shown.
         QCOMPARE(call(base + QStringLiteral("/api/scripture?q=john%203:16"), "GET", remote.code()).json().value("ok").toBool(), false);
         QCOMPARE(call(base + QStringLiteral("/api/scripture"), "POST", remote.code(), {{"reference", "john 3:16"}}).json().value("ok").toBool(), false);

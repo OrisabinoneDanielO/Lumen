@@ -188,6 +188,10 @@ QByteArray RemoteServer::respond(const QByteArray &method, const QByteArray &tar
         return json(200, m_control.findScripture(query.queryItemValue(QStringLiteral("q"), QUrl::FullyDecoded),
                                                  translation.isEmpty() ? -1 : translation.toInt()));
     }
+    if (command == QLatin1String("songs") && method == "GET") {
+        const QUrlQuery query(url);
+        return json(200, {{"ok", true}, {"songs", m_control.findSongs(query.queryItemValue(QStringLiteral("q"), QUrl::FullyDecoded))}});
+    }
     if (command == QLatin1String("translations")) {
         if (method != "GET")
             return json(405, {{"ok", false}, {"error", "use GET"}});

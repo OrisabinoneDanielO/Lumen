@@ -13,7 +13,7 @@ LiveControl::LiveControl(OperatorController &op, QObject *parent) : QObject(pare
 QStringList LiveControl::commands()
 {
     return {"next", "previous", "nextItem", "previousItem", "item", "slide", "section", "group",
-            "clear", "clearAll", "logo", "black", "message", "hideMessage", "scripture"};
+            "clear", "clearAll", "logo", "black", "message", "hideMessage", "scripture", "song"};
 }
 
 bool LiveControl::run(const QString &command, const QJsonObject &arguments, QString *error)
@@ -61,6 +61,12 @@ bool LiveControl::run(const QString &command, const QJsonObject &arguments, QStr
         done = m_op.showMessage(arguments.value("text").toString(), arguments.value("ticker").toBool());
     } else if (command == QLatin1String("hideMessage")) {
         m_op.hideMessage();
+    } else if (command == QLatin1String("song")) {
+        const QString id = arguments.value("id").toString();
+        if (arguments.value("addToPlan").toBool())
+            done = m_op.addPresentationToPlan(id);
+        else
+            done = m_op.showSongById(id, arguments.value("show").toBool());
     } else if (command == QLatin1String("scripture")) {
         if (!m_scripture || !m_scripture->available())
             return failed(tr("No Bibles are installed"));
@@ -81,6 +87,20 @@ QJsonObject LiveControl::findScripture(const QString &text, int translation) con
     if (!m_scripture || !m_scripture->available())
         return {{"ok", false}, {"error", tr("No Bibles are installed")}};
     return m_scripture->find(text, translation);
+}
+
+QJsonArray LiveControl::findSongs(const QString &query) const
+{
+    QJsonArray out;
+    auto *songs = m_op.songLibrary();
+    if (!songs)
+        return out;
+    auto hits = songs->search(query, 40);
+    if (!hits.ok())
+        return out;
+    for (const auto &hit : hits.value())
+        out.append(QJsonObject{{"id", hit.presentationId}, {"title", hit.title}, {"author", hit.author}});
+    return out;
 }
 
 QJsonArray LiveControl::translations() const

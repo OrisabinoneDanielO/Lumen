@@ -25,6 +25,8 @@ class ScriptureController;
 //   clear {"layer"}        background, slide, props, messages
 //   clearAll, logo, black
 //   message {"text"}, hideMessage
+//   song {"id", "show": bool, "addToPlan": bool}
+//                          a library song in Preview, on the screen, or into the plan
 //   scripture {"reference", "show": bool, "translation": index}
 //                          a passage in Preview, or on the screen (show)
 class LiveControl : public QObject
@@ -47,6 +49,9 @@ public:
     void setScripture(ScriptureController *scripture) { m_scripture = scripture; }
     // A reference's verses or a word search (ScriptureController::find).
     QJsonObject findScripture(const QString &text, int translation) const;
+    // Library songs whose title, words or author match (all when empty):
+    // [{id, title, author}], at most 40.
+    QJsonArray findSongs(const QString &query) const;
     // The translations to choose from: [{index, abbreviation, title, language}].
     QJsonArray translations() const;
 

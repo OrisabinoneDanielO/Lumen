@@ -749,6 +749,23 @@ bool OperatorController::playItem(int index)
     return goLive(0);
 }
 
+bool OperatorController::showSongById(const QString &presentationId, bool live)
+{
+    if (!m_db || presentationId.isEmpty() || m_editMode)
+        return false;
+    auto view = loadPresentationView(*m_db, presentationId);
+    if (!view.ok() || view.value().kind != QLatin1String("SONG"))
+        return false;
+    m_librarySong = std::move(view).value();
+    m_selectedSong = -1;
+    for (int row = 0; row < m_songModel.rowCount(); ++row)
+        if (m_songModel.get(row).value(QStringLiteral("presentationId")).toString() == presentationId)
+            m_selectedSong = row;
+    m_current = libraryItem;
+    showSelected();
+    return !live || goLive(0);
+}
+
 bool OperatorController::playSong(int row)
 {
     if (!showSong(row))
