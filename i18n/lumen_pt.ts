@@ -441,6 +441,14 @@
         <translation>Usar como fundo</translation>
     </message>
     <message>
+        <source>For all songs</source>
+        <translation>Para todos os cânticos</translation>
+    </message>
+    <message>
+        <source>For all scriptures</source>
+        <translation>Para todas as Escrituras</translation>
+    </message>
+    <message>
         <source>When it ends:</source>
         <translation>Ao terminar:</translation>
     </message>
@@ -1062,6 +1070,14 @@
     <message>
         <source>Default</source>
         <translation>Padrão</translation>
+    </message>
+    <message>
+        <source>See-through</source>
+        <translation>Transparência</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Opaco</translation>
     </message>
     <message>
         <source>ADD A LOWER THIRD</source>
