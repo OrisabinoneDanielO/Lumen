@@ -584,3 +584,7 @@ On CI (Qt 6.8.3) macOS crashed inside the GPU probe's window in `tst_glass` and 
 ## 2026-12-02: popovers keep the mouse wheel
 
 A real report: scrolling the Props popover's list also scrolled Preview and Live behind it. With a touchpad (pixel steps in a begin/update/end gesture), once the popover's list reached its end the rest of the gesture went on to the Preview/Live column underneath. Every popover is a `GlassPopup`, which now has a full-size `MouseArea` under its content that accepts any wheel event its own content does not take. `tst_props::popoverKeepsTheWheel` scrolls past the end of the Props list with a mouse wheel and a touchpad gesture and checks the column behind does not move (it fails without the guard).
+
+## 2026-12-02: see-through prop boxes
+
+Asked for so a picture or video behind shows through a lower third or corner countdown. Each prop has a box opacity (prop data `boxOpacity`, 25, 50, 75 or 100 percent; absent means solid), chosen in the Props popover under Colours ("See-through: Solid 75% 50% 25%") with `PropsController::setBoxOpacity`. The renderer multiplies the box colour's alpha by it (`SlideContent.boxFill`), for the lower third's band, the corner countdown's box and the corner picture's plate. Saving a prop's data and refreshing it on the output when it is up is now one helper (`PropsController::store`). New `tst_props::boxOpacityIsKeptAndShown` and `rendererDrawsASeeThroughBox` (black at 50% over white is mid grey).

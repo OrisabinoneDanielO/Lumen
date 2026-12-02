@@ -73,6 +73,8 @@ public:
     // time). colour: a colour name
     // or #RRGGBB / #AARRGGBB; empty goes back to the default.
     Q_INVOKABLE bool setColour(int row, const QString &key, const QString &colour);
+    // How solid a prop's box is: 100 (solid), 75, 50 or 25 percent.
+    Q_INVOKABLE bool setBoxOpacity(int row, int percent);
     static QStringList colourKeys(core::data::PropKind kind);
 
 signals:
@@ -80,6 +82,7 @@ signals:
     void timerChoicesChanged();
 
 private:
+    bool store(const core::data::Prop &prop);
     void load();
     void refresh();
     QJsonObject partFor(const core::data::Prop &prop) const;
@@ -93,7 +96,7 @@ private:
     QString m_pictureFolder;
     TimerController *m_timers = nullptr;
     std::vector<core::data::Prop> m_props;
-    RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour"}};
+    RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour", "boxOpacity"}};
     QString m_message;
 };
 

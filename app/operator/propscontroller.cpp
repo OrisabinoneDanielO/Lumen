@@ -140,7 +140,10 @@ void PropsController::refresh()
                             {"textColour", p.data.value("textColour").toString()},
                             {"titleColour", p.data.value("titleColour").toString()},
                             {"boxColour", p.data.value("boxColour").toString()},
-                            {"accentColour", p.data.value("accentColour").toString()}};
+                            {"accentColour", p.data.value("accentColour").toString()},
+                            // How much of the box shows: 100 solid, down to 25
+                            // (a picture or video behind shows through).
+                            {"boxOpacity", p.data.value("boxOpacity").toInt(100)}};
     }
     m_model.updateRows(rows);
 }
@@ -272,6 +275,35 @@ QStringList PropsController::colourKeys(PropKind kind)
     return {QStringLiteral("boxColour"), QStringLiteral("accentColour"), QStringLiteral("textColour"), QStringLiteral("titleColour")};
 }
 
+bool PropsController::setBoxOpacity(int row, int percent)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()) || percent < 25 || percent > 100)
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (percent == 100)
+        prop.data.remove(QStringLiteral("boxOpacity"));
+    else
+        prop.data.insert(QStringLiteral("boxOpacity"), percent);
+    return store(prop);
+}
+
+// Saves a prop's data; if it is up, the output changes at once.
+bool PropsController::store(const Prop &prop)
+{
+    if (!Repository<Prop>(*m_db).update(prop).ok())
+        return false;
+    const Content &layer = m_show.scene().layer(Layer::Props).content;
+    const bool shown = layer.kind == Content::Kind::Prop
+                       && layer.prop.value(partName(prop.kind)).toObject().value("id").toString() == prop.id;
+    load();
+    if (shown) {
+        for (size_t i = 0; i < m_props.size(); ++i)
+            if (m_props[i].id == prop.id)
+                show(int(i));
+    }
+    return true;
+}
+
 bool PropsController::setColour(int row, const QString &key, const QString &colour)
 {
     if (!m_db || row < 0 || row >= int(m_props.size()))
@@ -289,18 +321,7 @@ bool PropsController::setColour(int row, const QString &key, const QString &colo
         prop.data.insert(key, parsed.alpha() == 255 ? parsed.name(QColor::HexRgb).toUpper()
                                                     : parsed.name(QColor::HexArgb).toUpper());
     }
-    if (!Repository<Prop>(*m_db).update(prop).ok())
-        return false;
-    const Content &layer = m_show.scene().layer(Layer::Props).content;
-    const bool shown = layer.kind == Content::Kind::Prop
-                       && layer.prop.value(partName(prop.kind)).toObject().value("id").toString() == prop.id;
-    load();
-    if (shown) { // up now: the output changes at once
-        for (size_t i = 0; i < m_props.size(); ++i)
-            if (m_props[i].id == prop.id)
-                show(int(i));
-    }
-    return true;
+    return store(prop);
 }
 
 bool PropsController::remove(int row)
