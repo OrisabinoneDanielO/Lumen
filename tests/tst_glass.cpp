@@ -1,7 +1,9 @@
 #include "appearance.h"
+#include "framemonitor.h"
 #include "gpuprobe.h"
 #include "operatorharness.h"
 #include "songwords.h"
+#include "streamcontroller.h"
 
 #include "lumen/core/scripture/biblestore.h"
 
@@ -9,10 +11,15 @@
 #include <QElapsedTimer>
 #include <QQmlEngine>
 #include <QSettings>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
+#include <QThread>
 
 #include <atomic>
+#include <functional>
+#include <cmath>
+#include <cstdio>
 #include <ctime>
 
 using namespace lumen;
@@ -32,6 +39,19 @@ using lumen::test::OperatorHarness;
 // - LUMEN_SCREENSHOT_DIR: main-dark-glass.png, main-light-glass.png,
 //   scripture-dark-glass.png, scripture-light-glass.png (and the same
 //   without glass, -dark.png and -light.png, to compare).
+//
+// Phase 3 finished and Phase 4 (glass-finish):
+// - the toolbar's groups, Show/Edit, the tile sizes and Previous/Next are
+//   clear-glass capsules only while glass is on (the bar itself is clear);
+// - popovers and menus are glass (more opaque) and fit inside the window at
+//   1024 x 768 and 1920 x 1080;
+// - the editor and the theme editor are glass;
+// - slow frames turn glass off once for the session, never back on;
+// - the keyboard focus ring shows on glass (Tab through the toolbar and a
+//   popover), and Space still means Next slide there;
+// - LUMEN_SCREENSHOT_DIR: glass-main-dark.png, glass-main-light.png,
+//   glass-popover-dark.png, glass-menu-light.png, glass-editor-dark.png,
+//   glass-editor-light.png, glass-themes-dark.png.
 class TestGlass : public QObject
 {
     Q_OBJECT
@@ -84,6 +104,7 @@ class TestGlass : public QObject
             qWarning("%s", qPrintable(error));
             return nullptr;
         }
+        test::reportSceneGraphErrors(ui.window);
         ui.controller->selectItem(2);
         ui.controller->goLive(2);
         QTest::keyClick(ui.window, Qt::Key_B, Qt::ControlModifier);
@@ -149,6 +170,9 @@ class TestGlass : public QObject
 private slots:
     void initTestCase()
     {
+        // Unbuffered: if a graphics driver ends the program, what was
+        // printed up to then still reaches the log.
+        std::setvbuf(stdout, nullptr, _IONBF, 0);
         QStandardPaths::setTestModeEnabled(true);
         QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
         QCoreApplication::setApplicationName(QStringLiteral("tst_glass"));
@@ -227,9 +251,10 @@ private slots:
         for (QQuickItem *panel : panels)
             behind << panel->parentItem()->parentItem()->objectName(); // panel <- Loader <- its panel
         behind.sort();
+        // The toolbar is no longer one glass bar: its groups are capsules
+        // (glassCapsule), checked in toolbarCapsulesOnlyWithGlass.
         QCOMPARE(behind, (QStringList{QStringLiteral("library"), QStringLiteral("previewLive"),
-                                      QStringLiteral("servicePlan"), QStringLiteral("slideGrid"),
-                                      QStringLiteral("toolbar")}));
+                                      QStringLiteral("servicePlan"), QStringLiteral("slideGrid")}));
         QCOMPARE(all(scripture, QStringLiteral("glassPanel")).size(), 1);
         // The panels' own fill is clear: the glass shows through it.
         QCOMPARE(ui.item(QStringLiteral("servicePlan"))->property("color").value<QColor>().alpha(), 0);
@@ -266,7 +291,7 @@ private slots:
         const QColor previewOff = sample("previewFrame");
 
         appearance.setGlass(true);
-        QTRY_COMPARE(all(ui.window, QStringLiteral("glassPanel")).size(), 5);
+        QTRY_COMPARE(all(ui.window, QStringLiteral("glassPanel")).size(), 4);
         ui.settle();
         QTest::qWait(400);
 
@@ -339,7 +364,7 @@ private slots:
         QVERIFY(start(ui, appearance));
         const FrameCost off = measure(ui.window);
         appearance.setGlass(true);
-        QTRY_COMPARE(all(ui.window, QStringLiteral("glassPanel")).size(), 5);
+        QTRY_COMPARE(all(ui.window, QStringLiteral("glassPanel")).size(), 4);
         QTest::qWait(400);
         const FrameCost on = measure(ui.window);
 
@@ -362,6 +387,359 @@ private slots:
                  qPrintable(QStringLiteral("%1 ms vs %2 ms").arg(on.render).arg(off.render)));
         QVERIFY2(on.cpu < off.cpu * 2 + 4, qPrintable(QStringLiteral("CPU %1 ms vs %2 ms").arg(on.cpu).arg(off.cpu)));
         QVERIFY2(idleFrames <= 2, qPrintable(QString::number(idleFrames)));
+    }
+
+
+    // Toolbar capsules (design/mockups/Appearance.html): with glass, the bar
+    // is clear and its groups are separate capsules (brand, Show/Edit,
+    // Timers/Props/Message, the Clear/Logo/Black group, the output lights),
+    // the tile sizes and Previous/Next too; the plain buttons in them lose
+    // their own fill. Without glass, none of it, and the bar is solid.
+    void toolbarCapsulesOnlyWithGlass()
+    {
+        app::Appearance appearance;
+        appearance.setMode(QStringLiteral("dark"));
+        OperatorHarness ui;
+        QVERIFY(start(ui, appearance));
+        QObject *theme = themeOf(*ui.engine);
+        QQuickItem *toolbar = ui.item(QStringLiteral("toolbar"));
+        QVERIFY(all(ui.window, QStringLiteral("glassCapsule")).isEmpty());
+        QCOMPARE(toolbar->property("color").value<QColor>(), theme->property("panel").value<QColor>());
+        QCOMPARE(ui.item(QStringLiteral("timersButton"))->property("color").value<QColor>(),
+                 theme->property("raised").value<QColor>());
+        const QRectF timersOff = sceneRect(ui.item(QStringLiteral("timersButton")));
+
+        appearance.setGlass(true);
+        QTRY_VERIFY(!all(ui.window, QStringLiteral("glassCapsule")).isEmpty());
+        ui.settle();
+        QStringList capsules;
+        for (QQuickItem *capsule : all(ui.window, QStringLiteral("glassCapsule"))) {
+            QQuickItem *owner = capsule->parentItem()->parentItem(); // capsule <- Loader <- its group
+            capsules << owner->objectName();
+            QVERIFY(capsule->parentItem()->z() < 0); // behind the buttons
+        }
+        capsules.sort();
+        QCOMPARE(capsules, (QStringList{QStringLiteral("brandCapsule"), QStringLiteral("clearCapsule"),
+                                        QStringLiteral("modeSwitch"), QStringLiteral("outputsCapsule"),
+                                        QStringLiteral("talkCapsule"), QStringLiteral("tileSizeRow"),
+                                        QStringLiteral("transportCapsule")}));
+        // The bar is clear; a plain button in a capsule has no fill of its
+        // own and is a pill; Clear All, Black and Next keep theirs.
+        QCOMPARE(toolbar->property("color").value<QColor>().alpha(), 0);
+        QQuickItem *timers = ui.item(QStringLiteral("timersButton"));
+        QCOMPARE(timers->property("color").value<QColor>().alpha(), 0);
+        QCOMPARE(timers->property("radius").toReal(), timers->height() / 2);
+        QCOMPARE(ui.item(QStringLiteral("clearAll"))->property("color").value<QColor>(),
+                 theme->property("warnBackground").value<QColor>());
+        QCOMPARE(ui.item(QStringLiteral("black"))->property("color").value<QColor>(),
+                 theme->property("blackButton").value<QColor>());
+        QCOMPARE(ui.item(QStringLiteral("nextSlide"))->property("color").value<QColor>(),
+                 theme->property("live").value<QColor>());
+        // Every capsule sits inside the window and the toolbar's buttons
+        // inside their capsules.
+        const QRectF windowRect(0, 0, ui.window->width(), ui.window->height());
+        for (QQuickItem *capsule : all(ui.window, QStringLiteral("glassCapsule")))
+            QVERIFY(windowRect.contains(sceneRect(capsule)));
+        QVERIFY(sceneRect(ui.item(QStringLiteral("talkCapsule"))).contains(sceneRect(timers)));
+        QVERIFY(sceneRect(ui.item(QStringLiteral("clearCapsule")))
+                    .contains(sceneRect(ui.item(QStringLiteral("black")))));
+
+        appearance.setGlass(false);
+        QTRY_VERIFY(all(ui.window, QStringLiteral("glassCapsule")).isEmpty());
+        ui.settle();
+        // Back exactly as it was.
+        QCOMPARE(sceneRect(ui.item(QStringLiteral("timersButton"))), timersOff);
+        QCOMPARE(ui.item(QStringLiteral("timersButton"))->property("color").value<QColor>(),
+                 theme->property("raised").value<QColor>());
+    }
+
+    // Popovers and menus are glass (the more opaque kind) and fit inside
+    // the window, at the smallest window and on a 1080p screen.
+    void popoversAreGlassAndFit_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::newRow("1024x768") << QSize(1024, 768);
+        QTest::newRow("1920x1080") << QSize(1920, 1080);
+    }
+    void popoversAreGlassAndFit()
+    {
+        QFETCH(QSize, size);
+        app::Appearance appearance;
+        appearance.setMode(QStringLiteral("light"));
+        appearance.setGlass(true);
+        app::StreamController stream(false);
+        OperatorHarness ui;
+        QVERIFY(start(ui, appearance));
+        ui.window->setProperty("streamController", QVariant::fromValue<QObject *>(&stream));
+        ui.window->resize(size);
+        QTRY_COMPARE(ui.window->size(), size);
+        ui.settle();
+        QTest::qWait(450); // the window has settled (no motion while it opens)
+
+        const auto popupOf = [&](const QString &name) -> QQuickItem * {
+            QQuickItem *found = ui.item(name);
+            if (found && found->inherits("QQuickLoader"))
+                return found->property("item").value<QQuickItem *>();
+            return found;
+        };
+        const auto planEntry = [&](const char *entry) {
+            QVERIFY(ui.click(QStringLiteral("planMenuButton")));
+            QTRY_VERIFY(ui.item(QString::fromLatin1(entry)));
+            QVERIFY(QMetaObject::invokeMethod(ui.item(QString::fromLatin1(entry)), "triggered"));
+        };
+        struct Case
+        {
+            const char *name;
+            std::function<void()> open;
+        };
+        const QList<Case> cases{
+            {"timersPopover", [&] { QVERIFY(ui.click(QStringLiteral("timersButton"))); }},
+            {"propsPopover", [&] { QVERIFY(ui.click(QStringLiteral("propsButton"))); }},
+            {"messagePopover", [&] { QVERIFY(ui.click(QStringLiteral("messageButton"))); }},
+            {"stagePopover", [&] { QVERIFY(ui.click(QStringLiteral("output-1"))); }},
+            {"streamPopover", [&] { QVERIFY(ui.click(QStringLiteral("output-2"))); }},
+            {"sharePopover", [&] { planEntry("planShare"); }},
+            {"remotePopover", [&] { planEntry("planRemote"); }},
+            {"screensPopover", [&] { QVERIFY(QMetaObject::invokeMethod(ui.screens.get(), "openSetup")); }},
+            {"planMenu", [&] { QVERIFY(ui.click(QStringLiteral("planMenuButton"))); }},
+            {"clearMenu", [&] { ui.item(QStringLiteral("clearMenu"))->setVisible(true); }},
+            {"transitionMenu", [&] { QVERIFY(ui.click(QStringLiteral("transitionBox"))); }},
+            {"outputConfirm", [&] { ui.item(QStringLiteral("outputConfirm"))->setVisible(true); }},
+        };
+        const QRectF windowRect(0, 0, ui.window->width(), ui.window->height());
+        for (const Case &c : cases) {
+            c.open();
+            QQuickItem *popup = nullptr;
+            QTRY_VERIFY2((popup = popupOf(QString::fromLatin1(c.name))) && popup->isVisible(), c.name);
+            QTRY_COMPARE(popup->scale(), 1.0); // grown
+            QTRY_COMPARE(popup->opacity(), 1.0);
+            ui.settle();
+            const QRectF r = sceneRect(popup);
+            QVERIFY2(windowRect.contains(r), qPrintable(QStringLiteral("%1 at %2,%3 %4x%5 in %6x%7")
+                                                            .arg(QLatin1String(c.name)).arg(r.x()).arg(r.y())
+                                                            .arg(r.width()).arg(r.height())
+                                                            .arg(windowRect.width()).arg(windowRect.height())));
+            // Its content fits across it too (nothing runs off its right
+            // edge; the Props popover's rows once did).
+            {
+                QStringList over;
+                std::function<void(QQuickItem *)> walk = [&](QQuickItem *item) {
+                    if (!item->isVisible() || item->objectName() == QLatin1String("glassPopup"))
+                        return;
+                    if (item != popup && item->width() > 0 && sceneRect(item).right() > r.right() + 1)
+                        over << QStringLiteral("%1 '%2' to %3").arg(QString::fromLatin1(item->metaObject()->className()),
+                                                                    item->objectName()).arg(sceneRect(item).right());
+                    for (QQuickItem *child : item->childItems())
+                        walk(child);
+                };
+                walk(popup);
+                QVERIFY2(over.isEmpty(), qPrintable(QLatin1String(c.name) + QStringLiteral(" (right %1): ").arg(r.right())
+                                                    + over.mid(0, 6).join(QStringLiteral("; "))));
+            }
+            // Glass, the popup kind, behind its content; its own fill clear.
+            const QList<QQuickItem *> glass = popup->findChildren<QQuickItem *>(QStringLiteral("glassPopup"));
+            QVERIFY2(glass.size() == 1, c.name);
+            QVERIFY(glass.constFirst()->parentItem()->z() < 0);
+            QCOMPARE(popup->property("color").value<QColor>().alpha(), 0);
+            // Closed again (Escape, as the operator does; or by hand for
+            // the two shown by hand, and the Screens setup).
+            if (QByteArray(c.name) == "screensPopover") {
+                QVERIFY(QMetaObject::invokeMethod(ui.screens.get(), "close"));
+            } else if (QByteArray(c.name) == "clearMenu" || QByteArray(c.name) == "outputConfirm") {
+                popup->setVisible(false);
+            } else {
+                QVERIFY(QMetaObject::invokeMethod(ui.window, "closePopovers"));
+            }
+            QTRY_VERIFY2(!popupOf(QString::fromLatin1(c.name)) || !popupOf(QString::fromLatin1(c.name))->isVisible(),
+                         c.name);
+        }
+    }
+
+    // The editor (Edit mode) and the theme editor with glass: the editor is
+    // one glass panel in the slides' place, its canvas drawn over it; the
+    // theme editor is a glass dialog. Neither makes glass while hidden.
+    void editorAndThemeEditorAreGlass()
+    {
+        app::Appearance appearance;
+        appearance.setMode(QStringLiteral("dark"));
+        appearance.setGlass(true);
+        OperatorHarness ui;
+        ui.bibles = m_bibles.get();
+        ui.appearance = &appearance;
+        QString error;
+        QVERIFY2(ui.load(true, &error), qPrintable(error));
+        ui.controller->selectItem(2);
+        ui.settle();
+        QQuickItem *editor = ui.item(QStringLiteral("editor"));
+        QVERIFY(editor);
+        QVERIFY(editor->findChildren<QQuickItem *>(QStringLiteral("glassPanel")).isEmpty()); // hidden: none
+        ui.controller->setProperty("mode", QStringLiteral("edit"));
+        QTRY_VERIFY(editor->isVisible());
+        QTRY_COMPARE(editor->findChildren<QQuickItem *>(QStringLiteral("glassPanel")).size(), 1);
+        QQuickItem *glass = editor->findChildren<QQuickItem *>(QStringLiteral("glassPanel")).constFirst();
+        QVERIFY(glass->parentItem()->z() < 0);
+        QCOMPARE(editor->property("color").value<QColor>().alpha(), 0);
+        QQuickItem *canvas = ui.item(QStringLiteral("editorCanvas"));
+        QVERIFY(canvas && editor->isAncestorOf(canvas) && !canvas->isAncestorOf(glass));
+        // The slides' panel and Preview/Live are hidden, so their glass is
+        // out of the way.
+        QVERIFY(!ui.item(QStringLiteral("slideGrid"))->isVisible());
+
+        ui.controller->setProperty("mode", QStringLiteral("show"));
+        QTRY_VERIFY(editor->findChildren<QQuickItem *>(QStringLiteral("glassPanel")).isEmpty());
+
+        // The theme editor.
+        QQuickItem *dialog = ui.item(QStringLiteral("themeDialog"));
+        QVERIFY(dialog);
+        QVERIFY(dialog->findChildren<QQuickItem *>(QStringLiteral("glassPopup")).isEmpty());
+        QQuickItem *panel = dialog->parentItem();
+        QVERIFY(QMetaObject::invokeMethod(panel, "show"));
+        QTRY_COMPARE(dialog->findChildren<QQuickItem *>(QStringLiteral("glassPopup")).size(), 1);
+        QCOMPARE(dialog->property("color").value<QColor>().alpha(), 0);
+        QVERIFY(dialog->isAncestorOf(ui.item(QStringLiteral("themePreview"))));
+        QVERIFY(QMetaObject::invokeMethod(panel, "close"));
+        QTRY_VERIFY(dialog->findChildren<QQuickItem *>(QStringLiteral("glassPopup")).isEmpty());
+    }
+
+    // "Frames get slow": with glass on and every frame taking 35 ms (a slow
+    // frame source in the render pass), glass goes off for the session, the
+    // menu says why, and it never comes back on (not when frames are fast
+    // again, nor when the switch is turned off and on).
+    void slowFramesTurnGlassOffOnce()
+    {
+        app::Appearance appearance;
+        appearance.setMode(QStringLiteral("dark"));
+        appearance.setGlass(true);
+        OperatorHarness ui;
+        QVERIFY(start(ui, appearance));
+        QObject *theme = themeOf(*ui.engine);
+        QTRY_VERIFY(theme->property("glass").toBool());
+        QVERIFY(appearance.glassDrawn());
+        QVERIFY(!appearance.slowFrames());
+
+        // Smooth frames first: nothing happens.
+        const auto drive = [&](int ms) {
+            const auto again = QObject::connect(ui.window, &QQuickWindow::frameSwapped, ui.window,
+                                                [&] { ui.window->update(); });
+            ui.window->update();
+            QTest::qWait(ms);
+            QObject::disconnect(again);
+        };
+        drive(1500);
+        QVERIFY(theme->property("glass").toBool());
+
+        std::atomic<bool> slow = true;
+        const auto slowSource = QObject::connect(ui.window, &QQuickWindow::beforeRendering, ui.window, [&] {
+            if (slow)
+                QThread::msleep(35);
+        }, Qt::DirectConnection);
+        QSignalSpy turnedOff(&appearance, &app::Appearance::slowFramesChanged);
+        const auto again = QObject::connect(ui.window, &QQuickWindow::frameSwapped, ui.window,
+                                            [&] { ui.window->update(); });
+        ui.window->update();
+        QTRY_VERIFY_WITH_TIMEOUT(!theme->property("glass").toBool(), 10000);
+        QObject::disconnect(again);
+        slow = false;
+        QObject::disconnect(slowSource);
+        QCOMPARE(turnedOff.count(), 1);
+        QVERIFY(appearance.slowFrames());
+        qInfo("Frames with the slow source: median %.1f ms (limit %.1f ms)",
+              appearance.frameMonitor()->lastMedian(), appearance.frameMonitor()->limitMs());
+        QCOMPARE(theme->property("glassOffReason").toString(), QStringLiteral("slow"));
+        QVERIFY(appearance.glass()); // the operator's choice is kept
+        QTRY_VERIFY(all(ui.window, QStringLiteral("glassPanel")).isEmpty());
+
+        // The Appearance menu says why.
+        QVERIFY(ui.click(QStringLiteral("planMenuButton")));
+        QTRY_VERIFY(ui.item(QStringLiteral("planAppearance")));
+        QVERIFY(QMetaObject::invokeMethod(ui.item(QStringLiteral("planAppearance")), "triggered"));
+        QTRY_VERIFY(ui.item(QStringLiteral("appearance-glass")));
+        QCOMPARE(ui.item(QStringLiteral("appearance-glass"))->property("detail").toString(),
+                 QStringLiteral("Off: this computer is slow to draw it"));
+        QVERIFY(QMetaObject::invokeMethod(ui.window, "closePopovers"));
+
+        // Never back on in this session.
+        drive(2500);
+        QVERIFY(!theme->property("glass").toBool());
+        appearance.setGlass(false);
+        appearance.setGlass(true);
+        drive(500);
+        QVERIFY(!theme->property("glass").toBool());
+        QCOMPARE(turnedOff.count(), 1);
+    }
+
+    // The keyboard on glass: Tab reaches the toolbar's buttons and a
+    // popover's, each showing its focus ring (which stands out from the
+    // glass under it), and Space still sends the next slide from there.
+    void focusRingOnGlass_data()
+    {
+        QTest::addColumn<QString>("mode");
+        QTest::newRow("dark glass") << QStringLiteral("dark");
+        QTest::newRow("light glass") << QStringLiteral("light");
+    }
+    void focusRingOnGlass()
+    {
+        QFETCH(QString, mode);
+        app::Appearance appearance;
+        appearance.setMode(mode);
+        appearance.setGlass(true);
+        OperatorHarness ui;
+        QVERIFY(start(ui, appearance));
+        ui.window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(ui.window));
+        ui.item(QStringLiteral("keyRoot"))->forceActiveFocus();
+        ui.settle();
+        QTest::qWait(450);
+
+        const auto tabTo = [&](const std::function<bool(QQuickItem *)> &wanted) -> QQuickItem * {
+            for (int i = 0; i < 300; ++i) {
+                QTest::keyClick(ui.window, Qt::Key_Tab);
+                QQuickItem *focus = ui.window->activeFocusItem();
+                if (focus && wanted(focus))
+                    return focus;
+            }
+            return nullptr;
+        };
+        const auto ringShows = [&](QQuickItem *focus) {
+            QQuickItem *ring = nullptr;
+            for (QQuickItem *child : focus->childItems())
+                if (child->objectName() == QLatin1String("focusRing"))
+                    ring = child;
+            QVERIFY2(ring && ring->isVisible(), qPrintable(focus->objectName()));
+            // On the screen: the ring's pixels are the ring's colour.
+            ui.settle();
+            QTest::qWait(100);
+            const QImage shot = ui.window->grabWindow();
+            const qreal dpr = shot.devicePixelRatio();
+            const QRectF r = sceneRect(ring);
+            const QColor want = ring->property("border").value<QObject *>()->property("color").value<QColor>();
+            const QColor got = shot.pixelColor(QPoint(int((r.center().x()) * dpr), int((r.top() + 1) * dpr)));
+            QVERIFY2(std::abs(got.red() - want.red()) <= 40 && std::abs(got.green() - want.green()) <= 40
+                         && std::abs(got.blue() - want.blue()) <= 40,
+                     qPrintable(got.name() + " vs " + want.name()));
+        };
+
+        QQuickItem *timers = tabTo([](QQuickItem *f) { return f->objectName() == QLatin1String("timersButton"); });
+        QVERIFY(timers);
+        ringShows(timers);
+        // Space from a focused button is still Next slide.
+        const int before = ui.controller->property("liveSlide").toInt();
+        QTest::keyClick(ui.window, Qt::Key_Space);
+        QTRY_VERIFY(ui.controller->property("liveSlide").toInt() != before);
+        // Enter presses it: the Timers popover opens, and Tab goes into it.
+        QTest::keyClick(ui.window, Qt::Key_Return);
+        QQuickItem *popover = nullptr;
+        QTRY_VERIFY((popover = ui.item(QStringLiteral("timersPopover"))->property("item").value<QQuickItem *>()));
+        QTest::qWait(300);
+        QQuickItem *inside = tabTo([&](QQuickItem *f) {
+            return popover->isAncestorOf(f) && !f->findChildren<QQuickItem *>(QStringLiteral("focusRing")).isEmpty();
+        });
+        QVERIFY(inside);
+        ringShows(inside);
+        // Escape closes it and the keyboard is back on the show.
+        QTest::keyClick(ui.window, Qt::Key_Escape);
+        QTRY_VERIFY(!ui.item(QStringLiteral("timersPopover"))->property("item").value<QQuickItem *>());
+        QTRY_COMPARE(ui.window->activeFocusItem(), ui.item(QStringLiteral("keyRoot")));
     }
 
     // Dark glass (the reference) and Light glass, main and scripture windows.
@@ -388,6 +766,50 @@ private slots:
         shoot(QStringLiteral("light-glass"));
         appearance.setGlass(false);
         shoot(QStringLiteral("light"));
+    }
+
+    // The finished look (Phase 3 and 4): the main window with capsules in
+    // Dark and Light glass, a popover and the plan menu open, the editor and
+    // the theme editor.
+    void glassScreenshots()
+    {
+        const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR");
+        if (dir.isEmpty())
+            QSKIP("set LUMEN_SCREENSHOT_DIR to save them");
+        app::Appearance appearance;
+        appearance.setMode(QStringLiteral("dark"));
+        appearance.setGlass(true);
+        OperatorHarness ui;
+        ui.bibles = m_bibles.get();
+        ui.appearance = &appearance;
+        QString error;
+        QVERIFY2(ui.load(true, &error), qPrintable(error));
+        ui.controller->selectItem(2);
+        ui.controller->goLive(2);
+        const auto shoot = [&](const QString &name) {
+            ui.settle();
+            QTest::qWait(600);
+            QVERIFY(ui.window->grabWindow().save(QDir(dir).filePath(QStringLiteral("glass-%1.png").arg(name))));
+        };
+        shoot(QStringLiteral("main-dark"));
+        QVERIFY(ui.click(QStringLiteral("timersButton")));
+        shoot(QStringLiteral("popover-dark"));
+        QVERIFY(QMetaObject::invokeMethod(ui.window, "closePopovers"));
+        appearance.setMode(QStringLiteral("light"));
+        shoot(QStringLiteral("main-light"));
+        QVERIFY(ui.click(QStringLiteral("propsButton")));
+        shoot(QStringLiteral("popover-light"));
+        QVERIFY(QMetaObject::invokeMethod(ui.window, "closePopovers"));
+        QVERIFY(ui.click(QStringLiteral("planMenuButton")));
+        shoot(QStringLiteral("menu-light"));
+        QVERIFY(QMetaObject::invokeMethod(ui.window, "closePopovers"));
+        ui.controller->setProperty("mode", QStringLiteral("edit"));
+        shoot(QStringLiteral("editor-light"));
+        appearance.setMode(QStringLiteral("dark"));
+        shoot(QStringLiteral("editor-dark"));
+        ui.controller->setProperty("mode", QStringLiteral("show"));
+        QVERIFY(QMetaObject::invokeMethod(ui.item(QStringLiteral("themeDialog"))->parentItem(), "show"));
+        shoot(QStringLiteral("themes-dark"));
     }
 };
 

@@ -59,10 +59,19 @@ Rectangle {
     onVisibleChanged: openDraft()
     onChosenIdChanged: openDraft()
 
-    color: Theme.window
+    // With glass (Plan ▾ → Appearance → Glass) the editor is one glass panel
+    // in the slides' place (its top bar, lyrics and style columns clear over
+    // it); the canvas, slide cards and text wells stay solid.
+    color: Theme.glass ? Theme.clear : Theme.window
     clip: true
+    Loader {
+        anchors.fill: parent
+        z: -1
+        active: Theme.glass && root.visible
+        sourceComponent: GlassPanel {}
+    }
 
-    Rectangle {
+    GlassPopup {
         objectName: "editorUnsaved"
         visible: root.otherChosen && root.editor !== null && root.editor.dirty
         z: 40
@@ -71,8 +80,6 @@ Rectangle {
         anchors.topMargin: 12
         width: Math.min(parent.width - 32, unsavedRow.implicitWidth + 32)
         height: unsavedRow.implicitHeight + 20
-        radius: 10
-        color: Theme.window
         border.color: Theme.warnBorder
         RowLayout {
             id: unsavedRow
@@ -136,7 +143,7 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: 52
-            color: Theme.panel
+            color: Theme.panelFill
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: 16
@@ -206,7 +213,7 @@ Rectangle {
                 visible: root.ready && root.editor.isSong
                 Layout.preferredWidth: 280
                 Layout.fillHeight: true
-                color: Theme.panel
+                color: Theme.panelFill
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 14
@@ -726,7 +733,7 @@ Rectangle {
             Rectangle {
                 Layout.preferredWidth: 300
                 Layout.fillHeight: true
-                color: Theme.panel
+                color: Theme.panelFill
 
                 Rectangle {
                     width: 1

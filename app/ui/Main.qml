@@ -69,6 +69,41 @@ Window {
         when: window.appearance !== null
         value: window.appearance ? window.appearance.reduceTransparency : false
     }
+    // High contrast (the computer's or the operator's choice): solid
+    // surfaces and stronger borders; no glass.
+    Binding {
+        target: Theme
+        property: "highContrast"
+        when: window.appearance !== null
+        value: window.appearance ? window.appearance.highContrast : false
+    }
+    // Frames got slow with glass on: glass is off for the rest of the
+    // session (app::FrameMonitor times this window's frames while glass is
+    // drawn).
+    Binding {
+        target: Theme
+        property: "slowFrames"
+        when: window.appearance !== null
+        value: window.appearance ? window.appearance.slowFrames : false
+    }
+    Binding {
+        target: window.appearance
+        property: "glassDrawn"
+        when: window.appearance !== null
+        value: Theme.glass
+    }
+    // Reduce motion: every animation off (Motion.qml).
+    Binding {
+        target: Motion
+        property: "reduce"
+        when: window.appearance !== null
+        value: window.appearance ? window.appearance.reduceMotion : false
+    }
+    Component.onCompleted: {
+        Motion.windowOpened() // nothing animates while the window opens
+        if (window.appearance)
+            window.appearance.watchFrames(window)
+    }
     // The glass backdrop, behind everything while glass is on (GlassPanel
     // finds it here). Loaded by URL: it needs QtQuick.Effects.
     readonly property Item glassBackdrop: glassBackdropLoader.item
@@ -113,6 +148,18 @@ Window {
     LiveKey { sequence: "F6"; key: Qt.Key_F6 }
     LiveKey { sequence: "F7"; key: Qt.Key_F7 }
 
+    // Where the toolbar's popovers open: just under the toolbar.
+    readonly property int popoverTop: (Theme.glass ? Theme.glassGap : 0) + toolbar.height + 4
+    // The keyboard back to the show (Space, arrows, F-keys).
+    function focusShow() {
+        // A button inside the show's scope that Tab gave the keyboard to
+        // lets go first (else the scope hands it straight back).
+        const focused = window.activeFocusItem
+        if (focused && focused !== keyRoot)
+            focused.focus = false
+        keyRoot.forceActiveFocus()
+    }
+
     // Escape closes whichever popover is open (true if one was).
     function closePopovers() {
         let closed = false
@@ -156,11 +203,19 @@ Window {
                 return;
             }
             if (event.key === Qt.Key_Escape && window.closePopovers()) {
+                window.focusShow()
                 event.accepted = true
                 return;
             }
             if (library.searchHasFocus || (themePanel.item && themePanel.item.visible))
                 return;
+            // Escape with a button focused (Tab): the keyboard goes back to
+            // the show, and the button's focus ring goes.
+            if (event.key === Qt.Key_Escape && window.activeFocusItem !== keyRoot) {
+                window.focusShow()
+                event.accepted = true
+                return;
+            }
             event.accepted = window.controller.handleKey(event.key, event.modifiers);
         }
 
@@ -383,7 +438,7 @@ Window {
         objectName: "timersPopover"
         active: false
         x: window.width - width - 16
-        y: 62
+        y: window.popoverTop
         z: 50
         sourceComponent: TimersPopover {
             timers: window.timerController
@@ -407,17 +462,16 @@ Window {
     }
     // Turning the audience output off takes a second click: the projector
     // then shows the desktop.
-    Rectangle {
+    GlassPopup {
         id: outputConfirm
         objectName: "outputConfirm"
         visible: false
         z: 70
         x: window.width - width - 16
-        y: 62
+        y: window.popoverTop
         width: 340
         height: confirmColumn.implicitHeight + 24
-        radius: 10
-        color: Theme.window
+        growFrom: Item.TopRight
         border.color: Theme.warnBorder
         onVisibleChanged: if (!visible) keyRoot.forceActiveFocus()
         Column {
@@ -540,7 +594,7 @@ Window {
         objectName: "updatePopover"
         active: false
         x: 16
-        y: 62
+        y: window.popoverTop
         z: 50
         sourceComponent: UpdatePopover {
             updates: window.updates
@@ -553,7 +607,7 @@ Window {
         objectName: "remotePopover"
         active: false
         x: 16
-        y: 62
+        y: window.popoverTop
         z: 50
         sourceComponent: RemotePopover {
             remote: window.remote
@@ -568,7 +622,7 @@ Window {
         objectName: "sharePopover"
         active: false
         x: 16
-        y: 62
+        y: window.popoverTop
         z: 50
         sourceComponent: SharePopover {
             sharing: window.sharing
@@ -583,7 +637,7 @@ Window {
         objectName: "streamPopover"
         active: false
         x: window.width - width - 16
-        y: 62
+        y: window.popoverTop
         z: 50
         sourceComponent: StreamPopover {
             stream: window.streamController
@@ -596,7 +650,7 @@ Window {
         objectName: "propsPopover"
         active: false
         x: window.width - width - 16
-        y: 62
+        y: window.popoverTop
         z: 50
         sourceComponent: PropsPopover {
             props: window.propsController
@@ -610,7 +664,7 @@ Window {
         objectName: "stagePopover"
         active: false
         x: window.width - width - 16
-        y: 62
+        y: window.popoverTop
         z: 50
         sourceComponent: StagePopover {
             stage: window.stageController
@@ -623,7 +677,7 @@ Window {
         objectName: "messagePopover"
         visible: false
         x: window.width - width - 16
-        y: 62
+        y: window.popoverTop
         z: 50
         controller: window.controller
         templates: window.messageTemplates

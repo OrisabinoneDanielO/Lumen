@@ -1,7 +1,10 @@
 # Tests run offscreen with the software Qt Quick renderer. On Windows the
 # offscreen platform reads fonts from a folder
 # (Qt's lib/fonts by default, which Qt no longer ships); give it Windows'.
-set(lumen_test_env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software)
+# The computer's reduce motion and high contrast settings are not read in
+# tests (each test that needs them sets them): results never depend on the
+# machine.
+set(lumen_test_env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LUMEN_REDUCE_MOTION=0 LUMEN_HIGH_CONTRAST=0)
 if(WIN32)
     file(TO_CMAKE_PATH "$ENV{WINDIR}/Fonts" windows_fonts)
     list(APPEND lumen_test_env "QT_QPA_FONTDIR=${windows_fonts}")
@@ -23,6 +26,17 @@ endfunction()
 add_library(lumen_test_support STATIC support/sampleservice.cpp)
 target_include_directories(lumen_test_support PUBLIC support)
 target_link_libraries(lumen_test_support PUBLIC Lumen::Operator PRIVATE lumen_warnings)
+
+# Can Qt Quick draw glass here? Asked in a child process by the glass tests
+# (tests/support/gpuprobe.h), so a graphics backend that crashes only ends
+# the probe and the tests skip with its reason.
+qt_add_executable(lumen_gpu_probe support/gpuprobe_main.cpp)
+set_target_properties(lumen_gpu_probe PROPERTIES MACOSX_BUNDLE FALSE WIN32_EXECUTABLE FALSE)
+target_link_libraries(lumen_gpu_probe PRIVATE Qt6::Quick Qt6::Qml)
+function(lumen_uses_gpu_probe target)
+    target_compile_definitions(${target} PRIVATE LUMEN_GPU_PROBE="$<TARGET_FILE:lumen_gpu_probe>")
+    add_dependencies(${target} lumen_gpu_probe)
+endfunction()
 
 lumen_add_test(tst_core tst_core.cpp)
 target_link_libraries(tst_core PRIVATE Lumen::Core)
@@ -99,6 +113,7 @@ lumen_add_test(tst_send_live_latency tst_send_live_latency.cpp operatorharness.h
 target_link_libraries(tst_send_live_latency PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_send_live_latency PRIVATE LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>")
 add_dependencies(tst_send_live_latency lumen-render)
+lumen_uses_gpu_probe(tst_send_live_latency)
 
 # Done when (batch 3): killing the UI process leaves the last frame on screen.
 lumen_add_test(tst_render_survives_ui_kill tst_render_survives_ui_kill.cpp rendercheck.h)
@@ -374,6 +389,7 @@ lumen_add_test(tst_glass tst_glass.cpp operatorharness.h support/gpuprobe.h)
 target_link_libraries(tst_glass PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_glass PRIVATE LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}")
 add_dependencies(tst_glass bibles)
+lumen_uses_gpu_probe(tst_glass)
 set_tests_properties(tst_glass PROPERTIES ENVIRONMENT "${lumen_gpu_test_env}" TIMEOUT 180)
 # Sending a slide live stays under 50 ms with glass on.
 add_test(NAME tst_send_live_latency_glass COMMAND tst_send_live_latency)

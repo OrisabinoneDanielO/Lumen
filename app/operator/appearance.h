@@ -3,6 +3,9 @@
 #include <QObject>
 #include <QString>
 
+class QProcess;
+class QQuickWindow;
+
 namespace lumen::app {
 
 // The operator window's appearance (Plan ▾ → Appearance): "system" (follow
@@ -15,6 +18,16 @@ namespace lumen::app {
 // not when the computer asks for less transparency (Windows: Personalization
 // → Colors → Transparency effects off; macOS: Accessibility → Display →
 // Reduce transparency). The switch keeps the operator's wish either way.
+class FrameMonitor;
+
+// Motion and contrast (Phase 4 and "Motion and detail"): "reduce motion" and
+// "high contrast" each follow the computer ("system", the default) or are
+// set "on" or "off" in Plan ▾ → Appearance; saved as "ui/reduceMotion" and
+// "ui/highContrast". Reduce motion turns every animation off; high contrast
+// draws solid surfaces with stronger borders (and no glass).
+//
+// Glass also goes off for the session when frames get slow (FrameMonitor):
+// slowFrames, and the menu says "Off: this computer is slow to draw it".
 class Appearance : public QObject
 {
     Q_OBJECT
@@ -22,9 +35,20 @@ class Appearance : public QObject
     Q_PROPERTY(bool glass READ glass WRITE setGlass NOTIFY glassChanged)
     Q_PROPERTY(bool reduceTransparency READ reduceTransparency NOTIFY reduceTransparencyChanged)
     Q_PROPERTY(bool softwareRenderer READ softwareRenderer CONSTANT)
+    Q_PROPERTY(QString reduceMotionChoice READ reduceMotionChoice WRITE setReduceMotionChoice NOTIFY reduceMotionChanged)
+    Q_PROPERTY(bool reduceMotion READ reduceMotion NOTIFY reduceMotionChanged)
+    Q_PROPERTY(bool systemReduceMotion READ systemReduceMotion NOTIFY reduceMotionChanged)
+    Q_PROPERTY(QString highContrastChoice READ highContrastChoice WRITE setHighContrastChoice NOTIFY highContrastChanged)
+    Q_PROPERTY(bool highContrast READ highContrast NOTIFY highContrastChanged)
+    Q_PROPERTY(bool systemHighContrast READ systemHighContrast NOTIFY highContrastChanged)
+    // Whether the window draws glass now (set by Main.qml): frames are timed
+    // only then.
+    Q_PROPERTY(bool glassDrawn READ glassDrawn WRITE setGlassDrawn NOTIFY glassDrawnChanged)
+    Q_PROPERTY(bool slowFrames READ slowFrames NOTIFY slowFramesChanged)
 
 public:
     explicit Appearance(QObject *parent = nullptr);
+    ~Appearance() override;
 
     QString mode() const { return m_mode; }
     // Unknown values are ignored (the choice stays as it was).
@@ -43,24 +67,65 @@ public:
     // or QQuickWindow::setGraphicsApi(Software) before the window is made).
     bool softwareRenderer() const { return m_softwareRenderer; }
 
+    // "system", "on" or "off" (anything else is ignored).
+    QString reduceMotionChoice() const { return m_reduceMotionChoice; }
+    void setReduceMotionChoice(const QString &choice);
+    bool reduceMotion() const;
+    bool systemReduceMotion() const { return m_systemReduceMotion; }
+    void setSystemReduceMotion(bool reduce); // tests; refresh() reads the system
+
+    QString highContrastChoice() const { return m_highContrastChoice; }
+    void setHighContrastChoice(const QString &choice);
+    bool highContrast() const;
+    bool systemHighContrast() const { return m_systemHighContrast; }
+    void setSystemHighContrast(bool high); // tests; refresh() reads the system
+
+    bool glassDrawn() const { return m_glassDrawn; }
+    void setGlassDrawn(bool drawn);
+    bool slowFrames() const;
+    // Times this window's frames (Main.qml calls it once it is up).
+    Q_INVOKABLE void watchFrames(QQuickWindow *window);
+    FrameMonitor *frameMonitor() const { return m_frames; }
+
     // "system", "light" or "dark"; anything else is "system".
     static QString normalised(const QString &mode);
     // What the operating system says (false where it has no such setting).
     // LUMEN_REDUCE_TRANSPARENCY=1 or 0 overrides it.
     static bool systemReducesTransparency();
+    // Windows "Show animations" off, macOS "Reduce motion", KDE animation
+    // speed "instant", GNOME animations off. LUMEN_REDUCE_MOTION=1/0 overrides.
+    static bool systemReducesMotion();
+    // Windows high contrast, macOS "Increase contrast", or Qt's own reading
+    // (Qt 6.10+). LUMEN_HIGH_CONTRAST=1/0 overrides.
+    static bool systemAsksHighContrast();
     static constexpr auto settingsKey = "ui/appearance";
     static constexpr auto glassKey = "ui/glass";
+    static constexpr auto reduceMotionKey = "ui/reduceMotion";
+    static constexpr auto highContrastKey = "ui/highContrast";
 
 signals:
     void modeChanged();
     void glassChanged();
     void reduceTransparencyChanged();
+    void reduceMotionChanged();
+    void highContrastChanged();
+    void glassDrawnChanged();
+    void slowFramesChanged();
 
 private:
     QString m_mode;
     bool m_glass = false;
     bool m_reduceTransparency = false;
     bool m_softwareRenderer = false;
+    QString m_reduceMotionChoice;
+    bool m_systemReduceMotion = false;
+    QString m_highContrastChoice;
+    bool m_systemHighContrast = false;
+    bool m_glassDrawn = false;
+    FrameMonitor *m_frames = nullptr;
+    QProcess *m_gnomeQuery = nullptr;
+    bool m_gnomeReduceMotion = false;
+    void readGnomeAnimations();
 };
 
 } // namespace lumen::app

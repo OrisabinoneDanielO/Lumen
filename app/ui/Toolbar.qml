@@ -22,15 +22,11 @@ Rectangle {
     property bool stageConnected: false
 
     implicitHeight: 58
+    // With glass (Plan ▾ → Appearance → Glass) the bar itself is clear and
+    // its groups float as separate clear-glass capsules (brand, Show/Edit,
+    // Timers/Props/Message, the Clear/Logo/Black group, the output lights),
+    // as in design/mockups/Appearance.html. Without glass, the solid bar.
     color: Theme.panelFill
-
-    // Glass (Plan ▾ → Appearance → Glass): behind everything in the panel.
-    Loader {
-        anchors.fill: parent
-        z: -1
-        active: Theme.glass
-        sourceComponent: GlassPanel { bar: true }
-    }
 
     // Narrower windows: first the F-key hints go (the keys still work and
     // are named for screen readers), then the Clear buttons shorten to
@@ -80,6 +76,10 @@ Rectangle {
         + (root.narrow ? 40 : 80) + timersButton.implicitWidth + propsButton.implicitWidth
         + messageButton.implicitWidth + 2 * 6 + 6 + 6 + 6 + clearGroupWidth + clearAllButton.implicitWidth
         + logoButton.implicitWidth + blackButton.implicitWidth + 2 * 6 + outputs.implicitWidth
+        + (Theme.glass ? capsuleExtra : 0)
+    // The capsules' own padding (glass only): brand, the two button groups
+    // and the lights.
+    readonly property real capsuleExtra: 2 * 14 + 2 * 4 + 2 * 4 + 2 * 14
     readonly property bool clearsFolded: width > 0 && neededWidth > width
     // Space around and between the groups: less on narrow windows.
     readonly property int edge: narrow ? 12 : 16
@@ -94,6 +94,8 @@ Rectangle {
         color: Theme.border
     }
 
+    component BarButton: LButton { capsule: true }
+
     component ModeButton: Rectangle {
         id: modeButton
         property string label
@@ -102,11 +104,25 @@ Rectangle {
 
         width: modeLabel.implicitWidth + 28
         height: 30
-        radius: 6
-        color: active ? Theme.border : "transparent"
+        radius: Theme.glass ? height / 2 : 6
+        color: active ? (Theme.glass ? Theme.glassSegmentOn : Theme.border) : "transparent"
         Accessible.role: Accessible.RadioButton
         Accessible.name: label
         Accessible.checked: active
+        Accessible.onPressAction: root.controller.mode = modeButton.mode
+        activeFocusOnTab: true
+        Keys.onReturnPressed: root.controller.mode = modeButton.mode
+        Keys.onEnterPressed: root.controller.mode = modeButton.mode
+        Rectangle {
+            objectName: "focusRing"
+            visible: modeButton.activeFocus
+            anchors.fill: parent
+            anchors.margins: 0
+            radius: modeButton.radius
+            color: "transparent"
+            border.width: Theme.focusRingWidth
+            border.color: Theme.focusRing
+        }
 
         LText {
             id: modeLabel
@@ -128,9 +144,12 @@ Rectangle {
         anchors.rightMargin: root.edge
         spacing: root.gap
 
-        Row {
+        Capsule {
             id: brand
+            objectName: "brandCapsule"
             spacing: 8
+            padding: 6
+            sidePadding: 14
             LumenLogo {
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -150,9 +169,16 @@ Rectangle {
             objectName: "modeSwitch"
             implicitWidth: modes.implicitWidth + 8
             implicitHeight: modes.implicitHeight + 8
-            radius: 8
-            color: Theme.window
-            border.color: Theme.border
+            radius: Theme.glass ? height / 2 : 8
+            color: Theme.glass ? Theme.clear : Theme.window
+            border.color: Theme.glass ? Theme.clear : Theme.border
+            // With glass, a capsule of its own.
+            Loader {
+                anchors.fill: parent
+                z: -1
+                active: Theme.glass
+                sourceComponent: GlassPanel { kind: "capsule" }
+            }
 
             Row {
                 id: modes
@@ -191,29 +217,40 @@ Rectangle {
             }
         }
 
+        // Two groups (each its own capsule with glass), spaced as one row
+        // without it.
         Row {
+            spacing: Theme.glass ? 8 : 6
+          Capsule {
+            id: talkCapsule
+            objectName: "talkCapsule"
             spacing: 6
-            LButton {
+            BarButton {
                 id: timersButton
                 objectName: "timersButton"
                 text: root.timerSummary !== "" ? root.timerSummary
                       : root.tight ? qsTr("Timers", "toolbar, short") : qsTr("Timers")
                 onClicked: root.timersRequested()
             }
-            LButton {
+            BarButton {
                 id: propsButton
                 objectName: "propsButton"
                 text: qsTr("Props")
                 onClicked: root.propsRequested()
             }
-            LButton {
+            BarButton {
                 id: messageButton
                 objectName: "messageButton"
                 text: root.tight ? qsTr("Msg") : qsTr("Message")
                 variant: root.controller.messageShown !== "" ? "primary" : "default"
                 onClicked: root.messageRequested()
             }
-            Item { width: 6; height: 1 }
+          }
+            Item { visible: !Theme.glass; width: 6; height: 1 }
+          Capsule {
+            id: clearCapsule
+            objectName: "clearCapsule"
+            spacing: 6
             LText {
                 visible: root.narrow && !root.tight && !root.clearsFolded
                 anchors.verticalCenter: parent.verticalCenter
@@ -221,31 +258,31 @@ Rectangle {
                 font.pixelSize: 12
                 color: Theme.textMuted
             }
-            LButton {
+            BarButton {
                 objectName: "clearBackground"
                 visible: !root.clearsFolded
                 text: root.narrow ? qsTr("BG") : qsTr("Clear BG"); hint: "F1"; showHint: !root.compact
                 onClicked: root.controller.clearLayer("background")
             }
-            LButton {
+            BarButton {
                 objectName: "clearSlide"
                 visible: !root.clearsFolded
                 text: root.narrow ? qsTr("Slide") : qsTr("Clear Slide"); hint: "F2"; showHint: !root.compact
                 onClicked: root.controller.clearLayer("slide")
             }
-            LButton {
+            BarButton {
                 objectName: "clearProps"
                 visible: !root.clearsFolded
                 text: root.narrow ? qsTr("Props") : qsTr("Clear Props"); hint: "F3"; showHint: !root.compact
                 onClicked: root.controller.clearLayer("props")
             }
-            LButton {
+            BarButton {
                 objectName: "clearMessages"
                 visible: !root.clearsFolded
                 text: root.narrow ? qsTr("Msg") : qsTr("Clear Msg"); hint: "F4"; showHint: !root.compact
                 onClicked: root.controller.clearLayer("messages")
             }
-            LButton {
+            BarButton {
                 id: clearMenuButton
                 objectName: "clearMenuButton"
                 visible: root.clearsFolded
@@ -253,33 +290,37 @@ Rectangle {
                 variant: clearMenu.visible ? "primary" : "default"
                 onClicked: clearMenu.visible = !clearMenu.visible
             }
-            LButton {
+            BarButton {
                 id: clearAllButton
                 objectName: "clearAll"
                 text: root.narrow ? qsTr("All") : qsTr("Clear All"); hint: "F5"; showHint: !root.compact; variant: "warn"
                 onClicked: root.controller.clearAll()
             }
-            LButton {
+            BarButton {
                 id: logoButton
                 objectName: "logo"
                 text: qsTr("Logo"); hint: "F6"; showHint: !root.compact
                 variant: root.controller.logoOn ? "primary" : "default"
                 onClicked: root.controller.toggleLogo()
             }
-            LButton {
+            BarButton {
                 id: blackButton
                 objectName: "black"
                 text: qsTr("Black"); hint: "F7"; showHint: !root.compact
                 variant: root.controller.blackOn ? "primary" : "black"
                 onClicked: root.controller.toggleBlack()
             }
+          }
         }
 
         // Main, Stage (batch 13) and Stream (batch 15): click Main to turn
         // the output off or on, Stage or Stream for their settings.
-        Row {
+        Capsule {
             id: outputs
+            objectName: "outputsCapsule"
             spacing: root.tight ? 6 : root.narrow ? 8 : 12
+            padding: 8
+            sidePadding: 14
 
             Repeater {
                 model: [
@@ -326,7 +367,7 @@ Rectangle {
     }
 
     // The folded Clear buttons (see clearsFolded), under "Clear \u25BE".
-    Rectangle {
+    GlassPopup {
         id: clearMenu
         objectName: "clearMenu"
         visible: false
@@ -336,9 +377,8 @@ Rectangle {
         y: root.height + 4
         width: clearColumn.implicitWidth + 16
         height: clearColumn.implicitHeight + 16
-        radius: 8
-        color: Theme.window
-        border.color: Theme.border
+        solidRadius: 8
+        growFrom: Item.Top
 
         Column {
             id: clearColumn

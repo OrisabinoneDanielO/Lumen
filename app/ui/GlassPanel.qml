@@ -10,13 +10,20 @@ import QtQuick.Window
 //
 // The blur is not done here: the window's GlassBackdrop blurred its static
 // gradient once, and each panel shows its own part of that one texture.
+//
+// Kinds (no gradients anywhere: tints and flat 1 px lines only):
+//  - "panel": content panels (plan, slides, Preview/Live, library, editor);
+//  - "capsule": floating controls (the toolbar's groups, Show/Edit, tile
+//    sizes, Previous/Next): clear glass, no blur texture at all (what is
+//    behind shows through the tint), a flat rim and a second inner line;
+//  - "popup": popovers, menus and dialogs: the blurred backdrop and a more
+//    opaque tint, so they read over anything.
 Item {
     id: root
-    objectName: "glassPanel"
+    objectName: kind === "capsule" ? "glassCapsule" : kind === "popup" ? "glassPopup" : "glassPanel"
 
-    // The toolbar is a little clearer than the content panels.
-    property bool bar: false
-    property real radius: Theme.glassRadius
+    property string kind: "panel"
+    property real radius: kind === "capsule" ? height / 2 : Theme.glassRadius
     readonly property Item backdrop: {
         const w = root.Window.window
         return w && w.glassBackdrop ? w.glassBackdrop : null
@@ -51,7 +58,7 @@ Item {
     // The texture in three strips (top, middle, bottom) that leave out the
     // corner squares, so nothing of it shows outside the rounded corners.
     Repeater {
-        model: root.backdrop ? 3 : 0
+        model: root.backdrop && root.kind !== "capsule" ? 3 : 0
         Item {
             required property int index
             readonly property real r: Math.min(root.radius, root.height / 2, root.width / 2)
@@ -73,9 +80,21 @@ Item {
         objectName: "glassTint"
         anchors.fill: parent
         radius: root.radius
-        color: root.bar ? Theme.glassBarTint : Theme.glassTint
+        color: root.kind === "capsule" ? Theme.glassCapsuleTint
+             : root.kind === "popup" ? Theme.glassPopupTint
+             : root.kind === "bar" ? Theme.glassBarTint : Theme.glassTint
         border.width: 1
         border.color: Theme.glassStroke
+    }
+    // Capsules and popovers: a second, inner 1 px line (flat).
+    Rectangle {
+        visible: root.kind === "capsule" || root.kind === "popup"
+        anchors.fill: parent
+        anchors.margins: 1
+        radius: Math.max(0, root.radius - 1)
+        color: Theme.clear
+        border.width: 1
+        border.color: Theme.glassInnerRim
     }
     // Light from above: the top of the rim brighter.
     Item {

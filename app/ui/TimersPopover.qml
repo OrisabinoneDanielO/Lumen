@@ -4,12 +4,13 @@ import QtQuick.Layouts
 // Timers (batch 12): start, pause and reset each timer, show one in the
 // Messages banner, and add or remove timers. The output counts on its own
 // clock, so what is shown here and there agree without the UI driving it.
-Rectangle {
+GlassPopup {
     id: root
 
     required property QtObject timers
     required property QtObject controller
     signal closeRequested()
+    growFrom: Item.TopRight
 
     property string newMode: "countdown"
     // Until a date: a preset ("newYear", "christmas") or a typed date.
@@ -17,10 +18,7 @@ Rectangle {
     readonly property bool toDate: newMode === "countdownToDateTime"
 
     width: 420
-    height: Math.min(column.implicitHeight + 24, 640)
-    radius: 10
-    color: Theme.window
-    border.color: Theme.border
+    height: Math.min(column.implicitHeight + 24, 640, roomBelow)
 
     component Small: LButton {
         implicitHeight: 28

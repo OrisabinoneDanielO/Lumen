@@ -30,6 +30,7 @@ Item {
 
     onVisibleChanged: {
         if (visible) {
+            Motion.windowOpened() // nothing animates while it opens
             tab = "words"
             openPicker = ""
             wordsEdit.text = root.words.text

@@ -19,7 +19,8 @@ Rectangle {
     // Preview, Live, the Previous / Next buttons and the Transition row always
     // fit: the two frames shrink to the room left (about 210 px of labels,
     // gaps, buttons and the transition row); the layers scroll below them.
-    readonly property real frameWidth: Math.max(160, Math.min(flick.width, (root.height - 32 - 210) / 2 * 16 / 9))
+    // (Glass: the Previous/Next capsule takes 8 px more.)
+    readonly property real frameWidth: Math.max(160, Math.min(flick.width, (root.height - 32 - 210 - (Theme.glass ? 8 : 0)) / 2 * 16 / 9))
     signal messageRequested()
     // Escape: closes the Transition list (true if it was open).
     readonly property var openMenus: transitionMenu.visible ? [transitionMenu] : []
@@ -376,13 +377,19 @@ Rectangle {
                         color: Theme.textMuted
                     }
                 }
-                Row {
+                // Previous / Next: a glass capsule with glass on. They
+                // never animate (going live is instant).
+                Capsule {
+                    objectName: "transportCapsule"
                     width: parent.width
+                    fill: true
                     spacing: 8
 
                     LButton {
                         id: previousButton
                         objectName: "previousSlide"
+                        capsule: true
+                        pressMotion: false
                         // A third, or as wide as its words need (up to half)
                         // so "Previous (←)" is never cut short.
                         width: Math.min((parent.width - parent.spacing) / 2,
@@ -394,6 +401,8 @@ Rectangle {
                     }
                     LButton {
                         objectName: "nextSlide"
+                        capsule: true
+                        pressMotion: false
                         width: parent.width - parent.spacing - previousButton.width
                         implicitHeight: 44
                         fontSize: 13
@@ -574,7 +583,7 @@ Rectangle {
     }
 
     // The transitions, and how long they take (opens from the Transition box).
-    Rectangle {
+    GlassPopup {
         id: transitionMenu
         objectName: "transitionMenu"
         visible: false
@@ -584,9 +593,8 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.margins: 16
         height: menuColumn.implicitHeight + 16
-        radius: 8
-        color: Theme.window
-        border.color: Theme.border
+        solidRadius: 8
+        growFrom: Item.Bottom
 
         Column {
             id: menuColumn

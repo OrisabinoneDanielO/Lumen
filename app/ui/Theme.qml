@@ -39,11 +39,19 @@ QtObject {
     property bool glassWanted: false
     property bool softwareRenderer: false
     property bool reduceTransparency: false
-    readonly property bool glass: glassWanted && !softwareRenderer && !reduceTransparency
+    // High contrast (the computer's setting, or Plan ▾ → Appearance → High
+    // contrast): solid surfaces, stronger borders, no glass.
+    property bool highContrast: false
+    // Frames got slow with glass on (app::FrameMonitor): off for the session.
+    property bool slowFrames: false
+    readonly property bool glass: glassWanted && !softwareRenderer && !reduceTransparency && !highContrast
+                                  && !slowFrames
     // Why glass is not drawn although it is switched on: "renderer",
-    // "transparency" or "".
+    // "transparency", "contrast", "slow" or "".
     readonly property string glassOffReason: !glassWanted ? "" : softwareRenderer ? "renderer"
-                                             : reduceTransparency ? "transparency" : ""
+                                             : reduceTransparency ? "transparency"
+                                             : highContrast ? "contrast"
+                                             : slowFrames ? "slow" : ""
 
     // Dark: today's look (design/mockups/Main.html), with the Coral accent.
     readonly property var darkPalette: ({
@@ -64,7 +72,15 @@ QtObject {
         backdropTop: "#1E1A17", backdropBottom: "#0D0C0B",
         backdropGlowA: "#8C8A5A3A", backdropGlowB: "#73704038", backdropGlowC: "#664F4A3E",
         glassTint: "#9E10131A", glassBarTint: "#9914171F",
-        glassStroke: "#29FFFFFF", glassHighlight: "#2EFFFFFF"
+        glassStroke: "#29FFFFFF", glassHighlight: "#2EFFFFFF",
+        // Toolbar capsules and other floating controls: clear glass (the
+        // mockup's --lg-tint, warm neutral), a flat rim and a second, inner
+        // line; popovers and menus: the same glass, more opaque; the chosen
+        // part of a segmented capsule (Show/Edit).
+        glassCapsuleTint: "#73262320", glassPopupTint: "#E014171F",
+        glassInnerRim: "#14FFFFFF", glassSegmentOn: "#38FFFFFF",
+        // The keyboard focus ring (2 px), seen on glass and on solid panels.
+        focusRing: "#8DB4FF"
     })
     // Light: the warm neutrals of design/mockups/Appearance.html. The Coral
     // fill is a step darker than the mockup's #E2503F so white words on it
@@ -85,9 +101,29 @@ QtObject {
         backdropTop: "#F6F1E9", backdropBottom: "#E8DFD2",
         backdropGlowA: "#8CFFC9A0", backdropGlowB: "#73F2C2B4", backdropGlowC: "#66E6D2AE",
         glassTint: "#B8FFFFFF", glassBarTint: "#A6FFFFFF",
-        glassStroke: "#99FFFFFF", glassHighlight: "#E6FFFFFF"
+        glassStroke: "#99FFFFFF", glassHighlight: "#E6FFFFFF",
+        glassCapsuleTint: "#73FFFFFF", glassPopupTint: "#EBFFFDF9",
+        glassInnerRim: "#80FFFFFF", glassSegmentOn: "#1F1D1A16",
+        focusRing: "#1D4ED8"
     })
-    readonly property var active: dark ? darkPalette : lightPalette
+    // High contrast (Phase 4): the same palettes with solid, more separated
+    // surfaces, stronger borders and plainer words. Glass is never drawn then.
+    readonly property var darkContrastPalette: Object.assign({}, darkPalette, {
+        window: "#05070A", panel: "#0E1014", raised: "#1B1F27", sunken: "#08090C",
+        border: "#A3ACBA", selected: "#2C3442", rowSelected: "#203A66",
+        text: "#FFFFFF", textMuted: "#D9DEE6", textPlaceholder: "#AEB6C3", link: "#A9C6FF",
+        chosenText: "#FFFFFF", liveText: "#FFA79D", nextText: "#7FAEFF",
+        hoverVeil: "#33FFFFFF", focusRing: "#FFD24A"
+    })
+    readonly property var lightContrastPalette: Object.assign({}, lightPalette, {
+        window: "#FFFFFF", panel: "#FFFFFF", raised: "#F2EEE7", sunken: "#EAE5DC",
+        border: "#4F483E", selected: "#E3D9C8", rowSelected: "#D3E1FA",
+        text: "#000000", textMuted: "#3A352E", textPlaceholder: "#5E574C", link: "#1238B0",
+        chosenText: "#0F2F8F", liveText: "#962A1D", nextText: "#1238B0",
+        hoverVeil: "#1A000000", focusRing: "#1238B0"
+    })
+    readonly property var active: highContrast ? (dark ? darkContrastPalette : lightContrastPalette)
+                                               : (dark ? darkPalette : lightPalette)
 
     // Surfaces: the window behind everything (and popovers, inputs), panels,
     // raised controls, sunken wells.
@@ -142,12 +178,23 @@ QtObject {
     readonly property color glassBarTint: active.glassBarTint
     readonly property color glassStroke: active.glassStroke
     readonly property color glassHighlight: active.glassHighlight
+    readonly property color glassCapsuleTint: active.glassCapsuleTint
+    readonly property color glassPopupTint: active.glassPopupTint
+    readonly property color glassInnerRim: active.glassInnerRim
+    readonly property color glassSegmentOn: active.glassSegmentOn
+    readonly property color focusRing: active.focusRing
+    readonly property int focusRingWidth: 2
     // A panel's own fill: its colour, or clear over glass (GlassPanel draws
     // the tint behind it).
     readonly property color panelFill: glass ? clear : panel
+    // A popover's or menu's own fill and edge: solid, or clear over its
+    // glass (GlassPopup).
+    readonly property color popupFill: glass ? clear : window
+    readonly property color popupStroke: glass ? clear : border
     readonly property color clear: "transparent"
     readonly property int glassRadius: 18 // panels (the plan's 14-18; the mockup's capsules are rounder)
     readonly property int glassGap: 8     // between panels and around the window's edge
+    readonly property int glassPopupRadius: 16 // popovers and menus with glass
 
     // Banners over the Preview/Live frames (which show the slide's own
     // colours), so the same in both modes.

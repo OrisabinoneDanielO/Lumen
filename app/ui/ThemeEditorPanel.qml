@@ -132,9 +132,17 @@ Item {
         anchors.centerIn: parent
         width: Math.min(1100, parent.width - 48)
         height: Math.min(680, parent.height - 48)
-        radius: 12
-        color: Theme.panel
-        border.color: Theme.border
+        radius: Theme.glass ? Theme.glassPopupRadius : 12
+        // With glass, a glass dialog (more opaque than the panels); the
+        // preview keeps the slide's real colours.
+        color: Theme.glass ? Theme.clear : Theme.panel
+        border.color: Theme.glass ? Theme.clear : Theme.border
+        Loader {
+            anchors.fill: parent
+            z: -1
+            active: Theme.glass && root.visible
+            sourceComponent: GlassPanel { kind: "popup"; radius: dialog.radius }
+        }
         Accessible.role: Accessible.Dialog
         Accessible.name: qsTr("Themes")
         Keys.onEscapePressed: root.pendingLeave !== null ? root.pendingLeave = null : root.close()
@@ -142,7 +150,7 @@ Item {
         MouseArea { anchors.fill: parent }
 
         // Leaving with unsaved changes: ask.
-        Rectangle {
+        GlassPopup {
             objectName: "themeUnsaved"
             visible: root.pendingLeave !== null
             z: 30
@@ -151,8 +159,7 @@ Item {
             anchors.bottomMargin: 20
             width: Math.min(parent.width - 40, unsavedRow.implicitWidth + 32)
             height: unsavedRow.implicitHeight + 24
-            radius: 10
-            color: Theme.window
+            growFrom: Item.Bottom
             border.color: Theme.warnBorder
             RowLayout {
                 id: unsavedRow

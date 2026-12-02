@@ -4,17 +4,15 @@ import QtQuick.Layouts
 // The stage display (batch 13): turn it on or off, pick its layout, and send
 // a message to the stage only ("Repeat the last verse"); the audience never
 // sees it.
-Rectangle {
+GlassPopup {
     id: root
 
     required property QtObject stage
     signal closeRequested()
+    growFrom: Item.TopRight
 
     width: 420
     height: column.implicitHeight + 24
-    radius: 10
-    color: Theme.window
-    border.color: Theme.border
 
     ColumnLayout {
         id: column
