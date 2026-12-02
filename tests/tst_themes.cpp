@@ -128,7 +128,8 @@ private slots:
 
         const auto scripture = app::defaultTheme(*db, ThemeTarget::Scripture);
         QVERIFY(scripture);
-        QCOMPARE(scripture->style.font, QStringLiteral("Noto Serif"));
+        QCOMPARE(scripture->style.font, QStringLiteral("Noto Sans")); // semibold, centred, as the mockups (2026-12-02)
+        QCOMPARE(scripture->style.align, QStringLiteral("center"));
         QCOMPARE(scripture->style, app::builtInTheme(ThemeTarget::Scripture).style);
     }
 
@@ -170,6 +171,31 @@ private slots:
         Repository<Theme>(*db2).create({.name = "Navy", .appliesTo = ThemeTarget::Song, .background = {{"colour", "#14213D"}}, .isDefault = true});
         QVERIFY(app::ensureDefaultThemes(*db2).ok());
         QCOMPARE(app::defaultTheme(*db2, ThemeTarget::Song)->background.value("colour").toString(), QStringLiteral("#14213D"));
+    }
+
+    void oldSerifScriptureStyleUpdatedOnce()
+    {
+        QSettings().remove(QStringLiteral("themes/scriptureSans"));
+        auto db = emptyLibrary();
+        app::ThemeView old = app::builtInTheme(ThemeTarget::Scripture);
+        old.style.font = QStringLiteral("Noto Serif");
+        old.style.weight = 400;
+        old.style.align = QStringLiteral("left");
+        old.style.footerColour = QColor(0xF2, 0xC3, 0x8B);
+        old.isDefault = true;
+        QVERIFY(app::saveTheme(*db, old).ok());
+        app::ThemeView mine = old;
+        mine.isDefault = false;
+        mine.name = QStringLiteral("Our scripture");
+        mine.style.maxSize = 80; // changed by someone: kept
+        QVERIFY(app::saveTheme(*db, mine).ok());
+        QVERIFY(app::ensureDefaultThemes(*db).ok());
+        QCOMPARE(app::defaultTheme(*db, ThemeTarget::Scripture)->style, app::builtInTheme(ThemeTarget::Scripture).style);
+        bool kept = false;
+        const std::vector<app::ThemeView> themes = app::listThemes(*db).value(); // a copy: the result is a temporary
+        for (const app::ThemeView &t : themes)
+            kept = kept || (t.name == QLatin1String("Our scripture") && t.style.font == QLatin1String("Noto Serif"));
+        QVERIFY(kept);
     }
 
     void themeForAPresentation()

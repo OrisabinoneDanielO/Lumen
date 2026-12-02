@@ -857,14 +857,16 @@ Window {
                     SectionLabel { text: qsTr("SLIDE PREVIEW") }
                     Rectangle {
                         objectName: "scripturePreview"
-                        Layout.fillWidth: true
-                        // 16:9 when there is room; smaller so the options
-                        // below always stay in view.
+                        // Always 16:9, like the screen: the full width when
+                        // there is room, else smaller (centred) so the options
+                        // below stay in view, never a squashed strip.
                         Layout.fillHeight: true
-                        Layout.maximumHeight: width * 9 / 16
+                        Layout.maximumHeight: parent.width * 9 / 16
                         Layout.minimumHeight: 90
+                        Layout.preferredWidth: Math.min(parent.width, height * 16 / 9)
+                        Layout.alignment: Qt.AlignHCenter
                         radius: 8
-                        color: "#1B1F2B"
+                        color: "#000000"
                         // Click: in Preview. Double-click: on the screen now.
                         MouseArea {
                             anchors.fill: parent
