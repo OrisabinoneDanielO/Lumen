@@ -91,7 +91,7 @@ Rectangle {
         property bool danger: false
         signal triggered()
         width: parent ? parent.width : 0
-        height: 32
+        height: 30 // 32 before Appearance was added: the menu keeps its length
         radius: 6
         color: entryMouse.containsMouse ? Theme.raised : "transparent"
         opacity: enabled ? 1 : 0.4 // e.g. Rename with no plan open

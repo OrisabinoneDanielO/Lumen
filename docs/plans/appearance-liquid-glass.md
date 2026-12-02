@@ -18,12 +18,16 @@ Branch: `liquid-glass` (from 0.2.4). Operator windows only: the audience output,
 
 ## Phase 0: every colour through Theme (groundwork)
 
+**Status: done 2026-12-02** (branch `liquid-glass-p01`; docs/decisions.md). Existing token names kept; slide colours are `slide*` tokens; guard `tst_ui_colours` with `tests/data/ui-colour-allowlist.txt`.
+
 - Move the ~70 inline colours into named Theme tokens (`overlayScrim`, `liveBanner`, `remoteBanner`, `problemBanner`, `pencilButton`, `dropHighlight`…).
 - Name tokens by role, not by colour: `surface`, `surfaceRaised`, `surfaceSunken`, `stroke`, `textPrimary`, `textSecondary`, `accentLive`, `accentNext`, `accentOk`, `warning*`, `scrim`.
 - A guard test: no `#RRGGBB` colour in `app/ui/*.qml` outside `Theme.qml` (slide/output colours that come from themes are exempt).
 - Done when: the app looks identical, and the guard test passes.
 
 ## Phase 1: modes in Theme
+
+**Status: done 2026-12-02** (branch `liquid-glass-p01`). `Theme.mode`/`Theme.dark`, two palettes (Light from the mockup's warm neutrals, Coral in both), `app::Appearance` saved as `ui/appearance` (default System), Plan ▾ → Appearance…; `tst_appearance` checks the switch repaints both windows, the saved choice, and AA contrast. Glass on/off arrives with Phase 3.
 
 - Theme gets `mode` ("system" | "light" | "dark") and `dark` (resolved). System uses `Qt.styleHints.colorScheme` and follows changes live.
 - Two palettes (dark: today's values; light: new), and every token becomes a binding to the active palette, so switching repaints at once without restarting.

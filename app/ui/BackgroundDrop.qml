@@ -39,7 +39,7 @@ DropArea {
             text: drop.hint
             font.pixelSize: 13
             font.weight: Font.DemiBold
-            color: Theme.onSlideButton
+            color: Theme.textOnSlideButton
         }
     }
 }

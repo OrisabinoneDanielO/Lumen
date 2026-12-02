@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QQmlEngine>
 #include <QSettings>
+#include <QSignalSpy>
 #include <QStandardPaths>
 #include <QStyleHints>
 #include <QTest>
@@ -76,7 +77,7 @@ class TestAppearance : public QObject
         if (!item || !item->isVisible() || item->opacity() == 0)
             return;
         const QString kind = QString::fromLatin1(item->metaObject()->className());
-        if (kind.startsWith(QLatin1String("QQuickRectangle"))) {
+        if (item->inherits("QQuickRectangle")) {
             const QColor fill = item->property("color").value<QColor>();
             if (fill.alpha() == 255 && fill.rgb() == qRgb(0, 0, 0))
                 onSlide = true; // a slide picture: its own colours
@@ -86,7 +87,7 @@ class TestAppearance : public QObject
             const QColor stroke = border ? border->property("color").value<QColor>() : QColor();
             if (border && border->property("width").toReal() > 0 && stroke.alpha() > 0 && darkOnly.contains(stroke.rgba()))
                 out->append(QStringLiteral("%1 '%2' border %3").arg(kind, item->objectName(), stroke.name(QColor::HexArgb)));
-        } else if (kind.startsWith(QLatin1String("LText")) || kind.startsWith(QLatin1String("QQuickText"))) {
+        } else if (item->inherits("QQuickText")) {
             const QColor words = item->property("color").value<QColor>();
             if (!onSlide && !item->property("text").toString().isEmpty() && darkOnly.contains(words.rgba()))
                 out->append(QStringLiteral("text '%1' %2").arg(item->property("text").toString().left(30),
@@ -219,15 +220,15 @@ private slots:
             {"liveText", {"window", "panel", "raised"}},
             {"nextText", {"window", "panel", "raised"}},
             {"chosenText", {"rowSelected", "panel", "raised"}},
-            {"onLive", {"live"}},
-            {"onNext", {"next"}},
+            {"textOnLive", {"live"}},
+            {"textOnNext", {"next"}},
             {"warnText", {"warnBackground"}},
             {"warnHint", {"warnBackground"}},
-            {"onBanner", {"problemBanner", "remoteBanner", "remoteProblemBanner"}},
-            {"onBlackButton", {"blackButton"}},
-            {"onBlackButtonHint", {"blackButton"}},
+            {"textOnBanner", {"problemBanner", "remoteBanner", "remoteProblemBanner"}},
+            {"textOnBlackButton", {"blackButton"}},
+            {"hintOnBlackButton", {"blackButton"}},
             {"slideCaption", {"slideBackground"}},
-            {"onSlideButton", {"slideButton"}},
+            {"textOnSlideButton", {"slideButton"}},
         };
         const QColor window = colour(theme, "window");
         const QColor slide = colour(theme, "slideBackground");
@@ -284,6 +285,13 @@ private slots:
             QVERIFY(scripture->grabWindow().save(QDir(dir).filePath(QStringLiteral("scripture-%1.png").arg(mode))));
         };
         shoot(QStringLiteral("dark"));
+        // The check below sees the windows' colours: in Dark it finds plenty.
+        {
+            QStringList inDark;
+            collectDark(ui.window->contentItem(), darkOnlyColours(themeOf(*ui.engine)), false, &inDark);
+            collectDark(scripture->contentItem(), darkOnlyColours(themeOf(*ui.engine)), false, &inDark);
+            QVERIFY2(inDark.size() > 50, qPrintable(QString::number(inDark.size())));
+        }
 
         // Through the plan menu, as the operator does it.
         QVERIFY(ui.click(QStringLiteral("planMenuButton")));

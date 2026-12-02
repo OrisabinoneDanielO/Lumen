@@ -155,7 +155,7 @@ Rectangle {
             anchors.centerIn: parent
             text: "✎"
             font.pixelSize: 14
-            color: Theme.onSlideButton
+            color: Theme.textOnSlideButton
         }
         MouseArea {
             id: pencilArea

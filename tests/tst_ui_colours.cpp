@@ -44,10 +44,10 @@ QString withoutComment(const QString &line)
 QList<Found> colourLiterals(const QString &source)
 {
     static const QRegularExpression hex(QStringLiteral(
-        R"(["']#([0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{3})["'])"));
+        "[\"']#([0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{3})[\"']"));
     static const QRegularExpression named(QStringLiteral(
-        R"((?:[cC]olor|colour)\s*:[^\n]*?"(white|black|red|green|blue|yellow|orange|gray|grey|purple|pink|cyan|magenta|navy|silver|maroon)")"));
-    static const QRegularExpression rgba(QStringLiteral(R"(Qt\.(rgba|hsla|hsva)\(\s*[0-9.])"));
+        "(?:[cC]olor|colour)\\s*:[^\\n]*?\"(white|black|red|green|blue|yellow|orange|gray|grey|purple|pink|cyan|magenta|navy|silver|maroon)\""));
+    static const QRegularExpression rgba(QStringLiteral("Qt\\.(rgba|hsla|hsva)\\(\\s*[0-9.]"));
     QList<Found> found;
     const QStringList lines = source.split(u'\n');
     for (int i = 0; i < lines.size(); ++i) {

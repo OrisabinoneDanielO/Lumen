@@ -100,7 +100,7 @@ Rectangle {
                             text: root.controller.previewProblem
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
-                            color: Theme.onBanner
+                            color: Theme.textOnBanner
                             font.pixelSize: 11
                         }
                     }
@@ -196,7 +196,7 @@ Rectangle {
                             text: root.controller.liveProblem
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
-                            color: Theme.onBanner
+                            color: Theme.textOnBanner
                             font.pixelSize: 11
                         }
                     }
@@ -243,7 +243,7 @@ Rectangle {
                             text: root.controller.remoteScreenProblem !== ""
                                   ? qsTr("Not reaching %1's screen: %2").arg(root.controller.remoteScreen, root.controller.remoteScreenProblem)
                                   : qsTr("On %1's screen").arg(root.controller.remoteScreen)
-                            color: Theme.onBanner
+                            color: Theme.textOnBanner
                             font.pixelSize: 11
                         }
                     }

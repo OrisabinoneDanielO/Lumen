@@ -10,9 +10,9 @@ Rectangle {
     property string variant: "default" // default | warn | black | primary | ghost
     property int fontSize: 12
     // Words on the button; a button given another fill sets its own.
-    property color labelColor: variant === "primary" ? Theme.onLive
+    property color labelColor: variant === "primary" ? Theme.textOnLive
                              : variant === "warn" ? Theme.warnText
-                             : variant === "black" ? Theme.onBlackButton : Theme.text
+                             : variant === "black" ? Theme.textOnBlackButton : Theme.text
     signal clicked
 
     implicitWidth: labelText.implicitWidth + (hintText.visible ? hintText.implicitWidth + label.spacing : 0) + 24
@@ -57,7 +57,7 @@ Rectangle {
             text: root.hint
             font.pixelSize: root.fontSize
             color: root.variant === "warn" ? Theme.warnHint
-                 : root.variant === "black" ? Theme.onBlackButtonHint : Theme.textMuted
+                 : root.variant === "black" ? Theme.hintOnBlackButton : Theme.textMuted
         }
     }
 

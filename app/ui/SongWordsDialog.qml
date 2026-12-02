@@ -890,7 +890,7 @@ Item {
                                                 text: parent.modelData.number
                                                 font.pixelSize: 10
                                                 font.weight: Font.DemiBold
-                                                color: parent.on ? Theme.onNext : Theme.textMuted
+                                                color: parent.on ? Theme.textOnNext : Theme.textMuted
                                             }
                                         }
                                     }
@@ -912,7 +912,7 @@ Item {
                                                   : (entry.modelData.firstSlide + 1)
                                             font.pixelSize: 10
                                             font.weight: Font.DemiBold
-                                            color: parent.on ? Theme.onNext : Theme.textMuted
+                                            color: parent.on ? Theme.textOnNext : Theme.textMuted
                                         }
                                     }
                                     MouseArea {
@@ -1383,7 +1383,7 @@ Item {
                             radius: 4
                             color: planCheck.checked ? Theme.next : Theme.raised
                             border.color: planCheck.checked ? Theme.next : Theme.border
-                            LText { anchors.centerIn: parent; text: "✓"; visible: planCheck.checked; color: Theme.onNext; font.pixelSize: 12; font.weight: Font.Bold }
+                            LText { anchors.centerIn: parent; text: "✓"; visible: planCheck.checked; color: Theme.textOnNext; font.pixelSize: 12; font.weight: Font.Bold }
                         }
                         LText {
                             anchors.verticalCenter: parent.verticalCenter
@@ -1424,7 +1424,7 @@ Item {
                         objectName: "songWordsSave"
                         variant: "primary"
                         color: Theme.next
-                        labelColor: Theme.onNext
+                        labelColor: Theme.textOnNext
                         text: root.words && root.words.editing ? qsTr("Save") : qsTr("Add song")
                         enabled: root.words !== null && root.words.canSave
                         onClicked: root.save()

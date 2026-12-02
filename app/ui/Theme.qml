@@ -38,8 +38,8 @@ QtObject {
         border: "#2B303A", selected: "#252B36", rowSelected: "#22304A",
         text: "#E9ECF1", textMuted: "#A3ACBA", textPlaceholder: "#5B6576", link: "#8DB4FF",
         chosenText: "#BFD3FF",
-        live: "#F2685A", liveText: "#FF9286", onLive: "#200806", liveLine: "#AAF2685A",
-        next: "#4C8DFF", nextText: "#4C8DFF", onNext: "#0F1115", nextTint: "#1A4C8DFF",
+        live: "#F2685A", liveText: "#FF9286", textOnLive: "#200806", liveLine: "#AAF2685A",
+        next: "#4C8DFF", nextText: "#4C8DFF", textOnNext: "#0F1115", nextTint: "#1A4C8DFF",
         ok: "#3DCB8A", unknown: "#5A6170",
         warnBackground: "#3A2629", warnBorder: "#7A3D3A", warnText: "#FFC2BA", warnHint: "#EBA49A",
         hoverVeil: "#1FFFFFFF", pressVeil: "#40000000",
@@ -53,8 +53,8 @@ QtObject {
         border: "#DDD5C9", selected: "#EFE7DA", rowSelected: "#E4ECFB",
         text: "#1D1A16", textMuted: "#6A6358", textPlaceholder: "#9A9184", link: "#1D4ED8",
         chosenText: "#1E40AF",
-        live: "#D43F2E", liveText: "#B23526", onLive: "#FFFFFF", liveLine: "#AAD43F2E",
-        next: "#2563EB", nextText: "#1D4ED8", onNext: "#FFFFFF", nextTint: "#1A2563EB",
+        live: "#D43F2E", liveText: "#B23526", textOnLive: "#FFFFFF", liveLine: "#AAD43F2E",
+        next: "#2563EB", nextText: "#1D4ED8", textOnNext: "#FFFFFF", nextTint: "#1A2563EB",
         ok: "#1F8A5B", unknown: "#8A8378",
         warnBackground: "#FFEDEA", warnBorder: "#F5B3AA", warnText: "#9E2A1D", warnHint: "#A8402F",
         hoverVeil: "#0D000000", pressVeil: "#1F000000",
@@ -79,15 +79,15 @@ QtObject {
     readonly property color chosenText: active.chosenText // a chosen chip or row (on rowSelected)
 
     // Live: the warm accent (Coral). live fills and frames; liveText is the
-    // accent as words; onLive is words on a live fill (the primary button).
+    // accent as words; textOnLive is words on a live fill (the primary button).
     readonly property color live: active.live
     readonly property color liveText: active.liveText
-    readonly property color onLive: active.onLive
+    readonly property color textOnLive: active.textOnLive
     readonly property color liveLine: active.liveLine
     // Next/Preview: blue.
     readonly property color next: active.next
     readonly property color nextText: active.nextText
-    readonly property color onNext: active.onNext
+    readonly property color textOnNext: active.textOnNext
     readonly property color nextTint: active.nextTint
     readonly property color ok: active.ok
     readonly property color unknown: active.unknown
@@ -110,7 +110,7 @@ QtObject {
     readonly property color problemBanner: "#8A1C1C"
     readonly property color remoteBanner: "#CC17325A"
     readonly property color remoteProblemBanner: "#CCB3261E"
-    readonly property color onBanner: "#FFFFFF"
+    readonly property color textOnBanner: "#FFFFFF"
 
     // ---- Slides: what the audience sees; never follows the appearance ----
     readonly property color slideBackground: "#000000"
@@ -127,11 +127,11 @@ QtObject {
     readonly property color slideHoverVeil: "#14FFFFFF"
     readonly property color slidePressVeil: "#33000000"
     readonly property color slideButton: "#B3000000"      // the pencil on a slide card
-    readonly property color onSlideButton: "#FFFFFF"
+    readonly property color textOnSlideButton: "#FFFFFF"
     // The Black button shows the output's black, in both modes.
     readonly property color blackButton: "#000000"
-    readonly property color onBlackButton: "#E9ECF1"
-    readonly property color onBlackButtonHint: "#A3ACBA"
+    readonly property color textOnBlackButton: "#E9ECF1"
+    readonly property color hintOnBlackButton: "#A3ACBA"
 
     readonly property int planWidth: 280
     readonly property int previewWidth: 360
