@@ -2479,6 +2479,20 @@ QJsonObject OperatorController::stageState() const
         else if (now.isEmpty() && slide.mediaKind == QLatin1String("image"))
             now = tr("[Picture] %1").arg(live->title);
         state.insert("now", now);
+        // A countdown on the slide (a timer element) counts on the stage too.
+        if (slide.hasTimer && m_timerSource) {
+            if (const auto timer = m_timerSource(slide.timerName))
+                state.insert("nowTimer", *timer);
+        }
+        for (const QJsonValue &value : resolveTimers(slide.elements)) {
+            if (state.contains("nowTimer"))
+                break;
+            const QJsonObject element = value.toObject();
+            if (element.contains("timer")) {
+                state.insert("nowTimer", element.value("timer"));
+                break;
+            }
+        }
         // For the band (the Chords layout): the same lines with chords.
         if (!slide.chords.isEmpty())
             state.insert("nowChords", chordsForStage(slide.chords, live->transpose, live->key));

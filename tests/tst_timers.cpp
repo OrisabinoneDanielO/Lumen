@@ -346,6 +346,10 @@ private slots:
         QVERIFY(ui.show.scene().audio.loop);
         // Its timer, kept with the others.
         QVERIFY(rowOf(ui.timers->timers(), "Service starts 10:30") >= 0);
+        // The stage display counts it too, under the slide's words.
+        const QJsonObject stage = ui.controller->stageState();
+        QCOMPARE(stage.value("now").toString(), QStringLiteral("The service starts in"));
+        QVERIFY(stage.value("nowTimer").toObject().value("endsAtMs").toInteger() > 0);
         // A second one for the same time reuses the timer.
         const int timers = qobject_cast<RowModel *>(ui.timers->timers())->rowCount();
         QVERIFY(ui.timers->addPreServiceCountdown(QStringLiteral("10:30"), {}, {}, {}, false));
