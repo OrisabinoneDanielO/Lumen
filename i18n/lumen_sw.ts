@@ -677,6 +677,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>File missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Loop · %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1463,6 +1467,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Show now (Enter again)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Verses per slide</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1507,10 +1515,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Show now (Shift+Enter)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Side by side with… (type to filter)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1537,6 +1541,22 @@
 </context>
 <context>
     <name>ServicePlanPanel</name>
+    <message>
+        <source>On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As the computer: on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As the computer: off</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>SONG</source>
         <translation type="unfinished"></translation>
@@ -1678,6 +1698,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Appearance…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Screens…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1707,6 +1743,38 @@
     </message>
     <message>
         <source>◂ Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As the computer is set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Glass</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: basic graphics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: less transparency set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: high contrast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: this computer is slow to draw it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reduce motion…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>High contrast…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2957,6 +3025,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Stream</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run the service: send slides to the screens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Design slides (text, pictures, shapes, clocks), arrange a song&apos;s parts, set a slide&apos;s background. Nothing here reaches the screen. To type a song&apos;s words, use New song… or Edit words….</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

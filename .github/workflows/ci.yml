@@ -108,7 +108,13 @@ jobs:
               # Through ctest, so the test runs with its own environment (the
               # glass tests ask for Qt RHI, not the software renderer), with
               # every line it prints.
-              rc=0; ctest -R "^$t\$" -V --timeout 300 || rc=$?; echo "exit code $rc"
+              # Then once more with the test's environment, writing Qt Test's
+              # own log to a file (on Windows a test's console output can be
+              # lost), printed without the passes.
+              rc=0; ctest -R "^$t\$" -V --timeout 300 --test-output-size-failed 1000000 || rc=$?; echo "exit code $rc"
+              env $(ctest --show-only=json-v1 -R "^$t\$" | python3 -c "import json,sys; t=json.load(sys.stdin)['tests'][0]; print(' '.join(p['value'] if isinstance(p['value'],str) else ' '.join(p['value']) for p in t.get('properties',[]) if p['name']=='ENVIRONMENT'))") \
+                QT_QPA_FONTDIR="${WINDIR:-}/Fonts" ./bin/$t -o "$t.log,txt" -v1 > /dev/null 2>&1 || true
+              cat "$t.log" 2>/dev/null | grep -vE "^(PASS|INFO   :.*entering)" | head -200 || true
               echo "::endgroup::"
             fi
           done
