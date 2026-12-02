@@ -130,6 +130,7 @@ Window {
 
             Toolbar {
                 id: toolbar
+                z: 2 // its folded Clear menu opens over the panels below
                 objectName: "toolbar"
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight

@@ -21,6 +21,7 @@
 #include "stagecontroller.h"
 #include "streamcontroller.h"
 #include "timercontroller.h"
+#include "windowplacement.h"
 
 #include "lumen/core/buildinfo.h"
 #include "lumen/core/data/database.h"
@@ -250,6 +251,9 @@ int checkInstallation(QQmlApplicationEngine &engine, scripture::BibleStore *bibl
 
 int main(int argc, char *argv[])
 {
+    // Windows display scaling of 125% or 150% is used as it is, not rounded
+    // to 100% or 200% (Qt 6's default; set here so it stays that way).
+    QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(appName());
     QGuiApplication::setApplicationDisplayName(appName());
@@ -821,6 +825,10 @@ int main(int argc, char *argv[])
                                  {QStringLiteral("updates"), QVariant::fromValue<QObject *>(&updates)},
                                  {QStringLiteral("language"), QVariant::fromValue<QObject *>(&language)}});
     engine.loadFromModule("Lumen.Ui", "Main");
+    // Inside the screen's usable area (not under the taskbar), where it was
+    // last time, or maximized on a screen too small for its default size.
+    if (!engine.rootObjects().isEmpty())
+        app::placeWindow(qobject_cast<QWindow *>(engine.rootObjects().first()), settings);
 
     // Another start of Lumen asked for this window.
     QObject::connect(&instance, &QLocalServer::newConnection, &app, [&] {
