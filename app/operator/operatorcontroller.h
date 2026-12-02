@@ -95,6 +95,9 @@ class OperatorController : public QObject
     Q_PROPERTY(int mediaTileWidth READ mediaTileWidth WRITE setMediaTileWidth NOTIFY mediaTileWidthChanged)
     Q_PROPERTY(QVariantList transitions READ transitions NOTIFY stateChanged) // {key, name}
     Q_PROPERTY(bool shownVideoLoops READ shownVideoLoops WRITE setShownVideoLoops NOTIFY stateChanged)
+    // The shown picture or video: how it fills the screen, "fit"
+    // (letterboxed), "fill" (cropped) or "stretch"; "" if it is not one.
+    Q_PROPERTY(QString shownMediaFit READ shownMediaFit WRITE setShownMediaFit NOTIFY stateChanged)
     // The shown video's start and end points ("m:ss"; end empty: the end).
     // A song: its key as the band plays it, and how far it is transposed.
     Q_PROPERTY(bool shownIsSong READ shownIsSong NOTIFY stateChanged)
@@ -277,6 +280,11 @@ public:
     static QString formatTime(qint64 ms);
     static qint64 parseTime(const QString &text);
     Q_INVOKABLE void setShownVideoLoops(bool loops);
+    // Kept with the picture or video (in the library and every plan); what
+    // is on air takes it at once. Unset, a picture fits full screen and
+    // fills as a background.
+    QString shownMediaFit() const;
+    Q_INVOKABLE void setShownMediaFit(const QString &fit);
 
     QString transition() const { return m_transition; }
     void setTransition(const QString &kind);

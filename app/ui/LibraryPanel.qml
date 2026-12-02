@@ -336,6 +336,35 @@ Rectangle {
                     onClicked: root.controller.shownVideoLoops = true
                 }
             }
+            // A picture or video: how it fills the screen (kept with it).
+            Row {
+                objectName: "mediaTabSize"
+                visible: root.page === 2 && root.controller.shownMediaFit !== ""
+                spacing: 4
+                LText {
+                    height: 32
+                    verticalAlignment: Text.AlignVCenter
+                    rightPadding: 2
+                    text: qsTr("Size:")
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                }
+                Repeater {
+                    model: [{ key: "fit", name: qsTr("Fit"), tip: qsTr("All of it, with bars if the shape differs") },
+                            { key: "fill", name: qsTr("Fill"), tip: qsTr("Covers the screen; the edges may be cut off") },
+                            { key: "stretch", name: qsTr("Stretch"), tip: qsTr("Covers the screen, stretched to its shape") }]
+                    LButton {
+                        required property var modelData
+                        objectName: "mediaTabSize-" + modelData.key
+                        text: modelData.name
+                        Accessible.description: modelData.tip
+                        variant: root.controller.shownMediaFit === modelData.key ? "primary" : "default"
+                        implicitHeight: 32
+                        radius: 6
+                        onClicked: root.controller.shownMediaFit = modelData.key
+                    }
+                }
+            }
             // A live camera behind the slides.
             LButton {
                 objectName: "cameraButton"

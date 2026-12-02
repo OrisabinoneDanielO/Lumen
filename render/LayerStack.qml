@@ -50,6 +50,7 @@ Item {
                 loop: content.loop
                 trimInMs: content.trimInMs
                 trimOutMs: content.trimOutMs
+                fit: content.fit
                 volume: content.volume
                 playVideo: layer.visible // a layer the output leaves out decodes nothing
                 timerText: content.kind === "timer" ? stack.scene.timerText(content.timer, stack.scene.wallMs) : ""
@@ -89,6 +90,7 @@ Item {
                 loop: content.loop
                 trimInMs: content.trimInMs
                 trimOutMs: content.trimOutMs
+                fit: content.fit
                 volume: content.volume
                 playVideo: layer.visible // a layer the output leaves out decodes nothing
                 timerText: content.kind === "timer" ? stack.scene.timerText(content.timer, stack.scene.wallMs) : ""

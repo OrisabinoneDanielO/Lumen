@@ -181,9 +181,14 @@ double textHeight(const QString &text, const TextStyle &style, int pixelSize, do
 
 Fit fitText(const QString &text, const TextStyle &style, bool hasFooter)
 {
+    return fitText(text, style, hasFooter, referenceSize);
+}
+
+Fit fitText(const QString &text, const TextStyle &style, bool hasFooter, const QSizeF &output)
+{
     if (!canUseFonts())
         return {style.maxSize, true}; // cannot measure; the renderer still shrinks to fit
-    const QRectF body = textAreas(style, referenceSize, hasFooter).body;
+    const QRectF body = textAreas(style, output, hasFooter).body;
     if (fitsAt(text, style, body, style.maxSize))
         return {style.maxSize, true};
     if (!fitsAt(text, style, body, style.minSize))
