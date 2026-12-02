@@ -396,3 +396,8 @@ Not changed: received files are still held in memory until complete (a very larg
 ## 2026-11-30: countdowns to a time of day count to the next one
 
 A countdown to "10:00" used today's 10:00 even after it had passed, so it sat at 0:00 (reported: the pre-service countdown "does not count down"; "3:30" meant 3:30 am on a 24-hour clock). It now counts to the next one: the afternoon time if that is within 3 hours, else tomorrow's. Times are read as typed ("15:30", "3:30 pm", "3pm"). `tst_timers::countdownSlide` (batch 12) changed with it: it expects the next 10:00 instead of today's.
+
+## 2026-12-02: scripture references starting with "I", five recent passages, an empty preview that says so
+
+"Isaiah 42:16" was read as "I" (1) + "saiah" ("Which book is \"1 saiah\"?"), which also left the Scripture window's SLIDE PREVIEW black (no passage, so no slide). A Roman numeral run straight into letters is now a prefix only when the letters are not a book by themselves, and any prefix is kept only when prefix + rest names a book; "I Cor", "1Cor", "II Kings", "iii John", "First Corinthians" still work. The preview now says why it is empty (the reference error, or a hint) instead of showing a bare black box.
+- The Scripture panel keeps the last 5 recent passages (was 10); lists saved by older versions are trimmed on load. `tst_scripture_bundled::versesBookmarksAndRecent` changed with it: at most five, and checks only the last five are kept.

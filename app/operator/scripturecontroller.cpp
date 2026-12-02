@@ -42,6 +42,9 @@ QString slideText(const std::vector<PassageVerse> &verses)
     return parts.join(u' ');
 }
 
+// How many recent passages the Scripture panel keeps as chips.
+constexpr qsizetype kMaxRecent = 5;
+
 } // namespace
 
 ScriptureController::ScriptureController(OperatorController &op, QObject *parent)
@@ -49,6 +52,8 @@ ScriptureController::ScriptureController(OperatorController &op, QObject *parent
 {
     const QSettings settings;
     m_recent = settings.value(QStringLiteral("scripture/recent")).toList();
+    while (m_recent.size() > kMaxRecent) // older versions kept ten
+        m_recent.removeLast();
     m_bookmarks = settings.value(QStringLiteral("scripture/bookmarks")).toList();
 }
 
@@ -531,7 +536,7 @@ void ScriptureController::remember()
     const QVariantMap parts = partsOf(*m_passage);
     m_recent.removeIf([&](const QVariant &v) { return v.toMap().value("label") == parts.value("label"); });
     m_recent.prepend(parts);
-    while (m_recent.size() > 10)
+    while (m_recent.size() > kMaxRecent)
         m_recent.removeLast();
     QSettings().setValue(QStringLiteral("scripture/recent"), m_recent);
     emit changed();

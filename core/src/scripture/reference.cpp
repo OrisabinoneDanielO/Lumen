@@ -118,39 +118,72 @@ Result<Reference> parseReference(const QString &input, const BookNames &names)
         return invalid(QCoreApplication::translate("lumen::core::scripture", "Type a reference such as John 3:16"));
 
     // "1 Cor", "I Cor", "First Corinthians", "2nd Kings": a leading number
-    // belongs to the book name.
+    // belongs to the book name. A Roman numeral run straight into letters
+    // ("Isaiah", "isa") is only a prefix when the rest is not a book by
+    // itself, and the prefix is only kept when prefix + rest names a book.
     static const QRegularExpression ordinal(
-        QStringLiteral(R"(^(1st|2nd|3rd|first|second|third|iii|ii|i|1|2|3)\.?\s*(?=[^\d\s:.,;-]))"),
+        QStringLiteral(R"(^(1st|2nd|3rd|first|second|third|iii|ii|i|1|2|3)(\.?\s*)(?=[^\d\s:.,;-]))"),
         QRegularExpression::CaseInsensitiveOption);
-    QString prefix;
-    if (const auto match = ordinal.match(text); match.hasMatch()) {
-        const QString n = match.captured(1).toLower();
-        prefix = (n == QLatin1String("1") || n == QLatin1String("i") || n == QLatin1String("first")
-                  || n == QLatin1String("1st"))
-                     ? QStringLiteral("1")
-                 : (n == QLatin1String("2") || n == QLatin1String("ii") || n == QLatin1String("second")
-                    || n == QLatin1String("2nd"))
-                     ? QStringLiteral("2")
-                     : QStringLiteral("3");
-        text = text.mid(match.capturedEnd());
-    }
-
     // The book name runs up to the first digit.
     static const QRegularExpression split(QStringLiteral(R"(^([^\d]+?)\s*(\d.*)?$)"));
-    const auto parts = split.match(text);
-    if (!parts.hasMatch())
+
+    struct Candidate {
+        QString prefix;
+        QString bookText;
+        QString numbers;
+        QString book;
+        bool parsed = false;
+    };
+    const auto resolve = [&](const QString &prefix, const QString &rest) {
+        Candidate c;
+        c.prefix = prefix;
+        const auto parts = split.match(rest);
+        if (!parts.hasMatch())
+            return c;
+        c.parsed = true;
+        c.bookText = parts.captured(1).trimmed();
+        while (c.bookText.endsWith(u'.'))
+            c.bookText.chop(1);
+        c.numbers = parts.captured(2);
+        c.book = names.find(prefix + c.bookText);
+        return c;
+    };
+
+    const Candidate whole = resolve(QString(), text);
+    Candidate chosen = whole;
+    if (const auto match = ordinal.match(text); match.hasMatch()) {
+        const QString n = match.captured(1).toLower();
+        const QString prefix =
+            (n == QLatin1String("1") || n == QLatin1String("i") || n == QLatin1String("first")
+             || n == QLatin1String("1st"))
+                ? QStringLiteral("1")
+            : (n == QLatin1String("2") || n == QLatin1String("ii") || n == QLatin1String("second")
+               || n == QLatin1String("2nd"))
+                ? QStringLiteral("2")
+                : QStringLiteral("3");
+        const bool roman = n.startsWith(u'i');
+        const bool joined = match.captured(2).isEmpty();
+        const Candidate prefixed = resolve(prefix, text.mid(match.capturedEnd()));
+        if (roman && joined && !whole.book.isEmpty())
+            chosen = whole; // "Isaiah", "isa": the letters are the book
+        else if (!prefixed.book.isEmpty() || whole.book.isEmpty())
+            chosen = prefixed.parsed ? prefixed : whole;
+        // Neither resolves: report the prefixed reading unless the prefix
+        // was just letters of a word ("Isaiahh" -> "Isaiahh", not "1 saiahh").
+        if (prefixed.book.isEmpty() && whole.book.isEmpty() && roman && joined)
+            chosen = whole;
+    }
+
+    if (!chosen.parsed)
         return invalid(QCoreApplication::translate("lumen::core::scripture", "Start with a book, e.g. John 3:16"));
-    QString bookText = parts.captured(1).trimmed();
-    while (bookText.endsWith(u'.'))
-        bookText.chop(1);
-    const QString book = names.find(prefix + bookText);
+    const QString book = chosen.book;
     if (book.isEmpty())
-        return invalid(QCoreApplication::translate("lumen::core::scripture", "Which book is \"%1\"?").arg((prefix + u' ' + bookText).trimmed()));
+        return invalid(QCoreApplication::translate("lumen::core::scripture", "Which book is \"%1\"?").arg((chosen.prefix + u' ' + chosen.bookText).trimmed()));
     const BookInfo *info = bookInfo(book);
     const bool singleChapter = info && info->singleChapter;
 
     // Numbers: separators ":" "." "," and spaces; "-" for ranges.
-    QString numbers = parts.captured(2);
+    QString numbers = chosen.numbers;
     numbers.replace(u':', u' ').replace(u'.', u' ').replace(u',', u' ').replace(u'-', QStringLiteral(" - "));
     const QStringList tokens = numbers.split(u' ', Qt::SkipEmptyParts);
     QList<int> n;
