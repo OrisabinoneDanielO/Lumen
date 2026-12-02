@@ -19,6 +19,7 @@
 #include <atomic>
 #include <functional>
 #include <cmath>
+#include <cstdio>
 #include <ctime>
 
 using namespace lumen;
@@ -103,6 +104,7 @@ class TestGlass : public QObject
             qWarning("%s", qPrintable(error));
             return nullptr;
         }
+        test::reportSceneGraphErrors(ui.window);
         ui.controller->selectItem(2);
         ui.controller->goLive(2);
         QTest::keyClick(ui.window, Qt::Key_B, Qt::ControlModifier);
@@ -168,6 +170,9 @@ class TestGlass : public QObject
 private slots:
     void initTestCase()
     {
+        // Unbuffered: if a graphics driver ends the program, what was
+        // printed up to then still reaches the log.
+        std::setvbuf(stdout, nullptr, _IONBF, 0);
         QStandardPaths::setTestModeEnabled(true);
         QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
         QCoreApplication::setApplicationName(QStringLiteral("tst_glass"));
