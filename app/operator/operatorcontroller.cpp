@@ -421,6 +421,12 @@ void OperatorController::refreshMedia()
         const auto p = core::data::Repository<core::data::Presentation>(*m_db).get(presentationId);
         return p.ok() && p.value().metadata.value(QStringLiteral("videoLoop")).toBool();
     };
+    const auto fitChosen = [this](const QString &presentationId) {
+        if (!m_db)
+            return QString();
+        const auto p = core::data::Repository<core::data::Presentation>(*m_db).get(presentationId);
+        return p.ok() ? p.value().metadata.value(QStringLiteral("mediaFit")).toString() : QString();
+    };
     QList<QVariantMap> list;
     if (rows.ok()) {
         for (const MediaRow &row : rows.value()) {
@@ -434,7 +440,9 @@ void OperatorController::refreshMedia()
                                 {"presentationId", row.presentationId},
                                 {"path", row.path},
                                 // Shown as "Loop" on the card: the operator's choice.
-                                {"loop", loopChosen(row.presentationId)}};
+                                {"loop", loopChosen(row.presentationId)},
+                                // Fit, Fill or Stretch ("": the layer's way).
+                                {"fit", fitChosen(row.presentationId)}};
         }
     }
     m_mediaModel.setRows(list);
@@ -665,6 +673,70 @@ bool OperatorController::setShownVideoTrim(const QString &start, const QString &
     return true;
 }
 
+QString OperatorController::shownMediaFit() const
+{
+    const ItemView *view = selected();
+    if (!view || view->slides.empty())
+        return {};
+    const SlideView &slide = view->slides.front();
+    if (slide.mediaKind != QLatin1String("video") && slide.mediaKind != QLatin1String("image"))
+        return {};
+    // Unset: full screen media fit (a background fills).
+    return slide.mediaFit.isEmpty() ? QStringLiteral("fit") : slide.mediaFit;
+}
+
+void OperatorController::setShownMediaFit(const QString &fit)
+{
+    if (fit != QLatin1String("fit") && fit != QLatin1String("fill") && fit != QLatin1String("stretch"))
+        return;
+    const QString current = shownMediaFit();
+    if (current.isEmpty() || !m_db || (current == fit && !selected()->slides.front().mediaFit.isEmpty()))
+        return;
+    const QString presentationId = selected()->presentationId;
+    const QString path = selected()->slides.front().mediaPath;
+    // Kept with the picture's or video's presentation: in the library and
+    // every plan.
+    using core::data::Presentation;
+    using core::data::Repository;
+    if (auto p = Repository<Presentation>(*m_db).get(presentationId); p.ok()) {
+        p.value().metadata.insert(QStringLiteral("mediaFit"), fit);
+        if (auto updated = Repository<Presentation>(*m_db).update(p.value()); !updated.ok())
+            qWarning("Size setting not saved: %s", qPrintable(updated.error().message));
+    }
+    const auto apply = [&](ItemView &view) {
+        if (view.presentationId != presentationId)
+            return;
+        for (SlideView &slide : view.slides)
+            slide.mediaFit = fit;
+    };
+    if (m_plan) {
+        for (ItemView &item : m_plan->items)
+            apply(item);
+    }
+    if (m_librarySong)
+        apply(*m_librarySong);
+    QList<QVariantMap> rows;
+    for (int i = 0; i < m_mediaModel.count(); ++i) {
+        QVariantMap row = m_mediaModel.get(i);
+        if (row.value(QStringLiteral("presentationId")).toString() == presentationId)
+            row.insert(QStringLiteral("fit"), fit);
+        rows << row;
+    }
+    m_mediaModel.updateRows(rows);
+    // On air now (full screen or as the background): it changes at once.
+    for (const Layer layer : {Layer::Media, Layer::Background}) {
+        const Content &onAir = m_show.scene().layer(layer).content;
+        const bool same = (onAir.kind == Content::Kind::Video && onAir.videoPath == path)
+                          || (onAir.kind == Content::Kind::Image && onAir.imagePath == path);
+        if (same && !path.isEmpty() && onAir.fit != fit) {
+            Content changed = onAir;
+            changed.fit = fit;
+            m_show.setContent(layer, changed);
+        }
+    }
+    emit stateChanged();
+}
+
 bool OperatorController::shownVideoLoops() const
 {
     return shownIsVideo() && selected()->slides.front().mediaLoop;
@@ -840,9 +912,10 @@ bool OperatorController::useAsBackground(int row)
     if (media.isEmpty() || media.value(QStringLiteral("kind")) == QLatin1String("audio"))
         return false;
     const QString path = media.value(QStringLiteral("path")).toString();
-    const Content background = media.value(QStringLiteral("kind")) == QLatin1String("video")
-                                   ? Content::video(path, true, 0.0, media.value("thumbnail").toUrl().toLocalFile())
-                                   : Content::image(path);
+    Content background = media.value(QStringLiteral("kind")) == QLatin1String("video")
+                             ? Content::video(path, true, 0.0, media.value("thumbnail").toUrl().toLocalFile())
+                             : Content::image(path);
+    background.fit = media.value(QStringLiteral("fit")).toString();
     m_manualBackground = true;
     m_show.setContent(Layer::Background, background);
     m_selectedMedia = row;
@@ -1616,7 +1689,8 @@ QVariantMap OperatorController::frameContent(const Content &content)
             {"video", video},
             {"loop", content.loop},
             {"trimInMs", double(content.trimInMs)},
-            {"trimOutMs", double(content.trimOutMs)}};
+            {"trimOutMs", double(content.trimOutMs)},
+            {"fit", content.fit}};
 }
 
 QVariantMap OperatorController::liveBackgroundContent() const
@@ -1916,10 +1990,14 @@ Content OperatorController::slideContent(const ItemView &view, int index) const
         Content video = Content::video(slide.mediaPath, slide.mediaLoop, 1.0, slide.thumbnail);
         video.trimInMs = slide.trimInMs;
         video.trimOutMs = slide.trimOutMs;
+        video.fit = slide.mediaFit;
         return video;
     }
-    if (slide.mediaKind == QLatin1String("image"))
-        return Content::image(slide.mediaPath);
+    if (slide.mediaKind == QLatin1String("image")) {
+        Content image = Content::image(slide.mediaPath);
+        image.fit = slide.mediaFit;
+        return image;
+    }
     // A countdown slide shows its timer, counted by the renderer.
     const std::optional<QJsonObject> timer = slide.hasTimer && m_timerSource ? m_timerSource(slide.timerName) : std::nullopt;
     return !slide.elements.isEmpty() ? Content::composed(resolveTimers(slide.elements))

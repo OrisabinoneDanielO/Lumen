@@ -247,6 +247,75 @@ private slots:
         QVERIFY(!h.item(QStringLiteral("videoOnce"))->isVisible());
     }
 
+    // Each picture and video: Fit, Fill or Stretch, chosen above the slides
+    // and in the Media tab, kept with it, taken at once by what is on air
+    // (full screen or as the background). Unset, full screen fits and a
+    // background fills, as before.
+    void pictureAndVideoSize()
+    {
+        test::OperatorHarness h;
+        QString error;
+        QVERIFY2(h.load(false, &error), qPrintable(error));
+        h.controller->importMedia({QUrl::fromLocalFile(media("bars-720p.png")),
+                                   QUrl::fromLocalFile(media("clip-360p-h264.mp4"))});
+        const int bars = mediaRow(*h.controller, QStringLiteral("bars-720p"));
+        const int clip = mediaRow(*h.controller, QStringLiteral("clip-360p-h264"));
+        QVERIFY(h.controller->showMedia(bars));
+        QCOMPARE(h.controller->shownMediaFit(), QStringLiteral("fit"));
+        h.settle();
+        QVERIFY(h.item(QStringLiteral("mediaSize"))->isVisible());
+        QVERIFY(h.controller->playMedia(bars));
+        QCOMPARE(h.show.scene().layer(Layer::Media).content.fit, QString()); // the layer's way: fit
+
+        // Stretch while it is up: at once, and kept with the picture.
+        QVERIFY(h.click(QStringLiteral("mediaSize-stretch")));
+        QCOMPARE(h.controller->shownMediaFit(), QStringLiteral("stretch"));
+        QCOMPARE(h.show.scene().layer(Layer::Media).content.fit, QStringLiteral("stretch"));
+        auto *cards = qobject_cast<app::RowModel *>(h.controller->media());
+        const QString id = cards->get(bars).value("presentationId").toString();
+        auto kept = Repository<Presentation>(h.database()).get(id);
+        QVERIFY(kept.ok());
+        QCOMPARE(kept.value().metadata.value("mediaFit").toString(), QStringLiteral("stretch"));
+        QCOMPARE(cards->get(bars).value("fit").toString(), QStringLiteral("stretch"));
+        // Shown again later: still stretched.
+        h.controller->clearLayer(QStringLiteral("media"));
+        QVERIFY(h.controller->playMedia(bars));
+        QCOMPARE(h.show.scene().layer(Layer::Media).content.fit, QStringLiteral("stretch"));
+
+        // In the Media tab too; as a background it keeps the choice.
+        QVERIFY(h.click(QStringLiteral("libraryTab-2")));
+        h.settle();
+        QVERIFY(h.item(QStringLiteral("mediaTabSize"))->isVisible());
+        QVERIFY(h.click(QStringLiteral("mediaTabSize-fit")));
+        QCOMPARE(h.controller->shownMediaFit(), QStringLiteral("fit"));
+        h.controller->clearLayer(QStringLiteral("media"));
+        QVERIFY(h.controller->useAsBackground(bars));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.fit, QStringLiteral("fit"));
+        QVERIFY(h.click(QStringLiteral("mediaTabSize-fill")));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.fit, QStringLiteral("fill"));
+
+        // A video: unset, a motion background fills (the layer's way) and
+        // full screen fits; its choice goes with it.
+        QVERIFY(h.controller->showMedia(clip));
+        QCOMPARE(h.controller->shownMediaFit(), QStringLiteral("fit"));
+        QVERIFY(h.controller->useAsBackground(clip));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.fit, QString());
+        QVERIFY(h.click(QStringLiteral("mediaTabSize-stretch")));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.fit, QStringLiteral("stretch"));
+        QVERIFY(h.controller->playMedia(clip));
+        QCOMPARE(h.show.scene().layer(Layer::Media).content.kind, Content::Kind::Video);
+        QCOMPARE(h.show.scene().layer(Layer::Media).content.fit, QStringLiteral("stretch"));
+
+        // A song: no such choice.
+        QVERIFY(h.click(QStringLiteral("libraryTab-0")));
+        h.controller->selectItem(2);
+        h.settle();
+        QCOMPARE(h.controller->shownMediaFit(), QString());
+        QVERIFY(!h.item(QStringLiteral("mediaSize"))->isVisible());
+        h.controller->setShownMediaFit(QStringLiteral("fill")); // ignored
+        QCOMPARE(h.controller->shownMediaFit(), QString());
+    }
+
     void timesReadAndWritten()
     {
         using app::OperatorController;
@@ -626,6 +695,12 @@ private slots:
         QVERIFY(background->property("playVideo").toBool());
         QVERIFY(background->property("loop").toBool());
         QCOMPARE(background->property("volume").toDouble(), 0.0);
+
+        // Its fit (letterboxed, cropped, stretched) as on the output.
+        Content letterboxed = Content::image(media("bars-720p.png"));
+        letterboxed.fit = QStringLiteral("fit");
+        h.show.setContent(Layer::Background, letterboxed);
+        QTRY_COMPARE(background->property("fitMode").toString(), QStringLiteral("fit"));
 
         // Cleared: nothing drawn.
         h.controller->clearLayer(QStringLiteral("background"));

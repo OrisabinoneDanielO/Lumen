@@ -264,6 +264,8 @@ private slots:
     // Live and the Previous / Next buttons in view (they used to fall off
     // at laptop sizes).
     // In every finished language too: translated labels are often longer.
+    // 1280x950 and 1024x728: a 1280x1024 or 1024x768 monitor less the
+    // Windows taskbar and the title bar (a real test, 2026-12-02).
     void layoutFitsEachSize_data()
     {
         QTest::addColumn<QSize>("size");
@@ -271,7 +273,7 @@ private slots:
         app::Language languages;
         for (const QVariant &language : languages.languages()) {
             const QString code = language.toMap().value("code").toString();
-            for (const QSize size : {QSize(1024, 640), QSize(1280, 720), QSize(1366, 768), QSize(1440, 900), QSize(1920, 1080)})
+            for (const QSize size : {QSize(1024, 640), QSize(1024, 728), QSize(1280, 720), QSize(1280, 950), QSize(1366, 768), QSize(1440, 900), QSize(1920, 1080)})
                 QTest::newRow(qPrintable(QStringLiteral("%1 %2x%3").arg(code).arg(size.width()).arg(size.height())))
                     << size << code;
         }
@@ -316,6 +318,12 @@ private slots:
         }
         for (const QString &name : {QStringLiteral("planMenuButton"), QStringLiteral("libraryTab-0"), QStringLiteral("library")})
             QVERIFY2(window.contains(rectOf(name)), qPrintable(name));
+        // "Previous (←)" is not cut short (it was "Previous …" at 1024).
+        if (language == QLatin1String("en")) {
+            QQuickItem *previous = findItem(m_window->contentItem(), QStringLiteral("previousSlide"));
+            QVERIFY2(previous->width() >= previous->implicitWidth(),
+                     qPrintable(QStringLiteral("%1 < %2").arg(previous->width()).arg(previous->implicitWidth())));
+        }
     }
 
     // Dragging the border between two panels resizes them; a double-click

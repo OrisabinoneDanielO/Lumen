@@ -137,6 +137,10 @@ struct Content
     // end). Last, so positional initialisers stay as they were.
     qint64 trimInMs = 0;
     qint64 trimOutMs = 0;
+    // Image and Video: how the picture fills the screen: "fit" (all of it,
+    // letterboxed), "fill" (covers the screen, cropped) or "stretch"; empty:
+    // the layer's own way (Background fills, every other layer fits).
+    QString fit{};
 
     bool isEmpty() const { return kind == Kind::Empty; }
     bool operator==(const Content &) const = default;

@@ -345,8 +345,12 @@ Rectangle {
                     spacing: 8
 
                     LButton {
+                        id: previousButton
                         objectName: "previousSlide"
-                        width: (parent.width - parent.spacing) / 3
+                        // A third, or as wide as its words need (up to half)
+                        // so "Previous (←)" is never cut short.
+                        width: Math.min((parent.width - parent.spacing) / 2,
+                                        Math.max((parent.width - parent.spacing) / 3, implicitWidth))
                         implicitHeight: 44
                         fontSize: 13
                         text: qsTr("Previous (←)")
@@ -354,7 +358,7 @@ Rectangle {
                     }
                     LButton {
                         objectName: "nextSlide"
-                        width: (parent.width - parent.spacing) * 2 / 3
+                        width: parent.width - parent.spacing - previousButton.width
                         implicitHeight: 44
                         fontSize: 13
                         variant: "primary"

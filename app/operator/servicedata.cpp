@@ -8,6 +8,7 @@
 #include "themes.h"
 
 #include "lumen/core/data/repository.h"
+#include "lumen/core/show/layouts.h"
 
 #include <QRegularExpression>
 
@@ -168,6 +169,7 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
                            media.mediaKind, media.mediaPath, media.thumbnail, slideTimer, timerName, {}};
             // The operator's choice for this video (Play once by default).
             made.mediaLoop = p.metadata.value(QStringLiteral("videoLoop")).toBool();
+            made.mediaFit = p.metadata.value(QStringLiteral("mediaFit")).toString();
             if (made.mediaKind == QLatin1String("audio") && made.text.isEmpty())
                 made.text = QObject::tr("Audio: %1").arg(p.title); // what its card says
             // Chords as written inline (older imports kept only the names).
@@ -336,153 +338,15 @@ QJsonArray sideBySideElements(const core::show::TextStyle &style, const QString 
                               const QString &leftCredit, const QString &right, const QString &rightReference,
                               const QString &rightCredit)
 {
-    using core::show::TextStyle;
-    // No footer band: each column carries its reference and credit under
-    // its passage, and the whole block sits where the theme puts a slide's
-    // text (centred, top or bottom), like a normal scripture slide.
-    TextStyle plain = style;
-    plain.footerPosition = QStringLiteral("none");
-    const auto areas = core::show::textAreas(plain, core::show::referenceSize, false);
-    const auto colour = [](const QColor &c) { return c.name(c.alpha() == 255 ? QColor::HexRgb : QColor::HexArgb); };
-    const auto frame = [](const QRectF &r) {
-        return QJsonArray{std::round(r.x()), std::round(r.y()), std::round(r.width()), std::round(r.height())};
-    };
-    const bool above = style.footerPosition == QLatin1String("above");
-    const bool credits = !leftCredit.isEmpty() || !rightCredit.isEmpty();
-    const double gap = 64;
-    const double column = (areas.body.width() - gap) / 2;
-    const double referenceHeight = std::ceil(style.footerSize * 1.5);
-    const int creditSize = qMax(14, style.footerSize * 2 / 3);
-    const double creditHeight = credits ? std::ceil(creditSize * 1.3 * 2) : 0; // room for two lines
-    const double referenceGap = std::ceil(style.footerSize * 0.4);
-    const double captions = referenceHeight + creditHeight; // reference, then credit, per column
-
-    // One size for both columns: the largest at which each fits beside the
-    // other (with room for its captions).
-    TextStyle columnStyle = plain;
-    columnStyle.safeArea = QRectF(areas.body.left() / core::show::referenceSize.width(),
-                                  areas.body.top() / core::show::referenceSize.height(),
-                                  column / core::show::referenceSize.width(),
-                                  (areas.body.height() - captions - referenceGap) / core::show::referenceSize.height());
-    const int size = qMin(core::show::fitText(left, columnStyle, false).pixelSize,
-                          core::show::fitText(right, columnStyle, false).pixelSize);
-    const double wrapWidth = column * 0.97 - 2.0 * style.outline;
-    const double textHeight = std::min(areas.body.height() - captions - referenceGap,
-                                       std::ceil(std::max(core::show::textHeight(left, style, size, wrapWidth),
-                                                          core::show::textHeight(right, style, size, wrapWidth)))
-                                           + 4);
-    const double block = textHeight + referenceGap + captions;
-    const double top = style.valign == QLatin1String("top")      ? areas.body.top()
-                       : style.valign == QLatin1String("bottom") ? areas.body.bottom() - block
-                                                                 : areas.body.top() + (areas.body.height() - block) / 2;
-    // Captions under the passages (or, reference above, over them).
-    const double textTop = above ? top + captions + referenceGap : top;
-    const double referenceTop = above ? top : top + textHeight + referenceGap;
-    const double creditTop = referenceTop + referenceHeight;
-    const auto columnAt = [&](int i) { return areas.body.left() + i * (column + gap); };
-
-    const QJsonObject textStyle{{"font", style.font},
-                                {"size", size},
-                                {"bold", style.weight >= 600},
-                                {"colour", colour(style.colour)},
-                                {"align", style.align},
-                                {"valign", "top"}, // both columns start on the same line
-                                {"shadow", style.shadow},
-                                {"outline", style.outline},
-                                {"outlineColour", colour(style.outlineColour)},
-                                {"lineHeight", style.lineHeight},
-                                {"fit", false}};
-    QJsonObject referenceStyle = textStyle;
-    referenceStyle.insert("size", style.footerSize);
-    referenceStyle.insert("colour", colour(style.footerColour));
-    referenceStyle.insert("bold", true);
-    referenceStyle.insert("lineHeight", 1.0);
-    referenceStyle.insert("fit", true);
-    QJsonObject creditStyle = referenceStyle;
-    creditStyle.insert("size", creditSize);
-    creditStyle.insert("bold", false);
-
-    QJsonArray elements;
-    for (const auto &[i, text] : {std::pair(0, left), std::pair(1, right)})
-        elements.append(QJsonObject{{"type", "text"},
-                                    {"frame", frame(QRectF(columnAt(i), textTop, column, textHeight))},
-                                    {"style", textStyle},
-                                    {"text", text}});
-    for (const auto &[i, reference] : {std::pair(0, leftReference), std::pair(1, rightReference)})
-        elements.append(QJsonObject{{"type", "text"},
-                                    {"frame", frame(QRectF(columnAt(i), referenceTop, column, referenceHeight))},
-                                    {"style", referenceStyle},
-                                    {"text", reference}});
-    for (const auto &[i, credit] : {std::pair(0, leftCredit), std::pair(1, rightCredit)}) {
-        if (credit.isEmpty())
-            continue;
-        elements.append(QJsonObject{{"type", "text"},
-                                    {"frame", frame(QRectF(columnAt(i), creditTop, column, creditHeight))},
-                                    {"style", creditStyle},
-                                    {"text", credit},
-                                    {"column", i}});
-    }
-    return elements;
+    // Laid out by core (layouts.h), so the render process can lay it out
+    // again for an output that is not 16:9.
+    return core::show::sideBySideLayout(style, left, leftReference, leftCredit, right, rightReference, rightCredit);
 }
 
 QJsonArray twoLanguageElements(const core::show::TextStyle &style, const QString &first, const QString &second,
                                const QString &footer)
 {
-    using core::show::TextStyle;
-    const auto areas = core::show::textAreas(style, core::show::referenceSize, !footer.isEmpty());
-    const auto colour = [](const QColor &c) { return c.name(c.alpha() == 255 ? QColor::HexRgb : QColor::HexArgb); };
-    const auto frame = [](const QRectF &r) {
-        return QJsonArray{std::round(r.x()), std::round(r.y()), std::round(r.width()), std::round(r.height())};
-    };
-    // One size for the pair: the largest at which the first language and the
-    // second (at 3/4 of it) both fit, one under the other.
-    const double gap = 36;
-    const QRectF body = areas.body;
-    const bool both = !second.trimmed().isEmpty();
-    const double wrap = body.width() * 0.97 - 2.0 * style.outline;
-    int firstSize = qMax(8, style.minSize / 2);
-    for (int size = style.maxSize; size >= qMax(8, style.minSize / 2); size -= 2) {
-        const double need = core::show::textHeight(first, style, size, wrap)
-                            + (both ? gap + core::show::textHeight(second, style, size * 3 / 4, wrap) : 0);
-        if (need <= body.height()) {
-            firstSize = size;
-            break;
-        }
-    }
-    const int secondSize = both ? firstSize * 3 / 4 : 0;
-    const double h1 = std::ceil(core::show::textHeight(first, style, firstSize, wrap)) + 4;
-    const double h2 = both ? std::ceil(core::show::textHeight(second, style, secondSize, wrap)) + 4 : 0;
-    const double block = h1 + (h2 > 0 ? gap + h2 : 0);
-    const double top = style.valign == QLatin1String("top")      ? body.top()
-                       : style.valign == QLatin1String("bottom") ? body.bottom() - block
-                                                                 : body.top() + (body.height() - block) / 2;
-    QJsonObject textStyle{{"font", style.font},          {"size", firstSize},
-                          {"bold", style.weight >= 600}, {"colour", colour(style.colour)},
-                          {"align", style.align},        {"valign", "top"},
-                          {"shadow", style.shadow},      {"outline", style.outline},
-                          {"outlineColour", colour(style.outlineColour)},
-                          {"lineHeight", style.lineHeight}, {"fit", false}};
-    QJsonArray elements;
-    elements.append(QJsonObject{{"type", "text"}, {"frame", frame(QRectF(body.left(), top, body.width(), h1))},
-                                {"style", textStyle}, {"text", first}});
-    if (h2 > 0) {
-        QJsonObject secondStyle = textStyle;
-        secondStyle.insert("size", secondSize);
-        secondStyle.insert("colour", colour(style.footerColour));
-        secondStyle.insert("bold", false);
-        elements.append(QJsonObject{{"type", "text"}, {"frame", frame(QRectF(body.left(), top + h1 + gap, body.width(), h2))},
-                                    {"style", secondStyle}, {"text", second}, {"language", 2}});
-    }
-    if (!footer.isEmpty() && !areas.footer.isEmpty()) {
-        QJsonObject footerStyle = textStyle;
-        footerStyle.insert("size", style.footerSize);
-        footerStyle.insert("colour", colour(style.footerColour));
-        footerStyle.insert("bold", false);
-        footerStyle.insert("lineHeight", 1.0);
-        footerStyle.insert("fit", true);
-        elements.append(QJsonObject{{"type", "text"}, {"frame", frame(areas.footer)}, {"style", footerStyle}, {"text", footer}});
-    }
-    return elements;
+    return core::show::twoLanguageLayout(style, first, second, footer);
 }
 
 bool relayoutSideBySide(SlideView &slide, const core::show::TextStyle &style, const QJsonObject &metadata)

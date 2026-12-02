@@ -72,6 +72,7 @@ Rectangle {
         loop: c.loop === true
         trimInMs: c.trimInMs || 0
         trimOutMs: c.trimOutMs || 0
+        fit: c.fit || ""
         volume: 0
         playVideo: root.playVideos && c.video !== undefined && c.video.toString() !== ""
     }
@@ -83,7 +84,9 @@ Rectangle {
         anchors.margins: root.frameWidth
         visible: root.hasPoster
         source: root.poster
-        fillMode: Image.PreserveAspectFit
+        // The Media layer's fit (letterboxed unless chosen otherwise).
+        readonly property string fit: root.mediaContent && root.mediaContent.fit ? root.mediaContent.fit : ""
+        fillMode: fit === "fill" ? Image.PreserveAspectCrop : fit === "stretch" ? Image.Stretch : Image.PreserveAspectFit
         asynchronous: true
     }
 
@@ -106,6 +109,7 @@ Rectangle {
         loop: c.loop === true
         trimInMs: c.trimInMs || 0
         trimOutMs: c.trimOutMs || 0
+        fit: c.fit || ""
         volume: 0
         playVideo: root.mediaVideo
         transport: root.mediaVideo // says where it is, about every 250 ms

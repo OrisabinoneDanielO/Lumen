@@ -38,6 +38,11 @@ Item {
     // Play from trimInMs; at trimOutMs (0: the end) stop, or loop back.
     property real trimInMs: 0
     property real trimOutMs: 0
+    // Pictures and videos: "fit" (letterboxed), "fill" (cropped), "stretch",
+    // or "" for the layer's own way (Background fills, others fit).
+    property string fit: ""
+    readonly property string fitMode: fit === "fit" || fit === "fill" || fit === "stretch" ? fit
+                                      : layerName === "background" ? "fill" : "fit"
     // This view's video takes the operator's pause, play and seek and says
     // where it is (the incoming content on the Media layer).
     property bool transport: false
@@ -83,7 +88,10 @@ Item {
         anchors.fill: parent
         visible: view.kind === "image" || (view.kind === "video" && !view.playVideo)
         source: view.kind === "image" || view.kind === "video" ? view.image : ""
-        fillMode: view.layerName === "background" ? Image.PreserveAspectCrop : Image.PreserveAspectFit
+        objectName: "slideImage"
+        fillMode: view.fitMode === "fill" ? Image.PreserveAspectCrop
+                : view.fitMode === "stretch" ? Image.Stretch : Image.PreserveAspectFit
+        clip: view.fitMode === "fill"
         smooth: true
     }
 
@@ -221,7 +229,8 @@ Item {
                     // Read by the renderer's frame monitor (microseconds).
                     property real mediaDurationUs: player.duration * 1000
                     anchors.fill: parent
-                    fillMode: view.layerName === "background" ? VideoOutput.PreserveAspectCrop : VideoOutput.PreserveAspectFit
+                    fillMode: view.fitMode === "fill" ? VideoOutput.PreserveAspectCrop
+                            : view.fitMode === "stretch" ? VideoOutput.Stretch : VideoOutput.PreserveAspectFit
                 }
             }
         }

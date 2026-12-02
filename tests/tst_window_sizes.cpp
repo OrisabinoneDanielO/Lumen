@@ -1,0 +1,167 @@
+#include "operatorharness.h"
+
+#include <QRegularExpression>
+#include "rowmodel.h"
+
+#include <QSettings>
+#include <QTest>
+
+using lumen::test::OperatorHarness;
+
+// The operator window on the screens churches actually have, mostly Windows
+// PCs: each size is the window's inside (less the taskbar and the title bar)
+// on a 1024x768, 1280x720, 1280x1024, 1366x768 or 1920x1080 monitor, and a
+// 1920x1080 monitor at 125% and 150% display scaling (1536x864, 1280x720).
+// Every main control is inside the window, and the controls of each bar do
+// not overlap (a real test on a 1280x1024 Windows PC, 2026-12-02, found the
+// toolbar cut off and the library under the taskbar).
+class TestWindowSizes : public QObject
+{
+    Q_OBJECT
+
+    static QString media(const char *name) { return QStringLiteral(LUMEN_MEDIA_DIR "/") + QLatin1String(name); }
+
+    static QRectF rectOf(QQuickItem *item)
+    {
+        return item ? item->mapRectToScene(QRectF(0, 0, item->width(), item->height())) : QRectF();
+    }
+
+    // Each named item visible, inside `area`, and (when `apart`) not
+    // overlapping another of them.
+    static bool checkBar(OperatorHarness &ui, const QStringList &names, const QRectF &area, bool apart,
+                         QString *problem)
+    {
+        QList<QPair<QString, QRectF>> placed;
+        for (const QString &name : names) {
+            QQuickItem *item = ui.item(name);
+            if (!item || !item->isVisible()) {
+                *problem = name + QStringLiteral(" is missing or hidden");
+                return false;
+            }
+            const QRectF r = rectOf(item);
+            if (!area.adjusted(-0.5, -0.5, 0.5, 0.5).contains(r)) {
+                *problem = QStringLiteral("%1 at %2,%3 %4x%5 is outside %6,%7 %8x%9")
+                               .arg(name).arg(r.x()).arg(r.y()).arg(r.width()).arg(r.height())
+                               .arg(area.x()).arg(area.y()).arg(area.width()).arg(area.height());
+                return false;
+            }
+            if (apart) {
+                for (const auto &other : placed) {
+                    if (r.adjusted(0.5, 0.5, -0.5, -0.5).intersects(other.second)) {
+                        *problem = name + QStringLiteral(" overlaps ") + other.first;
+                        return false;
+                    }
+                }
+            }
+            placed.append({name, r});
+        }
+        return true;
+    }
+
+private slots:
+    void initTestCase()
+    {
+        QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
+        QCoreApplication::setApplicationName(QStringLiteral("tst_window_sizes"));
+        QSettings().remove(QStringLiteral("view"));
+    }
+
+    void init()
+    {
+        // A QML warning (bad binding, binding loop) fails the test; video
+        // decoding notes (no GPU offscreen) do not.
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("\\.qml:")));
+    }
+
+    void everythingFits_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::newRow("1024x768 monitor") << QSize(1024, 697);
+        QTest::newRow("1280x720 monitor, or 1920x1080 at 150%") << QSize(1280, 650);
+        QTest::newRow("1280x1024 monitor") << QSize(1280, 953);
+        QTest::newRow("1366x768 monitor") << QSize(1366, 697);
+        QTest::newRow("1920x1080 at 125%") << QSize(1536, 793);
+        QTest::newRow("1920x1080 monitor") << QSize(1920, 1009);
+    }
+    void everythingFits()
+    {
+        QFETCH(QSize, size);
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(size);
+        QTRY_COMPARE(ui.window->size(), size);
+
+        // The longest bars: a song with a key (transpose), a video chosen
+        // (When it ends), a logo of the church's own (Reset logo).
+        ui.controller->importMedia({QUrl::fromLocalFile(media("clip-360p-h264.mp4")),
+                                    QUrl::fromLocalFile(media("bars-720p.png"))});
+        ui.controller->setLogoMedia(media("bars-720p.png"));
+        QVERIFY(ui.click(QStringLiteral("planItem-2")));
+        ui.settle();
+
+        const QRectF window(0, 0, ui.window->width(), ui.window->height());
+        QString problem;
+        const QStringList toolbar{"showMode", "timersButton", "propsButton", "messageButton", "clearAll", "logo",
+                                  "black", "output-0", "output-1", "output-2"};
+        QVERIFY2(checkBar(ui, toolbar, window, true, &problem), qPrintable(problem));
+        // Each Clear button, on the bar or in the Clear menu.
+        if (!ui.item(QStringLiteral("clearMenuButton"))->isVisible())
+            QVERIFY2(checkBar(ui, {"clearBackground", "clearSlide", "clearProps", "clearMessages", "clearAll"}, window,
+                              true, &problem),
+                     qPrintable(problem));
+
+        const QRectF plan = rectOf(ui.item(QStringLiteral("servicePlan")));
+        QVERIFY2(checkBar(ui, {"planMenuButton", "planItem-0"}, plan, false, &problem), qPrintable(problem));
+        const QRectF grid = rectOf(ui.item(QStringLiteral("slideGrid")));
+        QVERIFY2(checkBar(ui, {"tileSizeRow", "slide-0"}, grid, false, &problem), qPrintable(problem));
+        const QRectF column = rectOf(ui.item(QStringLiteral("previewLive")));
+        QVERIFY2(checkBar(ui, {"previewFrame", "liveFrame", "previousSlide", "nextSlide"}, column, false, &problem),
+                 qPrintable(problem));
+        for (const QRectF &region : {plan, grid, column})
+            QVERIFY(window.contains(region));
+        QVERIFY2(grid.width() >= 280, qPrintable(QString::number(grid.width())));
+
+        // The library: each tab's bar.
+        QQuickItem *library = ui.item(QStringLiteral("library"));
+        const QRectF libraryArea = rectOf(library);
+        QVERIFY(window.contains(libraryArea));
+        QVERIFY2(libraryArea.height() >= 120, qPrintable(QString::number(libraryArea.height())));
+        const QStringList tabs{"libraryTab-0", "libraryTab-1", "libraryTab-2", "libraryTab-3", "libraryTab-4"};
+
+        library->setProperty("page", 0);
+        ui.settle();
+        QVERIFY2(checkBar(ui, tabs + QStringList{"addToPlan", "importSongs", "importFolder", "librarySearch"},
+                          libraryArea, true, &problem),
+                 qPrintable(QStringLiteral("Songs: ") + problem));
+
+        library->setProperty("page", 2);
+        int clip = -1;
+        auto *model = qobject_cast<lumen::app::RowModel *>(ui.controller->media());
+        for (int row = 0; row < model->count(); ++row)
+            if (model->get(row).value(QStringLiteral("title")).toString() == QLatin1String("clip-360p-h264"))
+                clip = row;
+        QVERIFY(ui.controller->showMedia(clip));
+        ui.settle();
+        QVERIFY(ui.controller->shownIsVideo());
+        QVERIFY2(checkBar(ui, tabs + QStringList{"mediaToPlan", "useAsBackground", "mediaVideoEnd", "cameraButton",
+                                                 "useAsLogo", "resetLogo", "removeMedia", "mediaSizeRow", "importMedia"},
+                          libraryArea, true, &problem),
+                 qPrintable(QStringLiteral("Media: ") + problem));
+
+        library->setProperty("page", 3);
+        ui.settle();
+        QVERIFY2(checkBar(ui, tabs + QStringList{"deckToPlan", "importDecks", "mediaSizeRow"}, libraryArea, true,
+                          &problem),
+                 qPrintable(QStringLiteral("Presentations: ") + problem));
+
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty()) {
+            library->setProperty("page", 2);
+            ui.settle();
+            ui.window->grabWindow().save(QStringLiteral("%1/size-%2x%3.png").arg(dir).arg(size.width()).arg(size.height()));
+        }
+    }
+};
+
+QTEST_MAIN(TestWindowSizes)
+#include "tst_window_sizes.moc"

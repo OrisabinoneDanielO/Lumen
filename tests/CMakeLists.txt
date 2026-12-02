@@ -62,6 +62,10 @@ target_link_libraries(tst_show_controller PRIVATE Lumen::Show)
 lumen_add_test(tst_render_layers tst_render_layers.cpp rendercheck.h)
 target_link_libraries(tst_render_layers PRIVATE lumen_render_lib)
 
+lumen_add_test(tst_output_shape tst_output_shape.cpp rendercheck.h)
+target_link_libraries(tst_output_shape PRIVATE lumen_render_lib)
+target_compile_definitions(tst_output_shape PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+
 # Done when: scripted commands produce the expected frames.
 lumen_add_test(tst_show_script tst_show_script.cpp rendercheck.h)
 target_link_libraries(tst_show_script PRIVATE Lumen::Show Qt6::Gui)
@@ -316,3 +320,15 @@ if(UNIX AND NOT APPLE)
                          ${CMAKE_SOURCE_DIR}/packaging/linux/lumen-presenter-firewalld.xml)
     endif()
 endif()
+
+# The operator window opens inside the screen's usable area (not under the
+# taskbar), and a saved place is brought back onto the screen.
+lumen_add_test(tst_window_placement tst_window_placement.cpp)
+target_link_libraries(tst_window_placement PRIVATE Lumen::Operator Qt6::Gui)
+
+# The operator window at the sizes of common (mostly Windows) screens, less
+# the taskbar and title bar, including 125% and 150% display scaling.
+lumen_add_test(tst_window_sizes tst_window_sizes.cpp operatorharness.h)
+target_link_libraries(tst_window_sizes PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_window_sizes PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+set_tests_properties(tst_window_sizes PROPERTIES TIMEOUT 180)
