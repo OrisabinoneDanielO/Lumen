@@ -118,6 +118,12 @@ private slots:
         const QRectF column = rectOf(ui.item(QStringLiteral("previewLive")));
         QVERIFY2(checkBar(ui, {"previewFrame", "liveFrame", "previousSlide", "nextSlide"}, column, false, &problem),
                  qPrintable(problem));
+        // The whole Preview/Live column (buttons, Transition, layers) shows
+        // without scrolling whenever its frames can stay at least 160 wide.
+        QQuickItem *side = ui.item(QStringLiteral("previewLiveScroll"));
+        if (ui.item(QStringLiteral("previewFrame"))->width() > 161)
+            QVERIFY2(side->property("contentHeight").toReal() <= side->height() + 1,
+                     qPrintable(QStringLiteral("content %1 > %2").arg(side->property("contentHeight").toReal()).arg(side->height())));
         for (const QRectF &region : {plan, grid, column})
             QVERIFY(window.contains(region));
         QVERIFY2(grid.width() >= 280, qPrintable(QString::number(grid.width())));
