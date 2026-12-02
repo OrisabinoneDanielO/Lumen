@@ -297,6 +297,29 @@ private slots:
         QTRY_VERIFY(ui.item("scriptureDialog"));
         QVERIFY(ui.click("translation-engwebp"));
         app::ScriptureController &scripture = *ui.scripture;
+        // The window's SLIDE PREVIEW draws the verse, not a black box; a
+        // reference that is not understood says why instead.
+        // (Regression: "Isaiah 42:16" read as "1 saiah" left it black.)
+        scripture.lookup(QStringLiteral("Isaiah 42:16"));
+        QVERIFY2(scripture.error().isEmpty(), qPrintable(scripture.error()));
+        ui.settle();
+        {
+            QQuickItem *preview = ui.item("scriptureSlidePreview");
+            QVERIFY(preview);
+            QVERIFY(preview->width() > 0 && preview->height() > 0);
+            // SlideFrame holds two SlideContents (composed and themed text):
+            // the themed one's body is the one drawn.
+            const QQuickItem *body = nullptr;
+            for (const QQuickItem *candidate : preview->findChildren<QQuickItem *>(QStringLiteral("bodyText")))
+                body = candidate->isVisible() ? candidate : body;
+            QVERIFY(body);
+            QVERIFY2(body->property("text").toString().contains(QStringLiteral("blind")),
+                     qPrintable(body->property("text").toString()));
+            QVERIFY(!ui.item("scripturePreviewEmpty")->isVisible());
+            scripture.lookup(QStringLiteral("Hezekiah 1:1"));
+            ui.settle();
+            QVERIFY(ui.item("scripturePreviewEmpty")->isVisible());
+        }
         scripture.lookup(QStringLiteral("jn 3 16-18"));
         QCOMPARE(scripture.item().slides.size(), std::size_t(3));
         QCOMPARE(scripture.firstSlideVerses(), 1);
@@ -621,11 +644,19 @@ private slots:
         scripture.removeBookmark(at);
         QVERIFY(!scripture.bookmarked());
         QVERIFY(scripture.bookmarks().size() <= before);
-        // Recent: newest first, no repeats, ten at most.
+        // Recent: newest first, no repeats, five at most.
         QCOMPARE(scripture.recent().first().toMap().value("label").toString(), QStringLiteral("John 3:17"));
-        QVERIFY(scripture.recent().size() <= 10);
+        QVERIFY(scripture.recent().size() <= 5);
         QVERIFY(ui.click("recent-0"));
         QCOMPARE(scripture.label(), QStringLiteral("John 3:17"));
+        // Only the last five are kept.
+        for (const char *reference : {"ps 23:1", "ps 23:2", "ps 23:3", "ps 23:4", "ps 23:5", "ps 23:6"}) {
+            scripture.lookup(QString::fromLatin1(reference));
+            QVERIFY(scripture.preview());
+        }
+        QCOMPARE(scripture.recent().size(), 5);
+        QCOMPARE(scripture.recent().first().toMap().value("label").toString(), QStringLiteral("Psalms 23:6"));
+        QCOMPARE(scripture.recent().last().toMap().value("label").toString(), QStringLiteral("Psalms 23:2"));
     }
 
     void findVersesByWords()
