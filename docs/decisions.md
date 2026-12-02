@@ -488,3 +488,7 @@ Checked and left as they are:
 - **SQLite** keeps `synchronous = FULL` (power cuts, batch 11) and the start-up `quick_check` (damaged libraries); no hot query needed an index, and a new index would mean a schema version an older Lumen cannot open.
 - Thumbnails are 320x180 JPEGs made once on import; the free songs (one time, about 2 s in a debug build) are added in one transaction 1.5 s after the window shows.
 - Not changed for want of a measured problem: `songCollections` is read from the database on each `stateChanged` (about 1 ms with 1,200 songs); the Live frame's muted video still opens an audio output (that is in `render/slides/SlideContent.qml`).
+
+## 2026-12-02: the scripture slide as the mockups draw it
+
+The Scripture window's slide preview stretched its box to the full width while its height shrank on short windows, so the slide inside became a tiny strip with slate on both sides. The box now keeps the screen's 16:9 shape and gets smaller (centred) when space is short; its surround is black like the slides. The built-in scripture theme now matches the mockups: the default semibold sans, centred, with the reference in light grey (#C9CED6) under the words, instead of a regular serif, left aligned, with a gold reference. Existing libraries take the new look once (settings key `themes/scriptureSans`) only for a scripture theme whose style is still exactly the old built-in one. `tst_themes::defaultThemesAreCreatedOnce` now expects Noto Sans, centred; new `oldSerifScriptureStyleUpdatedOnce`.

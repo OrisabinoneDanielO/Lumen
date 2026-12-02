@@ -62,14 +62,13 @@ ThemeView builtInTheme(ThemeTarget target)
     case ThemeTarget::Scripture:
         view.name = QStringLiteral("Scripture");
         view.background = {}; // none: black, or the background already on screen
-        s.font = QStringLiteral("Noto Serif");
-        s.weight = 400;
+        // As the mockups draw it: semibold sans, centred, the reference in a
+        // quiet light grey under the words (the default font and weight).
         s.maxSize = 64;
         s.minSize = 36;
-        s.align = QStringLiteral("left");
         s.lineHeight = 1.3;
         s.footerSize = 30;
-        s.footerColour = QColor(0xF2, 0xC3, 0x8B);
+        s.footerColour = QColor(0xC9, 0xCE, 0xD6);
         break;
     case ThemeTarget::LowerThird:
         view.name = QStringLiteral("Lower third");
@@ -113,6 +112,30 @@ Status ensureDefaultThemes(Database &db)
                     return updated;
             }
             settings.setValue(QStringLiteral("themes/noDefaultBackground"), true);
+            themes = Repository<Theme>(db).list();
+            if (!themes.ok())
+                return themes.error();
+        }
+        // Once: a scripture theme still in the old built-in look (serif, left,
+        // gold reference) takes the new one; any theme someone changed stays.
+        if (!settings.value(QStringLiteral("themes/scriptureSans")).toBool()) {
+            TextStyle old = builtInTheme(ThemeTarget::Scripture).style;
+            old.font = QStringLiteral("Noto Serif");
+            old.weight = 400;
+            old.align = QStringLiteral("left");
+            old.footerColour = QColor(0xF2, 0xC3, 0x8B);
+            for (const Theme &theme : themes.value()) {
+                if (theme.appliesTo != ThemeTarget::Scripture)
+                    continue;
+                auto body = bodyElement(db, theme.id);
+                if (!body || TextStyle::fromJson(body->style) != old)
+                    continue;
+                ThemeView view = viewOf(db, theme);
+                view.style = builtInTheme(ThemeTarget::Scripture).style;
+                if (auto saved = saveTheme(db, view); !saved.ok())
+                    return saved.error();
+            }
+            settings.setValue(QStringLiteral("themes/scriptureSans"), true);
             themes = Repository<Theme>(db).list();
             if (!themes.ok())
                 return themes.error();
