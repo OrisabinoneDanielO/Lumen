@@ -92,16 +92,16 @@ The user asked to stop using orange (#F08A24) for a warmer colour. Proposed in t
 - Docs: an Appearance section in the user guide, README screenshots in light and dark, `docs/decisions.md` (tokens, fallbacks), the mockups.
 - Release as 0.3.0 (a visible change).
 
-## Decisions for next session
+## Decisions (agreed 2026-12-02)
 
-1. Default appearance: **System** (suggested), or always dark as today?
-2. Glass **on by default** where the computer can, or opt-in at first?
-3. The backdrop: plain gradients, or a blurred picture of the live slide as an option?
-4. Should the scripture window and the editor get glass too, or only the main window to start?
-5. Approve the light and glass mockups before building (CLAUDE.md asks for mockups first).
-6. The warm accent: Coral, Amber or Rose.
-7. Behind the glass: warm neutral, what is live, or church colours (or a choice in Lumen).
-8. Typeface: Inter, IBM Plex Sans, Public Sans or Atkinson Hyperlegible.
+1. Default appearance: **System**: follows the computer's light/dark setting.
+2. Glass: **off by default**; switched on in Settings.
+3. Backdrop: **plain gradients** (never a blurred copy of the live slide).
+4. Scope: the **main window and the scripture window** both get the new look (then the editor).
+5. Mockup approved: **Dark glass** is the reference look (design/mockups/Appearance.html).
+6. Warm accent: **Coral** (replaces orange).
+7. Behind the glass: **warm neutral**.
+8. Typeface: **Inter** (unchanged).
 
 ## Order and size
 
