@@ -9,6 +9,10 @@ Rectangle {
     property bool showHint: true    // false: only named (screen readers), not shown
     property string variant: "default" // default | warn | black | primary | ghost
     property int fontSize: 12
+    // Words on the button; a button given another fill sets its own.
+    property color labelColor: variant === "primary" ? Theme.textOnLive
+                             : variant === "warn" ? Theme.warnText
+                             : variant === "black" ? Theme.textOnBlackButton : Theme.text
     signal clicked
 
     implicitWidth: labelText.implicitWidth + (hintText.visible ? hintText.implicitWidth + label.spacing : 0) + 24
@@ -17,7 +21,7 @@ Rectangle {
     color: {
         switch (variant) {
         case "warn": return Theme.warnBackground;
-        case "black": return "#000000";
+        case "black": return Theme.blackButton;
         case "primary": return Theme.live;
         case "ghost": return "transparent";
         default: return Theme.raised;
@@ -45,15 +49,15 @@ Rectangle {
             font.pixelSize: root.fontSize
             font.weight: root.variant === "primary" ? Font.Bold
                        : root.variant === "warn" ? Font.DemiBold : Font.Normal
-            color: root.variant === "primary" ? Theme.window
-                 : root.variant === "warn" ? Theme.warnText : Theme.text
+            color: root.labelColor
         }
         LText {
             id: hintText
             visible: root.hint !== "" && root.showHint
             text: root.hint
             font.pixelSize: root.fontSize
-            color: root.variant === "warn" ? Theme.warnHint : Theme.textMuted
+            color: root.variant === "warn" ? Theme.warnHint
+                 : root.variant === "black" ? Theme.hintOnBlackButton : Theme.textMuted
         }
     }
 
@@ -63,7 +67,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: buttonArea.pressed ? "#40000000" : buttonArea.containsMouse ? "#1FFFFFFF" : "transparent"
+        color: buttonArea.pressed ? Theme.pressVeil : buttonArea.containsMouse ? Theme.hoverVeil : "transparent"
     }
 
     MouseArea {

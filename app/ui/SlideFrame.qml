@@ -45,7 +45,7 @@ Rectangle {
     implicitHeight: Math.round(width * 9 / 16)
     radius: 8
     readonly property bool hasPoster: poster.toString() !== ""
-    color: (text !== "" || composed) && !hasPoster ? background : "#000000"
+    color: (text !== "" || composed) && !hasPoster ? background : Theme.slideBackground
     border.color: frameColor
     border.width: frameWidth
     clip: true
@@ -67,7 +67,7 @@ Rectangle {
         readonly property var c: root.hasBackground ? root.backgroundContent : ({})
         layerName: "background"
         kind: root.hasBackground ? c.kind : "empty"
-        colour: c.colour !== undefined ? c.colour : "black"
+        colour: c.colour !== undefined ? c.colour : Theme.slideBackground
         image: c.image !== undefined ? c.image : ""
         video: c.video !== undefined ? c.video : ""
         loop: c.loop === true
@@ -164,7 +164,7 @@ Rectangle {
         anchors.margins: 12 + root.frameWidth
         visible: !root.themed && !root.composed
         text: root.text
-        color: "#FFFFFF"
+        color: Theme.slideText
         font.pixelSize: root.fontSize
         font.weight: root.bold ? Font.DemiBold : Font.Normal
         lineHeight: 1.35
@@ -206,7 +206,7 @@ Rectangle {
         anchors.bottomMargin: Math.round(parent.height * 0.08)
         visible: root.timerText !== ""
         text: root.timerText
-        color: "#FFFFFF"
+        color: Theme.slideText
         font.pixelSize: Math.round(parent.height * 0.22)
         font.weight: Font.Bold
         font.features: { "tnum": 1 }

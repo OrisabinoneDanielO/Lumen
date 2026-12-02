@@ -180,7 +180,7 @@ Rectangle {
                 visible: root.midi.enabled && root.midi.last !== ""
                 text: qsTr("Last: %1").arg(root.midi.last)
                 font.pixelSize: 11
-                color: Theme.live
+                color: Theme.liveText
             }
             Repeater {
                 model: root.midi.enabled ? root.midi.mappings : null
@@ -199,7 +199,7 @@ Rectangle {
                     LText {
                         text: root.midi.learning === mapping.action ? qsTr("Press a key or pad…") : mapping.message
                         font.pixelSize: 12
-                        color: root.midi.learning === mapping.action ? Theme.live : Theme.textMuted
+                        color: root.midi.learning === mapping.action ? Theme.liveText : Theme.textMuted
                     }
                     Small {
                         objectName: "midiLearn-" + mapping.action

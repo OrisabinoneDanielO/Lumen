@@ -134,7 +134,7 @@ else()
     set(CPACK_DEBIAN_PACKAGE_SECTION video)
     set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
     set(CPACK_DEBIAN_PACKAGE_DEPENDS
-        "qml6-module-qtquick, qml6-module-qtquick-window, qml6-module-qtquick-layouts, qml6-module-qtquick-dialogs, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtqml-workerscript, qml6-module-qtmultimedia, qml6-module-qt-labs-folderlistmodel, libqt6sql6-sqlite, qt6-qpa-plugins, qt6-wayland")
+        "qml6-module-qtquick, qml6-module-qtquick-window, qml6-module-qtquick-layouts, qml6-module-qtquick-effects, qml6-module-qtquick-dialogs, qml6-module-qtquick-controls, qml6-module-qtquick-templates, qml6-module-qtqml-workerscript, qml6-module-qtmultimedia, qml6-module-qt-labs-folderlistmodel, libqt6sql6-sqlite, qt6-qpa-plugins, qt6-wayland")
 
     # .rpm: library dependencies come from rpm's automatic requirements; the
     # QML modules are in these packages.

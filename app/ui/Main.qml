@@ -39,6 +39,46 @@ Window {
     property QtObject updates: null
     // The window's language (Plan > Language), or null.
     property QtObject language: null
+    // System, Light or Dark (Plan > Appearance), saved; or null (Theme.mode
+    // is then left as it is, "system" unless a test sets it).
+    property QtObject appearance: null
+    Binding {
+        target: Theme
+        property: "mode"
+        when: window.appearance !== null
+        value: window.appearance ? window.appearance.mode : "system"
+    }
+    // Glass (Plan ▾ → Appearance → Glass): the switch, and what keeps it from
+    // being drawn (the software renderer, the computer's "reduce
+    // transparency"). Without an Appearance, glass stays off.
+    Binding {
+        target: Theme
+        property: "glassWanted"
+        when: window.appearance !== null
+        value: window.appearance ? window.appearance.glass : false
+    }
+    Binding {
+        target: Theme
+        property: "softwareRenderer"
+        value: (window.appearance !== null && window.appearance.softwareRenderer)
+               || keyRoot.GraphicsInfo.api === GraphicsInfo.Software
+    }
+    Binding {
+        target: Theme
+        property: "reduceTransparency"
+        when: window.appearance !== null
+        value: window.appearance ? window.appearance.reduceTransparency : false
+    }
+    // The glass backdrop, behind everything while glass is on (GlassPanel
+    // finds it here). Loaded by URL: it needs QtQuick.Effects.
+    readonly property Item glassBackdrop: glassBackdropLoader.item
+    Loader {
+        id: glassBackdropLoader
+        objectName: "glassBackdropLoader"
+        anchors.fill: parent
+        active: Theme.glass
+        source: Theme.glass ? Qt.resolvedUrl("GlassBackdrop.qml") : ""
+    }
 
     width: 1440
     height: 900
@@ -126,6 +166,8 @@ Window {
 
         ColumnLayout {
             anchors.fill: parent
+            // With glass, the panels float apart over the backdrop.
+            anchors.margins: Theme.glass ? Theme.glassGap : 0
             spacing: 0
 
             Toolbar {
@@ -133,6 +175,7 @@ Window {
                 z: 2 // its folded Clear menu opens over the panels below
                 objectName: "toolbar"
                 Layout.fillWidth: true
+                Layout.bottomMargin: Theme.glass ? Theme.glassGap : 0
                 Layout.preferredHeight: implicitHeight
                 controller: window.controller
                 timerSummary: window.timerController ? window.timerController.summary : ""
@@ -181,7 +224,7 @@ Window {
             RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: 0
+                spacing: Theme.glass ? (Theme.glassGap - 6) / 2 : 0 // either side of the 6 px borders
 
                 ServicePlanPanel {
                     id: planPanel
@@ -208,6 +251,7 @@ Window {
                     updateVersion: window.updates && window.updates.available ? window.updates.latestVersion : ""
                     dragGhost: dragGhost
                     language: window.language
+                    appearance: window.appearance
                     scriptureAvailable: window.scripture !== null
                     onAddRequested: what => {
                         if (what === "scripture")
@@ -272,6 +316,8 @@ Window {
                 objectName: "libraryHandle"
                 horizontal: true
                 Layout.fillWidth: true
+                Layout.topMargin: Theme.glass ? (Theme.glassGap - 6) / 2 : 0
+                Layout.bottomMargin: Theme.glass ? (Theme.glassGap - 6) / 2 : 0
                 onMoved: delta => window.libraryShare = Math.max(0.15, Math.min(0.5, window.libraryShare - delta / window.height))
                 onReset: window.libraryShare = 0.26
             }
@@ -417,7 +463,7 @@ Window {
         anchors.fill: parent
         z: 59
         visible: screensPopover.active
-        color: "#A6000000"
+        color: Theme.scrim
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.AllButtons
@@ -468,7 +514,7 @@ Window {
                 LText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: number
-                    color: Theme.live
+                    color: Theme.liveText
                     font.weight: Font.Bold
                     font.pixelSize: Math.max(48, parent.parent.height * 0.4)
                 }

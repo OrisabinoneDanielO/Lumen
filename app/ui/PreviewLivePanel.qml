@@ -31,9 +31,18 @@ Rectangle {
     // An output on another screen than it was given (from the Screens setup).
     property string placementWarning: ""
 
-    color: Theme.panel
+    color: Theme.panelFill
+
+    // Glass (Plan ▾ → Appearance → Glass): behind everything in the panel.
+    Loader {
+        anchors.fill: parent
+        z: -1
+        active: Theme.glass
+        sourceComponent: GlassPanel {}
+    }
 
     Rectangle {
+        visible: !Theme.glass // glass has its own rim
         width: 1
         height: parent.height
         color: Theme.border
@@ -90,7 +99,7 @@ Rectangle {
                         anchors.margins: 3
                         height: previewProblemText.implicitHeight + 8
                         visible: root.controller.previewProblem !== ""
-                        color: "#8A1C1C"
+                        color: Theme.problemBanner
                         LText {
                             id: previewProblemText
                             anchors.left: parent.left
@@ -100,7 +109,7 @@ Rectangle {
                             text: root.controller.previewProblem
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
-                            color: "#FFFFFF"
+                            color: Theme.textOnBanner
                             font.pixelSize: 11
                         }
                     }
@@ -119,7 +128,7 @@ Rectangle {
                         id: liveTag
                         text: qsTr("LIVE")
                         font.bold: true
-                        color: Theme.live
+                        color: Theme.liveText
                     }
                     // Whether a live video also plays in this frame (a
                     // second, silent copy on this computer) or shows its
@@ -195,11 +204,11 @@ Rectangle {
                         anchors.fill: parent
                         anchors.margins: 3
                         visible: root.controller.blackOn || root.controller.logoOn
-                        color: "#000000"
+                        color: Theme.slideBackground
                         LText {
                             anchors.centerIn: parent
                             text: root.controller.blackOn ? qsTr("Black (F7)") : qsTr("Logo (F6)")
-                            color: Theme.textMuted
+                            color: Theme.slideCaption
                             font.pixelSize: 14
                             font.weight: Font.DemiBold
                         }
@@ -213,7 +222,7 @@ Rectangle {
                         anchors.margins: 3
                         height: liveProblemText.implicitHeight + 8
                         visible: root.controller.liveProblem !== ""
-                        color: "#8A1C1C"
+                        color: Theme.problemBanner
                         LText {
                             id: liveProblemText
                             anchors.left: parent.left
@@ -223,7 +232,7 @@ Rectangle {
                             text: root.controller.liveProblem
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
-                            color: "#FFFFFF"
+                            color: Theme.textOnBanner
                             font.pixelSize: 11
                         }
                     }
@@ -260,7 +269,7 @@ Rectangle {
                         height: Math.max(24, remoteText.implicitHeight + 6)
                         visible: root.controller.remoteScreen !== ""
                         // Red while sends are not getting there.
-                        color: root.controller.remoteScreenProblem !== "" ? "#CCB3261E" : "#CC17325A"
+                        color: root.controller.remoteScreenProblem !== "" ? Theme.remoteProblemBanner : Theme.remoteBanner
                         LText {
                             id: remoteText
                             anchors.centerIn: parent
@@ -270,7 +279,7 @@ Rectangle {
                             text: root.controller.remoteScreenProblem !== ""
                                   ? qsTr("Not reaching %1's screen: %2").arg(root.controller.remoteScreen, root.controller.remoteScreenProblem)
                                   : qsTr("On %1's screen").arg(root.controller.remoteScreen)
-                            color: "#FFFFFF"
+                            color: Theme.textOnBanner
                             font.pixelSize: 11
                         }
                     }

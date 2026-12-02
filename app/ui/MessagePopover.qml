@@ -50,7 +50,7 @@ Rectangle {
             visible: root.controller.messageShown !== ""
             text: qsTr("On screen: %1").arg(root.controller.messageShown)
             font.pixelSize: 11
-            color: Theme.live
+            color: Theme.liveText
         }
         // Templates with fields.
         Flow {

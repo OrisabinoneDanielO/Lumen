@@ -1,6 +1,7 @@
 #include "operatorcontroller.h"
 #include "scripturecontroller.h"
 #include "language.h"
+#include "appearance.h"
 #include "servicedata.h"
 #include "themecontroller.h"
 #include "deckimporter.h"
@@ -844,6 +845,9 @@ int main(int argc, char *argv[])
         stageController.retranslate();
     });
 
+    // System, Light or Dark (Plan > Appearance); saved as it changes.
+    app::Appearance appearance;
+
     QQmlApplicationEngine engine;
     language.setEngine(&engine);
     QObject::connect(
@@ -869,7 +873,8 @@ int main(int argc, char *argv[])
                                                               : QVariant::fromValue<QObject *>(nullptr)},
                                  {QStringLiteral("screenSetup"), QVariant::fromValue<QObject *>(&screenSetup)},
                                  {QStringLiteral("updates"), QVariant::fromValue<QObject *>(&updates)},
-                                 {QStringLiteral("language"), QVariant::fromValue<QObject *>(&language)}});
+                                 {QStringLiteral("language"), QVariant::fromValue<QObject *>(&language)},
+                                 {QStringLiteral("appearance"), QVariant::fromValue<QObject *>(&appearance)}});
     startupStep("starting the window");
     engine.loadFromModule("Lumen.Ui", "Main");
     startupStep("window loaded");

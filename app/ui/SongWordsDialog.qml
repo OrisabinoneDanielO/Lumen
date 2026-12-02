@@ -197,7 +197,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 visible: input.text === ""
                 text: parent.parent.placeholder
-                color: "#5B6576"
+                color: Theme.textPlaceholder
                 font.pixelSize: 13
             }
         }
@@ -218,7 +218,7 @@ Item {
         property var slide: null
         property string emptyText: ""
         readonly property var bg: root.words ? root.words.backgroundView : ({})
-        color: bg.colour || "#000000"
+        color: bg.colour || Theme.slideBackground
         clip: true
         Image {
             anchors.fill: parent
@@ -242,7 +242,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             text: picture.emptyText
-            color: "#80FFFFFF"
+            color: Theme.slideEmptyText
             font.pixelSize: Math.max(10, parent.height * 0.05)
         }
     }
@@ -250,7 +250,7 @@ Item {
     // The main window, dimmed.
     Rectangle {
         anchors.fill: parent
-        color: "#9E050608"
+        color: Theme.scrimDialog
         MouseArea {
             anchors.fill: parent
             onClicked: root.openPicker = ""
@@ -642,7 +642,7 @@ Item {
                                     width: (pickerColumn.width - 16) / 3
                                     height: width * 9 / 16
                                     radius: 6
-                                    color: "#14213D"
+                                    color: Theme.slideThemeSwatch
                                     border.width: root.words && root.words.background < 0 && !root.look.backgroundOwn ? 2 : 1
                                     border.color: border.width > 1 ? Theme.next : Theme.border
                                     LText {
@@ -652,6 +652,7 @@ Item {
                                         wrapMode: Text.WordWrap
                                         font.pixelSize: 10
                                         text: qsTr("Theme's")
+                                        color: Theme.slideText
                                     }
                                     MouseArea {
                                         anchors.fill: parent
@@ -667,7 +668,7 @@ Item {
                                         width: (pickerColumn.width - 16) / 3
                                         height: width * 9 / 16
                                         radius: 6
-                                        color: "#000000"
+                                        color: Theme.slideBackground
                                         clip: true
                                         border.width: root.words.background === index ? 2 : 1
                                         border.color: border.width > 1 ? Theme.next : Theme.border
@@ -685,7 +686,8 @@ Item {
                                             anchors.margins: 4
                                             font.pixelSize: 10
                                             style: Text.Outline
-                                            styleColor: "#000000"
+                                            styleColor: Theme.slideTextOutline
+                                            color: Theme.slideText
                                             text: modelData.name + (modelData.kind === "video" ? qsTr(" · loop") : "")
                                         }
                                         MouseArea {
@@ -794,7 +796,7 @@ Item {
                             objectName: "songWordsGutter"
                             width: 118
                             height: wordsFlick.contentHeight
-                            color: "#12151A"
+                            color: Theme.sunken
                             Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.border }
 
                             Repeater {
@@ -848,7 +850,7 @@ Item {
                                             width: parent.width
                                             visible: text !== ""
                                             font.pixelSize: 10
-                                            color: entry.modelData.kind === "section" ? Theme.live : Theme.textMuted
+                                            color: entry.modelData.kind === "section" ? Theme.liveText : Theme.textMuted
                                             font.weight: entry.modelData.kind === "missing" || entry.modelData.slideCount > 1 && entry.modelData.kind === "section" ? Font.DemiBold : Font.Normal
                                             text: entry.modelData.kind === "repeat" ? (entry.modelData.sameWords ? qsTr("↻ same words") : qsTr("↻ plays again"))
                                                   : entry.modelData.kind === "missing" ? qsTr("no words yet")
@@ -888,7 +890,7 @@ Item {
                                                 text: parent.modelData.number
                                                 font.pixelSize: 10
                                                 font.weight: Font.DemiBold
-                                                color: parent.on ? Theme.window : Theme.textMuted
+                                                color: parent.on ? Theme.textOnNext : Theme.textMuted
                                             }
                                         }
                                     }
@@ -910,7 +912,7 @@ Item {
                                                   : (entry.modelData.firstSlide + 1)
                                             font.pixelSize: 10
                                             font.weight: Font.DemiBold
-                                            color: parent.on ? Theme.window : Theme.textMuted
+                                            color: parent.on ? Theme.textOnNext : Theme.textMuted
                                         }
                                     }
                                     MouseArea {
@@ -966,7 +968,7 @@ Item {
                                         width: parent.width
                                         y: root.lineTop(band.modelData.firstLine)
                                         height: root.lineBottom(band.modelData.lastLine) - y
-                                        color: "#1A4C8DFF"
+                                        color: Theme.nextTint
                                         Rectangle { width: 2; height: parent.height; color: Theme.next }
                                     }
                                 }
@@ -994,7 +996,7 @@ Item {
                                         width: parent.width
                                         y: root.lineTop(cut.startLine)
                                         height: Math.max(24, root.lineBottom(cut.endLine) - y)
-                                        color: "#1A4C8DFF"
+                                        color: Theme.nextTint
                                         Rectangle { width: 2; height: parent.height; color: Theme.next }
                                     }
                                     Rectangle {
@@ -1003,7 +1005,7 @@ Item {
                                         width: parent.width - 24
                                         y: root.lineTop(cut.startLine) - 1
                                         height: 1
-                                        color: cut.modelData.forced ? "#5B6576" : "#AAF08A24"
+                                        color: cut.modelData.forced ? Theme.textPlaceholder : Theme.liveLine
                                         Rectangle {
                                             anchors.right: parent.right
                                             y: -8
@@ -1070,7 +1072,7 @@ Item {
                                 wrapMode: Text.WordWrap
                                 elide: Text.ElideNone
                                 lineHeight: 1.3
-                                color: "#5B6576"
+                                color: Theme.textPlaceholder
                                 font.pixelSize: 14
                                 text: qsTr("Type or paste the words.\n\nLeave a blank line between parts.\nStart a part with a label such as Verse 1 or Chorus, or leave it out and Lumen names it.")
                             }
@@ -1223,11 +1225,11 @@ Item {
                                     Layout.fillWidth: true
                                     font.pixelSize: 12
                                     textFormat: Text.StyledText
-                                    text: !root.current ? "<font color='#A3ACBA'>" + qsTr("No slides yet") + "</font>"
+                                    text: !root.current ? "<font color='" + Theme.textMuted + "'>" + qsTr("No slides yet") + "</font>"
                                           : qsTr("Slide <b>%1</b> of %2").arg(root.current.number).arg(root.words.slides.length)
                                             + " · <b><font color='" + root.current.textColour + "'>" + root.current.label + "</font></b>"
                                             + (root.current.of > 1 ? " · " + qsTr("part %1 of %2").arg(root.current.index + 1).arg(root.current.of) : "")
-                                            + (root.current.repeat ? " · <font color='#A3ACBA'>" + qsTr("plays again") + "</font>" : "")
+                                            + (root.current.repeat ? " · <font color='" + Theme.textMuted + "'>" + qsTr("plays again") + "</font>" : "")
                                 }
                                 Tool {
                                     objectName: "songWordsPrev"
@@ -1381,7 +1383,7 @@ Item {
                             radius: 4
                             color: planCheck.checked ? Theme.next : Theme.raised
                             border.color: planCheck.checked ? Theme.next : Theme.border
-                            LText { anchors.centerIn: parent; text: "✓"; visible: planCheck.checked; color: Theme.window; font.pixelSize: 12; font.weight: Font.Bold }
+                            LText { anchors.centerIn: parent; text: "✓"; visible: planCheck.checked; color: Theme.textOnNext; font.pixelSize: 12; font.weight: Font.Bold }
                         }
                         LText {
                             anchors.verticalCenter: parent.verticalCenter
@@ -1422,6 +1424,7 @@ Item {
                         objectName: "songWordsSave"
                         variant: "primary"
                         color: Theme.next
+                        labelColor: Theme.textOnNext
                         text: root.words && root.words.editing ? qsTr("Save") : qsTr("Add song")
                         enabled: root.words !== null && root.words.canSave
                         onClicked: root.save()

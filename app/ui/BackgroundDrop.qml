@@ -27,7 +27,7 @@ DropArea {
     Rectangle {
         anchors.fill: parent
         visible: drop.containsDrag
-        color: "#33000000"
+        color: Theme.slidePressVeil
         border.color: Theme.next
         border.width: 3
         radius: 6
@@ -39,7 +39,7 @@ DropArea {
             text: drop.hint
             font.pixelSize: 13
             font.weight: Font.DemiBold
-            color: "white"
+            color: Theme.textOnSlideButton
         }
     }
 }

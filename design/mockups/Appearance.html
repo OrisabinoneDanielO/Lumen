@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Appearance</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;family=Atkinson+Hyperlegible:wght@400;700&amp;display=swap">
+<style>
+/* Proposal for the liquid-glass branch (docs/plans/appearance-liquid-glass.md):
+   the operator window in Dark (today), Light, and either with Glass.
+   Slide cards, Preview and Live always show the slide's own colours. */
+:root, [data-look="dark"] {
+  --backdrop: #0F1115;
+  --surface: #171A20; --surface-raised: #1E222A; --surface-sunken: #0F1115;
+  --stroke: #2B303A; --selected: #252B36;
+  --text: #E9ECF1; --text-2: #A3ACBA;
+  --live: #F08A24; --live-text: #F08A24; --next: #4C8DFF;
+  --warn-bg: #3A2A1E; --warn-stroke: #6B4523; --warn-text: #FFD8B0;
+  --glass-blur: 0px; --glass-highlight: transparent; --shadow: none; --radius: 0px;
+}
+[data-look="light"] {
+  --backdrop: #EEF0F4;
+  --surface: #FFFFFF; --surface-raised: #F3F5F8; --surface-sunken: #E9ECF1;
+  --stroke: #D5DAE2; --selected: #E4ECFB;
+  --text: #171B22; --text-2: #5A6372;
+  --live: #E07A12; --live-text: #A84F00; --next: #2563EB;
+  --warn-bg: #FFF1E3; --warn-stroke: #F2C08F; --warn-text: #8A4200;
+  --glass-blur: 0px; --glass-highlight: transparent; --shadow: none; --radius: 0px;
+}
+[data-look="dark-glass"] {
+  --backdrop: radial-gradient(45% 55% at 12% 18%, #3A55D6 0%, transparent 62%),
+              radial-gradient(40% 50% at 88% 12%, #A43BB8 0%, transparent 62%),
+              radial-gradient(50% 60% at 72% 92%, #0E8C8C 0%, transparent 62%),
+              radial-gradient(35% 45% at 40% 60%, #E0703A55 0%, transparent 60%), #090B10;
+  --surface: rgba(22, 26, 34, 0.55); --surface-raised: rgba(255, 255, 255, 0.07); --surface-sunken: rgba(0, 0, 0, 0.25);
+  --stroke: rgba(255, 255, 255, 0.12); --selected: rgba(120, 160, 255, 0.18);
+  --text: #F1F4F8; --text-2: #B4BDCB;
+  --live: #F59A3C; --live-text: #FFB066; --next: #6FA3FF;
+  --warn-bg: rgba(240, 138, 36, 0.18); --warn-stroke: rgba(240, 138, 36, 0.45); --warn-text: #FFD8B0;
+  --glass-blur: 28px; --glass-highlight: rgba(255, 255, 255, 0.18);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35); --radius: 16px;
+  /* iPhone-style liquid glass: clearer, a bright rim and a sheen */
+  --lg-tint: rgba(30, 34, 46, 0.34); --lg-blur: 12px; --lg-bright: 1.1;
+  --lg-rim: rgba(255, 255, 255, 0.6); --lg-rim-soft: rgba(255, 255, 255, 0.16); --lg-glow: rgba(255, 255, 255, 0.07);
+  --lg-sheen: rgba(255, 255, 255, 0.24); --lg-sheen-2: rgba(255, 255, 255, 0.07);
+  --content: rgba(16, 19, 26, 0.62);
+}
+[data-look="light-glass"] {
+  --backdrop: radial-gradient(45% 55% at 12% 18%, #FFC49A 0%, transparent 62%),
+              radial-gradient(40% 50% at 88% 12%, #9DB8FF 0%, transparent 62%),
+              radial-gradient(50% 60% at 72% 92%, #D4B2FF 0%, transparent 62%),
+              radial-gradient(35% 45% at 40% 60%, #8FE3D655 0%, transparent 60%), #F2F3F7;
+  --surface: rgba(255, 255, 255, 0.62); --surface-raised: rgba(255, 255, 255, 0.55); --surface-sunken: rgba(255, 255, 255, 0.35);
+  --stroke: rgba(255, 255, 255, 0.75); --selected: rgba(37, 99, 235, 0.12);
+  --text: #141821; --text-2: #4F5867;
+  --live: #E07A12; --live-text: #A84F00; --next: #2563EB;
+  --warn-bg: rgba(224, 122, 18, 0.12); --warn-stroke: rgba(224, 122, 18, 0.4); --warn-text: #8A4200;
+  --glass-blur: 28px; --glass-highlight: rgba(255, 255, 255, 0.9);
+  --shadow: 0 10px 30px rgba(40, 50, 80, 0.15); --radius: 16px;
+  --lg-tint: rgba(255, 255, 255, 0.4); --lg-blur: 12px; --lg-bright: 1.06;
+  --lg-rim: rgba(255, 255, 255, 0.98); --lg-rim-soft: rgba(255, 255, 255, 0.6); --lg-glow: rgba(255, 255, 255, 0.35);
+  --lg-sheen: rgba(255, 255, 255, 0.65); --lg-sheen-2: rgba(255, 255, 255, 0.25);
+  --content: rgba(255, 255, 255, 0.72);
+}
+/* ---- The warm accent (was orange #F08A24). Live, the primary button and
+   the brand mark use it; Next stays blue. Coral is the suggestion: warm, and
+   red is what "on air" means on broadcast and stage equipment. ---- */
+[data-accent="coral"][data-look^="dark"]  { --live: #F2685A; --live-text: #FF9286; --on-live: #200806;
+  --warn-bg: rgba(242, 104, 90, 0.16); --warn-stroke: rgba(242, 104, 90, 0.45); --warn-text: #FFC2BA; }
+[data-accent="coral"][data-look^="light"] { --live: #E2503F; --live-text: #B23526; --on-live: #FFFFFF;
+  --warn-bg: #FFEDEA; --warn-stroke: #F5B3AA; --warn-text: #9E2A1D; }
+[data-accent="amber"][data-look^="dark"]  { --live: #EDB045; --live-text: #FFCB6B; --on-live: #1E1503;
+  --warn-bg: rgba(237, 176, 69, 0.16); --warn-stroke: rgba(237, 176, 69, 0.45); --warn-text: #FFE2AE; }
+[data-accent="amber"][data-look^="light"] { --live: #D08A12; --live-text: #8A5600; --on-live: #1E1503;
+  --warn-bg: #FFF4E0; --warn-stroke: #F0CE8E; --warn-text: #7A4A00; }
+[data-accent="rose"][data-look^="dark"]   { --live: #EE6782; --live-text: #FF95AA; --on-live: #21060C;
+  --warn-bg: rgba(238, 103, 130, 0.16); --warn-stroke: rgba(238, 103, 130, 0.45); --warn-text: #FFC4D0; }
+[data-accent="rose"][data-look^="light"]  { --live: #D6476A; --live-text: #A82C4B; --on-live: #FFFFFF;
+  --warn-bg: #FFECF1; --warn-stroke: #F2B1C1; --warn-text: #962440; }
+
+/* ---- Motion and detail, after Emil Kowalski: short, ease-out, purposeful;
+   transform and opacity only; things done often or by keyboard (going live)
+   are instant; none at all with "reduce motion". ---- */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+.btn, .picker button { transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease; }
+.btn:active, .picker button:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--next); outline-offset: 2px; }
+.plan-row { transition: background-color 150ms ease; }
+.plan-row:hover { background: var(--selected); }
+.pop { transform-origin: 40px -8px; }
+.pop.opening { animation: pop-in 200ms var(--ease-out); }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96) translateY(-4px); } }
+/* Nothing animates while the page opens (only after it is ready). */
+body:not(.ready) *, body:not(.ready) *::before { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.35 Inter, system-ui, sans-serif; background: #0B0D12; color: #E9ECF1; }
+.picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; background: #0B0D12; border-bottom: 1px solid #222; }
+.picker b { margin-right: 6px; font-weight: 600; }
+.picker button { font: inherit; padding: 8px 14px; border-radius: 999px; border: 1px solid #333A46; background: #1A1E26; color: #E9ECF1; cursor: pointer; }
+.picker button[aria-pressed="true"] { background: #4C8DFF; border-color: #4C8DFF; color: #fff; }
+.picker span { color: #8A93A3; margin-left: auto; font-size: 12px; }
+
+.window { min-height: 860px; background: var(--backdrop); color: var(--text); display: grid;
+          grid-template-rows: auto 1fr auto; gap: var(--gap, 0); padding: var(--pad, 0); }
+[data-look$="glass"] .window { --gap: 10px; --pad: 10px; }
+.glass { background: var(--surface); border: 1px solid var(--stroke); border-radius: var(--radius);
+         box-shadow: var(--shadow), inset 0 1px 0 var(--glass-highlight);
+         backdrop-filter: blur(var(--glass-blur)) saturate(160%); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%); }
+[data-look="dark"] .glass, [data-look="light"] .glass { border-width: 0; }
+[data-look="dark"] header.glass, [data-look="light"] header.glass { border-bottom: 1px solid var(--stroke); }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 10px 14px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
+.seg { display: flex; padding: 3px; gap: 2px; background: var(--surface-sunken); border: 1px solid var(--stroke); border-radius: 9px; }
+.seg span { padding: 6px 14px; border-radius: 7px; color: var(--text-2); }
+.seg span.on { background: var(--surface-raised); color: var(--text); font-weight: 600; }
+.btn { font: inherit; font-size: 12px; min-height: 34px; padding: 0 12px; border-radius: 9px; color: var(--text);
+       background: var(--surface-raised); border: 1px solid var(--stroke); }
+.btn.warn { background: var(--warn-bg); border-color: var(--warn-stroke); color: var(--warn-text); font-weight: 600; }
+.btn.primary { background: var(--live); border-color: var(--live); color: var(--on-live); font-weight: 600; }
+.btn.black { background: #000; color: #E9ECF1; border-color: #333; }
+.muted { color: var(--text-2); }
+.grow { flex: 1; }
+
+main { display: grid; grid-template-columns: 250px 1fr 330px; gap: var(--gap, 0); min-height: 0; }
+aside, section { padding: 14px; overflow: hidden; }
+[data-look="dark"] aside, [data-look="light"] aside { border-right: 1px solid var(--stroke); }
+[data-look="dark"] .right, [data-look="light"] .right { border-left: 1px solid var(--stroke); border-right: 0; }
+.label { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--text-2); margin: 0 0 10px; }
+.plan-row { display: grid; grid-template-columns: 54px 1fr; gap: 8px; padding: 9px 10px; border-radius: 10px; }
+.plan-row small { font-size: 10px; letter-spacing: .08em; color: var(--text-2); font-weight: 600; padding-top: 2px; }
+.plan-row div span { display: block; color: var(--text-2); font-size: 11px; }
+.plan-row.on { background: var(--selected); }
+.plan-row.on small::before { content: "● "; color: var(--live); }
+
+.title { font-size: 22px; font-weight: 700; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; align-items: center; }
+.chip { padding: 4px 9px; border-radius: 7px; font-size: 12px; font-weight: 600; color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.card { border-radius: 10px; border: 2px solid var(--stroke); background: var(--surface-raised); overflow: hidden; }
+.card header { padding: 6px 10px; font-size: 11px; font-weight: 600; gap: 6px; }
+.card header i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.card .slide { aspect-ratio: 16/9; background: #14213D; color: #fff; display: grid; place-items: center;
+               text-align: center; font-size: 11px; font-weight: 600; padding: 10px; }
+.card.live { border-color: var(--live); }
+.card.next { border-color: var(--next); }
+.tag { margin-left: auto; font-size: 10px; font-weight: 700; }
+
+.frame { border-radius: 10px; border: 2px solid var(--next); overflow: hidden; margin-bottom: 14px; }
+.frame.live { border-color: var(--live); border-width: 3px; }
+.frame .slide { aspect-ratio: 16/9; background: #14213D; color: #fff; display: grid; place-items: center; text-align: center; font-weight: 600; padding: 14px; }
+
+footer { padding: 10px 14px; }
+.tabs { display: flex; gap: 18px; align-items: center; border-bottom: 1px solid var(--stroke); padding-bottom: 8px; margin-bottom: 8px; }
+.tabs span.on { font-weight: 600; box-shadow: 0 2px 0 var(--live); padding-bottom: 6px; }
+table { width: 100%; border-collapse: collapse; }
+td, th { text-align: left; padding: 6px 4px; }
+th { color: var(--text-2); font-weight: 600; font-size: 12px; }
+
+/* ---- iPhone-style liquid glass (the two glass looks) ----
+   Controls float above the content as clear, rim-lit glass capsules; content
+   areas are a calmer, more solid frosted layer so text stays easy to read. */
+.capsule { display: flex; align-items: center; gap: 4px; }
+[data-look$="glass"] header.bar { background: transparent; border: 0; box-shadow: none; padding: 2px 0;
+                                  backdrop-filter: none; -webkit-backdrop-filter: none; }
+[data-look$="glass"] .lg, [data-look$="glass"] .pop {
+  position: relative; isolation: isolate;
+  background: var(--lg-tint);
+  border: 1px solid var(--lg-rim-soft);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28), inset 1.5px 1.5px 0 var(--lg-rim),
+              inset -1px -1px 0 var(--lg-rim-soft), inset 0 0 24px var(--lg-glow);
+  backdrop-filter: blur(var(--lg-blur)) saturate(190%) brightness(var(--lg-bright));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(190%) brightness(var(--lg-bright));
+}
+[data-look$="glass"] .lg::before, [data-look$="glass"] .pop::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+  background: radial-gradient(120% 70% at 0% 0%, var(--lg-sheen) 0%, transparent 46%),
+              linear-gradient(165deg, var(--lg-sheen-2) 0%, transparent 38%);
+}
+[data-look$="glass"] .capsule.lg { border-radius: 999px; padding: 5px; }
+[data-look$="glass"] .capsule.lg .btn { background: transparent; border-color: transparent; border-radius: 999px; }
+[data-look$="glass"] .capsule.lg .btn.warn { background: var(--warn-bg); color: var(--warn-text); }
+[data-look$="glass"] .capsule.lg .btn.black { background: #000; color: #E9ECF1; }
+[data-look$="glass"] .capsule.lg .btn.primary { background: var(--live); color: var(--on-live); }
+[data-look$="glass"] .seg { background: transparent; border: 0; }
+[data-look$="glass"] .seg span { border-radius: 999px; }
+[data-look$="glass"] .seg span.on { background: rgba(255, 255, 255, 0.22); box-shadow: inset 1px 1px 0 var(--lg-rim-soft); }
+[data-look$="glass"] aside.glass, [data-look$="glass"] section.glass, [data-look$="glass"] footer.glass {
+  background: var(--content); border-radius: 26px; border-color: var(--lg-rim-soft);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18), inset 1px 1px 0 var(--lg-rim-soft);
+  backdrop-filter: blur(30px) saturate(150%); -webkit-backdrop-filter: blur(30px) saturate(150%);
+}
+[data-look$="glass"] .card, [data-look$="glass"] .frame { border-radius: 14px; }
+[data-look$="glass"] .pop { border-radius: 24px; position: absolute; }
+
+.pop { position: absolute; left: 600px; top: 132px; width: 300px; padding: 14px; z-index: 5; }
+/* Popovers and menus sit over busy content: more solid glass, so they read. */
+[data-look="dark-glass"] .pop { background: rgba(26, 30, 40, 0.78); }
+[data-look="light-glass"] .pop { background: rgba(255, 255, 255, 0.8); }
+[data-look="dark"] .pop, [data-look="light"] .pop { border: 1px solid var(--stroke); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); border-radius: 12px; }
+
+/* ==== Refinements: less generic, more Lumen ====
+   Warm neutrals to suit the warm accent; glass only on floating controls,
+   content solid; a backdrop from the church (warm neutral, what is live, or
+   its colours) instead of colour blobs; three corner sizes; tighter, aligned
+   spacing like a pro tool; one signature detail: the Live tally glow. */
+[data-look="dark"] { --backdrop: #121110; --surface: #1A1816; --surface-raised: #23201D; --surface-sunken: #121110;
+  --stroke: #302C27; --selected: #2A2622; --text: #EFEBE5; --text-2: #A9A196; }
+[data-look="light"] { --backdrop: #F3F0EA; --surface: #FFFDF9; --surface-raised: #F4F0E9; --surface-sunken: #ECE7DE;
+  --stroke: #DDD5C9; --selected: #EFE7DA; --text: #1D1A16; --text-2: #6A6358; }
+[data-look="dark-glass"] { --content: rgba(26, 24, 22, 0.93); --text: #F2EEE8; --text-2: #B3AB9F;
+  --lg-tint: rgba(38, 35, 31, 0.4); --selected: rgba(255, 240, 220, 0.08); --stroke: rgba(255, 245, 230, 0.1);
+  --surface-raised: rgba(255, 245, 230, 0.06); --surface-sunken: rgba(0, 0, 0, 0.2); }
+[data-look="light-glass"] { --content: rgba(255, 253, 249, 0.94); --text: #1B1814; --text-2: #5F584D;
+  --selected: rgba(120, 90, 40, 0.08); --surface-raised: rgba(255, 250, 242, 0.7); }
+
+/* The backdrop behind the glass, from the church: */
+[data-backdrop="neutral"][data-look="dark-glass"] { --backdrop: radial-gradient(90% 60% at 50% -10%, #2C2823 0%, transparent 70%), #13110F; }
+[data-backdrop="neutral"][data-look="light-glass"] { --backdrop: radial-gradient(90% 60% at 50% -10%, #FFFFFF 0%, transparent 70%), #E9E3D8; }
+[data-backdrop="live"][data-look="dark-glass"] { --backdrop: radial-gradient(55% 45% at 72% 38%, #2B4280 0%, transparent 70%),
+  radial-gradient(45% 40% at 28% 72%, #1B2A55 0%, transparent 70%), #0D1222; }
+[data-backdrop="live"][data-look="light-glass"] { --backdrop: radial-gradient(55% 45% at 72% 38%, #C3D0EE 0%, transparent 70%),
+  radial-gradient(45% 40% at 28% 72%, #D6DDEF 0%, transparent 70%), #E8EBF2; }
+[data-backdrop="church"][data-look="dark-glass"] { --backdrop: radial-gradient(55% 50% at 20% 25%, #1F4A3A 0%, transparent 70%),
+  radial-gradient(45% 45% at 80% 75%, #5E4A1D 0%, transparent 70%), #10140F; }
+[data-backdrop="church"][data-look="light-glass"] { --backdrop: radial-gradient(55% 50% at 20% 25%, #D3E6DA 0%, transparent 70%),
+  radial-gradient(45% 45% at 80% 75%, #F0E2BE 0%, transparent 70%), #F1EFE7; }
+
+/* Three corner sizes; capsules only for floating controls. */
+:root { --r-sm: 6px; --r-md: 10px; --r-lg: 14px; }
+.btn { border-radius: var(--r-sm); min-height: 30px; }
+.card, .frame, [data-look$="glass"] .card, [data-look$="glass"] .frame { border-radius: var(--r-md); }
+.plan-row { border-radius: var(--r-sm); padding: 7px 8px; }
+aside, section { padding: 12px; }
+.grid { gap: 10px; }
+[data-look$="glass"] .window { --gap: 8px; --pad: 8px; }
+[data-look$="glass"] aside.glass, [data-look$="glass"] section.glass, [data-look$="glass"] footer.glass {
+  border-radius: var(--r-lg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(20px) saturate(115%); -webkit-backdrop-filter: blur(20px) saturate(115%); }
+[data-look$="glass"] .pop { border-radius: 16px; }
+
+/* The one signature: Live glows like a tally light. */
+[data-accent="coral"] { --live-glow: rgba(242, 104, 90, 0.5); }
+[data-accent="amber"] { --live-glow: rgba(237, 176, 69, 0.5); }
+[data-accent="rose"]  { --live-glow: rgba(238, 103, 130, 0.5); }
+.card.live, .frame.live { box-shadow: 0 0 0 1px var(--live), 0 0 24px -6px var(--live-glow); }
+.plan-row.on small::before { text-shadow: 0 0 8px var(--live-glow); }
+
+/* Typeface: Inter (today) or something with more character, all free (OFL). */
+.window, .pop { font-family: var(--font, Inter), system-ui, sans-serif; }
+[data-font="plex"] { --font: "IBM Plex Sans"; }
+[data-font="public"] { --font: "Public Sans"; }
+[data-font="atkinson"] { --font: "Atkinson Hyperlegible"; }
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ---- The Scripture window ---- */
+.scripture-view { display: none; min-height: 860px; background: var(--backdrop); padding: 28px; }
+[data-view="scripture"] .main-view, [data-view="scripture"] .pop { display: none; }
+[data-view="scripture"] .scripture-view { display: block; }
+.sw { max-width: 980px; margin: 0 auto; padding: 16px; color: var(--text); border-radius: var(--r-lg);
+      font-family: var(--font, Inter), system-ui, sans-serif; }
+[data-look="dark"] .sw, [data-look="light"] .sw { border: 1px solid var(--stroke); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+[data-look$="glass"] .sw { background: var(--content); border: 1px solid var(--lg-rim-soft);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3), inset 1px 1px 0 var(--lg-rim-soft); }
+.sw-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ref { flex: 1; padding: 6px; border: 1px solid var(--next); border-radius: var(--r-md); }
+[data-look$="glass"] .ref { border-radius: 999px; border-color: var(--next); }
+.part { padding: 4px 8px; border-radius: var(--r-sm); background: var(--surface-raised); font-size: 17px; }
+.part.on { outline: 1px solid var(--next); }
+.sw-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.sw-label { width: 90px; font-size: 12px; }
+.sw-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.sw-left, .sw-right { padding: 12px; border-radius: var(--r-md); }
+[data-look="dark"] .sw-left, [data-look="dark"] .sw-right, [data-look="light"] .sw-left, [data-look="light"] .sw-right
+  { background: var(--surface-sunken); border: 1px solid var(--stroke); }
+[data-look$="glass"] .sw-left, [data-look$="glass"] .sw-right { background: var(--surface-sunken); border: 1px solid var(--stroke);
+  backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+.sw-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+.chip2 { font-size: 11px; padding: 4px 9px; border-radius: 999px; background: var(--surface-raised); border: 1px solid var(--stroke); }
+.chip2.ghost { background: transparent; }
+.sw-find { width: 100%; font: inherit; padding: 9px 10px; border-radius: var(--r-sm); border: 1px solid var(--stroke);
+           background: var(--surface); color: var(--text); }
+.verse { display: grid; grid-template-columns: 30px 1fr; gap: 6px; padding: 9px 10px; border-radius: var(--r-sm); margin-bottom: 6px;
+         background: var(--surface-raised); line-height: 1.45; }
+.verse b { color: var(--text-2); }
+.verse.on { outline: 1px solid var(--live); background: var(--warn-bg); }
+.verse.on b { color: var(--live-text); }
+.sw-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; font-size: 12px; }
+.sw-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+.capsule { flex-wrap: wrap; }
+
+.notes { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; color: #C9D0DB; }
+.notes h2 { font-size: 15px; margin: 18px 0 6px; color: #fff; }
+.notes li { margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<div class="picker" role="group" aria-label="Look">
+  <b>Look:</b>
+  <button data-set="dark" aria-pressed="true">Dark (today)</button>
+  <button data-set="light" aria-pressed="false">Light</button>
+  <button data-set="dark-glass" aria-pressed="false">Dark + Liquid Glass</button>
+  <button data-set="light-glass" aria-pressed="false">Light + Liquid Glass</button>
+  <span>Slides, Preview and Live keep the slide's own colours in every look.</span>
+</div>
+<div class="picker" role="group" aria-label="Warm colour">
+  <b>Warm colour:</b>
+  <button data-accent-set="coral" aria-pressed="true">Coral (suggested)</button>
+  <button data-accent-set="amber" aria-pressed="false">Amber</button>
+  <button data-accent-set="rose" aria-pressed="false">Rose</button>
+  <button id="replay" aria-pressed="false" style="margin-left: 16px">Open Timers again (motion)</button>
+</div>
+<div class="picker" role="group" aria-label="Window">
+  <b>Window:</b>
+  <button data-view-set="main" aria-pressed="true">Main window</button>
+  <button data-view-set="scripture" aria-pressed="false">Scripture window</button>
+</div>
+<div class="picker" role="group" aria-label="Backdrop and typeface">
+  <b>Behind the glass:</b>
+  <button data-backdrop-set="neutral" aria-pressed="true">Warm neutral</button>
+  <button data-backdrop-set="live" aria-pressed="false">What is live (blurred)</button>
+  <button data-backdrop-set="church" aria-pressed="false">Church colours</button>
+  <b style="margin-left: 16px">Typeface:</b>
+  <button data-font-set="inter" aria-pressed="true">Inter</button>
+  <button data-font-set="plex" aria-pressed="false">IBM Plex Sans</button>
+  <button data-font-set="public" aria-pressed="false">Public Sans</button>
+  <button data-font-set="atkinson" aria-pressed="false">Atkinson Hyperlegible</button>
+</div>
+
+<div id="look" data-look="dark" data-accent="coral" data-backdrop="neutral" data-font="inter" data-view="main" style="position: relative">
+<div class="window main-view">
+
+  <header class="glass bar">
+    <div class="brand capsule lg" style="padding: 6px 14px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke: var(--live); stroke-width: 2; stroke-linecap: round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>
+      Lumen
+    </div>
+    <div class="seg capsule lg"><span class="on">Show</span><span>Edit</span></div>
+    <div><div style="font-weight: 600">Sunday Service</div><div class="muted tnum" style="font-size: 12px">30/11/26 · 9 items</div></div>
+    <div class="grow"></div>
+    <div class="capsule lg"><button class="btn">Timers</button><button class="btn">Props</button><button class="btn">Message</button></div>
+    <div class="capsule lg"><button class="btn">Clear BG</button><button class="btn">Clear Slide</button>
+      <button class="btn warn">Clear All</button><button class="btn">Logo</button><button class="btn black">Black</button></div>
+    <div class="capsule lg" style="padding: 8px 14px"><span class="muted" style="font-size: 12px">● Main ● Stage ● Stream</span></div>
+  </header>
+
+  <main>
+    <aside class="glass">
+      <p class="label">SERVICE PLAN</p>
+      <div class="plan-row"><small>TIMER</small><div>Before the service<span class="tnum">Countdown to 10:30</span></div></div>
+      <div class="plan-row"><small>SLIDES</small><div>Welcome<span>Announcements</span></div></div>
+      <div class="plan-row on"><small>SONG</small><div>Amazing Grace<span>John Newton</span></div></div>
+      <div class="plan-row"><small>SONG</small><div>Holy, Holy, Holy<span>Reginald Heber</span></div></div>
+      <div class="plan-row"><small>BIBLE</small><div>John 3:16-18<span>World English Bible</span></div></div>
+      <div class="plan-row"><small>MEDIA</small><div>Offering video<span>Loop</span></div></div>
+      <div class="plan-row"><small>SONG</small><div>Be Thou My Vision<span>Trad. Irish</span></div></div>
+    </aside>
+
+    <section class="glass">
+      <p class="title">Amazing Grace</p>
+      <div class="muted">John Newton · Public domain · with Oore-ọfẹ iyanu</div>
+      <div class="chips">
+        <span class="capsule lg"><button class="btn">S</button><button class="btn primary">M</button><button class="btn">L</button></span>
+        <span class="muted" style="margin-left: 8px">Arrangement</span>
+        <span class="chip" style="background: #3B5BA9">V1</span><span class="chip" style="background: #2F7D72">V2</span>
+        <span class="chip" style="background: #6B4FA0">V3</span><span class="chip" style="background: #A0592A">V4</span>
+      </div>
+      <div class="grid">
+        <div class="card live"><header><i style="background: #5B8DEF"></i>Verse 1<span class="tag" style="color: var(--live-text)">LIVE</span></header>
+          <div class="slide">Amazing grace! How sweet the sound<br>That saved a wretch like me!<br><small style="opacity: .75; font-weight: 400">Oore-ọfẹ iyanu, bi o ti dun to</small></div></div>
+        <div class="card next"><header><i style="background: #5B8DEF"></i>Verse 1<span class="tag" style="color: var(--next)">NEXT</span></header>
+          <div class="slide">I once was lost, but now am found;<br>Was blind, but now I see.</div></div>
+        <div class="card"><header><i style="background: #3FB7A6"></i>Verse 2</header>
+          <div class="slide">'Twas grace that taught my heart to fear,<br>And grace my fears relieved;</div></div>
+        <div class="card"><header><i style="background: #3FB7A6"></i>Verse 2</header>
+          <div class="slide">How precious did that grace appear<br>The hour I first believed.</div></div>
+        <div class="card"><header><i style="background: #A779E9"></i>Verse 3</header>
+          <div class="slide">Through many dangers, toils and snares,<br>I have already come;</div></div>
+        <div class="card"><header><i style="background: #C9CED6"></i>Tag</header>
+          <div class="slide">Was blind, but now I see.</div></div>
+      </div>
+    </section>
+
+    <aside class="glass right">
+      <p class="label" style="color: var(--next)">PREVIEW (NEXT)</p>
+      <div class="frame"><div class="slide">I once was lost, but now am found;<br>Was blind, but now I see.</div></div>
+      <p class="label" style="color: var(--live-text)">LIVE</p>
+      <div class="frame live"><div class="slide">Amazing grace! How sweet the sound<br>That saved a wretch like me!</div></div>
+      <div class="capsule lg">
+        <button class="btn" style="flex: 1">Previous (←)</button>
+        <button class="btn primary" style="flex: 2">Next slide (Space)</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="glass">
+    <div class="tabs"><span class="on">Songs</span><span class="muted">Scripture</span><span class="muted">Media</span><span class="muted">Presentations</span><span class="muted">Themes</span>
+      <span class="grow"></span><button class="btn">Import songs…</button></div>
+    <table>
+      <tr><th>Title</th><th>Author</th><th>Copyright</th><th>Key</th></tr>
+      <tr><td>Amazing Grace</td><td>John Newton</td><td class="muted">Public domain</td><td>G</td></tr>
+      <tr><td>Be Thou My Vision</td><td>Trad. Irish</td><td class="muted">Public domain</td><td>Eb</td></tr>
+    </table>
+  </footer>
+</div>
+
+<!-- A popover (Timers), to show glass over glass. -->
+<div class="glass pop" id="pop">
+  <p class="label">BEFORE THE SERVICE</p>
+  <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 10px"><span class="muted">Starts at</span><button class="btn">10:30</button></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px"><button class="btn">No video</button><button class="btn primary">Ocean loop</button><button class="btn">Piano worship</button></div>
+  <div style="display: flex; gap: 8px; justify-content: flex-end"><button class="btn">Add to plan</button><button class="btn primary">Show now</button></div>
+</div>
+
+<!-- The Scripture window (its own window beside the operator window). -->
+<div class="scripture-view">
+ <div class="sw glass">
+  <div class="sw-head">
+    <div style="font-weight: 700; font-size: 16px">Scripture</div>
+    <div class="ref capsule lg">
+      <span class="muted" style="font-size: 12px; padding: 0 6px">Reference</span>
+      <span class="part">Romans</span><span class="part tnum">8</span><span class="muted">:</span><span class="part tnum on">28–30</span>
+      <span class="grow"></span><span class="muted tnum" style="font-size: 12px; padding-right: 8px">Romans 8:28–30</span>
+    </div>
+    <button class="btn" aria-label="Close">×</button>
+  </div>
+  <div class="sw-row">
+    <span class="muted sw-label">Translation</span>
+    <div class="capsule lg">
+      <button class="btn primary">WEB</button><button class="btn">KJV</button><button class="btn">BSB</button>
+      <button class="btn">Yorùbá</button><button class="btn">Hausa</button><button class="btn">Igbo</button><button class="btn">All (44) ▾</button>
+    </div>
+  </div>
+  <div class="sw-row">
+    <span class="muted sw-label">Side by side</span>
+    <div class="capsule lg"><button class="btn primary">Off</button><button class="btn">KJV</button><button class="btn">Yorùbá</button><button class="btn">Other ▾</button></div>
+  </div>
+  <div class="sw-body">
+    <div class="sw-left glass">
+      <div class="capsule lg" style="margin-bottom: 10px">
+        <button class="btn">◀ Verse</button><button class="btn">Verse ▶</button><button class="btn">☆ Bookmark</button>
+      </div>
+      <div class="sw-chips">
+        <span class="muted" style="font-size: 11px">Bookmarks</span><span class="chip2">★ John 3:16</span><span class="chip2">★ Psalms 23</span>
+        <span class="muted" style="font-size: 11px; margin-left: 6px">Recent</span><span class="chip2 ghost">Romans 8:28</span><span class="chip2 ghost">John 1:1</span>
+      </div>
+      <input class="sw-find" placeholder="Find words, e.g. love one another">
+      <p class="label" style="margin-top: 12px">VERSES · ONE PER SLIDE</p>
+      <div class="verse on"><b class="tnum">28</b>We know that all things work together for good for those who love God, for those who are called according to his purpose.</div>
+      <div class="verse"><b class="tnum">29</b>For whom he foreknew, he also predestined to be conformed to the image of his Son, that he might be the firstborn among many brothers.</div>
+      <div class="verse"><b class="tnum">30</b>Whom he predestined, those he also called. Whom he called, those he also justified. Whom he justified, those he also glorified.</div>
+    </div>
+    <div class="sw-right glass">
+      <p class="label">SLIDE PREVIEW</p>
+      <div class="frame" style="border-color: var(--stroke)"><div class="slide" style="font-size: 12px">We know that all things work together for good for those who love God, for those who are called according to his purpose.<br><small style="opacity: .7; font-weight: 400; margin-top: 6px; display: block">Romans 8:28 (WEB)</small></div></div>
+      <div class="muted" style="font-size: 12px; margin-bottom: 12px">World English Bible. Public domain.</div>
+      <div class="sw-opt"><span class="muted">Verses per slide</span><div class="capsule lg"><button class="btn primary">1</button><button class="btn">2</button><button class="btn">Fit</button></div></div>
+      <div class="sw-opt"><span class="muted">Reference</span><div class="capsule lg"><button class="btn primary">Below</button><button class="btn">Above</button><button class="btn">Lower third</button></div></div>
+      <div class="sw-opt"><span class="muted">Copyright line</span><div class="capsule lg"><button class="btn primary">Show</button><button class="btn">Hide</button></div></div>
+    </div>
+  </div>
+  <div class="sw-foot">
+    <div class="capsule lg">
+      <button class="btn">Add to plan</button><button class="btn">Preview (Enter)</button><button class="btn primary">Show now (Shift+Enter)</button>
+    </div>
+  </div>
+ </div>
+</div>
+</div>
+
+<div class="notes">
+  <h2>What this shows</h2>
+  <ul>
+    <li><b>Dark</b> is Lumen today. <b>Light</b> uses the same layout with light surfaces; Live orange and Next blue are darker where they are text, so they stay readable on white.</li>
+    <li><b>Liquid Glass</b>, in the style of the iPhone (iOS 26): the controls float above the content as clear glass capsules with a bright rim and a soft sheen (the toolbar becomes separate capsules; Show/Edit, the tile sizes and Previous/Next too). The content areas (plan, slides, Preview/Live, library) are a calmer frosted layer, so text stays easy to read. Popovers are liquid glass too.</li>
+    <li>In Lumen the sheen and rim are drawn by the GPU (Qt effects and a small shader), the blur worked out once and kept, not every frame.</li>
+    <li>Slide cards, Preview and Live stay solid and show the slide's real colours in every look; glass is never drawn over moving pictures.</li>
+    <li>Popovers and menus are more solid glass than the panels, because they sit over busy content and must stay readable.</li>
+    <li>In Lumen, glass turns itself off where it would be slow or hard to read (the software renderer, "reduce transparency"), leaving the plain Dark or Light look.</li>
+  </ul>
+  <h2>Less generic, more Lumen</h2>
+  <ul>
+    <li><b>Behind the glass</b> is the church's, not colour blobs: a warm neutral (suggested), a heavily blurred picture of what is live (the room's own content tints the window), or the church's own colours (here a green and gold logo, as an example).</li>
+    <li><b>Warm neutrals:</b> the greys lean warm to suit the accent, instead of cold blue-grey.</li>
+    <li><b>Glass only where it does a job:</b> the floating controls (toolbar capsules, Show/Edit, tile sizes, Previous/Next, popovers). The plan, slides, Preview/Live and library are solid, so lyrics read at a glance.</li>
+    <li><b>Three corner sizes</b> (buttons, cards, panels) and tighter, aligned spacing, like a pro tool rather than a web page.</li>
+    <li><b>One signature detail:</b> Live glows like a tally light on stage equipment. Nothing else glows.</li>
+    <li><b>Typeface:</b> compare Inter (today) with IBM Plex Sans, Public Sans and Atkinson Hyperlegible (made for readability); all free to bundle. Dates and times use tabular figures.</li>
+  </ul>
+  <h2>The Scripture window</h2>
+  <ul>
+    <li>Follows the same look, colour, backdrop and typeface as the main window (Window: Scripture window at the top). Its controls (the reference, translations, side by side, Verse ◀ ▶ and Bookmark, the options and the Add to plan / Preview / Show now bar) are glass capsules; the verse list and slide preview stay solid, the preview in the slide's real colours. The verse that goes on the screen is marked in the warm colour; verse numbers line up (tabular figures).</li>
+  </ul>
+  <h2>The warm colour</h2>
+  <ul>
+    <li>Orange is replaced by a warm accent used for Live, the main button (Next slide), the selected tile size and the Lumen mark. <b>Coral</b> is suggested: warm, and red means "on air" on broadcast and stage equipment; <b>Amber</b> and <b>Rose</b> are there to compare. Next stays blue, so Live and Next are never confused.</li>
+    <li>Each colour has a darker version for text in the light looks, so it stays readable on white.</li>
+  </ul>
+  <h2>Motion and detail (after Emil Kowalski)</h2>
+  <ul>
+    <li>Short, ease-out motion that starts fast and settles (150–250 ms), never slow or bouncy; only position, size and fade, so it never stutters.</li>
+    <li>Buttons press in slightly (97%) when clicked; popovers grow quickly from the button that opened them (try "Open Timers again").</li>
+    <li>Nothing animates for things done many times or from the keyboard: going live, Next and Previous stay instant.</li>
+    <li>"Reduce motion" on the computer turns all of it off. Restraint everywhere: soft borders, one corner radius per kind of thing, focus rings that are always visible.</li>
+  </ul>
+  <h2>To decide</h2>
+  <ol>
+    <li>Default: follow the computer (System), or dark as today?</li>
+    <li>Glass on by default where the computer can, or something to turn on?</li>
+    <li>The backdrop: these soft gradients, or (optionally) a blurred picture of what is live?</li>
+    <li>Glass for the Scripture window and the editor too, or the main window first?</li>
+    <li>The warm colour: Coral, Amber or Rose?</li>
+    <li>Behind the glass: warm neutral, what is live, or church colours (or a choice in Lumen)?</li>
+    <li>Typeface: Inter, IBM Plex Sans, Public Sans or Atkinson Hyperlegible?</li>
+  </ol>
+</div>
+
+<script>
+function show(look) {
+  document.getElementById('look').dataset.look = look;
+  document.querySelectorAll('[data-set]').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.set === look)));
+}
+document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => show(b.dataset.set)));
+function accent(name) {
+  document.getElementById('look').dataset.accent = name;
+  document.querySelectorAll('[data-accent-set]').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.accentSet === name)));
+}
+document.querySelectorAll('[data-accent-set]').forEach(b => b.addEventListener('click', () => accent(b.dataset.accentSet)));
+function choose(attr, name) {
+  document.getElementById('look').dataset[attr] = name;
+  document.querySelectorAll(`[data-${attr}-set]`).forEach(o => o.setAttribute('aria-pressed', String(o.dataset[attr + 'Set'] === name)));
+}
+document.querySelectorAll('[data-backdrop-set]').forEach(b => b.addEventListener('click', () => choose('backdrop', b.dataset.backdropSet)));
+document.querySelectorAll('[data-font-set]').forEach(b => b.addEventListener('click', () => choose('font', b.dataset.fontSet)));
+document.querySelectorAll('[data-view-set]').forEach(b => b.addEventListener('click', () => choose('view', b.dataset.viewSet)));
+document.getElementById('replay').addEventListener('click', () => {
+  const pop = document.getElementById('pop');
+  pop.classList.remove('opening'); void pop.offsetWidth; pop.classList.add('opening');
+});
+// Appearance.html#light-glass or #light-glass,amber opens that look and colour.
+if (location.hash.length > 1) {
+  const [look, colour, backdrop, font, view] = decodeURIComponent(location.hash.slice(1)).split(',');
+  show(look);
+  if (colour) accent(colour);
+  if (backdrop) choose('backdrop', backdrop);
+  if (font) choose('font', font);
+  if (view) choose('view', view);
+}
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
+</script>
+</body>
+</html>

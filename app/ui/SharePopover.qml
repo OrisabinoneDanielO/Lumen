@@ -232,7 +232,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
                 font.pixelSize: 11
-                color: Theme.live
+                color: Theme.liveText
             }
 
             // Send what goes live here to the connected computer's screen.

@@ -159,7 +159,7 @@ Rectangle {
                           : root.editor.message !== "" && !root.editor.dirty ? root.editor.message
                           : root.editor.dirty ? qsTr("Unsaved changes. Nothing reaches the screen until you save.")
                           : qsTr("Nothing here reaches the screen until you save.")
-                    color: root.ready && root.editor.dirty ? Theme.live : Theme.textMuted
+                    color: root.ready && root.editor.dirty ? Theme.liveText : Theme.textMuted
                     font.pixelSize: 12
                 }
                 Small {
@@ -534,7 +534,7 @@ Rectangle {
                             visible: !(root.ready && root.editor.canInsert)
                             text: root.ready && root.editor.slides.count > root.editor.slide
                                   ? root.editor.slides.get(root.editor.slide).text : ""
-                            color: "#FFFFFF"
+                            color: Theme.slideText
                             font.pixelSize: Math.max(12, canvas.height * 0.07)
                             font.weight: Font.DemiBold
                             wrapMode: Text.WordWrap
@@ -546,7 +546,7 @@ Rectangle {
                             anchors.fill: parent
                             anchors.margins: parent.width * 0.05
                             color: "transparent"
-                            border.color: "#40FFFFFF"
+                            border.color: Theme.slideGuide
                             border.width: 1
                         }
 
@@ -568,7 +568,7 @@ Rectangle {
                                     anchors.fill: parent
                                     color: "transparent"
                                     border.width: box.chosen ? 2 : 1
-                                    border.color: box.chosen ? Theme.next : "#30FFFFFF"
+                                    border.color: box.chosen ? Theme.next : Theme.slideHandle
                                 }
                                 MouseArea {
                                     id: mover
@@ -681,7 +681,7 @@ Rectangle {
                                             anchors.margins: 4
                                             visible: !(root.editor !== null && root.editor.canInsert)
                                             text: card.text
-                                            color: "#FFFFFF"
+                                            color: Theme.slideText
                                             font.pixelSize: 8
                                             wrapMode: Text.WordWrap
                                             horizontalAlignment: Text.AlignHCenter
@@ -860,7 +860,7 @@ Rectangle {
                         }
                         Swatches {
                             visible: root.textLike
-                            current: root.style.colour || "#FFFFFF"
+                            current: root.style.colour || Theme.slideText.toString().toUpperCase()
                             onPicked: colour => root.editor.setStyle("colour", colour)
                         }
                         Flow {
@@ -926,7 +926,7 @@ Rectangle {
                         }
                         Swatches {
                             visible: root.type === "shape"
-                            current: root.style.fill || "#F08A24"
+                            current: root.style.fill || Theme.slideShapeFill.toString().toUpperCase()
                             onPicked: colour => root.editor.setStyle("fill", colour)
                         }
                         Row {

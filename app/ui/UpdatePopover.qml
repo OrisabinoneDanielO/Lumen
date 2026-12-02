@@ -43,7 +43,7 @@ Rectangle {
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             font.pixelSize: 12
-            color: root.updates.available ? Theme.live : Theme.text
+            color: root.updates.available ? Theme.liveText : Theme.text
         }
         RowLayout {
             Layout.fillWidth: true

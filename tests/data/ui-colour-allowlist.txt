@@ -1,0 +1,22 @@
+# Colours allowed in app/ui/*.qml outside Theme.qml (checked by tst_ui_colours).
+# One per line: <File.qml> <#RRGGBB or colour name> <reason>.
+# Only colour choices offered for slides belong here: they are what the
+# audience sees, chosen by the operator, and never follow the appearance.
+# Everything the operator UI itself draws is a Theme token.
+
+ColourSwatches.qml #FFFFFF slide text/shape/prop colour offered to pick
+ColourSwatches.qml #F2C38B slide text/shape/prop colour offered to pick
+ColourSwatches.qml #F08A24 slide text/shape/prop colour offered to pick
+ColourSwatches.qml #E5484D slide text/shape/prop colour offered to pick
+ColourSwatches.qml #5B8DEF slide text/shape/prop colour offered to pick
+ColourSwatches.qml #70AD47 slide text/shape/prop colour offered to pick
+ColourSwatches.qml #171A20 slide text/shape/prop colour offered to pick
+ColourSwatches.qml #000000 slide text/shape/prop colour offered to pick
+ThemeEditorPanel.qml #FFFFFF theme text colour offered to pick
+ThemeEditorPanel.qml #FFE7A3 theme text colour offered to pick
+ThemeEditorPanel.qml #BFD3FF theme text colour offered to pick
+ThemeEditorPanel.qml #000000 theme text/background colour offered to pick
+ThemeEditorPanel.qml #14213D theme background colour offered to pick
+ThemeEditorPanel.qml #1B1F2B theme background colour offered to pick
+ThemeEditorPanel.qml #23262D theme background colour offered to pick
+ThemeEditorPanel.qml #2E1F3A theme background colour offered to pick
