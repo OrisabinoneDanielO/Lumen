@@ -21,6 +21,10 @@
 // the last frame stays on screen.
 int main(int argc, char *argv[])
 {
+    // As in the operator UI (app/main.cpp): Windows display scaling of 125%
+    // or 150% is used as it is, not rounded, so an output window covers its
+    // screen pixel for pixel and the slides are laid out for its real size.
+    QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("lumen-render"));
     QGuiApplication::setOrganizationName(lumen::core::organisationName());
