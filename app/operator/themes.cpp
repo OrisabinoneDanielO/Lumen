@@ -2,6 +2,7 @@
 
 #include "lumen/core/data/repository.h"
 
+#include <QSettings>
 #include <algorithm>
 
 namespace lumen::app {
@@ -60,7 +61,7 @@ ThemeView builtInTheme(ThemeTarget target)
     switch (target) {
     case ThemeTarget::Scripture:
         view.name = QStringLiteral("Scripture");
-        view.background = {{"colour", "#1B1F2B"}};
+        view.background = {}; // none: black, or the background already on screen
         s.font = QStringLiteral("Noto Serif");
         s.weight = 400;
         s.maxSize = 64;
@@ -83,7 +84,7 @@ ThemeView builtInTheme(ThemeTarget target)
         break;
     default:
         view.name = QStringLiteral("Lyrics, centred");
-        view.background = {{"colour", "#14213D"}};
+        view.background = {}; // none: black, or the background already on screen
         s.footerSize = 24;
         s.footerColour = QColor(0xC9, 0xCE, 0xD6);
         break;
@@ -97,6 +98,25 @@ Status ensureDefaultThemes(Database &db)
         auto themes = Repository<Theme>(db).list();
         if (!themes.ok())
             return themes.error();
+        // Once: the built-in themes used to sit on navy (songs) or slate
+        // (scripture); their default is now no background (black).
+        QSettings settings;
+        if (!settings.value(QStringLiteral("themes/noDefaultBackground")).toBool()) {
+            for (Theme theme : themes.value()) {
+                const QString colour = theme.background.value(QStringLiteral("colour")).toString().toUpper();
+                const bool oldDefault = (theme.appliesTo == ThemeTarget::Song && colour == QLatin1String("#14213D"))
+                                        || (theme.appliesTo == ThemeTarget::Scripture && colour == QLatin1String("#1B1F2B"));
+                if (!oldDefault || theme.background.size() != 1)
+                    continue;
+                theme.background = {};
+                if (auto updated = Repository<Theme>(db).update(theme); !updated.ok())
+                    return updated;
+            }
+            settings.setValue(QStringLiteral("themes/noDefaultBackground"), true);
+            themes = Repository<Theme>(db).list();
+            if (!themes.ok())
+                return themes.error();
+        }
         for (const ThemeTarget target : {ThemeTarget::Song, ThemeTarget::Scripture, ThemeTarget::LowerThird}) {
             const auto &list = themes.value();
             auto chosen = std::find_if(list.begin(), list.end(), [&](const Theme &t) {

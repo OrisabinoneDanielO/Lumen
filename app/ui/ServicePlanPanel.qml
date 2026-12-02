@@ -982,6 +982,16 @@ Rectangle {
                 }
             }
             MenuEntry {
+                objectName: "itemEditWords"
+                text: qsTr("Edit words…")
+                visible: root.itemMenuFor >= 0 && root.controller.plan.get(root.itemMenuFor).kind === "SONG"
+                onTriggered: {
+                    const item = root.itemMenuFor
+                    root.itemMenuFor = -1
+                    root.controller.songWords.openPlanItem(item)
+                }
+            }
+            MenuEntry {
                 objectName: "itemNotes"
                 text: qsTr("Notes…")
                 onTriggered: {

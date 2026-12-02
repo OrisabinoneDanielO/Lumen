@@ -38,6 +38,8 @@ class ContentModel : public QObject
     Q_PROPERTY(double volume READ volume NOTIFY changed)
     Q_PROPERTY(qint64 trimInMs READ trimInMs NOTIFY changed)
     Q_PROPERTY(qint64 trimOutMs READ trimOutMs NOTIFY changed)
+    // Pictures and videos: "fit", "fill", "stretch" or "" (the layer's way).
+    Q_PROPERTY(QString fit READ fit NOTIFY changed)
     Q_PROPERTY(QVariantMap timer READ timer NOTIFY changed)
     Q_PROPERTY(QVariantMap prop READ prop NOTIFY changed)
     Q_PROPERTY(QVariantList elements READ elements NOTIFY changed)
@@ -60,6 +62,7 @@ public:
     double volume() const { return m_content.volume; }
     qint64 trimInMs() const { return m_content.trimInMs; }
     qint64 trimOutMs() const { return m_content.trimOutMs; }
+    QString fit() const { return m_content.fit; }
     QVariantMap timer() const { return m_content.timer.toVariantMap(); }
     QVariantMap prop() const { return m_content.prop.toVariantMap(); }
     QVariantList elements() const { return m_content.elements.toVariantList(); }

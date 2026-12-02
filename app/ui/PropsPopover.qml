@@ -65,22 +65,31 @@ Rectangle {
                     required property string kind
                     required property string summary
                     required property bool shown
+                    required property string textColour
+                    required property string titleColour
+                    required property string boxColour
+                    required property string accentColour
+                    // The colour choices, opened from the row's Colours button.
+                    property bool colouring: false
                     objectName: "propRow-" + index
                     Layout.fillWidth: true
-                    implicitHeight: 48
+                    implicitHeight: 48 + (colouring ? colourColumn.implicitHeight + 8 : 0)
                     radius: 8
                     color: shown ? Theme.selected : rowMouse.containsMouse ? Theme.raised : "transparent"
                     border.color: shown ? Theme.live : "transparent"
 
                     MouseArea {
                         id: rowMouse
-                        anchors.fill: parent
+                        width: parent.width
+                        height: 48
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.props.toggle(row.index)
                     }
                     RowLayout {
-                        anchors.fill: parent
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        height: 48
                         anchors.leftMargin: 12
                         anchors.rightMargin: 8
                         spacing: 8
@@ -112,9 +121,55 @@ Rectangle {
                             font.weight: Font.Bold
                             color: Theme.live
                         }
+                        Small {
+                            objectName: "propColours-" + row.index
+                            text: qsTr("Colours")
+                            variant: row.colouring ? "primary" : "default"
+                            onClicked: row.colouring = !row.colouring
+                        }
                         RemoveButton {
                             objectName: "propRemove-" + row.index
                             onConfirmed: root.props.remove(row.index)
+                        }
+                    }
+                    // Text, title, box and accent (the bar) colours; a corner
+                    // picture has only a box behind it. Shown at once if up.
+                    ColumnLayout {
+                        id: colourColumn
+                        visible: row.colouring
+                        x: 12
+                        y: 48
+                        width: parent.width - 24
+                        spacing: 6
+                        Repeater {
+                            model: row.kind === "bug"
+                                   ? [{ key: "boxColour", label: qsTr("Box") }]
+                                   : [{ key: "textColour", label: qsTr("Name") },
+                                      { key: "titleColour", label: qsTr("Title") },
+                                      { key: "boxColour", label: qsTr("Box") },
+                                      { key: "accentColour", label: qsTr("Bar") }]
+                            delegate: RowLayout {
+                                required property var modelData
+                                spacing: 8
+                                LText {
+                                    Layout.preferredWidth: 44
+                                    text: modelData.label
+                                    font.pixelSize: 11
+                                    color: Theme.textMuted
+                                }
+                                ColourSwatches {
+                                    name: "propColour-" + row.index + "-" + modelData.key
+                                    current: row[modelData.key]
+                                    onPicked: colour => root.props.setColour(row.index, modelData.key, colour)
+                                }
+                                Small {
+                                    objectName: "propColourReset-" + row.index + "-" + modelData.key
+                                    visible: row[modelData.key] !== ""
+                                    text: qsTr("Default")
+                                    variant: "ghost"
+                                    onClicked: root.props.setColour(row.index, modelData.key, "")
+                                }
+                            }
                         }
                     }
                 }

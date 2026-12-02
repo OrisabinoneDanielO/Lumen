@@ -38,6 +38,11 @@ Item {
     // Play from trimInMs; at trimOutMs (0: the end) stop, or loop back.
     property real trimInMs: 0
     property real trimOutMs: 0
+    // Pictures and videos: "fit" (letterboxed), "fill" (cropped), "stretch",
+    // or "" for the layer's own way (Background fills, others fit).
+    property string fit: ""
+    readonly property string fitMode: fit === "fit" || fit === "fill" || fit === "stretch" ? fit
+                                      : layerName === "background" ? "fill" : "fit"
     // This view's video takes the operator's pause, play and seek and says
     // where it is (the incoming content on the Media layer).
     property bool transport: false
@@ -83,7 +88,10 @@ Item {
         anchors.fill: parent
         visible: view.kind === "image" || (view.kind === "video" && !view.playVideo)
         source: view.kind === "image" || view.kind === "video" ? view.image : ""
-        fillMode: view.layerName === "background" ? Image.PreserveAspectCrop : Image.PreserveAspectFit
+        objectName: "slideImage"
+        fillMode: view.fitMode === "fill" ? Image.PreserveAspectCrop
+                : view.fitMode === "stretch" ? Image.Stretch : Image.PreserveAspectFit
+        clip: view.fitMode === "fill"
         smooth: true
     }
 
@@ -221,7 +229,8 @@ Item {
                     // Read by the renderer's frame monitor (microseconds).
                     property real mediaDurationUs: player.duration * 1000
                     anchors.fill: parent
-                    fillMode: view.layerName === "background" ? VideoOutput.PreserveAspectCrop : VideoOutput.PreserveAspectFit
+                    fillMode: view.fitMode === "fill" ? VideoOutput.PreserveAspectCrop
+                            : view.fitMode === "stretch" ? VideoOutput.Stretch : VideoOutput.PreserveAspectFit
                 }
             }
         }
@@ -334,6 +343,8 @@ Item {
     // ---- props -----------------------------------------------------------------
 
     // Lower third: a dark band with an accent bar, the name above the title.
+    // Each colour can be chosen per prop (boxColour, accentColour,
+    // textColour, titleColour); these are the defaults.
     Rectangle {
         id: lowerThirdBand
         objectName: "lowerThird"
@@ -342,11 +353,12 @@ Item {
         y: Math.round(view.height * 0.74)
         width: Math.min(view.width - 2 * view.margin, lowerThirdColumn.implicitWidth + Math.round(view.height * 0.08))
         height: lowerThirdColumn.implicitHeight + Math.round(view.height * 0.04)
-        color: "#E6171A20"
+        color: view.lowerThird && view.lowerThird.boxColour ? view.lowerThird.boxColour : "#E6171A20"
         Rectangle {
+            objectName: "lowerThirdAccent"
             width: Math.max(2, Math.round(view.height * 0.008))
             height: parent.height
-            color: "#F08A24"
+            color: view.lowerThird && view.lowerThird.accentColour ? view.lowerThird.accentColour : "#F08A24"
         }
         Column {
             id: lowerThirdColumn
@@ -356,7 +368,7 @@ Item {
             Text {
                 objectName: "lowerThirdLine1"
                 text: view.lowerThird ? (view.lowerThird.line1 || "") : ""
-                color: "white"
+                color: view.lowerThird && view.lowerThird.textColour ? view.lowerThird.textColour : "white"
                 font.family: "Noto Sans"
                 font.weight: Font.Bold
                 font.pixelSize: Math.max(10, Math.round(view.height * 0.05))
@@ -365,15 +377,27 @@ Item {
                 objectName: "lowerThirdLine2"
                 visible: text !== ""
                 text: view.lowerThird ? (view.lowerThird.line2 || "") : ""
-                color: "#F2C38B"
+                color: view.lowerThird && view.lowerThird.titleColour ? view.lowerThird.titleColour : "#F2C38B"
                 font.family: "Noto Sans"
                 font.pixelSize: Math.max(8, Math.round(view.height * 0.032))
             }
         }
     }
 
-    // Bug: a logo in a corner.
+    // Bug: a logo in a corner, on a plate of its boxColour if it has one.
+    Rectangle {
+        objectName: "bugBox"
+        visible: view.bug !== null && (view.bug.boxColour || "") !== ""
+        readonly property real pad: Math.round(view.height * 0.012)
+        x: bugImage.x - pad
+        y: bugImage.y - pad
+        width: bugImage.width + 2 * pad
+        height: bugImage.height + 2 * pad
+        radius: pad
+        color: view.bug && view.bug.boxColour ? view.bug.boxColour : "transparent"
+    }
     Image {
+        id: bugImage
         objectName: "bug"
         visible: view.bug !== null
         readonly property real inset: Math.round(view.height * 0.04)
@@ -494,6 +518,7 @@ Item {
             color: themedText.s.colour || "white"
             font.family: themedText.s.font || "Noto Sans"
             font.weight: themedText.s.weight || 600
+            font.italic: themedText.s.italic === true
             font.pixelSize: Math.max(1, Math.round((themedText.s.size || 72) * view.unit))
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             horizontalAlignment: view.hAlign(themedText.s.align)

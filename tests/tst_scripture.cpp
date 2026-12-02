@@ -236,6 +236,17 @@ private slots:
         QTest::newRow("yoruba long") << "Ìwé Ìyìnrere Johanu 3:16" << ref("JHN", 3, 16, 3, 16);
         QTest::newRow("yoruba 1 cor") << "1 Korinti 13:4" << ref("1CO", 13, 4, 13, 4);
         QTest::newRow("hausa") << "Yohanna 3:16" << ref("JHN", 3, 16, 3, 16);
+        // Regression: "Isaiah" was read as "I" + "saiah" ("Which book is 1 saiah?").
+        QTest::newRow("isaiah") << "Isaiah 42:16" << ref("ISA", 42, 16, 42, 16);
+        QTest::newRow("isaiah lower") << "isaiah 53" << ref("ISA", 53, 0, 53, 0);
+        QTest::newRow("isa") << "isa 42:16" << ref("ISA", 42, 16, 42, 16);
+        QTest::newRow("is") << "is 9 6" << ref("ISA", 9, 6, 9, 6);
+        QTest::newRow("I Samuel") << "I Samuel 17:45" << ref("1SA", 17, 45, 17, 45);
+        QTest::newRow("1Sam") << "1Sam 3:10" << ref("1SA", 3, 10, 3, 10);
+        QTest::newRow("ii kings") << "ii kings 2:11" << ref("2KI", 2, 11, 2, 11);
+        QTest::newRow("II Kings") << "II Kings 5" << ref("2KI", 5, 0, 5, 0);
+        QTest::newRow("iii John") << "iii John 4" << ref("3JN", 1, 4, 1, 4);
+        QTest::newRow("I. Cor") << "I. Cor 13:4" << ref("1CO", 13, 4, 13, 4);
     }
     void references()
     {
@@ -257,6 +268,7 @@ private slots:
         QTest::newRow("two ranges") << "John 3:16-17-18";
         QTest::newRow("zero") << "John 0:1";
         QTest::newRow("words") << "John three";
+        QTest::newRow("misspelt i-book") << "Isaiahh 1:1";
     }
     void badReferences()
     {
@@ -264,6 +276,14 @@ private slots:
         auto parsed = parseReference(text, m_names);
         QVERIFY(!parsed.ok());
         QVERIFY(!parsed.error().message.isEmpty());
+    }
+
+    // A misspelt book starting with "I" is reported as typed, not as "1 ...".
+    void romanPrefixNotSplitFromWord()
+    {
+        auto parsed = parseReference(QStringLiteral("Isaiahh 1:1"), m_names);
+        QVERIFY(!parsed.ok());
+        QVERIFY2(parsed.error().message.contains(QStringLiteral("Isaiahh")), qPrintable(parsed.error().message));
     }
 
     // Regression (batch 7): one bundled Bible abbreviates Jonah as "Jn",

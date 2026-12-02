@@ -145,6 +145,17 @@ Window {
                     font.letterSpacing: px(1.4)
                 }
                 Text {
+                    objectName: "stageNowTimer"
+                    visible: !!stageWindow.stage.nowTimer
+                    text: stageWindow.stage.nowTimer ? stageWindow.scene.timerText(stageWindow.stage.nowTimer, stageWindow.scene.wallMs) : ""
+                    color: "#F2C38B"
+                    font.family: "Inter"
+                    font.pixelSize: px(stageWindow.layout === "lyrics" ? 96 : 72)
+                    font.weight: Font.Bold
+                    font.features: { "tnum": 1 }
+                    Layout.preferredHeight: visible ? implicitHeight : 0
+                }
+                Text {
                     objectName: "stageNow"
                     Layout.fillWidth: true
                     Layout.fillHeight: true

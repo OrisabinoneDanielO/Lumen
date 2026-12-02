@@ -176,6 +176,83 @@ QString sectionLabelFromHeader(const QString &line)
     return extra ? base + u' ' + number : base;
 }
 
+namespace {
+
+// The kinds of section chorusAfterEveryVerse cares about, from a label as
+// stored (Lumen's own "Verse 2", "Chorus 2", "Pre-chorus", or a label typed
+// in another language).
+enum class SectionKind { Verse, Chorus, PreChorus, Other };
+
+struct SectionName
+{
+    SectionKind kind = SectionKind::Other;
+    QString verse; // a verse without its part letter: "verse 1" for "Verse 1a"
+    bool part = false;
+};
+
+SectionName sectionName(const QString &label)
+{
+    static const QRegularExpression verse(
+        QStringLiteral(R"(^(verse|strophe|couplet|estrofa|verso)\s*(\d*)\s*([a-z]?)$)"),
+        QRegularExpression::CaseInsensitiveOption | QRegularExpression::UseUnicodePropertiesOption);
+    static const QRegularExpression chorus(
+        QStringLiteral(R"(^(chorus|refrain|refr\x{00E3}o|coro|estribillo)\s*\d*\s*[a-z]?$)"),
+        QRegularExpression::CaseInsensitiveOption | QRegularExpression::UseUnicodePropertiesOption);
+    static const QRegularExpression preChorus(QStringLiteral(R"(^pre-?\s*(chorus|refrain)\s*\d*\s*[a-z]?$)"),
+                                              QRegularExpression::CaseInsensitiveOption);
+    const QString text = label.simplified();
+    if (const auto m = verse.match(text); m.hasMatch())
+        return {SectionKind::Verse, (m.captured(1) + u' ' + m.captured(2)).toLower(), !m.captured(3).isEmpty()};
+    if (chorus.match(text).hasMatch())
+        return {SectionKind::Chorus, {}, false};
+    if (preChorus.match(text).hasMatch())
+        return {SectionKind::PreChorus, {}, false};
+    return {};
+}
+
+} // namespace
+
+QStringList chorusAfterEveryVerse(const QStringList &order)
+{
+    std::vector<SectionName> names;
+    names.reserve(std::size_t(order.size()));
+    QString chorus; // the latest chorus; before any, the song's first
+    for (const QString &label : order) {
+        names.push_back(sectionName(label));
+        if (chorus.isEmpty() && names.back().kind == SectionKind::Chorus)
+            chorus = label;
+    }
+    if (chorus.isEmpty())
+        return order;
+
+    const auto kindAt = [&](qsizetype i) { return i < order.size() ? names[std::size_t(i)].kind : SectionKind::Other; };
+    QStringList out;
+    for (qsizetype i = 0; i < order.size(); ++i) {
+        const SectionName &name = names[std::size_t(i)];
+        out << order[i];
+        if (name.kind == SectionKind::Chorus)
+            chorus = order[i];
+        if (name.kind != SectionKind::Verse)
+            continue;
+        // "Verse 1a" then "Verse 1b": one verse, the chorus comes after both.
+        if (kindAt(i + 1) == SectionKind::Verse) {
+            const SectionName &next = names[std::size_t(i + 1)];
+            if ((name.part || next.part) && next.verse == name.verse)
+                continue;
+        }
+        // A pre-chorus leads into the chorus: it goes after that.
+        if (kindAt(i + 1) == SectionKind::PreChorus) {
+            if (kindAt(i + 2) == SectionKind::Chorus)
+                continue;
+            out << order[++i] << chorus;
+            continue;
+        }
+        if (kindAt(i + 1) != SectionKind::Chorus)
+            out << chorus;
+    }
+    return out;
+}
+
 QString slideBreaksFromBlankLines(const QString &text)
 {
     const QStringList lines = QString(text).replace(QStringLiteral("\r\n"), QStringLiteral("\n")).split(u'\n');
@@ -226,6 +303,21 @@ struct Stanza
 {
     QString label; // canonical, or empty
     std::vector<std::vector<LyricLine>> blocks{{}};
+    // For TextSongTrace: the source line of each lyric line (as blocks),
+    // the header line and the stanza's first and last lines.
+    std::vector<std::vector<int>> lineNumbers{{}};
+    int header = -1;
+    int first = -1;
+    int last = -1;
+    bool chords = false;
+    bool merged = false; // its header named the stanza after it
+
+    void add(const LyricLine &line, int number)
+    {
+        blocks.back().push_back(line);
+        lineNumbers.back().push_back(number);
+        chords = chords || line.chords.contains(u'[');
+    }
 
     bool hasLines() const
     {
@@ -249,8 +341,11 @@ ParsedSection sectionFrom(const QString &label, const Stanza &stanza)
 
 } // namespace
 
-Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTitle)
+Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTitle, TextSongTrace *trace)
 {
+    TextSongTrace ignored;
+    TextSongTrace &traced = trace ? *trace : ignored;
+    traced = {};
     QString normalised = text;
     normalised.replace(QStringLiteral("\r\n"), QStringLiteral("\n")).replace(u'\r', u'\n');
     QStringList lines = normalised.split(u'\n');
@@ -269,6 +364,7 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
         const auto match = meta.match(line);
         if (!match.hasMatch())
             break;
+        traced.detailLines << int(start);
         const QString field = match.captured(1).toLower();
         const QString value = match.captured(2).trimmed();
         if (field == QLatin1String("title"))
@@ -299,6 +395,7 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
         const auto match = footer.match(line);
         if (!match.hasMatch())
             break;
+        traced.creditLines.prepend(int(end - 1));
         if (!match.captured(1).isEmpty() && song.copyright.isEmpty())
             song.copyright = match.captured(2).trimmed();
         if (!match.captured(3).isEmpty() && song.ccli.isEmpty())
@@ -321,13 +418,18 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
             continue;
         }
         if (line == QLatin1String("---")) {
-            if (current && !current->blocks.back().empty())
+            if (current && !current->blocks.back().empty()) {
                 current->blocks.push_back({});
+                current->lineNumbers.push_back({});
+            }
+            if (current)
+                current->last = int(i);
             continue;
         }
         if (const QString label = sectionLabelFromHeader(line); !label.isEmpty()) {
             close();
             current = Stanza{label};
+            current->header = current->first = current->last = int(i);
             continue;
         }
         // "Verse 1: Amazing grace…": the label, then the words.
@@ -336,13 +438,17 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
             if (const QString label = sectionLabelFromHeader(m.captured(1)); !label.isEmpty()) {
                 close();
                 current = Stanza{label};
+                current->first = current->last = int(i);
                 const ChordedLine words = splitChords(m.captured(2));
-                current->blocks.back().push_back({words.text, words.chordPro});
+                current->add({words.text, words.chordPro}, int(i));
                 continue;
             }
         }
-        if (!current)
+        if (!current) {
             current = Stanza{};
+            current->first = int(i);
+        }
+        current->last = int(i);
         // Chords: inline ("[G]Amazing [C]grace"), or on their own line
         // above the words; never shown to the audience.
         if (isChordLine(line)) {
@@ -350,13 +456,15 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
             if (!next.trimmed().isEmpty() && !isChordLine(next) && sectionLabelFromHeader(next.trimmed()).isEmpty()
                 && next.trimmed() != QLatin1String("---")) {
                 const ChordedLine merged = splitChords(mergeChordLine(lines[i], next));
-                current->blocks.back().push_back({merged.text, merged.chordPro});
+                current->add({merged.text, merged.chordPro}, int(i + 1));
+                current->last = int(i + 1);
                 ++i;
             }
+            current->chords = true;
             continue; // chords with no words under them: left out
         }
         const ChordedLine split = splitChords(line);
-        current->blocks.back().push_back({split.text, split.chordPro});
+        current->add({split.text, split.chordPro}, int(i));
     }
     close();
 
@@ -370,6 +478,7 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
         && stanzas.front().blocks.size() == 1 && stanzas.front().blocks.front().size() == 1) {
         if (song.title.isEmpty())
             song.title = stanzas.front().blocks.front().front().text;
+        traced.titleLine = stanzas.front().first;
         stanzas.erase(stanzas.begin());
     }
 
@@ -381,7 +490,10 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
         if (!s.label.isEmpty() && !s.hasLines() && !seen.contains(s.label) && i + 1 < stanzas.size()
             && stanzas[i + 1].label.isEmpty() && stanzas[i + 1].hasLines()) {
             stanzas[i + 1].label = s.label;
+            stanzas[i + 1].header = s.header;
+            stanzas[i + 1].first = s.first;
             s.label.clear(); // now an empty stanza: dropped below
+            s.merged = true;
             continue;
         }
         if (!s.label.isEmpty() && s.hasLines())
@@ -406,30 +518,58 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
     };
     int autoCount = 0;
 
+    // The trace: one part per stanza, as it plays.
+    auto part = [&traced](const Stanza &stanza, TextPart::Kind kind, const QString &label, bool sameWords = false) {
+        TextPart p;
+        p.kind = kind;
+        p.label = label;
+        p.headerLine = stanza.header;
+        p.firstLine = stanza.first;
+        p.lastLine = stanza.last;
+        p.sameWords = sameWords;
+        p.chords = stanza.chords;
+        if (kind == TextPart::Kind::Section) {
+            for (std::size_t b = 0; b < stanza.blocks.size(); ++b)
+                if (!stanza.blocks[b].empty())
+                    p.lineNumbers.push_back(stanza.lineNumbers[b]);
+        }
+        traced.parts.push_back(std::move(p));
+    };
+
     for (const Stanza &stanza : stanzas) {
+        if (stanza.merged)
+            continue;
         if (stanza.label.isEmpty() || stanza.label == QLatin1String("Verse")) {
-            if (!stanza.hasLines())
+            if (!stanza.hasLines()) {
+                part(stanza, TextPart::Kind::Missing, stanza.label);
                 continue;
+            }
             if (const QString same = findByLyrics(stanza); !same.isEmpty()) {
                 song.order << same;
+                part(stanza, TextPart::Kind::Repeat, same, true);
                 continue;
             }
             const QString key = autoPrefix + QString::number(autoCount++);
             mayBeChorus.insert(key, stanza.label.isEmpty());
             song.sections.push_back(sectionFrom(key, stanza));
             song.order << key;
+            part(stanza, TextPart::Kind::Section, key);
             continue;
         }
         if (!stanza.hasLines()) {
-            if (exists(stanza.label))
+            if (exists(stanza.label)) {
                 song.order << stanza.label;
-            else
+                part(stanza, TextPart::Kind::Repeat, stanza.label);
+            } else {
                 song.warnings << QStringLiteral("\"%1\" has no lines and was skipped").arg(stanza.label);
+                part(stanza, TextPart::Kind::Missing, stanza.label);
+            }
             continue;
         }
         if (exists(stanza.label)) {
             if (findByLyrics(stanza) == stanza.label) {
                 song.order << stanza.label;
+                part(stanza, TextPart::Kind::Repeat, stanza.label, true);
                 continue;
             }
             int n = 2;
@@ -438,10 +578,12 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
             const QString label = stanza.label + u' ' + QString::number(n);
             song.sections.push_back(sectionFrom(label, stanza));
             song.order << label;
+            part(stanza, TextPart::Kind::Section, label);
             continue;
         }
         song.sections.push_back(sectionFrom(stanza.label, stanza));
         song.order << stanza.label;
+        part(stanza, TextPart::Kind::Section, stanza.label);
     }
 
     // Name the placeholders: unlabelled stanzas that repeat are choruses, the
@@ -470,6 +612,15 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
         section.label = names.value(section.label, section.label);
     for (QString &label : song.order)
         label = names.value(label, label);
+    for (TextPart &p : traced.parts) {
+        p.namedByLumen = p.label.startsWith(autoPrefix) || p.label == QLatin1String("Verse");
+        p.label = names.value(p.label, p.label);
+        for (std::size_t k = 0; k < song.sections.size(); ++k)
+            if (p.kind != TextPart::Kind::Missing && song.sections[k].label == p.label)
+                p.section = int(k);
+    }
+    // The play order as written, with the chorus after every verse.
+    song.order = chorusAfterEveryVerse(song.order);
 
     if (song.sections.empty())
         return invalid(QStringLiteral("No lyrics found"));
@@ -621,9 +772,10 @@ Result<ParsedSong> parseOpenLyrics(const QByteArray &bytes)
         else
             song.order << song.sections[std::size_t(index)].label;
     }
-    if (song.order.isEmpty()) {
+    if (song.order.isEmpty()) { // no verseOrder: as written, a chorus after every verse
         for (const ParsedSection &section : song.sections)
             song.order << section.label;
+        song.order = chorusAfterEveryVerse(song.order);
     }
     return song;
 }

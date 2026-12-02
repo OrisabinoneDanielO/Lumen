@@ -53,6 +53,9 @@ struct SlideView
     QString chords{};
     // A song in two languages: the second language's lines on this slide.
     QString secondLanguage{};
+    // A picture or video: how it fills the screen ("fit", "fill",
+    // "stretch"; the presentation's "mediaFit"); empty: the layer's way.
+    QString mediaFit{};
 };
 
 // The JSON for composed content from a slide's stored elements, bottom
@@ -94,6 +97,12 @@ struct ItemView
 // Gives an item a theme's style and background, and fits each slide's text
 // (batch 8). Slides keep their own footers.
 void applyTheme(ItemView &item, const core::show::TextStyle &style, const QJsonObject &background);
+
+// A song's own look (its "style" metadata, set in the song words dialog:
+// any of font, weight, maxSize, italic, align) over its theme's style.
+core::show::TextStyle withOwnStyle(core::show::TextStyle style, const QJsonObject &own);
+// A song's credit line: "Title · Author · Copyright" (those it has).
+QString songCredit(const QString &title, const QJsonObject &metadata);
 
 // Scripture: where the reference goes. "below" or "above" the text, or
 // "lowerThird": the text and its reference in the bottom third of the

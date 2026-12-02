@@ -19,6 +19,27 @@ Rectangle {
     property int frameWidth: 2
     property int fontSize: 12   // unthemed text
     property bool bold: false   // unthemed text
+    // The layers around the slide, as on the output (the Live frame; see
+    // OperatorController::liveBackgroundContent): the Background under
+    // everything, a full-screen video on the Media layer, and the Props over
+    // the slide. Null: not drawn.
+    property var backgroundContent: null
+    property var mediaContent: null
+    property var props: null
+    // Videos play here, silent; otherwise their posters show.
+    property bool playVideos: false
+    // Where the output's video is and whether it plays: this frame's copy
+    // follows it, jumping when it drifts more than a second (videoSync).
+    property bool videoSync: false
+    property real videoPositionMs: 0
+    property bool videoPlaying: true
+    readonly property bool hasBackground: backgroundContent !== null && backgroundContent !== undefined
+                                          && backgroundContent.kind !== undefined && backgroundContent.kind !== "empty"
+    readonly property bool hasProps: props !== null && props !== undefined
+                                     && (props.lowerThird !== undefined || props.bug !== undefined)
+    readonly property bool mediaVideo: playVideos && mediaContent !== null && mediaContent !== undefined
+                                       && mediaContent.kind === "video" && mediaContent.video !== undefined
+                                       && mediaContent.video.toString() !== ""
 
     implicitHeight: Math.round(width * 9 / 16)
     radius: 8
@@ -30,14 +51,81 @@ Rectangle {
 
     readonly property bool themed: slideStyle !== null && slideStyle !== undefined && slideStyle.size !== undefined
 
+    // The Background layer: a colour, a picture or a looping video, cropped
+    // to fill as on the output.
+    // (Named around it: the content keeps its own name, which marks
+    // audience-output text drawn with the output's fonts.)
+    Item {
+        objectName: "frameBackground"
+        anchors.fill: parent
+        anchors.margins: root.frameWidth
+        visible: root.hasBackground
+    SlideContent {
+        id: backgroundView
+        anchors.fill: parent
+        readonly property var c: root.hasBackground ? root.backgroundContent : ({})
+        layerName: "background"
+        kind: root.hasBackground ? c.kind : "empty"
+        colour: c.colour !== undefined ? c.colour : "black"
+        image: c.image !== undefined ? c.image : ""
+        video: c.video !== undefined ? c.video : ""
+        loop: c.loop === true
+        trimInMs: c.trimInMs || 0
+        trimOutMs: c.trimOutMs || 0
+        fit: c.fit || ""
+        volume: 0
+        playVideo: root.playVideos && c.video !== undefined && c.video.toString() !== ""
+    }
+    }
+
     Image {
         objectName: "poster"
         anchors.fill: parent
         anchors.margins: root.frameWidth
         visible: root.hasPoster
         source: root.poster
-        fillMode: Image.PreserveAspectFit
+        // The Media layer's fit (letterboxed unless chosen otherwise).
+        readonly property string fit: root.mediaContent && root.mediaContent.fit ? root.mediaContent.fit : ""
+        fillMode: fit === "fill" ? Image.PreserveAspectCrop : fit === "stretch" ? Image.Stretch : Image.PreserveAspectFit
         asynchronous: true
+    }
+
+    // A full-screen video on the Media layer, playing silently over its
+    // poster and kept with the output's position.
+    // (Named around it: the content keeps its own name, which marks
+    // audience-output text drawn with the output's fonts.)
+    Item {
+        objectName: "frameMediaVideo"
+        anchors.fill: parent
+        anchors.margins: root.frameWidth
+        visible: root.mediaVideo
+    SlideContent {
+        id: mediaView
+        anchors.fill: parent
+        readonly property var c: root.mediaVideo ? root.mediaContent : ({})
+        layerName: "media"
+        kind: root.mediaVideo ? "video" : "empty"
+        video: c.video !== undefined ? c.video : ""
+        loop: c.loop === true
+        trimInMs: c.trimInMs || 0
+        trimOutMs: c.trimOutMs || 0
+        fit: c.fit || ""
+        volume: 0
+        playVideo: root.mediaVideo
+        transport: root.mediaVideo // says where it is, about every 250 ms
+        property real lastSeekMs: 0
+        onVideoPosition: (path, positionMs, durationMs, playing) => {
+            if (!root.videoSync)
+                return
+            if (playing !== root.videoPlaying)
+                mediaView.videoCommand(root.videoPlaying ? "play" : "pause", 0)
+            // One jump at a time: a seek takes a moment to land.
+            if (Math.abs(positionMs - root.videoPositionMs) > 1000 && Date.now() - lastSeekMs > 2000) {
+                lastSeekMs = Date.now()
+                mediaView.videoCommand("seek", root.videoPositionMs)
+            }
+        }
+    }
     }
 
     // A slide made in the editor: drawn as on the output (videos as a play
@@ -83,6 +171,21 @@ Rectangle {
         elide: Text.ElideNone
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+    }
+
+    // The Props layer over the slide: lower third and corner picture.
+    Item {
+        objectName: "frameProps"
+        anchors.fill: parent
+        anchors.margins: root.frameWidth
+        visible: root.hasProps
+    SlideContent {
+        id: propsView
+        anchors.fill: parent
+        layerName: "props"
+        kind: root.hasProps ? "prop" : "empty"
+        prop: root.hasProps ? root.props : ({})
+    }
     }
 
     // A countdown slide: its time, large, under the text.

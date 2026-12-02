@@ -133,7 +133,10 @@ void EditorController::load(const QString &presentationId)
                     m_arrangement << labels.value(id);
             }
         }
-        m_arrangementCustom = !m_arrangement.isEmpty() && m_arrangement != written;
+        // The written order with the chorus after every verse is the
+        // default too (what the lyrics give: see chorusAfterEveryVerse).
+        m_arrangementCustom = !m_arrangement.isEmpty() && m_arrangement != written
+                              && m_arrangement != songs::chorusAfterEveryVerse(written);
         if (!m_arrangementCustom)
             m_arrangement.clear();
     } else {

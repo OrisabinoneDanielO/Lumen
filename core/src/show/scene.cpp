@@ -64,6 +64,8 @@ QJsonObject contentJson(const Content &content)
     }
     if (content.kind == Content::Kind::Image)
         json.insert(QStringLiteral("image"), content.imagePath);
+    if ((content.kind == Content::Kind::Image || content.kind == Content::Kind::Video) && !content.fit.isEmpty())
+        json.insert(QStringLiteral("fit"), content.fit);
     if (content.kind == Content::Kind::Prop)
         json.insert(QStringLiteral("prop"), content.prop);
     if (content.kind == Content::Kind::Composed)
@@ -111,6 +113,11 @@ std::optional<Content> contentFrom(const QJsonValue &value)
     }
     if (*kind == Content::Kind::Image)
         content.imagePath = json.value(QStringLiteral("image")).toString();
+    if (*kind == Content::Kind::Image || *kind == Content::Kind::Video) {
+        const QString fit = json.value(QStringLiteral("fit")).toString();
+        if (fit == QLatin1String("fit") || fit == QLatin1String("fill") || fit == QLatin1String("stretch"))
+            content.fit = fit; // anything else: the layer's own way
+    }
     if (*kind == Content::Kind::Cued) {
         content.colour = Qt::white;
         content.timeline = json.value(QStringLiteral("timeline")).toObject();

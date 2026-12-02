@@ -6,6 +6,13 @@ import "timertext.js" as TimerText
 // grid, scaled to this item, bottom first. Shared by the audience output, the
 // operator's Preview and Live frames and the editor's canvas.
 //
+// On a screen that is not 16:9 (a 5:4 or 4:3 projector) nothing is
+// stretched: the design is scaled by one factor and centred, and a
+// background that covers the whole slide still covers the whole screen.
+// Text slides that say how they were made (side by side scripture, songs in
+// two languages) are laid out again for the screen's own shape instead, so
+// their text uses all of it (SlideLayout; docs/decisions.md, 2026-12-02).
+//
 // Element types: text, shape (a rectangle or ellipse), image, video, clock
 // (the time of day) and timer (a countdown or count-up, see timertext.js).
 // Styles are in 1080p pixels: text {font, size, bold, italic, colour, align,
@@ -24,8 +31,17 @@ Item {
     property real wallMs: Date.now()
     property bool playVideo: true
 
-    readonly property real sx: width / 1920
-    readonly property real sy: height / 1080
+    // Laid out again for this shape, or {} (as designed, on 1920 x 1080).
+    readonly property bool wide: width > 0 && height > 0 && Math.abs(width / height / (1920 / 1080) - 1) < 0.01
+    readonly property var reflowed: wide || width <= 0 || height <= 0 || !elements || elements.length === 0
+                                    ? ({}) : SlideLayout.reflow(elements, width, height)
+    readonly property var shown: reflowed.elements !== undefined ? reflowed.elements : elements
+    readonly property real canvasWidth: reflowed.canvas !== undefined ? reflowed.canvas[0] : 1920
+    readonly property real canvasHeight: reflowed.canvas !== undefined ? reflowed.canvas[1] : 1080
+    // One scale for both directions (never stretched), the canvas centred.
+    readonly property real unit: Math.min(width / canvasWidth, height / canvasHeight)
+    readonly property real offsetX: (width - canvasWidth * unit) / 2
+    readonly property real offsetY: (height - canvasHeight * unit) / 2
 
     function hAlign(value) {
         return value === "left" ? Text.AlignLeft : value === "right" ? Text.AlignRight : Text.AlignHCenter
@@ -39,7 +55,7 @@ Item {
         property var s: ({})
         color: s.colour || "white"
         font.family: s.font || "Noto Sans"
-        font.pixelSize: Math.max(1, Math.round((s.size || 64) * root.sy))
+        font.pixelSize: Math.max(1, Math.round((s.size || 64) * root.unit))
         font.bold: s.bold === true
         font.italic: s.italic === true
         horizontalAlignment: root.hAlign(s.align)
@@ -50,24 +66,29 @@ Item {
         lineHeightMode: Text.ProportionalHeight
         lineHeight: s.lineHeight || 1.0
         fontSizeMode: s.fit === false ? Text.FixedSize : Text.Fit
-        minimumPixelSize: Math.max(1, Math.round(12 * root.sy))
+        minimumPixelSize: Math.max(1, Math.round((s.minSize || 12) * root.unit))
         style: (s.outline || 0) > 0 ? Text.Outline : s.shadow === true ? Text.Raised : Text.Normal
         styleColor: (s.outline || 0) > 0 ? (s.outlineColour || "black") : "#99000000"
     }
 
     Repeater {
-        model: root.elements
+        model: root.shown
         delegate: Item {
             id: element
             required property var modelData
             required property int index
             readonly property var frame: modelData.frame || [0, 0, 1920, 1080]
             readonly property var s: modelData.style || ({})
+            // A background (or anything covering the whole slide) covers the
+            // whole screen, whatever its shape.
+            readonly property bool fullBleed: s.role === "background"
+                || (frame[0] <= 0 && frame[1] <= 0 && frame[0] + frame[2] >= root.canvasWidth
+                    && frame[1] + frame[3] >= root.canvasHeight)
             objectName: "element-" + index + "-" + modelData.type
-            x: frame[0] * root.sx
-            y: frame[1] * root.sy
-            width: frame[2] * root.sx
-            height: frame[3] * root.sy
+            x: fullBleed ? 0 : root.offsetX + frame[0] * root.unit
+            y: fullBleed ? 0 : root.offsetY + frame[1] * root.unit
+            width: fullBleed ? root.width : frame[2] * root.unit
+            height: fullBleed ? root.height : frame[3] * root.unit
 
             StyledText {
                 objectName: "elementText-" + element.index
@@ -87,9 +108,9 @@ Item {
                 anchors.fill: parent
                 visible: element.modelData.type === "shape"
                 color: element.s.fill || "#F08A24"
-                radius: element.s.shape === "ellipse" ? Math.min(width, height) / 2 : (element.s.radius || 0) * root.sy
+                radius: element.s.shape === "ellipse" ? Math.min(width, height) / 2 : (element.s.radius || 0) * root.unit
                 border.color: element.s.border || "transparent"
-                border.width: (element.s.borderWidth || 0) * root.sy
+                border.width: (element.s.borderWidth || 0) * root.unit
             }
 
             Image {

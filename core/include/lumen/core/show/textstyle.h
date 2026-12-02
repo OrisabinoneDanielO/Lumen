@@ -33,6 +33,7 @@ struct TextStyle
     QString footerPosition = QStringLiteral("below"); // below | above | none
     int footerSize = 28;
     QColor footerColour{0xF2, 0xC3, 0x8B};
+    bool italic = false;    // a song's own look may set it (in JSON only when true)
 
     QJsonObject toJson() const;
     static TextStyle fromJson(const QJsonObject &json); // missing fields keep defaults
@@ -62,6 +63,9 @@ struct Fit
     bool fits = false;
 };
 Fit fitText(const QString &text, const TextStyle &style, bool hasFooter);
+// The same on an output of another shape (in 1080p-height pixels, e.g.
+// 1350 x 1080 for a 5:4 screen).
+Fit fitText(const QString &text, const TextStyle &style, bool hasFooter, const QSizeF &output);
 
 // Height (1080p pixels) the text takes at pixelSize, wrapped to width, with
 // the style's font and line spacing; as the output measures it.

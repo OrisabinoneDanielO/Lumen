@@ -71,7 +71,9 @@ struct Content
     // Prop (batch 14, the Props layer): {"lowerThird": {"id", "line1",
     // "line2"}, "bug": {"id", "image" (a file:// URL), "corner" (topLeft,
     // topRight, bottomLeft, bottomRight), "size" (fraction of the height)}},
-    // either or both.
+    // either or both. Optional colours ("#RRGGBB" / "#AARRGGBB"): the lower
+    // third's "boxColour", "accentColour", "textColour", "titleColour"; the
+    // bug's "boxColour" (a plate behind it).
     QJsonObject prop;
     // Composed (batch 16, slides made in the editor): positioned elements on
     // a 1920 x 1080 grid, bottom first. Each {"type": "text" | "shape" |
@@ -135,6 +137,10 @@ struct Content
     // end). Last, so positional initialisers stay as they were.
     qint64 trimInMs = 0;
     qint64 trimOutMs = 0;
+    // Image and Video: how the picture fills the screen: "fit" (all of it,
+    // letterboxed), "fill" (covers the screen, cropped) or "stretch"; empty:
+    // the layer's own way (Background fills, every other layer fits).
+    QString fit{};
 
     bool isEmpty() const { return kind == Kind::Empty; }
     bool operator==(const Content &) const = default;

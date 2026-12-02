@@ -202,9 +202,18 @@ private slots:
         QCOMPARE(live.kind, Content::Kind::Timer);
         QCOMPARE(live.text, QStringLiteral("Service starts soon"));
         QCOMPARE(live.timer.value("mode").toString(), QStringLiteral("countdownToTime"));
+        // The next 10:00 (it counts down to the coming one, never stuck at
+        // 0:00 after the time has passed): today's before 10:00; 10 pm when
+        // that is within 3 hours; else tomorrow's.
         const QDateTime target = QDateTime::fromMSecsSinceEpoch(live.timer.value("endsAtMs").toInteger());
-        QCOMPARE(target.time(), QTime(10, 0));
-        QCOMPARE(target.date(), QDate::currentDate());
+        const QDateTime now = QDateTime::currentDateTime();
+        const QDateTime today10(QDate::currentDate(), QTime(10, 0));
+        const QDateTime expected = today10 > now ? today10
+                                   : today10.addSecs(12 * 3600) > now && today10.addSecs(12 * 3600) <= now.addSecs(3 * 3600)
+                                       ? today10.addSecs(12 * 3600)
+                                       : today10.addDays(1);
+        QVERIFY(std::abs(target.msecsTo(expected)) < 5000);
+        QVERIFY(target > now);
         QVERIFY(!ui.controller->liveTimerText().isEmpty());
         QCOMPARE(ui.controller->liveText(), QStringLiteral("Service starts soon"));
         // Visible timers in the Preview and Live frames.
@@ -337,11 +346,32 @@ private slots:
         QVERIFY(ui.show.scene().audio.loop);
         // Its timer, kept with the others.
         QVERIFY(rowOf(ui.timers->timers(), "Service starts 10:30") >= 0);
+        // The stage display counts it too, under the slide's words.
+        const QJsonObject stage = ui.controller->stageState();
+        QCOMPARE(stage.value("now").toString(), QStringLiteral("The service starts in"));
+        QVERIFY(stage.value("nowTimer").toObject().value("endsAtMs").toInteger() > 0);
         // A second one for the same time reuses the timer.
         const int timers = qobject_cast<RowModel *>(ui.timers->timers())->rowCount();
         QVERIFY(ui.timers->addPreServiceCountdown(QStringLiteral("10:30"), {}, {}, {}, false));
         QCOMPARE(qobject_cast<RowModel *>(ui.timers->timers())->rowCount(), timers);
         QVERIFY(!ui.timers->addPreServiceCountdown(QStringLiteral("soon"), {}, {}, {}, false));
+
+        // Times as people type them.
+        using TC = app::TimerController;
+        QCOMPARE(TC::parseTimeOfDay(QStringLiteral("10:30")), QTime(10, 30));
+        QCOMPARE(TC::parseTimeOfDay(QStringLiteral("15:30")), QTime(15, 30));
+        QCOMPARE(TC::parseTimeOfDay(QStringLiteral("3:30 pm")), QTime(15, 30));
+        QCOMPARE(TC::parseTimeOfDay(QStringLiteral("3:30PM")), QTime(15, 30));
+        QCOMPARE(TC::parseTimeOfDay(QStringLiteral("9am")), QTime(9, 0));
+        QVERIFY(!TC::parseTimeOfDay(QStringLiteral("soon")).isValid());
+
+        // A time already past counts to the next one (never stuck at 0:00):
+        // an hour ago means 11 hours on (or tomorrow), never the past.
+        const QTime earlier = QTime::currentTime().addSecs(-3600);
+        QVERIFY(ui.timers->add(QStringLiteral("Past"), QStringLiteral("countdownToTime"), earlier.toString(QStringLiteral("H:mm"))));
+        const auto spec = ui.timers->spec(QStringLiteral("Past"));
+        QVERIFY(spec);
+        QVERIFY(spec->value("endsAtMs").toInteger() > QDateTime::currentMSecsSinceEpoch());
     }
 
     void outputLightTogglesOutput()
