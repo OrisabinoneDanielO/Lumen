@@ -554,6 +554,7 @@ Window {
         z: 50
         sourceComponent: PropsPopover {
             props: window.propsController
+            media: window.controller.media
             onCloseRequested: propsPopover.active = false
         }
     }

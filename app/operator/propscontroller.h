@@ -15,10 +15,13 @@ struct Scene;
 
 namespace lumen::app {
 
+class TimerController;
+
 // Props (batch 14): overlays on the Props layer that stay up while slides
 // change: a lower third (a name and a title, e.g. for the speaker) and a bug
-// (a logo in a corner). One of each can be up at a time, shown and hidden
-// independently; Clear Props (F3) and Clear All take both down, and nothing
+// (a logo in a corner), and a corner countdown (a picture, a heading and a
+// live timer, e.g. "Countdown to the New Year"). One of each can be up at a
+// time, shown and hidden independently; Clear Props (F3) and Clear All take both down, and nothing
 // else touches them.
 //
 // The props themselves are kept in the library; what is up is read back from
@@ -29,6 +32,8 @@ class PropsController : public QObject
     Q_PROPERTY(QObject *props READ props CONSTANT)
     // Why the last add did nothing; empty after one that worked.
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
+    // The timers a corner countdown can show: [{"id", "name", "mode"}].
+    Q_PROPERTY(QVariantList timerChoices READ timerChoices NOTIFY timerChoicesChanged)
 
 public:
     explicit PropsController(core::show::ShowController &show, QObject *parent = nullptr);
@@ -38,6 +43,10 @@ public:
     // the original does not break a prop; empty: the original is used.
     void setPictureFolder(const QString &folder) { m_pictureFolder = folder; }
     QObject *props() { return &m_model; }
+    // Where corner countdowns find their timers; their time on the output
+    // follows the timer (started, paused, reset) at once.
+    void setTimers(TimerController *timers);
+    QVariantList timerChoices() const;
 
     Q_INVOKABLE bool show(int row);
     Q_INVOKABLE bool hide(int row);
@@ -48,27 +57,41 @@ public:
     // A corner picture ("bug": a logo in a corner) from a picture file;
     // corner: topLeft, topRight, bottomLeft, bottomRight.
     Q_INVOKABLE bool addBug(const QUrl &image, const QString &corner);
+    // A corner countdown: a heading ("Countdown to the New Year"), a live
+    // timer (a timer's id, see timerChoices) and a picture (optional: a
+    // file:// URL or a local path, empty for none), in a corner (as for
+    // addBug), size "s", "m" or "l". Returns false (and says why in
+    // message) if there is no timer.
+    Q_INVOKABLE bool addCountdown(const QString &heading, const QString &picture, const QString &timerId,
+                                  const QString &corner, const QString &size);
     Q_INVOKABLE bool remove(int row);
     // A prop's colour, kept with it and shown at once if it is up. A lower
     // third has boxColour (the band), accentColour (the bar), textColour
     // (the name) and titleColour (the title); a corner picture has
-    // boxColour (a plate behind it, none by default). colour: a colour name
+    // boxColour (a plate behind it, none by default); a corner countdown has
+    // boxColour (its plate), titleColour (the heading) and textColour (the
+    // time). colour: a colour name
     // or #RRGGBB / #AARRGGBB; empty goes back to the default.
     Q_INVOKABLE bool setColour(int row, const QString &key, const QString &colour);
     static QStringList colourKeys(core::data::PropKind kind);
 
 signals:
     void messageChanged();
+    void timerChoicesChanged();
 
 private:
     void load();
     void refresh();
     QJsonObject partFor(const core::data::Prop &prop) const;
     static QString partName(core::data::PropKind kind);
+    QString copyPicture(const QString &path) const;
+    void timersChanged(); // a timer started, paused, was added or removed
+    QString timerName(const QString &id) const;
 
     core::show::ShowController &m_show;
     core::data::Database *m_db = nullptr;
     QString m_pictureFolder;
+    TimerController *m_timers = nullptr;
     std::vector<core::data::Prop> m_props;
     RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour"}};
     QString m_message;

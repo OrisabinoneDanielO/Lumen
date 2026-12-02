@@ -4,7 +4,9 @@
 
 #include "lumen/core/data/repository.h"
 
+#include <QDateTime>
 #include <QFileInfo>
+#include <QQuickItem>
 #include <QTemporaryDir>
 #include <QUrl>
 
@@ -225,6 +227,236 @@ private slots:
         QImage frame;
         // The band (right of the text, inside the box) is the chosen red.
         QTRY_VERIFY((frame = output.grab(), test::near(test::colourAt(frame, 0.07, 0.755), QColor(0xE5, 0x48, 0x4D), 12)));
+    }
+
+    // A corner countdown: a heading, a picture and a live timer in a corner.
+    // Kept in the library (and read back), shown on the Props layer and in
+    // the Live frame's props, following its timer, down with Clear Props.
+    void cornerCountdownIsKeptShownAndCleared()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(ui.timers->addDateTime(QStringLiteral("New Year"), QStringLiteral("newYear"), QString(),
+                                       QStringLiteral("Happy New Year!")));
+        QString newYear, sermon;
+        for (const QVariant &choice : props.timerChoices()) {
+            const QVariantMap t = choice.toMap();
+            if (t.value("name") == QLatin1String("New Year"))
+                newYear = t.value("id").toString();
+            if (t.value("name") == QLatin1String("Sermon"))
+                sermon = t.value("id").toString();
+        }
+        QVERIFY(!newYear.isEmpty() && !sermon.isEmpty());
+
+        // A timer is needed; a picture is not, but must exist if given.
+        QVERIFY(!props.addCountdown(QStringLiteral("Countdown"), QString(), QStringLiteral("nope"), "topRight", "m"));
+        QVERIFY(!props.message().isEmpty());
+        QVERIFY(!props.addCountdown(QStringLiteral("Countdown"), QStringLiteral("/no/such.png"), newYear, "topRight", "m"));
+        QVERIFY(!props.addCountdown(QStringLiteral("Countdown"), QString(), newYear, "middle", "m"));
+        QVERIFY(!props.addCountdown(QStringLiteral("Countdown"), QString(), newYear, "topRight", "xl"));
+        QVERIFY(props.addCountdown(QStringLiteral("Countdown to the New Year"), QUrl::fromLocalFile(logo).toString(),
+                                   newYear, "bottomRight", "l"));
+        QVERIFY(props.message().isEmpty());
+        QVERIFY(props.addCountdown(QStringLiteral("Sermon"), logo, sermon, "topLeft", "s")); // a path will do too
+        int row = rowOf(props.props(), "Countdown to the New Year");
+        QVERIFY(row >= 0);
+        QCOMPARE(qobject_cast<RowModel *>(props.props())->get(row).value("kind").toString(), QStringLiteral("countdown"));
+        QVERIFY(qobject_cast<RowModel *>(props.props())->get(row).value("summary").toString().contains("New Year"));
+
+        // Kept in the library, and read back by a new controller.
+        const auto stored = core::data::Repository<core::data::Prop>(ui.database()).list().value();
+        const auto it = std::find_if(stored.begin(), stored.end(), [](const auto &p) {
+            return p.kind == core::data::PropKind::Countdown && p.name == "Countdown to the New Year";
+        });
+        QVERIFY(it != stored.end());
+        QCOMPARE(it->data.value("heading").toString(), QStringLiteral("Countdown to the New Year"));
+        QCOMPARE(it->data.value("timerId").toString(), newYear);
+        QCOMPARE(it->data.value("corner").toString(), QStringLiteral("bottomRight"));
+        QCOMPARE(it->data.value("size").toString(), QStringLiteral("l"));
+        QVERIFY(QFileInfo(it->data.value("image").toString()).isFile());
+        {
+            PropsController again(ui.show);
+            again.attach(ui.database());
+            again.setTimers(ui.timers.get());
+            QVERIFY(rowOf(again.props(), "Countdown to the New Year") >= 0);
+        }
+
+        // Up: on the Props layer with its timer as a fixed moment.
+        QVERIFY(props.show(row));
+        const auto layer = [&] { return ui.show.scene().layer(Layer::Props).content; };
+        QJsonObject part = layer().prop.value("countdown").toObject();
+        QCOMPARE(part.value("heading").toString(), QStringLiteral("Countdown to the New Year"));
+        QVERIFY(part.value("image").toString().startsWith(QStringLiteral("file://")));
+        QCOMPARE(part.value("timer").toObject().value("mode").toString(), QStringLiteral("countdownToDateTime"));
+        QCOMPARE(part.value("timer").toObject().value("finishText").toString(), QStringLiteral("Happy New Year!"));
+        QVERIFY(part.value("timer").toObject().value("endsAtMs").toInteger() > QDateTime::currentMSecsSinceEpoch());
+        QCOMPARE(part.value("corner").toString(), QStringLiteral("bottomRight"));
+        QVERIFY(qobject_cast<RowModel *>(props.props())->get(row).value("shown").toBool());
+        // The scene travels to the render process and back unchanged.
+        const Scene scene = ui.show.scene();
+        QCOMPARE(sceneFromJson(toJson(scene)).value().layer(Layer::Props).content, layer());
+        // In the operator's Live frame.
+        QCOMPARE(ui.controller->liveProps().value("countdown").toMap().value("heading").toString(),
+                 QStringLiteral("Countdown to the New Year"));
+        // Colours: plate, heading and time; a lower third's bar is not one.
+        QVERIFY(props.setColour(row, QStringLiteral("boxColour"), QStringLiteral("#0B3D2E")));
+        QVERIFY(props.setColour(row, QStringLiteral("titleColour"), QStringLiteral("#FFD166")));
+        QVERIFY(props.setColour(row, QStringLiteral("textColour"), QStringLiteral("#FFFFFF")));
+        QVERIFY(!props.setColour(row, QStringLiteral("accentColour"), QStringLiteral("#FFFFFF")));
+        row = rowOf(props.props(), "Countdown to the New Year");
+        QCOMPARE(layer().prop.value("countdown").toObject().value("boxColour").toString(), QStringLiteral("#0B3D2E"));
+
+        // One of each kind: a lower third joins it; the slides do not touch it.
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade Johnson"), QStringLiteral("Lead pastor")));
+        row = rowOf(props.props(), "Countdown to the New Year");
+        QVERIFY(props.show(rowOf(props.props(), "Pastor Ade Johnson")));
+        QVERIFY(layer().prop.contains("countdown") && layer().prop.contains("lowerThird"));
+        ui.controller->selectItem(0);
+        QVERIFY(ui.controller->goLive(0));
+        QVERIFY(layer().prop.contains("countdown"));
+
+        // F3: down with the other props.
+        QVERIFY(ui.controller->handleKey(Qt::Key_F3, 0));
+        QVERIFY(layer().isEmpty());
+        QVERIFY(ui.controller->liveProps().isEmpty());
+        QTRY_VERIFY(!qobject_cast<RowModel *>(props.props())->get(row).value("shown").toBool());
+
+        // A countdown on a timer that is started and paused follows it.
+        const int sermonProp = rowOf(props.props(), "Sermon");
+        QVERIFY(props.show(sermonProp));
+        QVERIFY(layer().prop.value("countdown").toObject().value("timer").toObject().contains("pausedMs"));
+        const int sermonTimer = rowOf(ui.timers->timers(), "Sermon");
+        QVERIFY(ui.timers->start(sermonTimer));
+        QVERIFY(layer().prop.value("countdown").toObject().value("timer").toObject().contains("endsAtMs"));
+        QVERIFY(ui.timers->pause(sermonTimer));
+        QVERIFY(layer().prop.value("countdown").toObject().value("timer").toObject().contains("pausedMs"));
+        // Its timer removed: it comes down.
+        QVERIFY(ui.timers->remove(sermonTimer));
+        QVERIFY(layer().isEmpty());
+    }
+
+    // Drawn by the render process in the chosen corner, at 16:9 and 5:4,
+    // counting on its own clock between frames, inside the overscan margin.
+    void rendererDrawsCornerCountdown_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::addColumn<double>("overscan");
+        QTest::newRow("1920x1080") << QSize(1920, 1080) << 0.0;
+        QTest::newRow("1280x1024") << QSize(1280, 1024) << 0.0;
+        QTest::newRow("1920x1080 overscan") << QSize(1920, 1080) << 5.0;
+    }
+
+    void rendererDrawsCornerCountdown()
+    {
+        QFETCH(QSize, size);
+        QFETCH(double, overscan);
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, size);
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        output.setOverscan(overscan);
+        const qint64 wall = 1'800'000'000'000;
+        output.setWallClock(wall);
+        const qint64 left = ((12LL * 24 + 4) * 3600 + 31 * 60 + 9) * 1000;
+        const QColor navy(0x14, 0x21, 0x3D);
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Background).content = Content::fill(navy);
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+            {"countdown", QJsonObject{{"id", "c"}, {"heading", "Countdown to the New Year"},
+                                      {"image", QUrl::fromLocalFile(logo).toString()},
+                                      {"timer", QJsonObject{{"id", "t"}, {"mode", "countdownToDateTime"}, {"endsAtMs", wall + left}}},
+                                      {"corner", "bottomRight"}, {"size", "m"}}}});
+        output.setScene(scene);
+        QTRY_COMPARE(output.visibleTexts("countdown").value("countdownHeading").toString(), QStringLiteral("Countdown to the New Year"));
+        QCOMPARE(output.visibleTexts("countdown").value("countdownTime").toString(), QStringLiteral("12d 04:31:09"));
+
+        QImage frame = output.grab(); // laid out (rows are placed when drawn)
+
+        // In the bottom right corner, whole, inside the overscan margin.
+        std::function<QQuickItem *(QQuickItem *)> find = [&](QQuickItem *item) -> QQuickItem * {
+            if (!item || !item->isVisible())
+                return nullptr;
+            if (item->objectName() == QLatin1String("countdownBox"))
+                return item;
+            for (QQuickItem *child : item->childItems())
+                if (QQuickItem *found = find(child))
+                    return found;
+            return nullptr;
+        };
+        QQuickItem *box = find(output.window()->contentItem());
+        QVERIFY(box);
+        const QRectF rect = box->mapRectToScene(QRectF(0, 0, box->width(), box->height()));
+        const double insetX = size.width() * overscan / 100.0, insetY = size.height() * overscan / 100.0;
+        QVERIFY2(rect.left() > size.width() / 2.0 && rect.top() > size.height() / 2.0,
+                 qPrintable(QStringLiteral("%1,%2 %3x%4").arg(rect.x()).arg(rect.y()).arg(rect.width()).arg(rect.height())));
+        QVERIFY(rect.right() <= size.width() - insetX - 1 && rect.bottom() <= size.height() - insetY - 1);
+        QVERIFY(rect.right() > size.width() - insetX - size.width() * 0.06);
+        QVERIFY(rect.bottom() > size.height() - insetY - size.height() * 0.06);
+        QVERIFY2(rect.width() > size.width() * 0.15 && rect.width() < size.width() * 0.7, qPrintable(QString::number(rect.width())));
+
+        QTRY_VERIFY((frame = output.grab(), !test::near(test::colourAt(frame, rect.center().x() / size.width(),
+                                                                           rect.center().y() / size.height()), navy, 10)));
+        QVERIFY(test::textPixelsBetween(frame, rect.top() / size.height(), rect.bottom() / size.height()) > 50);
+        // The rest of the screen stays background.
+        QVERIFY(test::near(test::colourAt(frame, 0.1, 0.1), navy, 3));
+        QVERIFY(test::near(test::colourAt(frame, 0.9, 0.1), navy, 3));
+        QVERIFY(test::near(test::colourAt(frame, 0.1, 0.9), navy, 3));
+        // LUMEN_SCREENSHOT_DIR: how a corner countdown looks on the output.
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            QVERIFY(frame.save(dir + QStringLiteral("/corner-countdown-%1x%2%3.png").arg(size.width()).arg(size.height())
+                                         .arg(overscan > 0 ? QStringLiteral("-overscan") : QString())));
+
+        // The render process counts by itself: a second later, no new scene.
+        output.advanceClock(1000);
+        QTRY_COMPARE(output.visibleTexts("countdown").value("countdownTime").toString(), QStringLiteral("12d 04:31:08"));
+        // Under a day, then at zero.
+        output.advanceClock(left - 1000 - 3600 * 1000);
+        QTRY_COMPARE(output.visibleTexts("countdown").value("countdownTime").toString(), QStringLiteral("1:00:00"));
+        output.advanceClock(3600 * 1000 + 5000);
+        QTRY_COMPARE(output.visibleTexts("countdown").value("countdownTime").toString(), QStringLiteral("0:00"));
+    }
+
+    // The Props popover: heading, timer, picture, corner and size, then Add;
+    // click it to put it up.
+    void cornerCountdownPopover()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.timers->addDateTime(QStringLiteral("New Year"), QStringLiteral("newYear"), QString()));
+        QVERIFY(ui.click("propsButton"));
+        ui.settle();
+        QVERIFY(ui.click("countdownHeadingField"));
+        for (const char c : QByteArrayLiteral("Countdown to the New Year"))
+            QTest::keyClick(ui.window, c);
+        QVERIFY(ui.click("countdownCorner-bottomLeft"));
+        QVERIFY(ui.click("countdownSize-l"));
+        QVERIFY(ui.click("propAddCountdown")); // the New Year timer is chosen first
+        ui.settle();
+        const int row = rowOf(ui.props->props(), "Countdown to the New Year");
+        QVERIFY(row >= 0);
+        QVERIFY(ui.click(QStringLiteral("propRow-%1").arg(row)));
+        const QJsonObject part = ui.show.scene().layer(Layer::Props).content.prop.value("countdown").toObject();
+        QCOMPARE(part.value("corner").toString(), QStringLiteral("bottomLeft"));
+        QCOMPARE(part.value("size").toString(), QStringLiteral("l"));
+        QCOMPARE(part.value("timer").toObject().value("mode").toString(), QStringLiteral("countdownToDateTime"));
+        QCOMPARE(part.value("image").toString(), QString());
+        // The Live frame draws it, with the time counting.
+        std::function<QStringList(QQuickItem *)> times = [&](QQuickItem *item) {
+            QStringList found;
+            if (!item || !item->isVisible())
+                return found;
+            if (item->objectName() == QLatin1String("countdownTime") && !item->property("text").toString().isEmpty())
+                found << item->property("text").toString();
+            for (QQuickItem *child : item->childItems())
+                found << times(child);
+            return found;
+        };
+        QTRY_VERIFY(times(ui.window->contentItem()).size() == 1);
     }
 
     void tickerScrolls()

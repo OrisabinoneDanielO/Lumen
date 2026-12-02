@@ -63,17 +63,25 @@ struct Content
     QString videoPath; // Video: a local file
     bool loop = false; // Video: start again at the end (motion backgrounds)
     double volume = 1.0; // Video: 0 silent .. 1 full
-    // Timer: {"mode": "countdown" | "countdownToTime" | "elapsed",
+    // Timer: {"mode": "countdown" | "countdownToTime" | "elapsed" |
+    //         "countdownToDateTime",
     //         "endsAtMs" (countdowns) or "startedAtMs" (elapsed): wall-clock
     //         milliseconds since 1970 UTC, "pausedMs": the value shown while
-    //         paused (absent when running)}. `text` is a label shown with it.
+    //         paused (absent when running), "finishText" (countdownToDateTime,
+    //         optional: shown instead of 0:00 once over)}. `text` is a label
+    //         shown with it. A countdown to a date shows days in front
+    //         ("12d 04:31:09") from a day away.
     QJsonObject timer;
     // Prop (batch 14, the Props layer): {"lowerThird": {"id", "line1",
     // "line2"}, "bug": {"id", "image" (a file:// URL), "corner" (topLeft,
     // topRight, bottomLeft, bottomRight), "size" (fraction of the height)}},
     // either or both. Optional colours ("#RRGGBB" / "#AARRGGBB"): the lower
     // third's "boxColour", "accentColour", "textColour", "titleColour"; the
-    // bug's "boxColour" (a plate behind it).
+    // bug's "boxColour" (a plate behind it). Also (v15) "countdown": {"id",
+    // "heading", "image" (a file:// URL, or none), "timer" (a timer spec, see
+    // above, counted by the render process), "corner", "size" ("s" | "m" |
+    // "l"), "boxColour" (the plate), "titleColour" (the heading),
+    // "textColour" (the time)}: a corner countdown.
     QJsonObject prop;
     // Composed (batch 16, slides made in the editor): positioned elements on
     // a 1920 x 1080 grid, bottom first. Each {"type": "text" | "shape" |

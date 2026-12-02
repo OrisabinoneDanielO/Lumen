@@ -1,10 +1,13 @@
 #include "propscontroller.h"
 
+#include "timercontroller.h"
+
 #include "lumen/core/data/repository.h"
 #include "lumen/core/show/showcontroller.h"
 
 #include <QColor>
 #include <QFileInfo>
+#include <QHash>
 #include <QUuid>
 #include <QFile>
 #include <QDir>
@@ -40,7 +43,12 @@ void PropsController::load()
 
 QString PropsController::partName(PropKind kind)
 {
-    return kind == PropKind::Bug ? QStringLiteral("bug") : QStringLiteral("lowerThird");
+    switch (kind) {
+    case PropKind::Bug: return QStringLiteral("bug");
+    case PropKind::Countdown: return QStringLiteral("countdown");
+    case PropKind::LowerThird: break;
+    }
+    return QStringLiteral("lowerThird");
 }
 
 QJsonObject PropsController::partFor(const Prop &prop) const
@@ -49,7 +57,69 @@ QJsonObject PropsController::partFor(const Prop &prop) const
     part.insert("id", prop.id);
     if (prop.kind == PropKind::Bug)
         part.insert("image", QUrl::fromLocalFile(prop.data.value("image").toString()).toString());
+    if (prop.kind == PropKind::Countdown) {
+        const QString image = prop.data.value("image").toString();
+        part.insert("image", image.isEmpty() ? QString() : QUrl::fromLocalFile(image).toString());
+        // The timer as wall-clock times: the output counts it on its own.
+        part.remove("timerId");
+        part.insert("timer", m_timers ? m_timers->specFor(prop.data.value("timerId").toString()) : QJsonObject());
+    }
     return part;
+}
+
+void PropsController::setTimers(TimerController *timers)
+{
+    if (m_timers)
+        disconnect(m_timers, nullptr, this, nullptr);
+    m_timers = timers;
+    if (m_timers)
+        connect(m_timers, &TimerController::statesChanged, this, &PropsController::timersChanged);
+    emit timerChoicesChanged();
+    refresh();
+}
+
+QVariantList PropsController::timerChoices() const
+{
+    QVariantList choices;
+    if (m_timers) {
+        static const QHash<TimerMode, QString> modes{{TimerMode::Countdown, "countdown"},
+                                                     {TimerMode::CountdownToTime, "countdownToTime"},
+                                                     {TimerMode::Elapsed, "elapsed"},
+                                                     {TimerMode::CountdownToDateTime, "countdownToDateTime"}};
+        for (const Timer &t : m_timers->timerList())
+            choices << QVariantMap{{"id", t.id}, {"name", t.name}, {"mode", modes.value(t.mode)}};
+    }
+    return choices;
+}
+
+QString PropsController::timerName(const QString &id) const
+{
+    if (m_timers) {
+        for (const Timer &t : m_timers->timerList())
+            if (t.id == id)
+                return t.name;
+    }
+    return {};
+}
+
+// A countdown that is up follows its timer: started, paused or reset there,
+// it changes on the output at once; its timer removed, it comes down.
+void PropsController::timersChanged()
+{
+    emit timerChoicesChanged();
+    const Content &layer = m_show.scene().layer(Layer::Props).content;
+    if (layer.kind == Content::Kind::Prop && layer.prop.contains("countdown")) {
+        const QString id = layer.prop.value("countdown").toObject().value("id").toString();
+        for (size_t i = 0; i < m_props.size(); ++i) {
+            if (m_props[i].id != id)
+                continue;
+            if (timerName(m_props[i].data.value("timerId").toString()).isEmpty())
+                hide(int(i));
+            else if (partFor(m_props[i]) != layer.prop.value("countdown").toObject())
+                show(int(i));
+        }
+    }
+    refresh();
 }
 
 void PropsController::refresh()
@@ -59,9 +129,13 @@ void PropsController::refresh()
     for (const Prop &p : m_props) {
         const bool shown = layer.kind == Content::Kind::Prop
                            && layer.prop.value(partName(p.kind)).toObject().value("id").toString() == p.id;
-        const QString summary = p.kind == PropKind::Bug
-                                    ? tr("Corner picture · %1").arg(QFileInfo(p.data.value("image").toString()).fileName())
-                                    : p.data.value("line2").toString();
+        QString summary = p.data.value("line2").toString();
+        if (p.kind == PropKind::Bug)
+            summary = tr("Corner picture · %1").arg(QFileInfo(p.data.value("image").toString()).fileName());
+        else if (p.kind == PropKind::Countdown) {
+            const QString timer = timerName(p.data.value("timerId").toString());
+            summary = timer.isEmpty() ? tr("Corner countdown · no timer") : tr("Corner countdown · %1").arg(timer);
+        }
         rows << QVariantMap{{"name", p.name}, {"kind", partName(p.kind)}, {"summary", summary}, {"shown", shown},
                             {"textColour", p.data.value("textColour").toString()},
                             {"titleColour", p.data.value("titleColour").toString()},
@@ -122,12 +196,8 @@ bool PropsController::addLowerThird(const QString &line1, const QString &line2)
     return true;
 }
 
-bool PropsController::addBug(const QUrl &image, const QString &corner)
+QString PropsController::copyPicture(const QString &path) const
 {
-    const QString path = image.isLocalFile() ? image.toLocalFile() : image.toString();
-    static const QStringList corners{"topLeft", "topRight", "bottomLeft", "bottomRight"};
-    if (!m_db || !QFileInfo(path).isFile() || !corners.contains(corner))
-        return false;
     QString stored = QFileInfo(path).absoluteFilePath();
     if (!m_pictureFolder.isEmpty() && QDir().mkpath(m_pictureFolder)) {
         const QString copy = QDir(m_pictureFolder).filePath(
@@ -137,6 +207,16 @@ bool PropsController::addBug(const QUrl &image, const QString &corner)
         else
             qWarning("Corner picture not copied to %s; the original is used", qPrintable(copy));
     }
+    return stored;
+}
+
+bool PropsController::addBug(const QUrl &image, const QString &corner)
+{
+    const QString path = image.isLocalFile() ? image.toLocalFile() : image.toString();
+    static const QStringList corners{"topLeft", "topRight", "bottomLeft", "bottomRight"};
+    if (!m_db || !QFileInfo(path).isFile() || !corners.contains(corner))
+        return false;
+    const QString stored = copyPicture(path);
     auto created = Repository<Prop>(*m_db).create({.name = QFileInfo(path).completeBaseName(),
                                                    .kind = PropKind::Bug,
                                                    .data = {{"image", stored},
@@ -148,10 +228,47 @@ bool PropsController::addBug(const QUrl &image, const QString &corner)
     return true;
 }
 
+bool PropsController::addCountdown(const QString &heading, const QString &picture, const QString &timerId,
+                                   const QString &corner, const QString &size)
+{
+    static const QStringList corners{"topLeft", "topRight", "bottomLeft", "bottomRight"};
+    static const QStringList sizes{"s", "m", "l"};
+    const QString timer = timerName(timerId);
+    const auto fail = [this](const QString &why) {
+        m_message = why;
+        emit messageChanged();
+        return false;
+    };
+    if (!m_db || !corners.contains(corner) || !sizes.contains(size))
+        return false;
+    if (timer.isEmpty())
+        return fail(tr("Choose the timer the countdown shows"));
+    // A picture is optional: from the media library (a file:// URL) or a file.
+    const QString path = picture.startsWith(QLatin1String("file:")) ? QUrl(picture).toLocalFile() : picture.trimmed();
+    if (!path.isEmpty() && !QFileInfo(path).isFile())
+        return fail(tr("The picture could not be found"));
+    m_message.clear();
+    emit messageChanged();
+    const QString title = heading.trimmed();
+    auto created = Repository<Prop>(*m_db).create({.name = title.isEmpty() ? timer : title,
+                                                   .kind = PropKind::Countdown,
+                                                   .data = {{"heading", title},
+                                                            {"image", path.isEmpty() ? QString() : copyPicture(path)},
+                                                            {"timerId", timerId},
+                                                            {"corner", corner},
+                                                            {"size", size}}});
+    if (!created.ok())
+        return false;
+    load();
+    return true;
+}
+
 QStringList PropsController::colourKeys(PropKind kind)
 {
     if (kind == PropKind::Bug)
         return {QStringLiteral("boxColour")};
+    if (kind == PropKind::Countdown)
+        return {QStringLiteral("boxColour"), QStringLiteral("titleColour"), QStringLiteral("textColour")};
     return {QStringLiteral("boxColour"), QStringLiteral("accentColour"), QStringLiteral("textColour"), QStringLiteral("titleColour")};
 }
 

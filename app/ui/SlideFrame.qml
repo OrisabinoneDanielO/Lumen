@@ -36,7 +36,8 @@ Rectangle {
     readonly property bool hasBackground: backgroundContent !== null && backgroundContent !== undefined
                                           && backgroundContent.kind !== undefined && backgroundContent.kind !== "empty"
     readonly property bool hasProps: props !== null && props !== undefined
-                                     && (props.lowerThird !== undefined || props.bug !== undefined)
+                                     && (props.lowerThird !== undefined || props.bug !== undefined
+                                         || props.countdown !== undefined)
     readonly property bool mediaVideo: playVideos && mediaContent !== null && mediaContent !== undefined
                                        && mediaContent.kind === "video" && mediaContent.video !== undefined
                                        && mediaContent.video.toString() !== ""
@@ -173,7 +174,8 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
     }
 
-    // The Props layer over the slide: lower third and corner picture.
+    // The Props layer over the slide: lower third, corner picture and
+    // corner countdown.
     Item {
         objectName: "frameProps"
         anchors.fill: parent
@@ -185,6 +187,14 @@ Rectangle {
         layerName: "props"
         kind: root.hasProps ? "prop" : "empty"
         prop: root.hasProps ? root.props : ({})
+        // A corner countdown ticks here as on the output.
+        Timer {
+            interval: 250
+            running: root.hasProps && root.props.countdown !== undefined
+            repeat: true
+            triggeredOnStart: true
+            onTriggered: propsView.wallMs = Date.now()
+        }
     }
     }
 

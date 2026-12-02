@@ -135,7 +135,8 @@ std::optional<Content> contentFrom(const QJsonValue &value)
     if (*kind == Content::Kind::Prop) {
         content.colour = Qt::white;
         content.prop = json.value(QStringLiteral("prop")).toObject();
-        if (!content.prop.contains(QStringLiteral("lowerThird")) && !content.prop.contains(QStringLiteral("bug")))
+        if (!content.prop.contains(QStringLiteral("lowerThird")) && !content.prop.contains(QStringLiteral("bug"))
+            && !content.prop.contains(QStringLiteral("countdown")))
             return std::nullopt;
     }
     if (*kind == Content::Kind::Timer) {
@@ -144,7 +145,8 @@ std::optional<Content> contentFrom(const QJsonValue &value)
         content.text = json.value(QStringLiteral("text")).toString();
         content.style = json.value(QStringLiteral("style")).toObject();
         const QString mode = content.timer.value(QStringLiteral("mode")).toString();
-        if (mode != QLatin1String("countdown") && mode != QLatin1String("countdownToTime") && mode != QLatin1String("elapsed"))
+        if (mode != QLatin1String("countdown") && mode != QLatin1String("countdownToTime") && mode != QLatin1String("elapsed")
+            && mode != QLatin1String("countdownToDateTime"))
             return std::nullopt;
     }
     if (*kind == Content::Kind::Video) {
@@ -291,12 +293,26 @@ qint64 timerValueMs(const QJsonObject &timer, qint64 nowMs)
 
 QString timerText(const QJsonObject &timer, qint64 nowMs)
 {
-    const bool countdown = timer.value(QStringLiteral("mode")).toString() != QLatin1String("elapsed");
+    const QString mode = timer.value(QStringLiteral("mode")).toString();
+    const bool countdown = mode != QLatin1String("elapsed");
+    const bool toDate = mode == QLatin1String("countdownToDateTime");
     qint64 ms = std::max<qint64>(0, timerValueMs(timer, nowMs));
+    // Over: the finish text ("Happy New Year!") if it has one.
+    const QString finish = timer.value(QStringLiteral("finishText")).toString();
+    if (toDate && ms == 0 && !finish.isEmpty())
+        return finish;
     // Counting down, a second shows until it has fully passed (10.3 s left
     // shows 0:11); counting up, once it has (10.3 s shows 0:10).
     const qint64 seconds = countdown ? (ms + 999) / 1000 : ms / 1000;
     const qint64 h = seconds / 3600, m = (seconds / 60) % 60, s = seconds % 60;
+    // A countdown to a date shows whole days in front ("12d 04:31:09"); the
+    // letter d needs no translation on the output.
+    if (toDate && h >= 24)
+        return QStringLiteral("%1d %2:%3:%4")
+            .arg(h / 24)
+            .arg(h % 24, 2, 10, QLatin1Char('0'))
+            .arg(m, 2, 10, QLatin1Char('0'))
+            .arg(s, 2, 10, QLatin1Char('0'));
     if (h > 0)
         return QStringLiteral("%1:%2:%3").arg(h).arg(m, 2, 10, QLatin1Char('0')).arg(s, 2, 10, QLatin1Char('0'));
     return QStringLiteral("%1:%2").arg(m).arg(s, 2, 10, QLatin1Char('0'));

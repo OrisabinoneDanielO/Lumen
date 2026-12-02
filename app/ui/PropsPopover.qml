@@ -2,16 +2,49 @@ import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
-// Props (batch 14): lower thirds and logos ("bugs") that stay up while the
-// slides change. Click one to put it up or take it down; one lower third and
-// one bug can be up together. Clear Props (F3) takes both down.
+// Props (batch 14): lower thirds, logos ("bugs") and corner countdowns that
+// stay up while the slides change. Click one to put it up or take it down;
+// one of each kind can be up together. Clear Props (F3) takes them down.
 Rectangle {
     id: root
 
     required property QtObject props
+    // The media library (pictures for a corner countdown); may be null.
+    property QtObject media: null
     signal closeRequested()
 
     property string bugCorner: "topRight"
+    // The corner countdown being added.
+    property string countdownCorner: "topRight"
+    property string countdownSize: "m"
+    property string countdownTimer: ""
+    property string countdownPicture: "" // a file:// URL or a path; "" none
+    property var pictures: []
+    function refreshPictures() {
+        const list = []
+        if (root.media) {
+            for (let i = 0; i < root.media.count; ++i) {
+                const row = root.media.get(i)
+                if (row.kind === "image")
+                    list.push({ title: row.title, path: row.path })
+            }
+        }
+        pictures = list
+    }
+    Component.onCompleted: refreshPictures()
+    // A countdown to a date (New Year) suits a corner countdown best: the
+    // newest one is chosen first.
+    function defaultTimer() {
+        const timers = root.props.timerChoices
+        if (timers.length === 0)
+            return ""
+        for (let i = timers.length - 1; i >= 0; --i)
+            if (timers[i].mode === "countdownToDateTime")
+                return timers[i].id
+        return timers[0].id
+    }
+    readonly property string chosenTimer: countdownTimer !== "" && props.timerChoices.some(t => t.id === countdownTimer)
+                                          ? countdownTimer : defaultTimer()
 
     width: 420
     height: Math.min(column.implicitHeight + 24, 640)
@@ -51,7 +84,7 @@ Rectangle {
             }
             LText {
                 visible: root.props.props.count === 0
-                text: qsTr("No props yet. Add a lower third or a corner picture below.")
+                text: qsTr("No props yet. Add a lower third, a corner picture or a corner countdown below.")
                 font.pixelSize: 11
                 color: Theme.textMuted
             }
@@ -95,7 +128,7 @@ Rectangle {
                         spacing: 8
                         SectionLabel {
                             Layout.preferredWidth: 44
-                            text: row.kind === "bug" ? qsTr("CORNER") : qsTr("LOWER")
+                            text: row.kind === "bug" ? qsTr("CORNER") : row.kind === "countdown" ? qsTr("COUNT") : qsTr("LOWER")
                             font.pixelSize: 10
                         }
                         ColumnLayout {
@@ -144,6 +177,10 @@ Rectangle {
                         Repeater {
                             model: row.kind === "bug"
                                    ? [{ key: "boxColour", label: qsTr("Box") }]
+                                   : row.kind === "countdown"
+                                   ? [{ key: "titleColour", label: qsTr("Heading") },
+                                      { key: "textColour", label: qsTr("Time") },
+                                      { key: "boxColour", label: qsTr("Box") }]
                                    : [{ key: "textColour", label: qsTr("Name") },
                                       { key: "titleColour", label: qsTr("Title") },
                                       { key: "boxColour", label: qsTr("Box") },
@@ -249,6 +286,145 @@ Rectangle {
                     onClicked: bugDialog.active = true
                 }
             }
+
+            // A corner countdown: a heading over a live timer, with a
+            // picture beside it, e.g. "Countdown to the New Year". The
+            // timers (and new ones to a date) are made in Timers.
+            SectionLabel {
+                Layout.topMargin: 6
+                text: qsTr("ADD A CORNER COUNTDOWN")
+            }
+            SearchField {
+                id: countdownHeading
+                objectName: "countdownHeadingField"
+                inputName: "countdownHeadingText"
+                Layout.fillWidth: true
+                placeholder: qsTr("Heading, e.g. Countdown to the New Year")
+            }
+            LText {
+                text: qsTr("Timer")
+                font.pixelSize: 11
+                color: Theme.textMuted
+            }
+            LText {
+                visible: root.props.timerChoices.length === 0
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("No timers yet. Add one in Timers (for example Until a date: New Year).")
+                font.pixelSize: 11
+                color: Theme.textMuted
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: root.props.timerChoices
+                    delegate: Small {
+                        required property var modelData
+                        required property int index
+                        objectName: "countdownTimer-" + index
+                        text: modelData.name
+                        variant: root.chosenTimer === modelData.id ? "primary" : "default"
+                        onClicked: root.countdownTimer = modelData.id
+                    }
+                }
+            }
+            LText {
+                text: qsTr("Picture")
+                font.pixelSize: 11
+                color: Theme.textMuted
+            }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 4
+                Small {
+                    objectName: "countdownNoPicture"
+                    text: qsTr("No picture")
+                    variant: root.countdownPicture === "" ? "primary" : "default"
+                    onClicked: root.countdownPicture = ""
+                }
+                Repeater {
+                    model: root.pictures
+                    delegate: Small {
+                        required property var modelData
+                        required property int index
+                        objectName: "countdownPicture-" + index
+                        text: modelData.title
+                        variant: root.countdownPicture === modelData.path ? "primary" : "default"
+                        onClicked: root.countdownPicture = modelData.path
+                    }
+                }
+                Small {
+                    objectName: "countdownPictureFile"
+                    // A picture not in the media library.
+                    readonly property bool fromFile: root.countdownPicture.startsWith("file:")
+                    text: fromFile ? decodeURIComponent(root.countdownPicture.split("/").pop()) : qsTr("From a file…")
+                    variant: fromFile ? "primary" : "default"
+                    onClicked: countdownDialog.active = true
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                Repeater {
+                    model: [
+                        { corner: "topLeft", label: "↖" },
+                        { corner: "topRight", label: "↗" },
+                        { corner: "bottomLeft", label: "↙" },
+                        { corner: "bottomRight", label: "↘" }
+                    ]
+                    delegate: Small {
+                        required property var modelData
+                        objectName: "countdownCorner-" + modelData.corner
+                        text: modelData.label
+                        variant: root.countdownCorner === modelData.corner ? "primary" : "default"
+                        onClicked: root.countdownCorner = modelData.corner
+                    }
+                }
+                Item { Layout.preferredWidth: 6 }
+                Repeater {
+                    model: [
+                        { size: "s", label: qsTr("S") },
+                        { size: "m", label: qsTr("M") },
+                        { size: "l", label: qsTr("L") }
+                    ]
+                    delegate: Small {
+                        required property var modelData
+                        objectName: "countdownSize-" + modelData.size
+                        text: modelData.label
+                        variant: root.countdownSize === modelData.size ? "primary" : "default"
+                        onClicked: root.countdownSize = modelData.size
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                Small {
+                    objectName: "propAddCountdown"
+                    text: qsTr("Add")
+                    variant: "primary"
+                    onClicked: {
+                        if (root.props.addCountdown(countdownHeading.text, root.countdownPicture, root.chosenTimer,
+                                                    root.countdownCorner, root.countdownSize)) {
+                            countdownHeading.text = ""
+                            root.countdownPicture = ""
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Loader {
+        id: countdownDialog
+        active: false
+        sourceComponent: FileDialog {
+            title: qsTr("Choose a picture for the countdown")
+            nameFilters: [qsTr("Pictures (*.png *.svg *.jpg *.jpeg *.webp)")]
+            Component.onCompleted: open()
+            onAccepted: {
+                root.countdownPicture = String(selectedFile)
+                countdownDialog.active = false
+            }
+            onRejected: countdownDialog.active = false
         }
     }
 

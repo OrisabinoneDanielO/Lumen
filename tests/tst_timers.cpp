@@ -2,11 +2,15 @@
 #include "outputwindow.h"
 #include "rendercheck.h"
 
+#include "lumen/core/data/repository.h"
 #include "lumen/core/show/scene.h"
 
 #include <QDateTime>
 #include <QQuickItem>
 #include <QSignalSpy>
+#include <QTimeZone>
+
+#include <algorithm>
 
 using namespace lumen;
 using namespace lumen::app;
@@ -62,6 +66,20 @@ private slots:
         QTest::newRow("hours") << QJsonObject{{"mode", "elapsed"}, {"startedAtMs", 0}} << qint64(3725000) << "1:02:05";
         QTest::newRow("to a time") << QJsonObject{{"mode", "countdownToTime"}, {"endsAtMs", 7200000}} << qint64(0)
                                    << "2:00:00";
+        // To a date: days in front from a day away, then as other countdowns.
+        const qint64 day = 24LL * 3600 * 1000;
+        const QJsonObject newYear{{"mode", "countdownToDateTime"}, {"endsAtMs", 100 * day}};
+        const qint64 left = 12 * day + (4 * 3600 + 31 * 60 + 9) * 1000LL;
+        QTest::newRow("date: days") << newYear << qint64(100 * day - left) << "12d 04:31:09";
+        QTest::newRow("date: one day") << newYear << qint64(99 * day) << "1d 00:00:00";
+        QTest::newRow("date: under a day") << newYear << qint64(99 * day + 1000) << "23:59:59";
+        QTest::newRow("date: under an hour") << newYear << qint64(100 * day - 59 * 60 * 1000) << "59:00";
+        QTest::newRow("date: at zero") << newYear << qint64(100 * day) << "0:00";
+        QTest::newRow("date: past") << newYear << qint64(101 * day) << "0:00";
+        QJsonObject finish = newYear;
+        finish.insert("finishText", "Happy New Year!");
+        QTest::newRow("date: finish text") << finish << qint64(100 * day + 5) << "Happy New Year!";
+        QTest::newRow("date: finish text waits") << finish << qint64(100 * day - 1) << "0:01";
     }
 
     void timerText()
@@ -372,6 +390,116 @@ private slots:
         const auto spec = ui.timers->spec(QStringLiteral("Past"));
         QVERIFY(spec);
         QVERIFY(spec->value("endsAtMs").toInteger() > QDateTime::currentMSecsSinceEpoch());
+    }
+
+    // A date and time as people type them, and the presets: New Year is the
+    // next 1 January, Christmas the next 25 December.
+    void dateTimeParsing()
+    {
+        const QDateTime now(QDate(2026, 12, 2), QTime(10, 0));
+        const auto at = [&](const char *date, const char *time = "") {
+            return TimerController::parseDateTime(QString::fromUtf8(date), QString::fromUtf8(time), now);
+        };
+        QCOMPARE(at("newYear"), QDateTime(QDate(2027, 1, 1), QTime(0, 0)));
+        QCOMPARE(at("New Year"), QDateTime(QDate(2027, 1, 1), QTime(0, 0)));
+        QCOMPARE(at("christmas"), QDateTime(QDate(2026, 12, 25), QTime(0, 0)));
+        QCOMPARE(at("31/12/2026", "11:59 pm"), QDateTime(QDate(2026, 12, 31), QTime(23, 59)));
+        QCOMPARE(at("31.12.26", "23:59"), QDateTime(QDate(2026, 12, 31), QTime(23, 59)));
+        QCOMPARE(at("2026-12-31", "6pm"), QDateTime(QDate(2026, 12, 31), QTime(18, 0)));
+        QCOMPARE(at("25/12", "10:30"), QDateTime(QDate(2026, 12, 25), QTime(10, 30)));
+        QCOMPARE(at("1/6"), QDateTime(QDate(2027, 6, 1), QTime(0, 0))); // June has passed this year
+        QVERIFY(!at("32/12/2026").isValid());
+        QVERIFY(!at("31/13/2026").isValid());
+        QVERIFY(!at("soon").isValid());
+        QVERIFY(!at("").isValid());
+        QVERIFY(!at("31/12/2026", "25:99").isValid());
+        // On Christmas afternoon, Christmas is next year's; just after
+        // midnight on 1 January, so is New Year.
+        QCOMPARE(TimerController::parseDateTime("christmas", "", QDateTime(QDate(2026, 12, 25), QTime(12, 0))),
+                 QDateTime(QDate(2027, 12, 25), QTime(0, 0)));
+        QCOMPARE(TimerController::parseDateTime("newYear", "", QDateTime(QDate(2027, 1, 1), QTime(0, 0, 30))),
+                 QDateTime(QDate(2028, 1, 1), QTime(0, 0)));
+        // New Year's Eve, a minute to go.
+        QCOMPARE(TimerController::parseDateTime("newYear", "", QDateTime(QDate(2026, 12, 31), QTime(23, 59))),
+                 QDateTime(QDate(2027, 1, 1), QTime(0, 0)));
+    }
+
+    // Counting to a moment in milliseconds since 1970 UTC: a change from
+    // summer time on the way is an hour more of real time, not a jump.
+    void dateTimeCountdownIsSummerTimeSafe()
+    {
+        const QTimeZone london("Europe/London");
+        if (!london.isValid())
+            QSKIP("No time zone data for Europe/London");
+        const QDateTime target(QDate(2027, 1, 1), QTime(0, 0), london);
+        const QDateTime before(QDate(2026, 10, 24), QTime(0, 0), london); // summer time (UTC+1)
+        const QJsonObject spec{{"mode", "countdownToDateTime"}, {"endsAtMs", target.toMSecsSinceEpoch()}};
+        QCOMPARE(core::show::timerText(spec, before.toMSecsSinceEpoch()), QStringLiteral("69d 01:00:00"));
+        // The day after the clocks went back (25 October): whole days again.
+        QCOMPARE(core::show::timerText(spec, QDateTime(QDate(2026, 10, 26), QTime(0, 0), london).toMSecsSinceEpoch()),
+                 QStringLiteral("67d 00:00:00"));
+    }
+
+    // Until a date: added, stored, sent to the output as a fixed moment,
+    // always counting (no Start), and refused for a moment already past.
+    void dateTimeTimers()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        const qint64 now = QDateTime(QDate(2026, 12, 2), QTime(10, 0)).toMSecsSinceEpoch();
+        ui.timers->setClock([now] { return now; });
+        QVERIFY(ui.timers->addDateTime(QStringLiteral("New Year"), QStringLiteral("newYear"), QString(),
+                                       QStringLiteral("Happy New Year!")));
+        QVERIFY(!ui.timers->addDateTime(QStringLiteral("Past"), QStringLiteral("1/1/2020"), QString()));
+        QVERIFY(!ui.timers->addDateTime(QString(), QStringLiteral("newYear"), QString()));
+        QVERIFY(!ui.timers->addDateTime(QStringLiteral("Bad"), QStringLiteral("someday"), QString()));
+        const int row = rowOf(ui.timers->timers(), "New Year");
+        QVERIFY(row >= 0);
+        const auto spec = ui.timers->spec(QStringLiteral("New Year"));
+        QVERIFY(spec.has_value());
+        QCOMPARE(spec->value("mode").toString(), QStringLiteral("countdownToDateTime"));
+        const qint64 ends = QDateTime(QDate(2027, 1, 1), QTime(0, 0)).toMSecsSinceEpoch();
+        QCOMPARE(spec->value("endsAtMs").toInteger(), ends);
+        QCOMPARE(spec->value("finishText").toString(), QStringLiteral("Happy New Year!"));
+        QVERIFY(!ui.timers->start(row)); // always counting
+        QCOMPARE(core::show::timerText(*spec, now), QStringLiteral("29d 14:00:00"));
+        QCOMPARE(qobject_cast<RowModel *>(ui.timers->timers())->get(row).value("display").toString(),
+                 QStringLiteral("29d 14:00:00"));
+        // Kept in the library exactly.
+        const auto stored = core::data::Repository<core::data::Timer>(ui.database()).list().value();
+        const auto it = std::find_if(stored.begin(), stored.end(), [](const auto &t) { return t.name == "New Year"; });
+        QVERIFY(it != stored.end());
+        QCOMPARE(it->targetDateTime->toMSecsSinceEpoch(), ends);
+        QCOMPARE(it->finishText, QStringLiteral("Happy New Year!"));
+
+        // In the popover: Until a date, a name, the Christmas preset, Add.
+        QVERIFY(ui.click("timersButton"));
+        ui.settle();
+        QVERIFY(ui.click("timerMode-countdownToDateTime"));
+        QVERIFY(ui.click("timerName"));
+        for (const char c : QByteArrayLiteral("Christmas"))
+            QTest::keyClick(ui.window, c);
+        QVERIFY(ui.click("timerDate-christmas"));
+        QVERIFY(ui.click("timerAdd"));
+        QTRY_VERIFY(rowOf(ui.timers->timers(), "Christmas") >= 0);
+        QCOMPARE(ui.timers->spec(QStringLiteral("Christmas"))->value("endsAtMs").toInteger(),
+                 QDateTime(QDate(2026, 12, 25), QTime(0, 0)).toMSecsSinceEpoch());
+        // A typed date and time.
+        QVERIFY(ui.click("timerName"));
+        for (const char c : QByteArrayLiteral("Watch night"))
+            QTest::keyClick(ui.window, c);
+        QVERIFY(ui.click("timerDate"));
+        for (const char c : QByteArrayLiteral("31/12/2026"))
+            QTest::keyClick(ui.window, c);
+        QVERIFY(ui.click("timerDateTime"));
+        for (const char c : QByteArrayLiteral("10pm"))
+            QTest::keyClick(ui.window, c);
+        QVERIFY(ui.click("timerAdd"));
+        QTRY_VERIFY(rowOf(ui.timers->timers(), "Watch night") >= 0);
+        QCOMPARE(ui.timers->spec(QStringLiteral("Watch night"))->value("endsAtMs").toInteger(),
+                 QDateTime(QDate(2026, 12, 31), QTime(22, 0)).toMSecsSinceEpoch());
+        QVERIFY(!ui.item(QStringLiteral("timerStart-%1").arg(rowOf(ui.timers->timers(), "Watch night")))->isVisible());
     }
 
     void outputLightTogglesOutput()
