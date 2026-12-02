@@ -128,6 +128,24 @@ private slots:
     // font that measures wider): Clear BG, Slide, Props and Msg fold into a
     // "Clear" menu that still clears; Clear All, Logo, Black and the output
     // lights stay on the bar, inside the window.
+    // Hovering Edit says what it is for, inside the window.
+    void editSaysWhatItIsFor()
+    {
+        open(true);
+        QQuickItem *edit = m_ui->item(QStringLiteral("editMode"));
+        QQuickItem *hint = m_ui->item(QStringLiteral("editModeHint"));
+        QVERIFY(edit && hint);
+        QVERIFY(!hint->isVisible());
+        const QPoint at = edit->mapToScene(QPointF(edit->width() / 2, edit->height() / 2)).toPoint();
+        QTest::mouseMove(m_ui->window, at);
+        QTRY_VERIFY_WITH_TIMEOUT(hint->isVisible(), 2000);
+        QVERIFY(hint->findChild<QQuickItem *>()->property("text").toString().contains(QStringLiteral("Design slides")));
+        const QRectF r = hint->mapRectToScene(QRectF(0, 0, hint->width(), hint->height()));
+        QVERIFY(QRectF(0, 0, m_ui->window->width(), m_ui->window->height()).contains(r));
+        QTest::mouseMove(m_ui->window, QPoint(5, m_ui->window->height() - 5));
+        QTRY_VERIFY(!hint->isVisible());
+    }
+
     void clearButtonsFoldIntoMenu()
     {
         open();

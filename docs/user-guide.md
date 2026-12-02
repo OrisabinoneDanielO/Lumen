@@ -10,6 +10,19 @@ How to use each part of Lumen. For building and contributing, see the [README](.
 
 Step-by-step instructions for each system are in the [README](../README.md#install). Everything Lumen needs is included, the Bibles too, and it never needs the internet. To check an installation, run `lumen --check-install` (on Windows, `lumen.exe --check-install > check.txt`); every line should start with `ok`.
 
+## Appearance
+
+**Plan ▾ → Appearance…** chooses how Lumen's own windows look (the slides on the screens never change):
+
+- **System** (the default) follows the computer's light or dark setting; **Light** and **Dark** keep one.
+- **Glass** (off at first): the panels float as frosted glass over a calm, flat backdrop, and the toolbar's groups, Show/Edit, the tile sizes and Previous/Next become capsules. Preview, Live and the slides stay solid. Lumen turns glass off by itself, and says why here, when the computer only has basic graphics, when Windows' transparency effects or macOS's Reduce transparency are off, when high contrast is on, or when the computer is slow to draw it.
+- **Reduce motion** (as the computer, On or Off): buttons and menus then appear without any movement. Going live, Next and Previous never animate.
+- **High contrast**: solid panels, stronger borders and darker text.
+
+## Show and Edit
+
+**Show** runs the service. **Edit** is for designing: slides with text, pictures, shapes, clocks and countdowns; a song's arrangement (the order its parts play); a slide's own background and transition; the item's theme. Nothing done in Edit reaches the screens. To type or paste a song's words, use **New song…** or **Edit words…** on the Songs tab instead.
+
 ## Starting
 
 Start Lumen from the Start menu, Applications or your desktop's app list (or `lumen` in a terminal). The first time, the library is empty: import songs (from files or another program), add media and decks, and make a plan for the service. The bundled Bibles are there from the start.

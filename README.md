@@ -29,8 +29,8 @@ See the [user guide](docs/user-guide.md) for how to use each part.
 | The song editor | Scripture, in its own window |
 | ![Theme editor](docs/images/theme-editor.png) | ![Phone remote](docs/images/phone-remote.png) |
 | The theme editor | The phone remote |
-| ![Stage display](docs/images/stage-display.png) | |
-| The stage display | |
+| ![Stage display](docs/images/stage-display.png) | ![Light, with glass](docs/images/main-window-light-glass.png) |
+| The stage display | Light, with glass (Plan ▾ → Appearance…) |
 
 ## Install
 

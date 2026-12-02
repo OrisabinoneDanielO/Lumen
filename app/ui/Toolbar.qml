@@ -100,6 +100,8 @@ Rectangle {
         id: modeButton
         property string label
         property string mode
+        // Said under the button after a moment's hover (what the mode is for).
+        property string hint
         readonly property bool active: root.controller.mode === mode
 
         width: modeLabel.implicitWidth + 28
@@ -109,6 +111,7 @@ Rectangle {
         Accessible.role: Accessible.RadioButton
         Accessible.name: label
         Accessible.checked: active
+        Accessible.description: hint
         Accessible.onPressAction: root.controller.mode = modeButton.mode
         activeFocusOnTab: true
         Keys.onReturnPressed: root.controller.mode = modeButton.mode
@@ -132,9 +135,37 @@ Rectangle {
             color: modeButton.active ? Theme.text : Theme.textMuted
         }
         MouseArea {
+            id: modeMouse
             anchors.fill: parent
+            hoverEnabled: modeButton.hint !== ""
             cursorShape: Qt.PointingHandCursor
             onClicked: root.controller.mode = modeButton.mode
+        }
+        Timer {
+            id: hintDelay
+            interval: 600
+            running: modeMouse.containsMouse
+        }
+        Rectangle {
+            objectName: modeButton.objectName + "Hint"
+            visible: modeButton.hint !== "" && modeMouse.containsMouse && !hintDelay.running
+            z: 100
+            x: 0
+            y: modeButton.height + 8
+            width: Math.min(300, hintText.implicitWidth + 20)
+            height: hintText.implicitHeight + 14
+            radius: 6
+            color: Theme.popupFill
+            border.color: Theme.popupStroke
+            LText {
+                id: hintText
+                anchors.fill: parent
+                anchors.margins: 7
+                text: modeButton.hint
+                wrapMode: Text.WordWrap
+                font.pixelSize: 12
+                color: Theme.text
+            }
         }
     }
 
@@ -189,11 +220,13 @@ Rectangle {
                     objectName: "showMode"
                     label: qsTr("Show")
                     mode: "show"
+                    hint: qsTr("Run the service: send slides to the screens.")
                 }
                 ModeButton {
                     objectName: "editMode"
                     label: qsTr("Edit")
                     mode: "edit"
+                    hint: qsTr("Design slides (text, pictures, shapes, clocks), arrange a song's parts, set a slide's background. Nothing here reaches the screen. To type a song's words, use New song… or Edit words….")
                     visible: root.controller.editAvailable
                 }
             }
