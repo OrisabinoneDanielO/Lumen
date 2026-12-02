@@ -5,6 +5,7 @@
 #include "lumen/core/data/database.h"
 #include "lumen/core/data/entities.h"
 
+#include <QDateTime>
 #include <QHash>
 #include <QJsonObject>
 #include <QObject>
@@ -23,7 +24,8 @@ namespace lumen::app {
 class OperatorController;
 
 // Timers (batch 12): countdowns for a set time ("Sermon", 30:00), countdowns
-// to a time of day ("Service start", 10:00) and count-up clocks. The timers
+// to a time of day ("Service start", 10:00), countdowns to a date and time
+// ("New Year", 1 January 00:00; days shown in front) and count-up clocks. The timers
 // themselves are stored in the library; whether one is running is kept here
 // and sent to the output as wall-clock times, so the render process counts
 // on its own and a timer keeps time even if this UI stops.
@@ -59,6 +61,20 @@ public:
     Q_INVOKABLE bool remove(int row);
     // A time of day as people type it: "10:30", "15:30", "3:30 pm", "3pm".
     static QTime parseTimeOfDay(const QString &text);
+    // A countdown to a date and time (a New Year countdown spans days):
+    // date as typed ("31/12/2026", "2026-12-31", "25/12": the next one) or a
+    // preset ("newYear": the next 1 January, "christmas": the next 25
+    // December), time as for parseTimeOfDay (empty: midnight). finishText is
+    // shown instead of 0:00 once it is over (optional). Returns false (and
+    // adds nothing) if they make no sense or the moment has passed.
+    Q_INVOKABLE bool addDateTime(const QString &name, const QString &date, const QString &time,
+                                 const QString &finishText = {});
+    // The moment that date and time mean, seen at `now` (local time); invalid
+    // if they make no sense. Presets and dates without a year are the next
+    // one after now.
+    static QDateTime parseDateTime(const QString &date, const QString &time, const QDateTime &now);
+    // The library's timers, for choosing one (the corner countdown prop).
+    const std::vector<core::data::Timer> &timerList() const { return m_timers; }
     // Before the service, in one step: a countdown slide to a time of day
     // ("10:00"), over a looping video and with music if given (local
     // files; empty: none), first in the plan; on the screen at once if

@@ -1,5 +1,6 @@
 import QtQuick
 import QtMultimedia
+import "timertext.js" as TimerText
 
 // Draws one piece of slide content. Shared by the audience output and the
 // operator's Preview and Live frames.
@@ -15,7 +16,8 @@ import QtMultimedia
 // a timer sits in the banner; elsewhere its label is above a large time.
 //
 // Props (batch 14): a lower third (name and title) at the bottom left and a
-// bug (a logo) in a corner, either or both. Messages with style "ticker"
+// bug (a logo) in a corner, and a corner countdown (a picture, a heading and
+// a live timer counted from wallMs), any or all. Messages with style "ticker"
 // scroll across the banner instead of standing still.
 Item {
     id: view
@@ -62,6 +64,7 @@ Item {
     property real wallMs: Date.now()
     readonly property var lowerThird: kind === "prop" && prop && prop.lowerThird ? prop.lowerThird : null
     readonly property var bug: kind === "prop" && prop && prop.bug ? prop.bug : null
+    readonly property var countdown: kind === "prop" && prop && prop.countdown ? prop.countdown : null
     readonly property bool ticker: kind === "text" && isMessage && style !== null && style !== undefined && style.ticker === true
 
     readonly property bool themed: kind === "text" && style !== null && style !== undefined
@@ -431,6 +434,80 @@ Item {
         smooth: true
         mipmap: true
         opacity: 0.9
+    }
+
+    // Corner countdown: a plate in a corner with a picture (optional) beside
+    // a heading over the time ("Countdown to the New Year", "29d 04:31:09"),
+    // counted here from wallMs (the render process's own clock). Sizes are
+    // shares of a 16:9 height, so the same on any screen shape; the plate
+    // never grows wider than the screen. Colours: boxColour (the plate),
+    // titleColour (the heading), textColour (the time).
+    Rectangle {
+        id: countdownBox
+        objectName: "countdownBox"
+        visible: view.countdown !== null
+        // Sized as on a 16:9 screen of this width or height, whichever is
+        // smaller: on a 5:4 projector it takes the same share of the width.
+        readonly property real unit: Math.min(view.height, view.width * 9 / 16)
+        readonly property real k: view.countdown && view.countdown.size === "s" ? 0.75
+                                  : view.countdown && view.countdown.size === "l" ? 1.35 : 1.0
+        readonly property real inset: Math.round(countdownBox.unit * 0.04)
+        readonly property real pad: Math.round(countdownBox.unit * 0.016 * k)
+        readonly property string corner: view.countdown ? (view.countdown.corner || "topRight") : "topRight"
+        readonly property bool hasPicture: view.countdown !== null && (view.countdown.image || "") !== ""
+        width: Math.min(view.width - 2 * inset, countdownRow.implicitWidth + 2 * pad)
+        height: countdownRow.implicitHeight + 2 * pad
+        x: corner.endsWith("Left") ? inset : view.width - width - inset
+        y: corner.startsWith("top") ? inset : view.height - height - inset
+        radius: pad
+        color: view.countdown && view.countdown.boxColour ? view.countdown.boxColour : "#D9171A20"
+        Row {
+            id: countdownRow
+            x: countdownBox.pad
+            y: countdownBox.pad
+            spacing: countdownBox.hasPicture ? countdownBox.pad : 0
+            Image {
+                objectName: "countdownImage"
+                visible: countdownBox.hasPicture
+                height: countdownColumn.implicitHeight
+                width: visible ? height * Math.max(0.2, Math.min(3, sourceSize.width > 0 ? sourceSize.width / Math.max(1, sourceSize.height) : 1)) : 0
+                source: countdownBox.hasPicture ? view.countdown.image : "" // a file:// URL
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                mipmap: true
+            }
+            Column {
+                id: countdownColumn
+                readonly property real room: view.width - 2 * countdownBox.inset - 2 * countdownBox.pad
+                                             - (countdownBox.hasPicture ? countdownColumn.implicitHeight * 1.2 + countdownBox.pad : 0)
+                spacing: Math.round(countdownBox.unit * 0.004 * countdownBox.k)
+                Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
+                    objectName: "countdownHeading"
+                    visible: text !== ""
+                    width: Math.min(implicitWidth, Math.max(1, countdownColumn.room))
+                    elide: Text.ElideRight
+                    text: view.countdown ? (view.countdown.heading || "") : ""
+                    color: view.countdown && view.countdown.titleColour ? view.countdown.titleColour : "#F2C38B"
+                    font.family: "Noto Sans"
+                    font.weight: Font.DemiBold
+                    font.pixelSize: Math.max(8, Math.round(countdownBox.unit * 0.032 * countdownBox.k))
+                }
+                Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
+                    objectName: "countdownTime"
+                    width: Math.min(implicitWidth, Math.max(1, countdownColumn.room))
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 8
+                    text: view.countdown ? TimerText.timerText(view.countdown.timer, view.wallMs) : ""
+                    color: view.countdown && view.countdown.textColour ? view.countdown.textColour : "white"
+                    font.family: "Noto Sans"
+                    font.weight: Font.Bold
+                    font.pixelSize: Math.max(10, Math.round(countdownBox.unit * 0.07 * countdownBox.k))
+                    font.features: { "tnum": 1 } // digits of equal width: the time does not jitter
+                }
+            }
+        }
     }
 
     // ---- timers ---------------------------------------------------------------

@@ -104,11 +104,21 @@ Every song shown live is counted, once a day, on this computer only (songs shown
 
 ## Timers and messages
 
-**Timers** in the toolbar starts, pauses and resets countdowns (for a set time or to a time of day) and count-up clocks. **On stage** shows one on the stage display for the speaker and band; timers never appear on the audience screen. Countdown slides, such as a pre-service loop, show the time to the audience. The output counts on its own clock, so a timer keeps time even if the operator window stops. **Message** puts a line of text in the banner over the slides and keeps recent ones a click away; pick a template ("Parent of {number}, please come to the nursery"), fill in its fields and show it, as a banner or a scrolling ticker. Clear Msg (F4) takes it down.
+**Timers** in the toolbar starts, pauses and resets countdowns (for a set time, to a time of day, or to a date and time) and count-up clocks. **On stage** shows one on the stage display for the speaker and band; timers never appear on the audience screen. Countdown slides, such as a pre-service loop, show the time to the audience. The output counts on its own clock, so a timer keeps time even if the operator window stops. **Message** puts a line of text in the banner over the slides and keeps recent ones a click away; pick a template ("Parent of {number}, please come to the nursery"), fill in its fields and show it, as a banner or a scrolling ticker. Clear Msg (F4) takes it down.
 
 ## Props
 
-**Props** in the toolbar keeps lower thirds (a name and a title) and corner pictures (a church logo in a corner; not the full-screen **Logo**, F6). Click one to put it up or take it down; a lower third and a corner picture can be up together, and they stay up while the slides change until you take them down or press Clear Props (F3). A corner picture is copied into Lumen's data folder when added, so moving the original does not break it. **Remove** asks once more (**Sure?**) before deleting a prop, timer or cue.
+**Props** in the toolbar keeps lower thirds (a name and a title) and corner pictures (a church logo in a corner; not the full-screen **Logo**, F6). Click one to put it up or take it down; a lower third, a corner picture and a corner countdown (below) can be up together, and they stay up while the slides change until you take them down or press Clear Props (F3). A corner picture is copied into Lumen's data folder when added, so moving the original does not break it. **Remove** asks once more (**Sure?**) before deleting a prop, timer or cue.
+
+### Corner countdown
+
+A small countdown in a corner of the screen, over the slides, such as "Countdown to the New Year" with a picture beside it.
+
+1. **Timers → Until a date**: give it a name, pick **New Year (1 Jan 00:00)** or **Christmas (25 Dec 00:00)**, or type a date (`31/12/2026`) and a time (`11:59 pm`; empty means midnight). Optionally type what to show at zero (`Happy New Year!`), then **Add**. It always counts; there is nothing to start. More than a day away it shows days in front (`12d 04:31:09`), then `4:31:09`, then `4:59`, and `0:00` (or your text) once it is over.
+2. **Props → Add a corner countdown**: type a heading, choose the timer (any timer works; a countdown to a date is chosen first), a picture from the media library or **From a file…** (or **No picture**), the corner and the size (S, M, L), then **Add**.
+3. Click it in Props to put it up or take it down. **Colours** sets the box, heading and time colours. It stays up while the slides change, shows in the Live frame, and comes down with Clear Props (F3) or Clear All.
+
+The output counts the time on its own clock, so it keeps counting even if the operator window stops. It keeps inside the screen's overscan margin and takes the same share of a 4:3 or 5:4 screen as of a 16:9 one.
 
 ## Stage display
 

@@ -158,19 +158,21 @@ struct EnumNames<OutputLayout>
 template <>
 struct EnumNames<TimerMode>
 {
-    static constexpr std::array<std::pair<TimerMode, const char *>, 3> items{{
+    static constexpr std::array<std::pair<TimerMode, const char *>, 4> items{{
         {TimerMode::Countdown, "countdown"},
         {TimerMode::CountdownToTime, "countdown_to_time"},
         {TimerMode::Elapsed, "elapsed"},
+        {TimerMode::CountdownToDateTime, "countdown_to_date_time"},
     }};
 };
 
 template <>
 struct EnumNames<PropKind>
 {
-    static constexpr std::array<std::pair<PropKind, const char *>, 2> items{{
+    static constexpr std::array<std::pair<PropKind, const char *>, 3> items{{
         {PropKind::LowerThird, "lower_third"},
         {PropKind::Bug, "bug"},
+        {PropKind::Countdown, "countdown"},
     }};
 };
 
@@ -512,16 +514,22 @@ struct Table<Timer>
     static constexpr const char *name = "timers";
     static constexpr const char *parentWhere = nullptr;
     static constexpr const char *orderBy = "name, id";
-    static QStringList columns() { return {"name", "mode", "duration_ms", "target_time"}; }
+    static QStringList columns() { return {"name", "mode", "duration_ms", "target_time", "target_at_ms", "finish_text"}; }
     static QVariantList values(const Timer &e)
     {
-        return {e.name, enumText(e.mode), e.durationMs, timeOrNull(e.targetTime)};
+        return {e.name, enumText(e.mode), e.durationMs, timeOrNull(e.targetTime),
+                e.targetDateTime && e.targetDateTime->isValid() ? QVariant(e.targetDateTime->toMSecsSinceEpoch())
+                                                                : QVariant(QMetaType::fromType<qint64>()),
+                e.finishText};
     }
     static Timer read(const QSqlQuery &q)
     {
+        std::optional<QDateTime> at;
+        if (!q.value(5).isNull())
+            at = QDateTime::fromMSecsSinceEpoch(q.value(5).toLongLong());
         return {q.value(0).toString(), q.value(1).toString(),
                 enumFrom(q.value(2), TimerMode::Countdown), q.value(3).toLongLong(),
-                timeFrom(q.value(4))};
+                timeFrom(q.value(4)), at, q.value(6).toString()};
     }
 };
 

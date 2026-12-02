@@ -453,6 +453,34 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All of it, with bars if the shape differs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Covers the screen; the edges may be cut off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stretch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Covers the screen, stretched to its shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Camera ▾</source>
         <translation type="unfinished"></translation>
     </message>
@@ -861,6 +889,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Video here: on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Video here: off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Drop to show as the background now</source>
         <translation type="unfinished"></translation>
     </message>
@@ -972,7 +1008,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No props yet. Add a lower third or a corner picture below.</source>
+        <source>No props yet. Add a lower third, a corner picture or a corner countdown below.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -984,7 +1020,43 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>COUNT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>ON AIR</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1009,6 +1081,50 @@
     </message>
     <message>
         <source>Choose picture…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADD A CORNER COUNTDOWN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heading, e.g. Countdown to the New Year</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Timer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No timers yet. Add one in Timers (for example Until a date: New Year).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From a file…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a picture for the countdown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1212,6 +1328,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Overscan margin (if the TV cuts off the edges)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Done</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1332,6 +1456,10 @@
     </message>
     <message>
         <source>SLIDE PREVIEW</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The slide shows here once a passage is found.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1885,6 +2013,34 @@
     </message>
     <message>
         <source>Loop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All of it, with bars if the shape differs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Covers the screen; the edges may be cut off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stretch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Covers the screen, stretched to its shape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2633,6 +2789,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Until a date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Count up</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2653,7 +2813,31 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>New Year (1 Jan 00:00)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Christmas (25 Dec 00:00)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>or a date, e.g. 31/12/2026</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time, e.g. 00:00</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At zero show (optional), e.g. Happy New Year!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Give a name and the number of minutes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Give a name and a date still to come, such as 31/12/2026.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3364,7 +3548,23 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Corner countdown · no timer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner countdown · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Type a name for the lower third</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the timer the countdown shows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The picture could not be found</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

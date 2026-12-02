@@ -453,6 +453,34 @@
         <translation>En bucle</translation>
     </message>
     <message>
+        <source>Size:</source>
+        <translation>Tamaño:</translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation>Ajustar</translation>
+    </message>
+    <message>
+        <source>All of it, with bars if the shape differs</source>
+        <translation>Completo, con franjas si la forma es distinta</translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation>Llenar</translation>
+    </message>
+    <message>
+        <source>Covers the screen; the edges may be cut off</source>
+        <translation>Cubre la pantalla; los bordes pueden recortarse</translation>
+    </message>
+    <message>
+        <source>Stretch</source>
+        <translation>Estirar</translation>
+    </message>
+    <message>
+        <source>Covers the screen, stretched to its shape</source>
+        <translation>Cubre la pantalla, estirado a su forma</translation>
+    </message>
+    <message>
         <source>Camera ▾</source>
         <translation>Cámara ▾</translation>
     </message>
@@ -861,6 +889,14 @@
         <translation>EN VIVO</translation>
     </message>
     <message>
+        <source>Video here: on</source>
+        <translation>Vídeo aquí: sí</translation>
+    </message>
+    <message>
+        <source>Video here: off</source>
+        <translation>Vídeo aquí: no</translation>
+    </message>
+    <message>
         <source>Drop to show as the background now</source>
         <translation>Suelta para mostrarlo ya como fondo</translation>
     </message>
@@ -972,8 +1008,8 @@
         <translation>PROPS</translation>
     </message>
     <message>
-        <source>No props yet. Add a lower third or a corner picture below.</source>
-        <translation>Aún no hay props. Añade un tercio inferior o una imagen de esquina abajo.</translation>
+        <source>No props yet. Add a lower third, a corner picture or a corner countdown below.</source>
+        <translation>Aún no hay elementos. Añada un rótulo inferior, una imagen de esquina o una cuenta atrás de esquina abajo.</translation>
     </message>
     <message>
         <source>CORNER</source>
@@ -984,8 +1020,44 @@
         <translation>INFERIOR</translation>
     </message>
     <message>
+        <source>COUNT</source>
+        <translation>CUENTA</translation>
+    </message>
+    <message>
         <source>ON AIR</source>
         <translation>EN PANTALLA</translation>
+    </message>
+    <message>
+        <source>Colours</source>
+        <translation>Colores</translation>
+    </message>
+    <message>
+        <source>Box</source>
+        <translation>Fondo</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>Título</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Hora</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nombre</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Cargo</translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <translation>Barra</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Predeterminado</translation>
     </message>
     <message>
         <source>ADD A LOWER THIRD</source>
@@ -1010,6 +1082,50 @@
     <message>
         <source>Choose picture…</source>
         <translation>Elegir imagen…</translation>
+    </message>
+    <message>
+        <source>ADD A CORNER COUNTDOWN</source>
+        <translation>AÑADIR UNA CUENTA ATRÁS DE ESQUINA</translation>
+    </message>
+    <message>
+        <source>Heading, e.g. Countdown to the New Year</source>
+        <translation>Título, p. ej. Cuenta atrás para el Año Nuevo</translation>
+    </message>
+    <message>
+        <source>Timer</source>
+        <translation>Temporizador</translation>
+    </message>
+    <message>
+        <source>No timers yet. Add one in Timers (for example Until a date: New Year).</source>
+        <translation>Aún no hay temporizadores. Añada uno en Temporizadores (por ejemplo Hasta una fecha: Año Nuevo).</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>Imagen</translation>
+    </message>
+    <message>
+        <source>No picture</source>
+        <translation>Sin imagen</translation>
+    </message>
+    <message>
+        <source>From a file…</source>
+        <translation>Desde un archivo…</translation>
+    </message>
+    <message>
+        <source>S</source>
+        <translation>P</translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation>M</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>Choose a picture for the countdown</source>
+        <translation>Elegir una imagen para la cuenta atrás</translation>
     </message>
     <message>
         <source>Choose a corner picture</source>
@@ -1212,6 +1328,14 @@
         <translation>Sin usar</translation>
     </message>
     <message>
+        <source>Overscan margin (if the TV cuts off the edges)</source>
+        <translation>Margen de sobrebarrido (si el televisor recorta los bordes)</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
         <source>Done</source>
         <translation>Listo</translation>
     </message>
@@ -1333,6 +1457,10 @@
     <message>
         <source>SLIDE PREVIEW</source>
         <translation>VISTA PREVIA DE DIAPOSITIVA</translation>
+    </message>
+    <message>
+        <source>The slide shows here once a passage is found.</source>
+        <translation>La diapositiva aparece aquí cuando se encuentra un pasaje.</translation>
     </message>
     <message>
         <source>Verses per slide</source>
@@ -1886,6 +2014,34 @@
     <message>
         <source>Loop</source>
         <translation>Bucle</translation>
+    </message>
+    <message>
+        <source>Size:</source>
+        <translation>Tamaño:</translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation>Ajustar</translation>
+    </message>
+    <message>
+        <source>All of it, with bars if the shape differs</source>
+        <translation>Completo, con franjas si la forma es distinta</translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation>Llenar</translation>
+    </message>
+    <message>
+        <source>Covers the screen; the edges may be cut off</source>
+        <translation>Cubre la pantalla; los bordes pueden recortarse</translation>
+    </message>
+    <message>
+        <source>Stretch</source>
+        <translation>Estirar</translation>
+    </message>
+    <message>
+        <source>Covers the screen, stretched to its shape</source>
+        <translation>Cubre la pantalla, estirado a su forma</translation>
     </message>
     <message>
         <source>Start</source>
@@ -2636,6 +2792,10 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>Hasta una hora</translation>
     </message>
     <message>
+        <source>Until a date</source>
+        <translation>Hasta una fecha</translation>
+    </message>
+    <message>
         <source>Count up</source>
         <translation>Cuenta progresiva</translation>
     </message>
@@ -2656,8 +2816,32 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>Añadir</translation>
     </message>
     <message>
+        <source>New Year (1 Jan 00:00)</source>
+        <translation>Año Nuevo (1 ene. 00:00)</translation>
+    </message>
+    <message>
+        <source>Christmas (25 Dec 00:00)</source>
+        <translation>Navidad (25 dic. 00:00)</translation>
+    </message>
+    <message>
+        <source>or a date, e.g. 31/12/2026</source>
+        <translation>o una fecha, p. ej. 31/12/2026</translation>
+    </message>
+    <message>
+        <source>Time, e.g. 00:00</source>
+        <translation>Hora, p. ej. 00:00</translation>
+    </message>
+    <message>
+        <source>At zero show (optional), e.g. Happy New Year!</source>
+        <translation>Al llegar a cero, mostrar (opcional), p. ej. ¡Feliz Año Nuevo!</translation>
+    </message>
+    <message>
         <source>Give a name and the number of minutes.</source>
         <translation>Indica un nombre y el número de minutos.</translation>
+    </message>
+    <message>
+        <source>Give a name and a date still to come, such as 31/12/2026.</source>
+        <translation>Indique un nombre y una fecha futura, como 31/12/2026.</translation>
     </message>
     <message>
         <source>Give a name and a time such as 10:30.</source>
@@ -3367,8 +3551,24 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>Imagen de esquina · %1</translation>
     </message>
     <message>
+        <source>Corner countdown · no timer</source>
+        <translation>Cuenta atrás de esquina · sin temporizador</translation>
+    </message>
+    <message>
+        <source>Corner countdown · %1</source>
+        <translation>Cuenta atrás de esquina · %1</translation>
+    </message>
+    <message>
         <source>Type a name for the lower third</source>
         <translation>Escribe un nombre para el tercio inferior</translation>
+    </message>
+    <message>
+        <source>Choose the timer the countdown shows</source>
+        <translation>Elija el temporizador que muestra la cuenta atrás</translation>
+    </message>
+    <message>
+        <source>The picture could not be found</source>
+        <translation>No se encontró la imagen</translation>
     </message>
 </context>
 <context>

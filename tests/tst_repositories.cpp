@@ -361,6 +361,27 @@ private slots:
                   });
     }
 
+    // A countdown to a date and time: the moment is kept exactly (ms since
+    // 1970 UTC), with its finish text.
+    void crudTimerToDateTime()
+    {
+        checkCrud(Timer{.name = "New Year", .mode = TimerMode::CountdownToDateTime,
+                        .targetDateTime = QDateTime(QDate(2027, 1, 1), QTime(0, 0), QTimeZone::UTC),
+                        .finishText = "Happy New Year!"},
+                  [](Timer &e) {
+                      e.targetDateTime = QDateTime(QDate(2026, 12, 25), QTime(0, 0), QTimeZone::UTC);
+                      e.finishText = "Merry Christmas!";
+                  });
+    }
+
+    void crudCountdownProp()
+    {
+        checkCrud(Prop{.name = "Countdown to the New Year", .kind = PropKind::Countdown,
+                       .data = {{"heading", "Countdown to the New Year"}, {"image", ""}, {"timerId", "t1"},
+                                {"corner", "bottomRight"}, {"size", "m"}}},
+                  [](Prop &e) { e.data.insert("corner", "topLeft"); });
+    }
+
     // Batch 14.
     void crudProp()
     {

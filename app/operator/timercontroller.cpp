@@ -24,6 +24,7 @@ QString modeName(TimerMode mode)
     case TimerMode::Countdown: return QStringLiteral("countdown");
     case TimerMode::CountdownToTime: return QStringLiteral("countdownToTime");
     case TimerMode::Elapsed: return QStringLiteral("elapsed");
+    case TimerMode::CountdownToDateTime: return QStringLiteral("countdownToDateTime");
     }
     return {};
 }
@@ -31,6 +32,12 @@ QString modeName(TimerMode mode)
 QString clockText(qint64 ms)
 {
     return core::show::timerText(QJsonObject{{"mode", "countdown"}, {"pausedMs", ms}}, 0);
+}
+
+// Countdowns to a time of day or a date always count; nobody starts them.
+bool alwaysCounting(TimerMode mode)
+{
+    return mode == TimerMode::CountdownToTime || mode == TimerMode::CountdownToDateTime;
 }
 
 } // namespace
@@ -96,6 +103,14 @@ QJsonObject TimerController::specFor(const QString &id) const
     if (timer == m_timers.end())
         return {};
     QJsonObject spec{{"id", id}, {"mode", modeName(timer->mode)}};
+    if (timer->mode == TimerMode::CountdownToDateTime) {
+        // A fixed moment, as milliseconds since 1970 UTC: the output counts
+        // to it on its own clock, across days and summer time changes.
+        spec.insert("endsAtMs", timer->targetDateTime ? timer->targetDateTime->toMSecsSinceEpoch() : m_now());
+        if (!timer->finishText.isEmpty())
+            spec.insert("finishText", timer->finishText);
+        return spec;
+    }
     if (timer->mode == TimerMode::CountdownToTime) {
         // The next time it is that time of day (local time): always counting.
         // A time already past means the next one: the afternoon one if that
@@ -138,7 +153,7 @@ bool TimerController::start(int row)
 {
     const QString id = idAt(row);
     const Timer &timer = m_timers[size_t(std::max(row, 0))];
-    if (id.isEmpty() || timer.mode == TimerMode::CountdownToTime || m_states[id].running)
+    if (id.isEmpty() || alwaysCounting(timer.mode) || m_states[id].running)
         return false;
     State &state = m_states[id];
     const qint64 now = m_now();
@@ -203,6 +218,68 @@ QTime TimerController::parseTimeOfDay(const QString &text)
             return time;
     }
     return {};
+}
+
+QDateTime TimerController::parseDateTime(const QString &date, const QString &time, const QDateTime &now)
+{
+    const QTime at = time.trimmed().isEmpty() ? QTime(0, 0) : parseTimeOfDay(time);
+    if (!at.isValid())
+        return {};
+    const QString d = date.trimmed().toLower().remove(u' ');
+    // Without a year: this year's, or next year's if this year's has passed.
+    const auto next = [&](int month, int day) {
+        QDateTime candidate(QDate(now.date().year(), month, day), at);
+        if (candidate.isValid() && candidate <= now)
+            candidate = QDateTime(QDate(now.date().year() + 1, month, day), at);
+        return candidate;
+    };
+    if (d == QLatin1String("newyear"))
+        return next(1, 1);
+    if (d == QLatin1String("christmas"))
+        return next(12, 25);
+    // Day first, as written in most of the world: 31/12/2026, 31.12.26,
+    // 31-12; or the year first: 2026-12-31.
+    const QStringList parts = QString(d).replace(u'.', u'/').replace(u'-', u'/').split(u'/');
+    QList<int> n;
+    for (const QString &part : parts) {
+        bool ok = false;
+        n << part.toInt(&ok);
+        if (!ok || part.isEmpty() || part.size() > 4)
+            return {};
+    }
+    if (n.size() == 2) {
+        if (!QDate(2000, n[1], n[0]).isValid()) // 2000: a leap year, so 29/2 is allowed
+            return {};
+        return next(n[1], n[0]);
+    }
+    if (n.size() == 3) {
+        const bool yearFirst = parts[0].size() == 4;
+        int year = yearFirst ? n[0] : n[2];
+        if (!yearFirst && parts[2].size() <= 2)
+            year += 2000;
+        const QDate day = yearFirst ? QDate(year, n[1], n[2]) : QDate(year, n[1], n[0]);
+        if (day.isValid())
+            return QDateTime(day, at);
+    }
+    return {};
+}
+
+bool TimerController::addDateTime(const QString &name, const QString &date, const QString &time, const QString &finishText)
+{
+    if (!m_db || name.trimmed().isEmpty())
+        return false;
+    const QDateTime now = QDateTime::fromMSecsSinceEpoch(m_now());
+    const QDateTime target = parseDateTime(date, time, now);
+    if (!target.isValid() || target <= now)
+        return false;
+    Timer timer{.name = name.trimmed(), .mode = TimerMode::CountdownToDateTime};
+    timer.targetDateTime = target;
+    timer.finishText = finishText.trimmed();
+    if (!Repository<Timer>(*m_db).create(timer).ok())
+        return false;
+    load();
+    emit statesChanged();
+    return true;
 }
 
 bool TimerController::add(const QString &name, const QString &mode, const QString &value)
@@ -326,9 +403,11 @@ std::optional<QJsonObject> TimerController::stageTimer() const
     for (const Timer &t : m_timers)
         pick = !pick && t.id == shown ? &t : pick;
     for (const Timer &t : m_timers)
-        pick = !pick && t.mode != TimerMode::CountdownToTime && m_states.value(t.id).running ? &t : pick;
+        pick = !pick && !alwaysCounting(t.mode) && m_states.value(t.id).running ? &t : pick;
     for (const Timer &t : m_timers)
         pick = !pick && t.mode == TimerMode::CountdownToTime ? &t : pick;
+    for (const Timer &t : m_timers)
+        pick = !pick && t.mode == TimerMode::CountdownToDateTime ? &t : pick;
     if (!pick)
         return std::nullopt;
     return QJsonObject{{"label", pick->name}, {"spec", specFor(pick->id)}};
@@ -359,6 +438,9 @@ void TimerController::refresh()
             setting = clockText(t.durationMs);
         else if (t.mode == TimerMode::CountdownToTime)
             setting = tr("to %1").arg(QLocale().toString(t.targetTime.value_or(QTime(0, 0)), QLocale::ShortFormat));
+        else if (t.mode == TimerMode::CountdownToDateTime)
+            setting = tr("to %1").arg(QLocale().toString(t.targetDateTime.value_or(QDateTime()).toLocalTime(),
+                                                          QLocale::ShortFormat));
         else
             setting = tr("count up");
         const QString display = core::show::timerText(spec, now);
@@ -366,7 +448,7 @@ void TimerController::refresh()
                             {"display", display}, {"running", running}, {"shown", t.id == shown}};
         // The toolbar shows the first started timer (countdowns to a time
         // always count, so they show only if nothing else runs).
-        if (summary.isEmpty() && running && t.mode != TimerMode::CountdownToTime)
+        if (summary.isEmpty() && running && !alwaysCounting(t.mode))
             summary = QStringLiteral("%1 %2").arg(t.name, display);
     }
     m_model.updateRows(rows);

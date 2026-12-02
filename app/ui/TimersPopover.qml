@@ -12,6 +12,9 @@ Rectangle {
     signal closeRequested()
 
     property string newMode: "countdown"
+    // Until a date: a preset ("newYear", "christmas") or a typed date.
+    property string datePreset: "newYear"
+    readonly property bool toDate: newMode === "countdownToDateTime"
 
     width: 420
     height: Math.min(column.implicitHeight + 24, 640)
@@ -102,14 +105,14 @@ Rectangle {
                         }
                         Small {
                             objectName: "timerStart-" + row.index
-                            visible: row.mode !== "countdownToTime"
+                            visible: row.mode !== "countdownToTime" && row.mode !== "countdownToDateTime"
                             text: row.running ? qsTr("Pause") : qsTr("Start")
                             variant: row.running ? "default" : "primary"
                             onClicked: row.running ? root.timers.pause(row.index) : root.timers.start(row.index)
                         }
                         Small {
                             objectName: "timerReset-" + row.index
-                            visible: row.mode !== "countdownToTime"
+                            visible: row.mode !== "countdownToTime" && row.mode !== "countdownToDateTime"
                             text: qsTr("Reset")
                             onClicked: root.timers.reset(row.index)
                         }
@@ -142,6 +145,7 @@ Rectangle {
                     model: [
                         { mode: "countdown", label: qsTr("Countdown") },
                         { mode: "countdownToTime", label: qsTr("Until a time") },
+                        { mode: "countdownToDateTime", label: qsTr("Until a date") },
                         { mode: "elapsed", label: qsTr("Count up") }
                     ]
                     delegate: Small {
@@ -163,13 +167,14 @@ Rectangle {
                     Layout.fillWidth: true
                     placeholder: qsTr("Name, e.g. Announcements")
                     // Enter: on to the time, or (count up) add it.
-                    onAccepted: valueField.visible ? valueField.focusInput() : addButton.clicked()
+                    onAccepted: valueField.visible ? valueField.focusInput()
+                              : root.toDate ? dateTimeField.focusInput() : addButton.clicked()
                 }
                 SearchField {
                     id: valueField
                     objectName: "timerValue"
                     inputName: "timerValueText"
-                    visible: root.newMode !== "elapsed"
+                    visible: root.newMode !== "elapsed" && !root.toDate
                     Layout.preferredWidth: 110
                     placeholder: root.newMode === "countdown" ? qsTr("Minutes") : qsTr("e.g. 10:30")
                     onAccepted: addButton.clicked()
@@ -180,9 +185,17 @@ Rectangle {
                     text: qsTr("Add")
                     variant: "primary"
                     onClicked: {
-                        if (root.timers.add(nameField.text, root.newMode, valueField.text)) {
+                        const ok = root.toDate
+                                 ? root.timers.addDateTime(nameField.text,
+                                                           root.datePreset !== "" ? root.datePreset : dateField.text,
+                                                           dateTimeField.text, finishField.text)
+                                 : root.timers.add(nameField.text, root.newMode, valueField.text)
+                        if (ok) {
                             nameField.text = ""
                             valueField.text = ""
+                            dateField.text = ""
+                            dateTimeField.text = ""
+                            finishField.text = ""
                             addError.visible = false
                         } else {
                             addError.visible = true
@@ -190,11 +203,63 @@ Rectangle {
                     }
                 }
             }
+            // Until a date: New Year, Christmas or a date typed (31/12/2026),
+            // at a time (empty: midnight), and what to show once it is over.
+            RowLayout {
+                Layout.fillWidth: true
+                visible: root.toDate
+                spacing: 6
+                Small {
+                    objectName: "timerDate-newYear"
+                    text: qsTr("New Year (1 Jan 00:00)")
+                    variant: root.datePreset === "newYear" ? "primary" : "default"
+                    onClicked: root.datePreset = "newYear"
+                }
+                Small {
+                    objectName: "timerDate-christmas"
+                    text: qsTr("Christmas (25 Dec 00:00)")
+                    variant: root.datePreset === "christmas" ? "primary" : "default"
+                    onClicked: root.datePreset = "christmas"
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                visible: root.toDate
+                spacing: 6
+                SearchField {
+                    id: dateField
+                    objectName: "timerDate"
+                    inputName: "timerDateText"
+                    Layout.fillWidth: true
+                    placeholder: qsTr("or a date, e.g. 31/12/2026")
+                    // Typing a date replaces the preset.
+                    onTextChanged: if (text !== "") root.datePreset = ""
+                    onAccepted: dateTimeField.focusInput()
+                }
+                SearchField {
+                    id: dateTimeField
+                    objectName: "timerDateTime"
+                    inputName: "timerDateTimeText"
+                    Layout.preferredWidth: 110
+                    placeholder: qsTr("Time, e.g. 00:00")
+                    onAccepted: finishField.focusInput()
+                }
+            }
+            SearchField {
+                id: finishField
+                objectName: "timerFinish"
+                inputName: "timerFinishText"
+                visible: root.toDate
+                Layout.fillWidth: true
+                placeholder: qsTr("At zero show (optional), e.g. Happy New Year!")
+                onAccepted: addButton.clicked()
+            }
             LText {
                 id: addError
                 visible: false
                 text: root.newMode === "countdown" ? qsTr("Give a name and the number of minutes.")
-                                                   : qsTr("Give a name and a time such as 10:30.")
+                    : root.toDate ? qsTr("Give a name and a date still to come, such as 31/12/2026.")
+                                  : qsTr("Give a name and a time such as 10:30.")
                 font.pixelSize: 11
                 color: Theme.live
             }

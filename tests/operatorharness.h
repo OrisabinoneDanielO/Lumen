@@ -122,6 +122,7 @@ public:
         stage = std::make_unique<app::StageController>(*controller, *timers);
         props = std::make_unique<app::PropsController>(show);
         props->attach(*m_db);
+        props->setTimers(timers.get());
         templates = std::make_unique<app::MessageTemplates>(*controller);
         templates->attach(*m_db);
         editor = std::make_unique<app::EditorController>(*controller);

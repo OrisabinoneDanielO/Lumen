@@ -69,7 +69,11 @@ namespace lumen::core::render {
 // v14: "overscan" ({"percent": 0 to 5}) insets the whole picture of an
 //     audience output or stage display by that share of each side (TVs that
 //     crop the edges of HDMI); "status" reports "overscan" (per cent).
-inline constexpr int protocolVersion = 14;
+// v15: timers may count down to a date and time ("mode":
+//     "countdownToDateTime", days shown in front, optional "finishText");
+//     props may carry a "countdown" (a corner countdown: picture, heading
+//     and a live timer).
+inline constexpr int protocolVersion = 15;
 
 // Longest line either side accepts, to bound memory use.
 inline constexpr qsizetype maxLineBytes = 1024 * 1024;

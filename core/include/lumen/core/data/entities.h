@@ -196,7 +196,7 @@ struct Message
 // An overlay that stays up across slides (batch 14): a lower third (data
 // {"line1", "line2"}) or a bug, a logo in a corner (data {"image", "corner",
 // "size"}).
-enum class PropKind { LowerThird, Bug };
+enum class PropKind { LowerThird, Bug, Countdown };
 
 struct Prop
 {
@@ -208,7 +208,7 @@ struct Prop
     bool operator==(const Prop &) const = default;
 };
 
-enum class TimerMode { Countdown, CountdownToTime, Elapsed };
+enum class TimerMode { Countdown, CountdownToTime, Elapsed, CountdownToDateTime };
 
 struct Timer
 {
@@ -217,6 +217,11 @@ struct Timer
     TimerMode mode = TimerMode::Countdown;
     qint64 durationMs = 0;            // Countdown
     std::optional<QTime> targetTime{};  // CountdownToTime, local time of day
+    // CountdownToDateTime: the moment it reaches zero (a New Year countdown
+    // spans days). Stored as milliseconds since 1970 UTC, so a change to or
+    // from summer time on the way does not move it.
+    std::optional<QDateTime> targetDateTime{};
+    QString finishText{}; // shown instead of 0:00 once it is over (optional)
 
     bool operator==(const Timer &) const = default;
 };
