@@ -363,6 +363,21 @@ target_compile_definitions(tst_appearance PRIVATE LUMEN_BIBLES_DB="${LUMEN_BIBLE
 add_dependencies(tst_appearance bibles)
 set_tests_properties(tst_appearance PROPERTIES TIMEOUT 120)
 
+# Glass (liquid glass Phase 3) as it is drawn: needs a GPU renderer, so these
+# ask for Qt RHI (the offscreen platform otherwise picks the software
+# renderer) and skip where it cannot draw (tests/support/gpuprobe.h).
+set(lumen_gpu_test_env ${lumen_test_env})
+list(TRANSFORM lumen_gpu_test_env REPLACE "^QT_QUICK_BACKEND=software$" "QT_QUICK_BACKEND=rhi")
+lumen_add_test(tst_glass tst_glass.cpp operatorharness.h support/gpuprobe.h)
+target_link_libraries(tst_glass PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_glass PRIVATE LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}")
+add_dependencies(tst_glass bibles)
+set_tests_properties(tst_glass PROPERTIES ENVIRONMENT "${lumen_gpu_test_env}" TIMEOUT 180)
+# Sending a slide live stays under 50 ms with glass on.
+add_test(NAME tst_send_live_latency_glass COMMAND tst_send_live_latency)
+set_tests_properties(tst_send_live_latency_glass PROPERTIES
+    ENVIRONMENT "${lumen_gpu_test_env};LUMEN_TEST_GLASS=1;LUMEN_REDUCE_TRANSPARENCY=0" TIMEOUT 60)
+
 # A church-sized library (1,200 songs): the search keeps up with typing and
 # the song list makes rows only for what is on screen (Windows optimisation).
 lumen_add_test(tst_library_scale tst_library_scale.cpp operatorharness.h)

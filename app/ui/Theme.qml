@@ -32,6 +32,19 @@ QtObject {
                                         && Qt.styleHints.colorScheme === 1
     readonly property bool dark: mode === "dark" || (mode !== "light" && !systemLight)
 
+    // ---- Glass (Plan ▾ → Appearance → Glass; off by default) ----
+    // glassWanted is the operator's switch; glass is whether it is drawn: not
+    // with the software renderer (no blur there) nor when the computer asks
+    // for less transparency. The windows set these three.
+    property bool glassWanted: false
+    property bool softwareRenderer: false
+    property bool reduceTransparency: false
+    readonly property bool glass: glassWanted && !softwareRenderer && !reduceTransparency
+    // Why glass is not drawn although it is switched on: "renderer",
+    // "transparency" or "".
+    readonly property string glassOffReason: !glassWanted ? "" : softwareRenderer ? "renderer"
+                                             : reduceTransparency ? "transparency" : ""
+
     // Dark: today's look (design/mockups/Main.html), with the Coral accent.
     readonly property var darkPalette: ({
         window: "#0F1115", panel: "#171A20", raised: "#1E222A", sunken: "#12151A",
@@ -43,7 +56,15 @@ QtObject {
         ok: "#3DCB8A", unknown: "#5A6170",
         warnBackground: "#3A2629", warnBorder: "#7A3D3A", warnText: "#FFC2BA", warnHint: "#EBA49A",
         hoverVeil: "#1FFFFFFF", pressVeil: "#40000000",
-        scrim: "#A6000000", scrimSoft: "#99000000", scrimDialog: "#9E050608"
+        scrim: "#A6000000", scrimSoft: "#99000000", scrimDialog: "#9E050608",
+        // Glass (design/mockups/Appearance.html, Dark glass): a warm-neutral
+        // backdrop (two stops and three soft glows), the content panels'
+        // tint (--content), the toolbar's (a little clearer), the rim
+        // (--lg-rim-soft) and the top highlight (--glass-highlight).
+        backdropTop: "#1E1A17", backdropBottom: "#0D0C0B",
+        backdropGlowA: "#8C8A5A3A", backdropGlowB: "#73704038", backdropGlowC: "#664F4A3E",
+        glassTint: "#9E10131A", glassBarTint: "#9914171F",
+        glassStroke: "#29FFFFFF", glassHighlight: "#2EFFFFFF"
     })
     // Light: the warm neutrals of design/mockups/Appearance.html. The Coral
     // fill is a step darker than the mockup's #E2503F so white words on it
@@ -58,7 +79,13 @@ QtObject {
         ok: "#1F8A5B", unknown: "#8A8378",
         warnBackground: "#FFEDEA", warnBorder: "#F5B3AA", warnText: "#9E2A1D", warnHint: "#A8402F",
         hoverVeil: "#0D000000", pressVeil: "#1F000000",
-        scrim: "#73000000", scrimSoft: "#66000000", scrimDialog: "#6B1D1A16"
+        scrim: "#73000000", scrimSoft: "#66000000", scrimDialog: "#6B1D1A16",
+        // Light glass: warm neutrals, white tints (--content 72%), a bright
+        // rim and highlight.
+        backdropTop: "#F6F1E9", backdropBottom: "#E8DFD2",
+        backdropGlowA: "#8CFFC9A0", backdropGlowB: "#73F2C2B4", backdropGlowC: "#66E6D2AE",
+        glassTint: "#B8FFFFFF", glassBarTint: "#A6FFFFFF",
+        glassStroke: "#99FFFFFF", glassHighlight: "#E6FFFFFF"
     })
     readonly property var active: dark ? darkPalette : lightPalette
 
@@ -104,6 +131,23 @@ QtObject {
     readonly property color scrim: active.scrim
     readonly property color scrimSoft: active.scrimSoft
     readonly property color scrimDialog: active.scrimDialog
+
+    // Glass (only drawn while glass is true; see GlassBackdrop, GlassPanel).
+    readonly property color backdropTop: active.backdropTop
+    readonly property color backdropBottom: active.backdropBottom
+    readonly property color backdropGlowA: active.backdropGlowA
+    readonly property color backdropGlowB: active.backdropGlowB
+    readonly property color backdropGlowC: active.backdropGlowC
+    readonly property color glassTint: active.glassTint
+    readonly property color glassBarTint: active.glassBarTint
+    readonly property color glassStroke: active.glassStroke
+    readonly property color glassHighlight: active.glassHighlight
+    // A panel's own fill: its colour, or clear over glass (GlassPanel draws
+    // the tint behind it).
+    readonly property color panelFill: glass ? clear : panel
+    readonly property color clear: "transparent"
+    readonly property int glassRadius: 18 // panels (the plan's 14-18; the mockup's capsules are rounder)
+    readonly property int glassGap: 8     // between panels and around the window's edge
 
     // Banners over the Preview/Live frames (which show the slide's own
     // colours), so the same in both modes.

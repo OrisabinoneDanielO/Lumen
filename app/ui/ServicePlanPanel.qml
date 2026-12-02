@@ -30,6 +30,12 @@ Rectangle {
         else
             Theme.mode = mode
     }
+    function chooseGlass(on) {
+        if (appearance)
+            appearance.glass = on
+        else
+            Theme.glassWanted = on
+    }
     // A newer version found by an update check (shown in the menu).
     property string updateVersion: ""
 
@@ -124,9 +130,18 @@ Rectangle {
         }
     }
 
-    color: Theme.panel
+    color: Theme.panelFill
+
+    // Glass (Plan ▾ → Appearance → Glass): behind everything in the panel.
+    Loader {
+        anchors.fill: parent
+        z: -1
+        active: Theme.glass
+        sourceComponent: GlassPanel {}
+    }
 
     Rectangle {
+        visible: !Theme.glass // glass has its own rim
         anchors.right: parent.right
         width: 1
         height: parent.height
@@ -771,6 +786,19 @@ Rectangle {
                                 root.menuPage = ""
                                 root.chooseAppearance(modelData.mode)
                             }
+                        }
+                    }
+                    // Glass: on or off (off at first). Where it cannot be
+                    // drawn the switch keeps the choice and says why.
+                    MenuEntry {
+                        objectName: "appearance-glass"
+                        text: (Theme.glassWanted ? "✓ " : "") + qsTr("Glass")
+                        detail: Theme.glassOffReason === "renderer" ? qsTr("Off: basic graphics")
+                              : Theme.glassOffReason === "transparency" ? qsTr("Off: less transparency set")
+                              : ""
+                        onTriggered: {
+                            root.menuPage = ""
+                            root.chooseGlass(!Theme.glassWanted)
                         }
                     }
                 }

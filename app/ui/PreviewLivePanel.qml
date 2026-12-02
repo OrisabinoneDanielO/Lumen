@@ -31,9 +31,18 @@ Rectangle {
     // An output on another screen than it was given (from the Screens setup).
     property string placementWarning: ""
 
-    color: Theme.panel
+    color: Theme.panelFill
+
+    // Glass (Plan ▾ → Appearance → Glass): behind everything in the panel.
+    Loader {
+        anchors.fill: parent
+        z: -1
+        active: Theme.glass
+        sourceComponent: GlassPanel {}
+    }
 
     Rectangle {
+        visible: !Theme.glass // glass has its own rim
         width: 1
         height: parent.height
         color: Theme.border

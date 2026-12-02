@@ -11,6 +11,14 @@ Item {
     signal cuesRequested() // batch 20: the Cues popover
     property bool cuesAvailable: false
 
+    // Glass (Plan ▾ → Appearance → Glass): behind everything in the panel.
+    Loader {
+        anchors.fill: parent
+        z: -1
+        active: Theme.glass
+        sourceComponent: GlassPanel {}
+    }
+
     Flickable {
         anchors.fill: parent
         anchors.leftMargin: 20

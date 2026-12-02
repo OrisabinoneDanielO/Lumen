@@ -9,7 +9,10 @@
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QStyleHints>
+#include <QQuickWindow>
+#include <QSGRendererInterface>
 #include <QTest>
+#include <algorithm>
 #include <cmath>
 
 using namespace lumen;
@@ -123,6 +126,8 @@ private slots:
         QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
         QCoreApplication::setApplicationName(QStringLiteral("tst_appearance"));
         QSettings().remove(QLatin1String(app::Appearance::settingsKey));
+        QSettings().remove(QLatin1String(app::Appearance::glassKey));
+        qputenv("LUMEN_REDUCE_TRANSPARENCY", "0"); // whatever this computer is set to
         auto store = core::scripture::BibleStore::open(QStringLiteral(LUMEN_BIBLES_DB), true);
         QVERIFY2(store.ok(), store.ok() ? "" : qPrintable(store.error().message));
         m_bibles = std::move(store).value();
@@ -245,6 +250,144 @@ private slots:
                     failures << QStringLiteral("%1 %2 on %3 %4: %5:1")
                                     .arg(QLatin1String(pair.text), fg.name(), QLatin1String(bgName), bg.name())
                                     .arg(ratio, 0, 'f', 2);
+            }
+        }
+        QVERIFY2(failures.isEmpty(), qPrintable(failures.join(u'\n')));
+    }
+
+    // Glass (Phase 3): off by default, remembered in "ui/glass".
+    void glassChoiceIsRemembered()
+    {
+        QSettings().remove(QLatin1String(app::Appearance::glassKey));
+        app::Appearance first;
+        QCOMPARE(first.glass(), false); // off until the operator turns it on
+        QSignalSpy changed(&first, &app::Appearance::glassChanged);
+        first.setGlass(true);
+        first.setGlass(true);
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(QSettings().value(QLatin1String(app::Appearance::glassKey)).toBool(), true);
+        QCOMPARE(app::Appearance().glass(), true); // as at the next start
+        first.setGlass(false);
+        QCOMPARE(app::Appearance().glass(), false);
+        QSettings().remove(QLatin1String(app::Appearance::glassKey));
+    }
+
+    // Glass is drawn only when it can be: the software renderer (these tests
+    // run with it) and the computer's "reduce transparency" turn it off, and
+    // the switch keeps the wish and says why.
+    void glassFallsBack()
+    {
+        // The computer's preference, as Lumen reads it (overridable).
+        qputenv("LUMEN_REDUCE_TRANSPARENCY", "1");
+        QVERIFY(app::Appearance::systemReducesTransparency());
+        QVERIFY(app::Appearance().reduceTransparency());
+        qputenv("LUMEN_REDUCE_TRANSPARENCY", "0");
+        QVERIFY(!app::Appearance::systemReducesTransparency());
+
+        // In Theme: each reason on its own.
+        {
+            QQmlEngine engine;
+            QObject *theme = themeOf(engine);
+            QCOMPARE(theme->property("glass").toBool(), false);
+            theme->setProperty("glassWanted", true);
+            QCOMPARE(theme->property("glass").toBool(), true);
+            QCOMPARE(theme->property("glassOffReason").toString(), QString());
+            theme->setProperty("reduceTransparency", true);
+            QCOMPARE(theme->property("glass").toBool(), false);
+            QCOMPARE(theme->property("glassOffReason").toString(), QStringLiteral("transparency"));
+            theme->setProperty("reduceTransparency", false);
+            theme->setProperty("softwareRenderer", true);
+            QCOMPARE(theme->property("glass").toBool(), false);
+            QCOMPARE(theme->property("glassOffReason").toString(), QStringLiteral("renderer"));
+            // Opaque panels again.
+            QCOMPARE(theme->property("panelFill").value<QColor>(), theme->property("panel").value<QColor>());
+        }
+
+        // The real window with the software renderer, glass switched on.
+        QVERIFY2(qEnvironmentVariable("QT_QUICK_BACKEND") == QLatin1String("software"),
+                 "run with QT_QUICK_BACKEND=software");
+        QSettings().setValue(QLatin1String(app::Appearance::glassKey), true);
+        app::Appearance appearance;
+        QVERIFY(appearance.softwareRenderer());
+        QVERIFY(appearance.glass());
+        OperatorHarness ui;
+        ui.bibles = m_bibles.get();
+        ui.appearance = &appearance;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QObject *theme = themeOf(*ui.engine);
+        QCOMPARE(theme->property("glassWanted").toBool(), true);
+        QCOMPARE(theme->property("glass").toBool(), false);
+        QCOMPARE(theme->property("glassOffReason").toString(), QStringLiteral("renderer"));
+        QVERIFY(!ui.item(QStringLiteral("glassBackdrop")));
+        QVERIFY(!ui.item(QStringLiteral("glassPanel")));
+        QCOMPARE(ui.item(QStringLiteral("servicePlan"))->property("color").value<QColor>(), colour(theme, "panel"));
+
+        // The switch says why, and still turns the wish off and on.
+        QVERIFY(ui.click(QStringLiteral("planMenuButton")));
+        QTRY_VERIFY(ui.item(QStringLiteral("planAppearance")));
+        QVERIFY(QMetaObject::invokeMethod(ui.item(QStringLiteral("planAppearance")), "triggered"));
+        QTRY_VERIFY(ui.item(QStringLiteral("appearance-glass")));
+        QQuickItem *entry = ui.item(QStringLiteral("appearance-glass"));
+        QVERIFY(entry->isVisible());
+        QCOMPARE(entry->property("text").toString(), QStringLiteral("✓ Glass"));
+        QCOMPARE(entry->property("detail").toString(), QStringLiteral("Off: basic graphics"));
+        appearance.setReduceTransparency(true); // the renderer is still the reason given first
+        QCOMPARE(entry->property("detail").toString(), QStringLiteral("Off: basic graphics"));
+        appearance.setReduceTransparency(false);
+        QVERIFY(QMetaObject::invokeMethod(entry, "triggered"));
+        QCOMPARE(appearance.glass(), false);
+        QCOMPARE(QSettings().value(QLatin1String(app::Appearance::glassKey)).toBool(), false);
+        QCOMPARE(theme->property("glassOffReason").toString(), QString());
+        QSettings().remove(QLatin1String(app::Appearance::glassKey));
+    }
+
+    // Words on glass read as well as on the solid panels (WCAG AA, 4.5:1),
+    // in Dark glass and Light glass: each glass tint (panels, toolbar) is
+    // taken over the backdrop's lightest and darkest points (each gradient
+    // stop, and each glow at full strength over each stop: the blur only
+    // softens a glow), and every text token drawn straight on a panel must
+    // pass on the result.
+    void glassTextContrast_data()
+    {
+        QTest::addColumn<QString>("mode");
+        QTest::newRow("dark glass") << QStringLiteral("dark");
+        QTest::newRow("light glass") << QStringLiteral("light");
+    }
+    void glassTextContrast()
+    {
+        QFETCH(QString, mode);
+        QQmlEngine engine;
+        QObject *theme = themeOf(engine);
+        theme->setProperty("mode", mode);
+        QList<QColor> backdrop;
+        for (const char *stop : {"backdropTop", "backdropBottom"}) {
+            const QColor base = colour(theme, stop);
+            backdrop << base;
+            for (const char *glow : {"backdropGlowA", "backdropGlowB", "backdropGlowC"})
+                backdrop << over(colour(theme, glow), base);
+        }
+        const auto byLuminance = [](const QColor &a, const QColor &b) { return luminance(a) < luminance(b); };
+        const QColor darkest = *std::min_element(backdrop.cbegin(), backdrop.cend(), byLuminance);
+        const QColor lightest = *std::max_element(backdrop.cbegin(), backdrop.cend(), byLuminance);
+        // Glass must look like glass: the tint lets the backdrop through.
+        for (const char *tint : {"glassTint", "glassBarTint"}) {
+            QVERIFY(colour(theme, tint).alpha() < 255);
+            QVERIFY(colour(theme, tint).alpha() > 0);
+        }
+        const QList<const char *> words{"text", "textMuted", "link", "liveText", "nextText"};
+        QStringList failures;
+        for (const char *tint : {"glassTint", "glassBarTint"}) {
+            for (const QColor &under : {darkest, lightest}) {
+                const QColor bg = over(colour(theme, tint), under);
+                for (const char *text : words) {
+                    const QColor fg = colour(theme, text);
+                    const double ratio = contrast(fg, bg);
+                    if (ratio < 4.5)
+                        failures << QStringLiteral("%1 %2 on %3 over %4 (%5): %6:1")
+                                        .arg(QLatin1String(text), fg.name(), QLatin1String(tint), under.name(), bg.name())
+                                        .arg(ratio, 0, 'f', 2);
+                }
             }
         }
         QVERIFY2(failures.isEmpty(), qPrintable(failures.join(u'\n')));

@@ -22,7 +22,15 @@ Rectangle {
     property bool stageConnected: false
 
     implicitHeight: 58
-    color: Theme.panel
+    color: Theme.panelFill
+
+    // Glass (Plan ▾ → Appearance → Glass): behind everything in the panel.
+    Loader {
+        anchors.fill: parent
+        z: -1
+        active: Theme.glass
+        sourceComponent: GlassPanel { bar: true }
+    }
 
     // Narrower windows: first the F-key hints go (the keys still work and
     // are named for screen readers), then the Clear buttons shorten to
@@ -79,6 +87,7 @@ Rectangle {
     onClearsFoldedChanged: if (!clearsFolded) clearMenu.visible = false
 
     Rectangle {
+        visible: !Theme.glass // glass has its own rim
         anchors.bottom: parent.bottom
         width: parent.width
         height: 1

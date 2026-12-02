@@ -163,11 +163,28 @@ Window {
     }
     onClosing: root.closed()
 
+    // Glass (Plan ▾ → Appearance → Glass): this window's own backdrop (a
+    // texture belongs to one window), with the dialog as one glass panel.
+    readonly property Item glassBackdrop: glassBackdropLoader.item
+    Loader {
+        id: glassBackdropLoader
+        anchors.fill: parent
+        active: Theme.glass
+        source: Theme.glass ? Qt.resolvedUrl("GlassBackdrop.qml") : ""
+    }
+
     Rectangle {
         id: dialog
         objectName: "scriptureDialog"
         anchors.fill: parent
-        color: Theme.panel
+        anchors.margins: Theme.glass ? Theme.glassGap : 0
+        color: Theme.panelFill
+        Loader {
+            anchors.fill: parent
+            z: -1
+            active: Theme.glass
+            sourceComponent: GlassPanel {}
+        }
         Accessible.role: Accessible.Dialog
         Accessible.name: qsTr("Scripture")
 

@@ -188,9 +188,18 @@ Rectangle {
         }
     }
 
-    color: Theme.panel
+    color: Theme.panelFill
+
+    // Glass (Plan ▾ → Appearance → Glass): behind everything in the panel.
+    Loader {
+        anchors.fill: parent
+        z: -1
+        active: Theme.glass
+        sourceComponent: GlassPanel {}
+    }
 
     Rectangle {
+        visible: !Theme.glass // glass has its own rim
         width: parent.width
         height: 1
         color: Theme.border

@@ -37,11 +37,15 @@ Branch: `liquid-glass` (from 0.2.4). Operator windows only: the audience output,
 
 ## Phase 2: the light palette
 
+**Status: in part, 2026-12-02** (branch `liquid-glass-p23`). The Light palette (Phase 1) and Light glass are in the app and checked for contrast (`tst_appearance::textContrast`, `glassTextContrast`); the main and scripture windows are screenshotted in Dark, Light, Dark glass and Light glass (`tst_appearance`, `tst_glass` with LUMEN_SCREENSHOT_DIR). Still to do: light variants of the Main, Editor and Scripture mockups for approval, and `tst_mainwindow`'s `fit-*` screenshots per mode at 1024 to 1920 px.
+
 - Design the light palette in the mockups first (`design/mockups`: a light variant of Main, Editor and Scripture), checked for contrast; tune Live orange and Next blue per mode so both pass on their backgrounds.
 - Screenshot tests in both modes (extend `tst_mainwindow`'s `fit-*` screenshots and the README screenshot tests with `-light`/`-dark`).
 - Done when: the mockups are approved and the app matches them in both modes at 1024 to 1920 px wide.
 
 ## Phase 3: Liquid Glass (iPhone style, as in `design/mockups/Appearance.html`)
+
+**Status: first step done 2026-12-02** (branch `liquid-glass-p23`; docs/decisions.md). Plan ▾ → Appearance → Glass (QSettings `ui/glass`, off by default); a warm-neutral `GlassBackdrop` blurred once per window; `GlassPanel` (tint, 1 px rim, top highlight, the cached blurred backdrop under it) behind the toolbar, plan, slides, Preview/Live column, library and the scripture dialog, in Dark glass and Light glass; off with the software renderer or the computer's "reduce transparency", the switch saying why; `tst_glass` (GPU renderer) and `tst_send_live_latency_glass`. Not yet: toolbar capsules, the rim/sheen shader, popovers and menus as glass, the editor, hover sheen and press motion, the "frames get slow" fallback.
 
 The look the user chose is the iPhone's (iOS 26) Liquid Glass: controls float above the content as **clear glass capsules** (less blur than frosted glass, more colour from behind), with a **bright rim** (strongest top-left), a **soft sheen** across the surface and soft depth; the toolbar becomes separate capsules (brand, Show/Edit, Timers/Props/Message, the Clear/Logo/Black group, the output lights), and Show/Edit, tile sizes and Previous/Next are capsules too. Content areas (plan, slides, Preview/Live, library) stay a calmer, more solid frosted layer so text reads easily; popovers and menus are liquid glass but more opaque. In Qt: the blur and tint as below; the rim and sheen as gradients and a small shader (`GlassRim.frag`), optionally a gentle edge refraction (a displacement shader sampling the cached backdrop), all off with the fallbacks.
 

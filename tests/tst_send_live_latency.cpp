@@ -1,9 +1,12 @@
+#include "appearance.h"
+#include "gpuprobe.h"
 #include "operatorharness.h"
 
 #include "lumen/core/render/renderlink.h"
 #include "lumen/core/show/outputbridge.h"
 
 #include <QDeadlineTimer>
+#include <QStandardPaths>
 #include <QElapsedTimer>
 #include <QTest>
 #include <QUuid>
@@ -23,6 +26,9 @@ using lumen::test::OperatorHarness;
 // a frame of the resulting scene (status "presentedSequence"). The median and
 // 95th percentile of 20 clicks and of 20 Space presses must both be under
 // 50 ms.
+//
+// With LUMEN_TEST_GLASS=1 (ctest's tst_send_live_latency_glass, drawn with a
+// GPU renderer) the operator window shows the glass look: it must be as fast.
 class TestSendLiveLatency : public QObject
 {
     Q_OBJECT
@@ -31,6 +37,7 @@ private:
     static constexpr double limitMs = 50.0;
     static constexpr int samples = 20;
 
+    std::unique_ptr<app::Appearance> m_appearance;
     std::unique_ptr<OperatorHarness> m_ui;
     std::unique_ptr<RenderLink> m_link;
     std::unique_ptr<OutputBridge> m_bridge;
@@ -62,8 +69,24 @@ private slots:
     void init()
     {
         m_ui = std::make_unique<OperatorHarness>();
+        const bool glass = qEnvironmentVariableIntValue("LUMEN_TEST_GLASS") == 1;
+        if (glass) {
+            QString why;
+            if (!test::gpuRendererAvailable(&why))
+                QSKIP(qPrintable(QStringLiteral("glass needs a GPU renderer: ") + why));
+            QStandardPaths::setTestModeEnabled(true);
+            m_appearance = std::make_unique<app::Appearance>();
+            m_appearance->setGlass(true);
+            m_ui->appearance = m_appearance.get();
+        }
         QString error;
         QVERIFY2(m_ui->load(false, &error), qPrintable(error));
+        if (glass) {
+            QObject *theme = m_ui->engine->singletonInstance<QObject *>(QStringLiteral("Lumen.Ui"),
+                                                                        QStringLiteral("Theme"));
+            QVERIFY(theme->property("glass").toBool());
+            QTRY_VERIFY(m_ui->item(QStringLiteral("glassBackdrop")));
+        }
 
         RenderLink::Options options;
         options.serverName = QStringLiteral("lumen-test-") + QUuid::createUuid().toString(QUuid::Id128).left(12);
@@ -88,6 +111,10 @@ private slots:
         m_bridge.reset();
         m_link.reset();
         m_ui.reset();
+        if (m_appearance) {
+            m_appearance->setGlass(false);
+            m_appearance.reset();
+        }
     }
 
     void clickSendsSlideLiveUnder50ms()
