@@ -396,3 +396,13 @@ Not changed: received files are still held in memory until complete (a very larg
 ## 2026-11-30: countdowns to a time of day count to the next one
 
 A countdown to "10:00" used today's 10:00 even after it had passed, so it sat at 0:00 (reported: the pre-service countdown "does not count down"; "3:30" meant 3:30 am on a 24-hour clock). It now counts to the next one: the afternoon time if that is within 3 hours, else tomorrow's. Times are read as typed ("15:30", "3:30 pm", "3pm"). `tst_timers::countdownSlide` (batch 12) changed with it: it expects the next 10:00 instead of today's.
+
+## 2026-12-02: the window fits Windows screens
+
+A real test on a Windows PC with a 1280x1024 monitor: the taskbar covered the bottom of the window (the library ran under it) and the right end of the toolbar was cut ("Main • Stage • St…"). The window opened at its 1440x900 default, wider and taller than the screen's usable area.
+
+- **Placement** (`app/operator/windowplacement.*`): the window opens inside `QScreen::availableGeometry()` (which leaves out the taskbar), less the title bar. The first time it opens at 1440x900 centred if that fits, else maximized. Its size and place are kept (`ui/windowGeometry`, `ui/windowMaximized`) and brought back moved and shrunk onto the screen; if that screen is gone, onto the nearest one. On a screen smaller than the window's minimum size the minimum gives way.
+- **High DPI**: the scale-factor rounding policy is set to PassThrough (Qt 6's default, now explicit), so 125% and 150% Windows scaling are not rounded to 100% or 200%.
+- **Toolbar**: as a last step after the existing ones (hints go, short labels), Clear BG, Slide, Props and Msg fold into a "Clear ▾" menu when the labels would not fit; Clear All, Logo, Black and the output lights always stay on the bar. The fold is worked out from label widths, not from positions, so it cannot flicker.
+- **Library**: the open tab's buttons (e.g. the Media tab's Add to plan … S M L XL … Import media) go on their own line under the tabs, wrapping there, when they do not fit beside the tabs.
+- Tests: `tst_window_placement` (the clamping), `tst_window_sizes` (the whole window at the inside sizes of 1024x768, 1280x720, 1280x1024, 1366x768 and 1920x1080 screens, and 1920x1080 at 125% and 150%), `tst_operator_window::clearButtonsFoldIntoMenu`, and two more sizes in `tst_mainwindow::layoutFitsEachSize`. No earlier test changed.

@@ -204,282 +204,320 @@ Rectangle {
         anchors.bottomMargin: 14
         spacing: 0
 
-        RowLayout {
+        // The tabs, and the open tab's buttons on the right. When the
+        // buttons do not fit beside the tabs (a narrow window: 1024 or 1280
+        // wide, or Windows display scaling), they go on their own line under
+        // the tabs and wrap there, so none is cut off.
+        Item {
+            id: libraryHeader
+            objectName: "libraryHeader"
             Layout.fillWidth: true
-            spacing: 4
+            readonly property bool actionsBelow: libraryActions.naturalWidth > width - tabRow.width - 16
+            implicitHeight: actionsBelow ? tabRow.height + libraryActions.childrenRect.height + 6 : 40
 
-            Repeater {
-                model: [qsTr("Songs"), qsTr("Scripture"), qsTr("Media"), qsTr("Presentations"),
-                        qsTr("Themes")]
+            Row {
+                id: tabRow
+                spacing: 4
 
-                delegate: Item {
-                    id: tab
-                    required property string modelData
-                    required property int index
-                    readonly property bool active: index === root.page
-                    // Songs, Media and Presentations are listed here;
-                    // Scripture and Themes open their panels.
-                    readonly property bool available: (index !== 1 || root.scriptureAvailable)
-                                                      && (index !== 2 || root.controller.mediaAvailable)
-                                                      && (index !== 3 || root.controller.decksAvailable)
-                                                      && (index !== 4 || root.themesAvailable)
-                    objectName: "libraryTab-" + index
-                    opacity: available ? 1 : 0.45
+                Repeater {
+                    model: [qsTr("Songs"), qsTr("Scripture"), qsTr("Media"), qsTr("Presentations"),
+                            qsTr("Themes")]
 
-                    implicitWidth: tabLabel.implicitWidth + 28
-                    implicitHeight: 40
-                    Accessible.role: Accessible.PageTab
-                    Accessible.name: modelData
+                    delegate: Item {
+                        id: tab
+                        required property string modelData
+                        required property int index
+                        readonly property bool active: index === root.page
+                        // Songs, Media and Presentations are listed here;
+                        // Scripture and Themes open their panels.
+                        readonly property bool available: (index !== 1 || root.scriptureAvailable)
+                                                          && (index !== 2 || root.controller.mediaAvailable)
+                                                          && (index !== 3 || root.controller.decksAvailable)
+                                                          && (index !== 4 || root.themesAvailable)
+                        objectName: "libraryTab-" + index
+                        opacity: available ? 1 : 0.45
 
-                    LText {
-                        id: tabLabel
-                        anchors.centerIn: parent
-                        text: tab.modelData
-                        font.weight: tab.active ? Font.DemiBold : Font.Normal
-                        color: tab.active ? Theme.text : Theme.textMuted
-                    }
-                    Rectangle {
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: 2
-                        visible: tab.active
-                        color: Theme.live
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        enabled: tab.available && !tab.active
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (tab.index === 0 || tab.index === 2 || tab.index === 3)
-                                root.page = tab.index
-                            else if (tab.index === 1)
-                                root.controller.scriptureRequested()
-                            else if (tab.index === 4)
-                                root.themesRequested()
+                        implicitWidth: tabLabel.implicitWidth + 28
+                        implicitHeight: 40
+                        Accessible.role: Accessible.PageTab
+                        Accessible.name: modelData
+
+                        LText {
+                            id: tabLabel
+                            anchors.centerIn: parent
+                            text: tab.modelData
+                            font.weight: tab.active ? Font.DemiBold : Font.Normal
+                            color: tab.active ? Theme.text : Theme.textMuted
+                        }
+                        Rectangle {
+                            anchors.bottom: parent.bottom
+                            width: parent.width
+                            height: 2
+                            visible: tab.active
+                            color: Theme.live
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: tab.available && !tab.active
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (tab.index === 0 || tab.index === 2 || tab.index === 3)
+                                    root.page = tab.index
+                                else if (tab.index === 1)
+                                    root.controller.scriptureRequested()
+                                else if (tab.index === 4)
+                                    root.themesRequested()
+                            }
                         }
                     }
                 }
             }
 
-            Item {
-                Layout.fillWidth: true
-            }
-
-            // Last import's result; click for the details.
-            LText {
-                objectName: "importSummary"
-                Layout.maximumWidth: 260
-                visible: text !== "" && root.page === 0
-                text: root.controller.importSummary
-                font.pixelSize: 12
-                color: Theme.textMuted
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: root.controller.importDetails !== ""
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: details.visible = !details.visible
+            Flow {
+                id: libraryActions
+                // The buttons' width on one line (from their own widths, so
+                // where they are placed never feeds back into it).
+                readonly property real naturalWidth: {
+                    let sum = 0
+                    for (let i = 0; i < children.length; ++i) {
+                        const c = children[i]
+                        if (c.visible && c.width > 0)
+                            sum += c.width + spacing
+                    }
+                    return Math.max(0, sum - spacing)
                 }
-            }
-            LText {
-                objectName: "mediaSummary"
-                Layout.maximumWidth: 260
-                visible: text !== "" && root.page === 2
-                text: root.controller.mediaSummary
-                font.pixelSize: 12
-                color: Theme.textMuted
-            }
-            LButton {
-                objectName: "mediaToPlan"
-                visible: root.page === 2
-                implicitHeight: 32
-                radius: 6
-                text: qsTr("Add to plan")
-                enabled: root.controller.selectedMedia >= 0
-                onClicked: root.controller.addMediaToPlan(root.controller.selectedMedia)
-            }
-            LButton {
-                objectName: "useAsBackground"
-                visible: root.page === 2
-                implicitHeight: 32
-                radius: 6
-                text: qsTr("Use as background")
-                enabled: root.controller.selectedMedia >= 0
-                onClicked: root.controller.useAsBackground(root.controller.selectedMedia)
-            }
-            // The video chosen: when it ends, stop on its last frame or play
-            // again (kept with the video, as above the slides).
-            Row {
-                objectName: "mediaVideoEnd"
-                visible: root.page === 2 && root.controller.shownIsVideo
+                x: libraryHeader.actionsBelow ? 0 : libraryHeader.width - naturalWidth
+                y: libraryHeader.actionsBelow ? tabRow.height + 2 : 4
+                width: libraryHeader.actionsBelow ? libraryHeader.width : naturalWidth + 1
                 spacing: 4
+
+
+                // Last import's result; click for the details.
                 LText {
+                    objectName: "importSummary"
+                    width: Math.min(implicitWidth, 260)
                     height: 32
                     verticalAlignment: Text.AlignVCenter
-                    text: qsTr("When it ends:")
+                    elide: Text.ElideRight
+                    visible: text !== "" && root.page === 0
+                    text: root.controller.importSummary
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: root.controller.importDetails !== ""
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: details.visible = !details.visible
+                    }
+                }
+                LText {
+                    objectName: "mediaSummary"
+                    width: Math.min(implicitWidth, 260)
+                    height: 32
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    visible: text !== "" && root.page === 2
+                    text: root.controller.mediaSummary
                     font.pixelSize: 12
                     color: Theme.textMuted
                 }
                 LButton {
-                    objectName: "mediaVideoOnce"
-                    text: qsTr("Play once")
-                    variant: root.controller.shownVideoLoops ? "default" : "primary"
+                    objectName: "mediaToPlan"
+                    visible: root.page === 2
                     implicitHeight: 32
                     radius: 6
-                    onClicked: root.controller.shownVideoLoops = false
+                    text: qsTr("Add to plan")
+                    enabled: root.controller.selectedMedia >= 0
+                    onClicked: root.controller.addMediaToPlan(root.controller.selectedMedia)
                 }
                 LButton {
-                    objectName: "mediaVideoLoop"
-                    text: qsTr("Loop")
-                    variant: root.controller.shownVideoLoops ? "primary" : "default"
+                    objectName: "useAsBackground"
+                    visible: root.page === 2
                     implicitHeight: 32
                     radius: 6
-                    onClicked: root.controller.shownVideoLoops = true
+                    text: qsTr("Use as background")
+                    enabled: root.controller.selectedMedia >= 0
+                    onClicked: root.controller.useAsBackground(root.controller.selectedMedia)
                 }
-            }
-            // A live camera behind the slides.
-            LButton {
-                objectName: "cameraButton"
-                visible: root.page === 2
-                implicitHeight: 32
-                radius: 6
-                text: qsTr("Camera ▾")
-                variant: cameraChooser.visible ? "primary" : "default"
-                onClicked: cameraChooser.toggle()
-            }
-            // The Logo (F6): this picture or video instead of Lumen's own.
-            LButton {
-                objectName: "useAsLogo"
-                visible: root.page === 2
-                implicitHeight: 32
-                radius: 6
-                text: qsTr("Use as logo")
-                enabled: root.controller.selectedMedia >= 0
-                onClicked: root.controller.useAsLogo(root.controller.selectedMedia)
-            }
-            LButton {
-                objectName: "resetLogo"
-                visible: root.page === 2 && root.controller.logoMedia !== ""
-                implicitHeight: 32
-                radius: 6
-                text: qsTr("Reset logo")
-                onClicked: root.controller.resetLogo()
-            }
-            // Out of the library (and its plans); the file stays on disk.
-            RemoveButton {
-                objectName: "removeMedia"
-                visible: root.page === 2
-                implicitHeight: 32
-                enabled: root.controller.selectedMedia >= 0
-                onConfirmed: root.controller.removeMedia(root.controller.selectedMedia)
-            }
-            // Card size for videos, pictures and presentations.
-            Row {
-                objectName: "mediaSizeRow"
-                visible: root.page === 2 || root.page === 3
-                spacing: 4
-                Repeater {
-                    model: [{ w: 120, t: qsTr("S") }, { w: 168, t: qsTr("M") }, { w: 230, t: qsTr("L") }, { w: 300, t: qsTr("XL") }]
-                    delegate: LButton {
-                        required property var modelData
-                        objectName: "mediaSize-" + modelData.t
-                        text: modelData.t
-                        variant: root.controller.mediaTileWidth === modelData.w ? "primary" : "default"
+                // The video chosen: when it ends, stop on its last frame or play
+                // again (kept with the video, as above the slides).
+                Row {
+                    objectName: "mediaVideoEnd"
+                    visible: root.page === 2 && root.controller.shownIsVideo
+                    spacing: 4
+                    LText {
+                        height: 32
+                        verticalAlignment: Text.AlignVCenter
+                        text: qsTr("When it ends:")
+                        font.pixelSize: 12
+                        color: Theme.textMuted
+                    }
+                    LButton {
+                        objectName: "mediaVideoOnce"
+                        text: qsTr("Play once")
+                        variant: root.controller.shownVideoLoops ? "default" : "primary"
                         implicitHeight: 32
                         radius: 6
-                        fontSize: 11
-                        onClicked: root.controller.mediaTileWidth = modelData.w
+                        onClicked: root.controller.shownVideoLoops = false
+                    }
+                    LButton {
+                        objectName: "mediaVideoLoop"
+                        text: qsTr("Loop")
+                        variant: root.controller.shownVideoLoops ? "primary" : "default"
+                        implicitHeight: 32
+                        radius: 6
+                        onClicked: root.controller.shownVideoLoops = true
                     }
                 }
-            }
-            LButton {
-                objectName: "importMedia"
-                visible: root.page === 2
-                implicitHeight: 32
-                radius: 6
-                text: qsTr("Import media…")
-                onClicked: mediaDialog.active = true
-            }
-            LText {
-                objectName: "deckSummary"
-                Layout.maximumWidth: 260
-                visible: text !== "" && root.page === 3
-                text: root.controller.deckSummary
-                font.pixelSize: 12
-                color: Theme.textMuted
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: root.controller.deckDetails !== ""
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: deckDetails.visible = !deckDetails.visible
+                // A live camera behind the slides.
+                LButton {
+                    objectName: "cameraButton"
+                    visible: root.page === 2
+                    implicitHeight: 32
+                    radius: 6
+                    text: qsTr("Camera ▾")
+                    variant: cameraChooser.visible ? "primary" : "default"
+                    onClicked: cameraChooser.toggle()
                 }
-            }
-            LButton {
-                objectName: "deckToPlan"
-                visible: root.page === 3
-                implicitHeight: 32
-                radius: 6
-                text: qsTr("Add to plan")
-                enabled: root.controller.selectedDeck >= 0
-                onClicked: root.controller.addDeckToPlan(root.controller.selectedDeck)
-            }
-            LButton {
-                objectName: "importDecks"
-                visible: root.page === 3
-                implicitHeight: 32
-                radius: 6
-                text: root.controller.decksBusy ? qsTr("Importing…") : qsTr("Import presentation…")
-                opacity: root.controller.decksBusy ? 0.5 : 1.0
-                onClicked: if (!root.controller.decksBusy) deckDialog.active = true
-            }
-            LButton {
-                objectName: "addToPlan"
-                visible: root.controller.libraryAvailable && root.page === 0
-                implicitHeight: 32
-                radius: 6
-                text: qsTr("Add to plan")
-                enabled: root.controller.selectedSong >= 0
-                onClicked: root.controller.addSongToPlan(root.controller.selectedSong)
-            }
-            LButton {
-                objectName: "importSongs"
-                visible: root.controller.libraryAvailable && root.page === 0
-                implicitHeight: 32
-                radius: 6
-                text: qsTr("Import songs…")
-                onClicked: fileDialog.active = true
-            }
-            LButton {
-                objectName: "importFolder"
-                visible: root.controller.libraryAvailable && root.page === 0
-                implicitHeight: 32
-                radius: 6
-                text: qsTr("Import folder…")
-                onClicked: folderDialog.active = true
-            }
-            LText {
-                Layout.leftMargin: 8
-                visible: root.page === 0
-                text: qsTr("Search")
-                font.pixelSize: 12
-                color: Theme.textMuted
-            }
-            SearchField {
-                id: search
-                objectName: "librarySearch"
-                visible: root.page === 0
-                onEscaped: root.searchDone()
-                // Return: the first song found, in Preview; the keyboard goes back to the show.
-                onAccepted: {
-                    if (root.controller.songs.count > 0) {
-                        root.controller.showSong(0)
-                        root.picked()
+                // The Logo (F6): this picture or video instead of Lumen's own.
+                LButton {
+                    objectName: "useAsLogo"
+                    visible: root.page === 2
+                    implicitHeight: 32
+                    radius: 6
+                    text: qsTr("Use as logo")
+                    enabled: root.controller.selectedMedia >= 0
+                    onClicked: root.controller.useAsLogo(root.controller.selectedMedia)
+                }
+                LButton {
+                    objectName: "resetLogo"
+                    visible: root.page === 2 && root.controller.logoMedia !== ""
+                    implicitHeight: 32
+                    radius: 6
+                    text: qsTr("Reset logo")
+                    onClicked: root.controller.resetLogo()
+                }
+                // Out of the library (and its plans); the file stays on disk.
+                RemoveButton {
+                    objectName: "removeMedia"
+                    visible: root.page === 2
+                    implicitHeight: 32
+                    enabled: root.controller.selectedMedia >= 0
+                    onConfirmed: root.controller.removeMedia(root.controller.selectedMedia)
+                }
+                // Card size for videos, pictures and presentations.
+                Row {
+                    objectName: "mediaSizeRow"
+                    visible: root.page === 2 || root.page === 3
+                    spacing: 4
+                    Repeater {
+                        model: [{ w: 120, t: qsTr("S") }, { w: 168, t: qsTr("M") }, { w: 230, t: qsTr("L") }, { w: 300, t: qsTr("XL") }]
+                        delegate: LButton {
+                            required property var modelData
+                            objectName: "mediaSize-" + modelData.t
+                            text: modelData.t
+                            variant: root.controller.mediaTileWidth === modelData.w ? "primary" : "default"
+                            implicitHeight: 32
+                            radius: 6
+                            fontSize: 11
+                            onClicked: root.controller.mediaTileWidth = modelData.w
+                        }
                     }
                 }
-                onTextChanged: root.controller.searchSongs(text)
-                Layout.preferredWidth: 240
-                placeholder: qsTr("Title, lyrics or author")
+                LButton {
+                    objectName: "importMedia"
+                    visible: root.page === 2
+                    implicitHeight: 32
+                    radius: 6
+                    text: qsTr("Import media…")
+                    onClicked: mediaDialog.active = true
+                }
+                LText {
+                    objectName: "deckSummary"
+                    width: Math.min(implicitWidth, 260)
+                    height: 32
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                    visible: text !== "" && root.page === 3
+                    text: root.controller.deckSummary
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: root.controller.deckDetails !== ""
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: deckDetails.visible = !deckDetails.visible
+                    }
+                }
+                LButton {
+                    objectName: "deckToPlan"
+                    visible: root.page === 3
+                    implicitHeight: 32
+                    radius: 6
+                    text: qsTr("Add to plan")
+                    enabled: root.controller.selectedDeck >= 0
+                    onClicked: root.controller.addDeckToPlan(root.controller.selectedDeck)
+                }
+                LButton {
+                    objectName: "importDecks"
+                    visible: root.page === 3
+                    implicitHeight: 32
+                    radius: 6
+                    text: root.controller.decksBusy ? qsTr("Importing…") : qsTr("Import presentation…")
+                    opacity: root.controller.decksBusy ? 0.5 : 1.0
+                    onClicked: if (!root.controller.decksBusy) deckDialog.active = true
+                }
+                LButton {
+                    objectName: "addToPlan"
+                    visible: root.controller.libraryAvailable && root.page === 0
+                    implicitHeight: 32
+                    radius: 6
+                    text: qsTr("Add to plan")
+                    enabled: root.controller.selectedSong >= 0
+                    onClicked: root.controller.addSongToPlan(root.controller.selectedSong)
+                }
+                LButton {
+                    objectName: "importSongs"
+                    visible: root.controller.libraryAvailable && root.page === 0
+                    implicitHeight: 32
+                    radius: 6
+                    text: qsTr("Import songs…")
+                    onClicked: fileDialog.active = true
+                }
+                LButton {
+                    objectName: "importFolder"
+                    visible: root.controller.libraryAvailable && root.page === 0
+                    implicitHeight: 32
+                    radius: 6
+                    text: qsTr("Import folder…")
+                    onClicked: folderDialog.active = true
+                }
+                LText {
+                    leftPadding: 8
+                    height: 32
+                    verticalAlignment: Text.AlignVCenter
+                    visible: root.page === 0
+                    text: qsTr("Search")
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                }
+                SearchField {
+                    id: search
+                    objectName: "librarySearch"
+                    visible: root.page === 0
+                    onEscaped: root.searchDone()
+                    // Return: the first song found, in Preview; the keyboard goes back to the show.
+                    onAccepted: {
+                        if (root.controller.songs.count > 0) {
+                            root.controller.showSong(0)
+                            root.picked()
+                        }
+                    }
+                    onTextChanged: root.controller.searchSongs(text)
+                    placeholder: qsTr("Title, lyrics or author")
+                }
+                // Import from SongSelect arrives with batch 17 (CCLI agreement).
             }
-            // Import from SongSelect arrives with batch 17 (CCLI agreement).
         }
 
         Rectangle {

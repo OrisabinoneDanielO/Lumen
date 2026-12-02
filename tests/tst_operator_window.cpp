@@ -124,6 +124,48 @@ private slots:
         QVERIFY(onAir().isEmpty());
     }
 
+    // Narrower than the toolbar's labels allow for (a long translation, a
+    // font that measures wider): Clear BG, Slide, Props and Msg fold into a
+    // "Clear" menu that still clears; Clear All, Logo, Black and the output
+    // lights stay on the bar, inside the window.
+    void clearButtonsFoldIntoMenu()
+    {
+        open();
+        QVERIFY(m_ui->item("clearSlide")->isVisible());
+        QVERIFY(!m_ui->item("clearMenuButton")->isVisible());
+        // (As on a screen smaller than the window's minimum size.)
+        QTest::ignoreMessage(QtWarningMsg, "This plugin does not support propagateSizeHints()");
+        m_ui->window->setMinimumWidth(800);
+        m_ui->window->resize(800, m_ui->window->height());
+        QTRY_COMPARE(m_ui->window->width(), 800);
+        m_ui->settle();
+        QTRY_VERIFY(m_ui->item("clearMenuButton")->isVisible());
+        m_ui->settle();
+        const QRectF window(0, 0, m_ui->window->width(), m_ui->window->height());
+        for (const char *name : {"clearBackground", "clearSlide", "clearProps", "clearMessages"})
+            QVERIFY2(!m_ui->item(QLatin1String(name))->isVisible(), name);
+        for (const char *name : {"timersButton", "propsButton", "messageButton", "clearMenuButton", "clearAll", "logo",
+                                 "black", "output-0", "output-1", "output-2"}) {
+            QQuickItem *item = m_ui->item(QLatin1String(name));
+            QVERIFY2(item && item->isVisible(), name);
+            QVERIFY2(window.contains(item->mapRectToScene(QRectF(0, 0, item->width(), item->height()))), name);
+        }
+
+        m_ui->click("planItem-2");
+        m_ui->key(Qt::Key_Space);
+        QVERIFY(!onAir().isEmpty());
+        QVERIFY(m_ui->click("clearMenuButton"));
+        QTRY_VERIFY(m_ui->item("clearMenu")->isVisible());
+        QVERIFY(m_ui->click("clearMenu-slide"));
+        QVERIFY(onAir().isEmpty());
+        QVERIFY(!m_ui->item("clearMenu")->isVisible());
+
+        // Wide again: the buttons come back.
+        m_ui->window->resize(1440, m_ui->window->height());
+        QTRY_VERIFY(m_ui->item("clearSlide")->isVisible());
+        QVERIFY(!m_ui->item("clearMenuButton")->isVisible());
+    }
+
     // Typing in the library search must never change the screen: letters,
     // numbers and Space are typing there. The F-keys (Clear, Logo, Black)
     // are not typing and always work, so the operator can black the screen
