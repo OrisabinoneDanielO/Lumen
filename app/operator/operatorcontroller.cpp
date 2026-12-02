@@ -1646,7 +1646,7 @@ QColor OperatorController::previewBackground() const
         if (const auto background = backgroundContent(view->background); background && background->kind == Content::Kind::Colour)
             return background->colour;
     }
-    return QColor(0x14, 0x21, 0x3D);
+    return QColor(Qt::black);
 }
 
 QVariantMap OperatorController::liveStyle() const
@@ -1662,7 +1662,7 @@ QString OperatorController::liveFooter() const
 QColor OperatorController::liveBackground() const
 {
     const Content &background = m_show.scene().layer(Layer::Background).content;
-    return background.kind == Content::Kind::Colour ? background.colour : QColor(0x14, 0x21, 0x3D);
+    return background.kind == Content::Kind::Colour ? background.colour : QColor(Qt::black);
 }
 
 QString OperatorController::liveLabel() const
