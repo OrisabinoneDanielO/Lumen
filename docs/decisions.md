@@ -457,3 +457,22 @@ A song is typed or pasted into a window of its own (design/mockups/SongWords.htm
 ## 2026-12-02: the song words preview plays the chorus after every verse
 
 `readSongWords` built its play order from the parts as written, so the dialog's preview and slide list showed a chorus written once only once, while Save stored the song's order (with the chorus after every verse). The preview now follows `ParsedSong::order`; each played entry is tied to the part that wrote it, and an added chorus to the part that wrote the chorus's words. New test `tst_song_words::typedSongPlaysTheChorusAfterEveryVerse`.
+
+## 2026-12-02: tuned for the church's Windows PC
+
+An audit for a modest Windows PC (1280x1024 monitor plus projector). Measured on Linux (debug build, offscreen) as a stand-in; Windows-only code is behind `Q_OS_WIN`.
+
+- **The song list makes only the rows on screen.** It was a `Repeater` in a `Flickable`, so the 500 songs an empty search lists (1,212 with the free songs) were 500 rows, made again on every keystroke in the search and when the window opened. SQL is not the cost (2-5 ms for the search); making the rows is. Now a `ListView` with the same rows and names (`songRow-N`): about 15 rows. Per keystroke 130-150 ms became 14-20 ms; with the free songs the window loads in about 165 ms instead of 350-570 ms, and the first frame shows at about 420 ms instead of 720-1,230 ms. New test `tst_library_scale` (1,200 songs: fewer than 100 rows made, and the times printed).
+- **"Video here: on/off" beside LIVE** (setting `view/liveVideoPreview`, on by default): off, a live video shows its poster in the Live frame instead of a second, silent decoder on the operator's computer, and the operator window stops redrawing at the video's frame rate. Shown only while a video is live. Test `tst_media::liveVideoPreviewCanBeTurnedOff`.
+- **The screens stay on while an output is fullscreen** (`render/keepawake.*`): the render process asks Windows for `ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED` (no display sleep, screen saver or system sleep) while its output is fullscreen, and always for a stream; a windowed output lets them sleep. It lives in the render process, so it holds if the operator window crashes, and Windows drops it when the process ends. Elsewhere it does nothing (desktops already inhibit for fullscreen windows). The status reply says `"keepAwake"`. Test `tst_render_scene::keepsTheScreensOnWhileFullscreen`.
+- **Release builds with Visual C++ use whole-program optimisation** (`/GL`, `/LTCG`; option `LUMEN_LTO`, on), and Lumen's targets build with `/Zc:__cplusplus` as well as `/permissive- /utf-8`. Release already meant `/O2`, and the installer is built from the `release` preset.
+- **The render process uses PassThrough DPI rounding**, as the operator UI does, so 125% and 150% scaling are not rounded.
+- **Start-up times can be logged:** `QT_LOGGING_RULES="lumen.startup=true"` prints how long each step took (library, song index, Bibles, media, output, window, first frame). With the 1,212 free songs: library open 30 ms, Bibles 3 ms, media 30 ms, output started 100 ms, window 165 ms.
+
+Checked and left as they are:
+- **QML is compiled ahead of time:** every module is a `qt_add_qml_module` (qmlcachegen by default), linked statically.
+- **Graphics:** nothing forces OpenGL or software, so both processes use Direct3D 11 on Windows; Qt 6.8 retries Direct3D 11 with WARP (software) if the graphics card fails, and `QSG_RHI_BACKEND=opengl` or `QT_QUICK_BACKEND=software` still work for an odd driver. **Qt's automatic pipeline cache is already on** in both processes (seen as `qtpipelinecache-*` under each one's cache folder), so shaders are not compiled again on each start.
+- **Frames are drawn continuously** at the display's rate on purpose (batch 3, `tst_render_scene::keepsPresentingFrames`), not only on change.
+- **SQLite** keeps `synchronous = FULL` (power cuts, batch 11) and the start-up `quick_check` (damaged libraries); no hot query needed an index, and a new index would mean a schema version an older Lumen cannot open.
+- Thumbnails are 320x180 JPEGs made once on import; the free songs (one time, about 2 s in a debug build) are added in one transaction 1.5 s after the window shows.
+- Not changed for want of a measured problem: `songCollections` is read from the database on each `stateChanged` (about 1 ms with 1,200 songs); the Live frame's muted video still opens an audio output (that is in `render/slides/SlideContent.qml`).
