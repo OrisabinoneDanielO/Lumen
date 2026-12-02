@@ -67,6 +67,29 @@ jobs:
         env:
           LUMEN_SKIP_TIMING: ${{ runner.os == 'macOS' && '1' || '0' }}
 
+      # Layout as Windows draws it: the main window at each common Windows
+      # screen size and scaling, the Scripture window, and Light/Dark/Glass,
+      # with Windows' own fonts. Saved as an artifact to look at.
+      - name: Windows layout screenshots
+        if: runner.os == 'Windows' && !cancelled()
+        continue-on-error: true
+        shell: bash
+        run: |
+          mkdir -p shots
+          cd build/release
+          for t in tst_window_sizes tst_mainwindow tst_scripture_bundled tst_appearance tst_glass; do
+            LUMEN_SCREENSHOT_DIR="$GITHUB_WORKSPACE/shots" QT_QPA_FONTDIR="${WINDIR}/Fonts" QT_QPA_PLATFORM=offscreen ./bin/$t > /dev/null 2>&1 || echo "$t: exit $?"
+          done
+          ls ../../shots | head -50
+
+      - name: Upload Windows layout screenshots
+        if: runner.os == 'Windows' && !cancelled()
+        uses: actions/upload-artifact@v6
+        with:
+          name: windows-layout-screenshots
+          path: shots
+          if-no-files-found: warn
+
       - name: Speed checks (advisory on macOS)
         if: runner.os == 'macOS' && !cancelled()
         continue-on-error: true
