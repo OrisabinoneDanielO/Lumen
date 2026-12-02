@@ -7,17 +7,15 @@ import QtQuick.Layouts
 // the track plays here), nudge cues a frame at a time, then Play on the
 // output: the render process plays the track and changes slides on the
 // frame.
-Rectangle {
+GlassPopup {
     id: root
 
     required property QtObject cues
     signal closeRequested()
+    growFrom: Item.BottomRight
 
     width: 460
     height: Math.min(column.implicitHeight + 24, 720)
-    radius: 10
-    color: Theme.window
-    border.color: Theme.border
 
     component Small: LButton {
         implicitHeight: 28

@@ -160,6 +160,7 @@ Window {
     }
 
     function show() {
+        Motion.windowOpened() // nothing animates while it opens
         visible = true
         raise()
         requestActivate()

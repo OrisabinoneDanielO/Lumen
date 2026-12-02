@@ -36,6 +36,23 @@ Rectangle {
         else
             Theme.glassWanted = on
     }
+    // Reduce motion and high contrast: "system", "on" or "off".
+    function chooseMotion(choice) {
+        if (appearance)
+            appearance.reduceMotionChoice = choice
+        else
+            Motion.reduce = choice === "on"
+    }
+    function chooseContrast(choice) {
+        if (appearance)
+            appearance.highContrastChoice = choice
+        else
+            Theme.highContrast = choice === "on"
+    }
+    function choiceDetail(choice, systemOn) {
+        return choice === "on" ? qsTr("On") : choice === "off" ? qsTr("Off")
+             : systemOn ? qsTr("As the computer: on") : qsTr("As the computer: off")
+    }
     // A newer version found by an update check (shown in the menu).
     property string updateVersion: ""
 
@@ -103,6 +120,19 @@ Rectangle {
         opacity: enabled ? 1 : 0.4 // e.g. Rename with no plan open
         Accessible.role: Accessible.MenuItem
         Accessible.name: text
+        Accessible.onPressAction: entry.triggered()
+        activeFocusOnTab: visible
+        Keys.onReturnPressed: entry.triggered()
+        Keys.onEnterPressed: entry.triggered()
+        Rectangle {
+            objectName: "focusRing"
+            visible: entry.activeFocus
+            anchors.fill: parent
+            radius: entry.radius
+            color: "transparent"
+            border.width: Theme.focusRingWidth
+            border.color: Theme.focusRing
+        }
         LText {
             anchors.left: parent.left
             anchors.leftMargin: 10
@@ -488,7 +518,7 @@ Rectangle {
     }
 
     // The plan menu.
-    Rectangle {
+    GlassPopup {
         id: planMenu
         objectName: "planMenu"
         visible: root.menuPage !== ""
@@ -498,9 +528,8 @@ Rectangle {
         y: 50
         width: Math.min(280, root.width - 24)
         height: Math.min(menuColumn.implicitHeight + 12, root.height - y - 12)
-        radius: 8
-        color: Theme.window
-        border.color: Theme.border
+        solidRadius: 8
+        growFrom: Item.TopRight
         clip: true
 
         Flickable {
@@ -795,10 +824,60 @@ Rectangle {
                         text: (Theme.glassWanted ? "✓ " : "") + qsTr("Glass")
                         detail: Theme.glassOffReason === "renderer" ? qsTr("Off: basic graphics")
                               : Theme.glassOffReason === "transparency" ? qsTr("Off: less transparency set")
+                              : Theme.glassOffReason === "contrast" ? qsTr("Off: high contrast")
+                              : Theme.glassOffReason === "slow" ? qsTr("Off: this computer is slow to draw it")
                               : ""
                         onTriggered: {
                             root.menuPage = ""
                             root.chooseGlass(!Theme.glassWanted)
+                        }
+                    }
+                    MenuEntry {
+                        objectName: "appearance-motion"
+                        text: qsTr("Reduce motion…")
+                        detail: root.appearance ? root.choiceDetail(root.appearance.reduceMotionChoice,
+                                                                     root.appearance.systemReduceMotion)
+                                                : (Motion.reduce ? qsTr("On") : qsTr("Off"))
+                        onTriggered: root.menuPage = "motion"
+                    }
+                    MenuEntry {
+                        objectName: "appearance-contrast"
+                        text: qsTr("High contrast…")
+                        detail: root.appearance ? root.choiceDetail(root.appearance.highContrastChoice,
+                                                                     root.appearance.systemHighContrast)
+                                                : (Theme.highContrast ? qsTr("On") : qsTr("Off"))
+                        onTriggered: root.menuPage = "contrast"
+                    }
+                }
+
+                // Reduce motion / High contrast: as the computer is set, on or off.
+                Repeater {
+                    model: [{ page: "motion", choose: root.chooseMotion,
+                              current: root.appearance ? root.appearance.reduceMotionChoice : "" },
+                            { page: "contrast", choose: root.chooseContrast,
+                              current: root.appearance ? root.appearance.highContrastChoice : "" }]
+                    delegate: Column {
+                        id: choicePage
+                        required property var modelData
+                        width: parent.width
+                        visible: root.menuPage === modelData.page
+                        MenuEntry {
+                            text: qsTr("◂ Back")
+                            onTriggered: root.menuPage = "appearance"
+                        }
+                        Repeater {
+                            model: [{ v: "system", label: qsTr("As the computer is set") },
+                                    { v: "on", label: qsTr("On") },
+                                    { v: "off", label: qsTr("Off") }]
+                            delegate: MenuEntry {
+                                required property var modelData
+                                objectName: choicePage.modelData.page + "-" + modelData.v
+                                text: (choicePage.modelData.current === modelData.v ? "✓ " : "") + modelData.label
+                                onTriggered: {
+                                    root.menuPage = ""
+                                    choicePage.modelData.choose(modelData.v)
+                                }
+                            }
                         }
                     }
                 }
@@ -1014,7 +1093,7 @@ Rectangle {
     }
 
     // An item's menu (right-click).
-    Rectangle {
+    GlassPopup {
         id: itemMenu
         objectName: "itemMenu"
         visible: root.itemMenuFor >= 0
@@ -1022,9 +1101,8 @@ Rectangle {
         x: 24
         width: Math.min(220, root.width - 48)
         height: itemColumn.implicitHeight + 12
-        radius: 8
-        color: Theme.window
-        border.color: Theme.border
+        solidRadius: 8
+        growFrom: Item.TopLeft
 
         Column {
             id: itemColumn

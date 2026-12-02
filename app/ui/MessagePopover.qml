@@ -6,12 +6,13 @@ import QtQuick.Layouts
 // slides without touching them. Recent messages can be shown again with a
 // click. Templates with fields (batch 14): pick one, fill in its fields and
 // show it; any message can scroll as a ticker instead.
-Rectangle {
+GlassPopup {
     id: root
 
     required property QtObject controller
     property QtObject templates: null
     signal closeRequested()
+    growFrom: Item.TopRight
 
     property bool ticker: false
     property int templateRow: -1
@@ -22,9 +23,6 @@ Rectangle {
 
     width: 420
     height: column.implicitHeight + 24
-    radius: 10
-    color: Theme.window
-    border.color: Theme.border
 
     ColumnLayout {
         id: column

@@ -4,19 +4,17 @@ import QtQuick.Layouts
 // Remote control (batch 19): the phone and tablet remote (a web page on the
 // local network, with a code), OSC, and MIDI controllers with learnable
 // buttons. Everything is off until turned on here.
-Rectangle {
+GlassPopup {
     id: root
 
     required property QtObject remote
     required property QtObject osc
     required property QtObject midi
     signal closeRequested()
+    growFrom: Item.TopLeft
 
     width: 460
-    height: Math.min(column.implicitHeight + 24, 760)
-    radius: 10
-    color: Theme.window
-    border.color: Theme.border
+    height: Math.min(column.implicitHeight + 24, 760, roomBelow)
 
     component Small: LButton {
         implicitHeight: 28

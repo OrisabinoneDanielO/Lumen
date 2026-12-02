@@ -5,17 +5,15 @@ import QtQuick.Layouts
 // and here the operator says which one is the main output, which the stage
 // display, and which shows nothing. Opens by itself the first time a set of
 // screens is connected; Plan ▾ → Screens… opens it later.
-Rectangle {
+GlassPopup {
     id: root
 
     required property QtObject setup
     signal closeRequested()
+    growFrom: Item.Center
 
     width: 520
     height: column.implicitHeight + 24
-    radius: 10
-    color: Theme.window
-    border.color: Theme.border
 
     // Takes the keyboard while open: Escape or Return closes it, and no other
     // key reaches the live shortcuts.

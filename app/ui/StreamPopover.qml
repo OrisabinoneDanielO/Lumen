@@ -4,17 +4,15 @@ import QtQuick.Layouts
 // The stream output (batch 15): Slide and Props on transparency, for
 // streaming software and switchers, as key and fill (two windows or screens)
 // and, when the experimental NDI setting is on, as an NDI source.
-Rectangle {
+GlassPopup {
     id: root
 
     required property QtObject stream
     signal closeRequested()
+    growFrom: Item.TopRight
 
     width: 420
     height: column.implicitHeight + 24
-    radius: 10
-    color: Theme.window
-    border.color: Theme.border
 
     ColumnLayout {
         id: column

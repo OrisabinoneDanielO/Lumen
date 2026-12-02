@@ -5,13 +5,14 @@ import QtQuick.Layouts
 // Props (batch 14): lower thirds, logos ("bugs") and corner countdowns that
 // stay up while the slides change. Click one to put it up or take it down;
 // one of each kind can be up together. Clear Props (F3) takes them down.
-Rectangle {
+GlassPopup {
     id: root
 
     required property QtObject props
     // The media library (pictures for a corner countdown); may be null.
     property QtObject media: null
     signal closeRequested()
+    growFrom: Item.TopRight
 
     property string bugCorner: "topRight"
     // The corner countdown being added.
@@ -47,10 +48,7 @@ Rectangle {
                                           ? countdownTimer : defaultTimer()
 
     width: 420
-    height: Math.min(column.implicitHeight + 24, 640)
-    radius: 10
-    color: Theme.window
-    border.color: Theme.border
+    height: Math.min(column.implicitHeight + 24, 640, roomBelow)
 
     component Small: LButton {
         implicitHeight: 28

@@ -74,10 +74,11 @@ Item {
                 }
 
                 // Tile size, so long lyrics can be read (EasyWorship-style S/M/L/XL).
-                Row {
+                Capsule {
                     objectName: "tileSizeRow"
                     Layout.alignment: Qt.AlignBottom
                     spacing: 4
+                    padding: 3
                     Repeater {
                         model: [{ w: 150, t: qsTr("S") }, { w: 200, t: qsTr("M") },
                                 { w: 290, t: qsTr("L") }, { w: 420, t: qsTr("XL") }]
@@ -86,8 +87,9 @@ Item {
                             objectName: "tileSize-" + modelData.t
                             text: modelData.t
                             variant: root.controller.slideTileWidth === modelData.w ? "primary" : "default"
+                            capsule: true
                             implicitHeight: 28
-                            radius: 6
+                            solidRadius: 6
                             fontSize: 11
                             onClicked: root.controller.slideTileWidth = modelData.w
                         }

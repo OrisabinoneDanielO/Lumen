@@ -4,17 +4,15 @@ import QtQuick.Layouts
 // Updates (optional, off until asked): checks whether a newer Lumen has been
 // published and, if so, opens its download page. Lumen never downloads or
 // installs anything by itself.
-Rectangle {
+GlassPopup {
     id: root
 
     required property QtObject updates
     signal closeRequested()
+    growFrom: Item.TopLeft
 
     width: 420
     height: column.implicitHeight + 24
-    radius: 10
-    color: Theme.window
-    border.color: Theme.border
 
     ColumnLayout {
         id: column

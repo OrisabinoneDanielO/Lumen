@@ -4,13 +4,14 @@ import QtQuick.Layouts
 // Sharing with other Lumen computers on the local network (batch 18): no
 // internet needed. Share this computer (it shows a code), or find another,
 // give its code, and copy its plans and songs or send it the open plan.
-Rectangle {
+GlassPopup {
     id: root
 
     required property QtObject sharing
     required property QtObject controller
     property QtObject screenLink: null
     signal closeRequested()
+    growFrom: Item.TopLeft
 
     property int peer: -1
     property var chosenSongs: []
@@ -18,10 +19,7 @@ Rectangle {
     Component.onCompleted: sharing.discover()
 
     width: 460
-    height: Math.min(column.implicitHeight + 24, 720)
-    radius: 10
-    color: Theme.window
-    border.color: Theme.border
+    height: Math.min(column.implicitHeight + 24, 720, roomBelow)
 
     component Small: LButton {
         implicitHeight: 28
