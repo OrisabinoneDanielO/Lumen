@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Effects
 
 // What the glass look shows behind a window's panels (Plan ▾ → Appearance →
-// Glass; docs/plans/appearance-liquid-glass.md, Phase 3): a warm-neutral
-// gradient with three soft glows. Static and plain: never a slide, a video or
+// Glass; docs/plans/appearance-liquid-glass.md, Phase 3): one flat
+// warm-neutral colour (no gradients or glows, the user's choice). Static and plain: never a slide, a video or
 // anything that moves.
 //
 // Loaded by its window only while glass is on (Main.qml, ScripturePanel.qml),
@@ -49,10 +49,7 @@ Item {
     // The base: a gradient, drawn at the window's size (cheap, no blur).
     Rectangle {
         anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0; color: Theme.backdropTop }
-            GradientStop { position: 1; color: Theme.backdropBottom }
-        }
+        color: Theme.backdropTop // flat: no gradients (the user's choice)
     }
 
     // A glow: a few circles, each a little smaller, before the blur.
@@ -80,11 +77,9 @@ Item {
         }
     }
     // The three glows, at a quarter of the window's size.
-    component Glows: Item {
-        Glow { colour: Theme.backdropGlowA; cx: 0.12; cy: 0.18; size: 0.62 }
-        Glow { colour: Theme.backdropGlowB; cx: 0.88; cy: 0.12; size: 0.5 }
-        Glow { colour: Theme.backdropGlowC; cx: 0.72; cy: 0.92; size: 0.66 }
-    }
+    // No glows: the backdrop is one flat warm-neutral colour (no gradients,
+    // the user's choice, 2026-12-02); the blur pipeline stays for the panels.
+    component Glows: Item {}
     Glows {
         id: glows
         visible: false // drawn only through the blur
@@ -100,10 +95,7 @@ Item {
         height: glows.height
         Rectangle {
             anchors.fill: parent
-            gradient: Gradient {
-                GradientStop { position: 0; color: Theme.backdropTop }
-                GradientStop { position: 1; color: Theme.backdropBottom }
-            }
+            color: Theme.backdropTop
         }
         Glows {
             anchors.fill: parent
