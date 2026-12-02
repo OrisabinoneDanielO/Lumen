@@ -62,6 +62,54 @@ Item {
     // their clocks and timers count from.
     property var elements: []
     property real wallMs: Date.now()
+    // ---- words and props apart -------------------------------------------
+    // Where this slide's words are (a list of rects in this item, the words as
+    // drawn, not their boxes): the output hands them to the Props layer.
+    property var wordsAreas: []
+    // On the Props layer: rects of the words on the slide below; a prop that
+    // would cover any of them steps aside (fades out) until the words move.
+    property var avoid: []
+    function overlapsWords(item) {
+        if (!item || !item.visible || !avoid || avoid.length === 0)
+            return false
+        const r = item.mapToItem(view, 0, 0)
+        for (const a of avoid) {
+            if (r.x < a.x + a.width && a.x < r.x + item.width && r.y < a.y + a.height && a.y < r.y + item.height)
+                return true
+        }
+        return false
+    }
+    // The painted part of a Text, in this item.
+    function paintedRect(t) {
+        const cw = Math.min(t.width, t.contentWidth)
+        const ch = Math.min(t.height, t.contentHeight)
+        if (cw <= 0 || ch <= 0 || t.text === "")
+            return null
+        const x = t.horizontalAlignment === Text.AlignLeft ? 0 : t.horizontalAlignment === Text.AlignRight ? t.width - cw : (t.width - cw) / 2
+        const y = t.verticalAlignment === Text.AlignTop ? 0 : t.verticalAlignment === Text.AlignBottom ? t.height - ch : (t.height - ch) / 2
+        const p = t.mapToItem(view, x, y)
+        return Qt.rect(p.x, p.y, cw, ch)
+    }
+    function measureWords() {
+        const list = []
+        if (layerName === "slide" && kind === "text" && themed) {
+            for (const t of [body, footerText])
+                if (t.visible) {
+                    const r = paintedRect(t)
+                    if (r) list.push(r)
+                }
+        } else if (layerName === "slide" && kind === "composed") {
+            for (const r of composedSlide.wordsRects())
+                list.push(Qt.rect(composedSlide.x + r.x, composedSlide.y + r.y, r.width, r.height))
+        }
+        wordsAreas = list
+    }
+    onKindChanged: Qt.callLater(measureWords)
+    onTextChanged: Qt.callLater(measureWords)
+    onElementsChanged: Qt.callLater(measureWords)
+    onWidthChanged: Qt.callLater(measureWords)
+    onHeightChanged: Qt.callLater(measureWords)
+
     readonly property var lowerThird: kind === "prop" && prop && prop.lowerThird ? prop.lowerThird : null
     readonly property var bug: kind === "prop" && prop && prop.bug ? prop.bug : null
     readonly property var countdown: kind === "prop" && prop && prop.countdown ? prop.countdown : null
@@ -361,6 +409,8 @@ Item {
     // ---- composed slides (the editor) ----------------------------------------
 
     ComposedSlide {
+        id: composedSlide
+        onWordsChanged: Qt.callLater(view.measureWords)
         onVideoFailed: (path, message) => view.videoFailed(path, message)
         anchors.fill: parent
         visible: view.kind === "composed"
@@ -378,6 +428,8 @@ Item {
         id: lowerThirdBand
         objectName: "lowerThird"
         visible: view.lowerThird !== null
+        opacity: view.overlapsWords(lowerThirdBand) ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: 200 } }
         x: view.margin
         y: Math.round(view.height * 0.74)
         width: Math.min(view.width - 2 * view.margin, lowerThirdColumn.implicitWidth + Math.round(view.height * 0.08))
@@ -419,6 +471,7 @@ Item {
     Rectangle {
         objectName: "bugBox"
         visible: view.bug !== null && (view.bug.boxColour || "") !== ""
+        opacity: bugImage.opacity
         readonly property real pad: Math.round(view.height * 0.012)
         x: bugImage.x - pad
         y: bugImage.y - pad
@@ -431,6 +484,8 @@ Item {
         id: bugImage
         objectName: "bug"
         visible: view.bug !== null
+        opacity: view.overlapsWords(bugImage) ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: 200 } }
         readonly property real inset: Math.round(view.height * 0.04)
         readonly property string corner: view.bug ? (view.bug.corner || "topRight") : "topRight"
         height: Math.round(view.height * (view.bug && view.bug.size ? view.bug.size : 0.12))
@@ -454,6 +509,8 @@ Item {
         id: countdownBox
         objectName: "countdownBox"
         visible: view.countdown !== null
+        opacity: view.overlapsWords(countdownBox) ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: 200 } }
         // Sized as on a 16:9 screen of this width or height, whichever is
         // smaller: on a 5:4 projector it takes the same share of the width.
         readonly property real unit: Math.min(view.height, view.width * 9 / 16)
@@ -631,6 +688,8 @@ Item {
             renderTypeQuality: Text.VeryHighRenderTypeQuality
             id: body
             objectName: "bodyText"
+            onContentHeightChanged: Qt.callLater(view.measureWords)
+            onContentWidthChanged: Qt.callLater(view.measureWords)
             x: themedText.bodyRect.x
             y: themedText.bodyRect.y
             width: themedText.bodyRect.width
@@ -655,8 +714,11 @@ Item {
 
         Text {
             renderTypeQuality: Text.VeryHighRenderTypeQuality
+            id: footerText
             objectName: "footerText"
             visible: themedText.hasFooter
+            onContentHeightChanged: Qt.callLater(view.measureWords)
+            onYChanged: Qt.callLater(view.measureWords)
             x: themedText.safe.x
             y: themedText.follows ? (themedText.footerAbove ? themedText.wordsTop - themedText.gap - themedText.footerHeight
                                                             : themedText.wordsTop + themedText.wordsHeight + themedText.gap)

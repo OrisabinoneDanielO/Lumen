@@ -149,6 +149,7 @@ Rectangle {
     }
 
     SlideContent {
+        id: themedView
         anchors.fill: parent
         anchors.margins: root.frameWidth
         visible: root.themed && !root.composed
@@ -185,6 +186,8 @@ Rectangle {
         id: propsView
         anchors.fill: parent
         layerName: "props"
+        // As on the output: a prop that would cover the words steps aside.
+        avoid: root.composed ? composedView.wordsAreas : root.themed ? themedView.wordsAreas : []
         kind: root.hasProps ? "prop" : "empty"
         prop: root.hasProps ? root.props : ({})
         // A corner countdown ticks here as on the output.

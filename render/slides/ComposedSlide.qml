@@ -75,7 +75,29 @@ Item {
         styleColor: (s.outline || 0) > 0 ? (s.outlineColour || "black") : "#99000000"
     }
 
+    // The words as drawn (rects in this item), for props to step aside from.
+    signal wordsChanged()
+    function wordsRects() {
+        const list = []
+        for (let i = 0; i < words.count; ++i) {
+            const element = words.itemAt(i)
+            const t = element ? element.textItem : null
+            if (!t || !t.visible || t.text === "" || element.modelData.type !== "text")
+                continue
+            const cw = Math.min(t.width, t.contentWidth)
+            const ch = Math.min(t.height, t.contentHeight)
+            if (cw <= 0 || ch <= 0)
+                continue
+            const x = t.horizontalAlignment === Text.AlignLeft ? 0 : t.horizontalAlignment === Text.AlignRight ? t.width - cw : (t.width - cw) / 2
+            const y = t.verticalAlignment === Text.AlignTop ? 0 : t.verticalAlignment === Text.AlignBottom ? t.height - ch : (t.height - ch) / 2
+            const p = t.mapToItem(root, x, y)
+            list.push(Qt.rect(p.x, p.y, cw, ch))
+        }
+        return list
+    }
+
     Repeater {
+        id: words
         model: root.shown
         delegate: Item {
             id: element
@@ -94,8 +116,13 @@ Item {
             width: fullBleed ? root.width : frame[2] * root.unit
             height: fullBleed ? root.height : frame[3] * root.unit
 
+            readonly property Item textItem: elementText
             StyledText {
+                id: elementText
                 objectName: "elementText-" + element.index
+                onContentHeightChanged: root.wordsChanged()
+                onContentWidthChanged: root.wordsChanged()
+                onTextChanged: root.wordsChanged()
                 anchors.fill: parent
                 visible: element.modelData.type === "text" || element.modelData.type === "clock"
                          || element.modelData.type === "timer"

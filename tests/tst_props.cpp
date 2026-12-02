@@ -256,6 +256,68 @@ private slots:
         QTRY_VERIFY((frame = output.grab(), test::near(test::colourAt(frame, 0.07, 0.755), QColor(0x80, 0x80, 0x80), 16)));
     }
 
+    // Words that would run into a prop: the prop steps aside until a slide
+    // whose words leave it clear goes up (a real request).
+    void propsStepAsideFromTheWords()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(960, 540));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        // Through the visual tree (the layers come from a Repeater).
+        std::function<QQuickItem *(QQuickItem *, const QString &)> find = [&](QQuickItem *at, const QString &name) -> QQuickItem * {
+            if (at->objectName() == name)
+                return at;
+            for (QQuickItem *child : at->childItems())
+                if (QQuickItem *found = find(child, name))
+                    return found;
+            return nullptr;
+        };
+        const auto findIn = [&](const QString &name) -> QQuickItem * {
+            QQuickItem *layer = find(output.window()->contentItem(), QStringLiteral("layerCurrent-props"));
+            QQuickItem *item = layer ? find(layer, name) : nullptr;
+            return item && item->isVisible() ? item : nullptr;
+        };
+        Scene scene;
+        scene.sequence = 1;
+        QJsonObject style{{"size", 72}, {"minSize", 36}, {"maxSize", 72}, {"align", "center"}, {"valign", "middle"}};
+        // Short words in the middle: the lower third stays.
+        Content shortWords = Content::textContent(QStringLiteral("Amazing grace"));
+        shortWords.style = style;
+        scene.layer(Layer::Slide).content = shortWords;
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+            {"lowerThird", QJsonObject{{"id", "a"}, {"line1", "Pastor Ade Johnson"}, {"line2", "Lead pastor"}}},
+            {"countdown", QJsonObject{{"id", "c"}, {"heading", "Countdown"}, {"corner", "topRight"}, {"size", "m"},
+                                      {"timer", QJsonObject{{"mode", "countdown"}, {"durationMs", 60000}}}}}});
+        output.setScene(scene);
+        QTRY_VERIFY(findIn(QStringLiteral("lowerThird")));
+        QQuickItem *lower = findIn(QStringLiteral("lowerThird"));
+        QQuickItem *corner = findIn(QStringLiteral("countdownBox"));
+        QVERIFY(lower && corner);
+        QTest::qWait(400);
+        QCOMPARE(lower->opacity(), 1.0);
+        QCOMPARE(corner->opacity(), 1.0);
+        // Many lines filling the screen: both step aside.
+        Content longWords = Content::textContent(QStringLiteral(
+            "For God so loved the world, that he gave his only begotten Son,\nthat whosoever believeth in him\n"
+            "should not perish,\nbut have everlasting life.\nFor God sent not his Son into the world\n"
+            "to condemn the world;\nbut that the world through him might be saved."));
+        longWords.style = QJsonObject{{"size", 72}, {"minSize", 60}, {"maxSize", 72}, {"align", "center"}, {"valign", "middle"},
+                                      {"safeArea", QJsonObject{{"x", 0.02}, {"y", 0.02}, {"w", 0.96}, {"h", 0.96}}}};
+        scene.sequence = 2;
+        scene.layer(Layer::Slide).content = longWords;
+        output.setScene(scene);
+        QTRY_COMPARE(lower->opacity(), 0.0);
+        QTRY_COMPARE(corner->opacity(), 0.0);
+        // Back to short words: they come back.
+        scene.sequence = 3;
+        scene.layer(Layer::Slide).content = shortWords;
+        output.setScene(scene);
+        QTRY_COMPARE(lower->opacity(), 1.0);
+        QTRY_COMPARE(corner->opacity(), 1.0);
+    }
+
     void rendererDrawsPropColours()
     {
         render::OutputWindow output;

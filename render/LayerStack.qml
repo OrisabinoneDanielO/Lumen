@@ -10,6 +10,9 @@ Item {
 
     required property QtObject scene
     property var include: []
+    // Where the words on the Slide layer are: props that would cover them
+    // step aside until the words move (a real request).
+    property var wordsAreas: []
 
     Repeater {
         model: stack.scene.layers
@@ -58,6 +61,7 @@ Item {
                 elements: content.elements
                 wallMs: stack.scene.wallMs
                 layerName: layer.modelData.name
+                avoid: layer.modelData.name === "props" ? stack.wordsAreas : []
                 onVideoFailed: (path, message) => stack.scene.reportVideoError(path, message)
                 opacity: layer.kind === "push" || layer.kind === "pushUp" || layer.kind === "wipe" ? 1.0
                          : layer.kind === "fade" && layer.modelData.current.opaque ? 1.0
@@ -98,6 +102,8 @@ Item {
                 elements: content.elements
                 wallMs: stack.scene.wallMs
                 layerName: layer.modelData.name
+                avoid: layer.modelData.name === "props" ? stack.wordsAreas : []
+                onWordsAreasChanged: if (layer.modelData.name === "slide") stack.wordsAreas = wordsAreas
                 onVideoFailed: (path, message) => stack.scene.reportVideoError(path, message)
                 onVideoPosition: (path, positionMs, durationMs, playing) => stack.scene.reportVideoPosition(path, positionMs, durationMs, playing)
                 Connections {
