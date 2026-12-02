@@ -30,6 +30,8 @@ QJsonObject TextStyle::toJson() const
             {"footerColour", footerColour.name(QColor::HexArgb)}};
     if (italic)
         json.insert("italic", true);
+    if (footerFollowsText)
+        json.insert("footerFollowsText", true);
     return json;
 }
 
@@ -62,6 +64,7 @@ TextStyle TextStyle::fromJson(const QJsonObject &json)
     s.footerSize = qMax(8, json.value("footerSize").toInt(s.footerSize));
     s.footerColour = colour("footerColour", s.footerColour);
     s.italic = json.value("italic").toBool(false);
+    s.footerFollowsText = json.value("footerFollowsText").toBool(false);
     return s;
 }
 

@@ -589,6 +589,16 @@ Item {
         readonly property rect bodyRect: Qt.rect(safe.x, footerAbove ? safe.y + footerHeight + gap : safe.y,
                                              safe.width, safe.height - footerHeight - gap)
         readonly property real shadowOffset: Math.max(1, Math.round(3 * view.unit))
+        // A footer that follows the words sits just under (or over) them,
+        // where the words are drawn in the body (by the theme's vertical
+        // alignment), instead of at the edge of the safe area.
+        readonly property bool follows: hasFooter && s.footerFollowsText === true
+        readonly property real wordsHeight: Math.min(bodyRect.height, body.contentHeight)
+        readonly property real wordsTop: {
+            const v = s.valign || "middle"
+            const room = bodyRect.height - wordsHeight
+            return bodyRect.y + (v === "top" ? 0 : v === "bottom" ? room : room / 2)
+        }
 
         // Shadow: the same text, dark and offset, behind the body.
         Text {
@@ -640,7 +650,9 @@ Item {
             objectName: "footerText"
             visible: themedText.hasFooter
             x: themedText.safe.x
-            y: themedText.footerAbove ? themedText.safe.y : themedText.safe.y + themedText.safe.height - themedText.footerHeight
+            y: themedText.follows ? (themedText.footerAbove ? themedText.wordsTop - themedText.gap - themedText.footerHeight
+                                                            : themedText.wordsTop + themedText.wordsHeight + themedText.gap)
+                                  : themedText.footerAbove ? themedText.safe.y : themedText.safe.y + themedText.safe.height - themedText.footerHeight
             width: themedText.safe.width
             height: themedText.footerHeight
             text: view.footer

@@ -130,6 +130,7 @@ private slots:
         QVERIFY(scripture);
         QCOMPARE(scripture->style.font, QStringLiteral("Noto Sans")); // semibold, centred, as the mockups (2026-12-02)
         QCOMPARE(scripture->style.align, QStringLiteral("center"));
+        QVERIFY(scripture->style.footerFollowsText); // the reference just under the words
         QCOMPARE(scripture->style, app::builtInTheme(ThemeTarget::Scripture).style);
     }
 
@@ -175,13 +176,14 @@ private slots:
 
     void oldSerifScriptureStyleUpdatedOnce()
     {
-        QSettings().remove(QStringLiteral("themes/scriptureSans"));
+        QSettings().remove(QStringLiteral("themes/scriptureSans2"));
         auto db = emptyLibrary();
         app::ThemeView old = app::builtInTheme(ThemeTarget::Scripture);
         old.style.font = QStringLiteral("Noto Serif");
         old.style.weight = 400;
         old.style.align = QStringLiteral("left");
         old.style.footerColour = QColor(0xF2, 0xC3, 0x8B);
+        old.style.footerFollowsText = false; // the reference at the bottom, as it was
         old.isDefault = true;
         QVERIFY(app::saveTheme(*db, old).ok());
         app::ThemeView mine = old;

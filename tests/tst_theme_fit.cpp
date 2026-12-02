@@ -285,6 +285,26 @@ private slots:
         QVERIFY2(markedBottom > plainBottom + height / 10,
                  qPrintable(QStringLiteral("no mark below: %1 vs %2").arg(markedBottom).arg(plainBottom)));
     }
+    // The built-in scripture look puts the reference just under the words,
+    // not at the bottom of the screen, when the verse is short.
+    void scriptureReferenceFollowsTheWords()
+    {
+        const TextStyle style = app::builtInTheme(core::data::ThemeTarget::Scripture).style;
+        QVERIFY(style.footerFollowsText);
+        const QString verse = QStringLiteral("Jesus wept.");
+        const Fit fit = fitText(verse, style, true);
+        show(verse, style, fit.pixelSize, QStringLiteral("John 11:35 (WEB)"), QColor(Qt::black));
+        QQuickItem *root = m_output->window()->contentItem();
+        QQuickItem *body = find(root, QStringLiteral("bodyText"));
+        QQuickItem *footer = find(root, QStringLiteral("footerText"));
+        QVERIFY(body && footer && footer->isVisible());
+        const qreal words = body->property("contentHeight").toReal();
+        const qreal wordsBottom = body->y() + (body->height() + words) / 2;
+        QVERIFY2(footer->y() >= wordsBottom - 1, qPrintable(QStringLiteral("%1 < %2").arg(footer->y()).arg(wordsBottom)));
+        QVERIFY2(footer->y() - wordsBottom < 60, qPrintable(QStringLiteral("gap %1").arg(footer->y() - wordsBottom)));
+        QVERIFY(footer->y() + footer->height() < body->y() + body->height() - 200); // far from the bottom
+    }
+
 };
 
 QTEST_MAIN(TestThemeFit)

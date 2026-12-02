@@ -511,3 +511,7 @@ Asked for: "a timer in the corner of the screen with a picture, to say something
 ## 2026-12-02: scripture options in view; Enter twice shows
 
 The slide options (Verses per slide, Reference, Copyright line) moved from under the slide preview, where a short window scrolled them out of sight, to a row under "Side by side with" that wraps; the preview keeps the column's full width. In the Scripture window Enter sends the passage to Preview and Enter again on the same slide puts it on the screen (Shift+Enter still does it at once); the button reads "Show now (Enter again)". `tst_scripture_bundled::quickSearchInTheWindow` checks Enter twice.
+
+## 2026-12-02: the scripture reference just under the words
+
+On a single-translation slide the reference sat at the bottom of the safe area however short the verse, far from the words. A new text style option, `footerFollowsText` (in JSON only when true), puts the footer just under (or over) the words where the body draws them, by the theme's vertical alignment; the words' placement and fitting are unchanged. The built-in scripture theme turns it on. Existing libraries take it once (settings key `themes/scriptureSans2`) for a scripture theme still in either earlier built-in look (serif, or the first sans look). New `tst_theme_fit::scriptureReferenceFollowsTheWords`.
