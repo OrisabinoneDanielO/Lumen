@@ -161,7 +161,8 @@ private slots:
         QVERIFY(app::defaultTheme(*db, ThemeTarget::Song)->background.isEmpty());
         QVERIFY(app::defaultTheme(*db, ThemeTarget::Scripture)->background.isEmpty());
         bool redKept = false;
-        for (const Theme &t : Repository<Theme>(*db).list().value())
+        const std::vector<Theme> all = Repository<Theme>(*db).list().value(); // a copy: the result is a temporary
+        for (const Theme &t : all)
             redKept = redKept || (t.name == QLatin1String("Red") && t.background.value("colour").toString() == QLatin1String("#AA0000"));
         QVERIFY(redKept); // a colour someone chose stays
         // Only once: navy chosen afterwards is kept.
