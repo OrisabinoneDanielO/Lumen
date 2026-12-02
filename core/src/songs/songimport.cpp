@@ -176,6 +176,83 @@ QString sectionLabelFromHeader(const QString &line)
     return extra ? base + u' ' + number : base;
 }
 
+namespace {
+
+// The kinds of section chorusAfterEveryVerse cares about, from a label as
+// stored (Lumen's own "Verse 2", "Chorus 2", "Pre-chorus", or a label typed
+// in another language).
+enum class SectionKind { Verse, Chorus, PreChorus, Other };
+
+struct SectionName
+{
+    SectionKind kind = SectionKind::Other;
+    QString verse; // a verse without its part letter: "verse 1" for "Verse 1a"
+    bool part = false;
+};
+
+SectionName sectionName(const QString &label)
+{
+    static const QRegularExpression verse(
+        QStringLiteral(R"(^(verse|strophe|couplet|estrofa|verso)\s*(\d*)\s*([a-z]?)$)"),
+        QRegularExpression::CaseInsensitiveOption | QRegularExpression::UseUnicodePropertiesOption);
+    static const QRegularExpression chorus(
+        QStringLiteral(R"(^(chorus|refrain|refr\x{00E3}o|coro|estribillo)\s*\d*\s*[a-z]?$)"),
+        QRegularExpression::CaseInsensitiveOption | QRegularExpression::UseUnicodePropertiesOption);
+    static const QRegularExpression preChorus(QStringLiteral(R"(^pre-?\s*(chorus|refrain)\s*\d*\s*[a-z]?$)"),
+                                              QRegularExpression::CaseInsensitiveOption);
+    const QString text = label.simplified();
+    if (const auto m = verse.match(text); m.hasMatch())
+        return {SectionKind::Verse, (m.captured(1) + u' ' + m.captured(2)).toLower(), !m.captured(3).isEmpty()};
+    if (chorus.match(text).hasMatch())
+        return {SectionKind::Chorus, {}, false};
+    if (preChorus.match(text).hasMatch())
+        return {SectionKind::PreChorus, {}, false};
+    return {};
+}
+
+} // namespace
+
+QStringList chorusAfterEveryVerse(const QStringList &order)
+{
+    std::vector<SectionName> names;
+    names.reserve(std::size_t(order.size()));
+    QString chorus; // the latest chorus; before any, the song's first
+    for (const QString &label : order) {
+        names.push_back(sectionName(label));
+        if (chorus.isEmpty() && names.back().kind == SectionKind::Chorus)
+            chorus = label;
+    }
+    if (chorus.isEmpty())
+        return order;
+
+    const auto kindAt = [&](qsizetype i) { return i < order.size() ? names[std::size_t(i)].kind : SectionKind::Other; };
+    QStringList out;
+    for (qsizetype i = 0; i < order.size(); ++i) {
+        const SectionName &name = names[std::size_t(i)];
+        out << order[i];
+        if (name.kind == SectionKind::Chorus)
+            chorus = order[i];
+        if (name.kind != SectionKind::Verse)
+            continue;
+        // "Verse 1a" then "Verse 1b": one verse, the chorus comes after both.
+        if (kindAt(i + 1) == SectionKind::Verse) {
+            const SectionName &next = names[std::size_t(i + 1)];
+            if ((name.part || next.part) && next.verse == name.verse)
+                continue;
+        }
+        // A pre-chorus leads into the chorus: it goes after that.
+        if (kindAt(i + 1) == SectionKind::PreChorus) {
+            if (kindAt(i + 2) == SectionKind::Chorus)
+                continue;
+            out << order[++i] << chorus;
+            continue;
+        }
+        if (kindAt(i + 1) != SectionKind::Chorus)
+            out << chorus;
+    }
+    return out;
+}
+
 QString slideBreaksFromBlankLines(const QString &text)
 {
     const QStringList lines = QString(text).replace(QStringLiteral("\r\n"), QStringLiteral("\n")).split(u'\n');
@@ -470,6 +547,8 @@ Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTit
         section.label = names.value(section.label, section.label);
     for (QString &label : song.order)
         label = names.value(label, label);
+    // The play order as written, with the chorus after every verse.
+    song.order = chorusAfterEveryVerse(song.order);
 
     if (song.sections.empty())
         return invalid(QStringLiteral("No lyrics found"));
@@ -621,9 +700,10 @@ Result<ParsedSong> parseOpenLyrics(const QByteArray &bytes)
         else
             song.order << song.sections[std::size_t(index)].label;
     }
-    if (song.order.isEmpty()) {
+    if (song.order.isEmpty()) { // no verseOrder: as written, a chorus after every verse
         for (const ParsedSection &section : song.sections)
             song.order << section.label;
+        song.order = chorusAfterEveryVerse(song.order);
     }
     return song;
 }

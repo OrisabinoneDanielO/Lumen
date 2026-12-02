@@ -161,9 +161,10 @@ ParsedSong openLpSong(const QString &title, const QString &lyricsXml, const QStr
         else
             song.warnings << QStringLiteral("unknown part \"%1\" in the verse order").arg(key);
     }
-    if (song.order.isEmpty()) {
+    if (song.order.isEmpty()) { // none given: as written, a chorus after every verse
         for (const ParsedSection &s : song.sections)
             song.order << s.label;
+        song.order = chorusAfterEveryVerse(song.order);
     }
     return song;
 }
@@ -501,9 +502,10 @@ Result<ParsedSong> parseProPresenter(const QByteArray &xml, const QString &fallb
                 song.order << label;
         }
     }
-    if (song.order.isEmpty()) {
+    if (song.order.isEmpty()) { // none given: as written, a chorus after every verse
         for (const ParsedSection &s : song.sections)
             song.order << s.label;
+        song.order = chorusAfterEveryVerse(song.order);
     }
     return song;
 }
