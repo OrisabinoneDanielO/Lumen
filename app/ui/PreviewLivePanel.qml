@@ -16,18 +16,10 @@ Rectangle {
         return qsTr("Cut")
     }
 
-    // The whole column (Preview, Live, the buttons, Transition and the layers)
-    // fits without scrolling: the two frames take what the rest leaves. The
-    // rest is measured (it changes with a video's transport, the text size
-    // row and the number of layers); the column only scrolls when even 160 px
-    // frames don't fit.
-    property real otherHeight: 420
-    readonly property real frameWidth: Math.max(160, Math.min(flick.width, (root.height - 32 - otherHeight) / 2 * 16 / 9))
-    function measureOthers() {
-        const rest = column.height - previewFrameItem.height - liveFrameItem.height
-        if (rest > 0 && Math.abs(rest - otherHeight) > 0.5)
-            otherHeight = rest
-    }
+    // Preview, Live, the Previous / Next buttons and the Transition row always
+    // fit: the two frames shrink to the room left (about 210 px of labels,
+    // gaps, buttons and the transition row); the layers scroll below them.
+    readonly property real frameWidth: Math.max(160, Math.min(flick.width, (root.height - 32 - 210) / 2 * 16 / 9))
     signal messageRequested()
     // Escape: closes the Transition list (true if it was open).
     readonly property var openMenus: transitionMenu.visible ? [transitionMenu] : []
@@ -49,7 +41,6 @@ Rectangle {
 
     Flickable {
         id: flick
-        objectName: "previewLiveScroll"
         anchors.fill: parent
         anchors.margins: 16
         anchors.leftMargin: 17
@@ -61,7 +52,6 @@ Rectangle {
             id: column
             width: parent.width
             spacing: 14
-            onHeightChanged: root.measureOthers()
 
             Column {
                 width: parent.width
@@ -72,7 +62,6 @@ Rectangle {
                     color: Theme.link
                 }
                 SlideFrame {
-                    id: previewFrameItem
                     objectName: "previewFrame"
                     width: root.frameWidth
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -168,7 +157,6 @@ Rectangle {
                     }
                 }
                 SlideFrame {
-                    id: liveFrameItem
                     objectName: "liveFrame"
                     width: root.frameWidth
                     anchors.horizontalCenter: parent.horizontalCenter
