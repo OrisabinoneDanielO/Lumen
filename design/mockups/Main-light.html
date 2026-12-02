@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" data-look="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Presenter, show mode (looks)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="looks.css">
+<script src="looks.js"></script>
+<style>
+/* Show mode as the app draws it today (app/ui/Main.qml): toolbar; plan,
+   slides and Preview/Live side by side; the library across the bottom. */
+.slides { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.slides h1 { margin: 0; font-size: 22px; font-weight: 700; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tools .muted { font-size: 12px; margin: 0 4px; }
+.chip { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; overflow: hidden; }
+/* A slide card: solid in every look (app/ui/SlideThumb.qml). */
+.card { background: var(--panel); border: 2px solid var(--border); border-radius: 10px; overflow: hidden; }
+.card.live { border-color: var(--live); }
+.card.next { border-color: var(--next); }
+.card header { display: flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 11.5px; font-weight: 600; }
+.card header .dot { border-radius: 2px; }
+.card header em { margin-left: auto; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; }
+.card.live em { color: var(--live-text); }
+.card.next em { color: var(--next-text); }
+.slide { aspect-ratio: 16 / 9; background: #000; color: #fff; display: flex; align-items: center; justify-content: center;
+         text-align: center; padding: 10px; font-size: 12.5px; line-height: 1.45; white-space: pre-line; }
+
+.slides > *, .right > * { flex-shrink: 0; }
+.right { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.frame { border: 2px solid var(--next); border-radius: 8px; overflow: hidden; }
+.frame.live { border: 3px solid var(--live); }
+.frame .slide { font-size: 14px; font-weight: 600; position: relative; }
+.frame .slide small { position: absolute; bottom: 8px; left: 0; right: 0; font-size: 7px; font-weight: 400; color: #ddd; }
+.between { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.go { display: flex; gap: 8px; margin-top: 4px; }
+.go .btn { height: 44px; font-size: 13px; }
+.layers { display: flex; flex-direction: column; gap: 4px; }
+.layers div { display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 6px; background: var(--raised); }
+.layers span { color: var(--text-muted); }
+.layers span.on { color: var(--text); }
+.select { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 10px; border-radius: 6px;
+          background: var(--raised); border: 1px solid var(--border); }
+
+</style>
+</head>
+<body>
+
+<div class="looks" role="toolbar" aria-label="Look">
+  <b>Look</b>
+  <button data-set="dark">Dark</button>
+  <button data-set="light">Light</button>
+  <button data-set="light-glass">Light glass</button>
+  <button data-set="dark-glass">Dark glass</button>
+  <span>&nbsp; Mockup only: the app's choice is Plan ▾ → Appearance.</span>
+  <a href="index.html">All mockups</a>
+</div>
+
+<div class="window">
+
+<header class="toolbar">
+  <div class="group cap text brand">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke: var(--live); stroke-width: 2; stroke-linecap: round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>
+    <span class="name">Lumen</span>
+  </div>
+  <div class="group cap"><div class="seg"><span class="on">Show</span><a class="muted" href="Editor-light.html" style="padding: 6px 14px; text-decoration: none">Edit</a></div></div>
+  <div class="planname cap text" style="justify-content: center"><b style="font-weight: 600">Sunday Service</b><small>12/2/26 · 9 items</small></div>
+  <div class="grow"></div>
+  <div class="group cap">
+    <button class="btn">Timers</button><button class="btn">Props</button><button class="btn">Message</button>
+  </div>
+  <div class="group cap">
+    <span class="narrow muted" style="font-size: 12px; padding: 0 4px">Clear</span>
+    <button class="btn"><span class="wide">Clear </span>BG <span class="k">F1</span></button>
+    <button class="btn"><span class="wide">Clear </span>Slide <span class="k">F2</span></button>
+    <button class="btn"><span class="wide">Clear </span>Props <span class="k">F3</span></button>
+    <button class="btn"><span class="wide">Clear </span>Msg <span class="k">F4</span></button>
+    <button class="btn warn"><span class="wide">Clear </span>All <span class="k">F5</span></button>
+  </div>
+  <div class="group cap">
+    <button class="btn">Logo <span class="k">F6</span></button>
+    <button class="btn black">Black <span class="k">F7</span></button>
+  </div>
+  <div class="lights cap text" style="align-items: center">
+    <span><i class="dot" style="background: var(--ok)"></i>Main</span>
+    <span><i class="dot" style="background: var(--ok)"></i>Stage</span>
+    <span><i class="dot" style="background: var(--unknown)"></i>Stream</span>
+  </div>
+</header>
+
+<div class="row grow">
+  <aside class="pane plan r">
+    <div class="plan-head">
+      <span class="label"><span class="wide-plan">SERVICE </span>PLAN</span>
+      <button class="btn md">+ Add</button>
+      <button class="btn md">Plan ▾</button>
+    </div>
+    <div class="plan-rows">
+      <div class="plan-row"><i></i><small>TIMER</small><div><b>Pre-service countdown</b><span>Announcement loop</span></div></div>
+      <div class="plan-row"><i></i><small>SLIDES</small><div><b>Welcome</b><span>Native slides</span></div></div>
+      <div class="plan-row on"><i></i><small>SONG</small><div><b>Amazing Grace</b><span>John Newton</span></div></div>
+      <div class="plan-row"><i></i><small>SONG</small><div><b>Holy, Holy, Holy</b><span>Reginald Heber</span></div></div>
+      <div class="plan-row"><i></i><small>BIBLE</small><div><b>John 3:16-18</b><span>World English Bible</span></div></div>
+      <div class="plan-row"><i></i><small>SLIDES</small><div><b>Announcements</b><span>PowerPoint import</span></div></div>
+      <div class="plan-row"><i></i><small>MEDIA</small><div><b>Offering video</b><span>[Video file]</span></div></div>
+      <div class="plan-row"><i></i><small>SLIDES</small><div><b>[Sermon title]</b><span>Sermon points</span></div></div>
+      <div class="plan-row"><i></i><small>SONG</small><div><b>Be Thou My Vision</b><span>Trad. Irish</span></div></div>
+    </div>
+  </aside>
+
+  <main class="pane slides grow">
+    <div>
+      <h1>Amazing Grace</h1>
+      <span class="muted">John Newton · Public domain · Theme: Lyrics, centred</span>
+    </div>
+    <div class="tools">
+      <button class="btn sm capsule">S</button><button class="btn sm primary capsule">M</button><button class="btn sm capsule">L</button><button class="btn sm capsule">XL</button>
+      <span class="muted">Key G</span><button class="btn sm">-</button><button class="btn sm">+</button>
+      <button class="btn sm" style="margin-left: 8px">Cues</button>
+      <span class="muted" style="margin-left: 8px">Arrangement</span>
+      <span class="chip" style="background: #22304A; color: #BFD3FF">V1</span>
+      <span class="chip" style="background: #1C3A37; color: #A6E6DC">V2</span>
+      <span class="chip" style="background: #30264A; color: #D9C6FF">V3</span>
+      <span class="chip" style="background: #3D2A1C; color: #FFD0A8">V4</span>
+      <span class="chip" style="background: #2B303A; color: #E9ECF1">Tag</span>
+    </div>
+    <div class="grid">
+      <div class="card"><header><i class="dot" style="background: #5B8DEF"></i>Verse 1<em></em></header><div class="slide">Amazing grace! How sweet the sound
+That saved a wretch like me!</div></div>
+      <div class="card"><header><i class="dot" style="background: #5B8DEF"></i>Verse 1<em></em></header><div class="slide">I once was lost, but now am found;
+Was blind, but now I see.</div></div>
+      <div class="card live"><header><i class="dot" style="background: #3FB7A6"></i>Verse 2<em>LIVE</em></header><div class="slide">'Twas grace that taught my heart to fear,
+And grace my fears relieved;</div></div>
+      <div class="card next"><header><i class="dot" style="background: #3FB7A6"></i>Verse 2<em>NEXT</em></header><div class="slide">How precious did that grace appear
+The hour I first believed.</div></div>
+      <div class="card"><header><i class="dot" style="background: #A779E9"></i>Verse 3<em></em></header><div class="slide">Through many dangers, toils and snares,
+I have already come;</div></div>
+      <div class="card"><header><i class="dot" style="background: #A779E9"></i>Verse 3<em></em></header><div class="slide">'Tis grace hath brought me safe thus far,
+And grace will lead me home.</div></div>
+      <div class="card"><header><i class="dot" style="background: #E8833A"></i>Verse 4<em></em></header><div class="slide">When we've been there ten thousand years,
+Bright shining as the sun,</div></div>
+      <div class="card"><header><i class="dot" style="background: #E8833A"></i>Verse 4<em></em></header><div class="slide">We've no less days to sing God's praise
+Than when we'd first begun.</div></div>
+      <div class="card"><header><i class="dot" style="background: #C9CED6"></i>Tag<em></em></header><div class="slide">Was blind, but now I see.</div></div>
+    </div>
+  </main>
+
+  <section class="pane right l">
+    <span class="label" style="color: var(--link)">PREVIEW (NEXT)</span>
+    <div class="frame"><div class="slide">How precious did that grace appear
+The hour I first believed.<small>Amazing Grace · John Newton · Public domain</small></div></div>
+    <div class="between"><span class="label" style="color: var(--live-text); font-weight: 700">LIVE</span><span class="muted" style="font-size: 12px">Verse 2 · slide 3</span></div>
+    <div class="frame live"><div class="slide">'Twas grace that taught my heart to fear,
+And grace my fears relieved;<small>Amazing Grace · John Newton · Public domain</small></div></div>
+    <div class="go">
+      <button class="btn grow capsule">Previous (←)</button>
+      <button class="btn primary capsule" style="flex: 2 1 0">Next slide (Space)</button>
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px">
+      <span class="muted" style="font-size: 12px; margin-right: 4px">Text size</span>
+      <button class="btn sm">A−</button><button class="btn sm">A+</button>
+    </div>
+    <span class="muted" style="font-size: 12px; margin-top: 4px">Transition</span>
+    <div style="display: flex; gap: 8px">
+      <div class="select grow"><span>Fade · Normal</span><span class="muted">▾</span></div>
+      <button class="btn grow" style="border-radius: 6px">Show message…</button>
+    </div>
+    <span class="label" style="margin-top: 6px">LAYERS</span>
+    <div class="layers">
+      <div>Messages<span>Off</span></div>
+      <div>Props<span>Church logo bug</span></div>
+      <div>Slide<span class="on">Verse 2 · slide 3</span></div>
+      <div>Media<span>Off</span></div>
+      <div>Background<span>Motion loop: Slow light</span></div>
+    </div>
+  </section>
+</div>
+
+<footer class="pane library t">
+  <div class="tabs">
+    <span class="tab on">Songs</span><span class="tab">Scripture</span><span class="tab">Media</span><span class="tab">Presentations</span><span class="tab">Themes</span>
+    <div class="grow"></div>
+    <button class="btn md">Add to plan</button>
+    <button class="btn md">Import songs…</button>
+    <button class="btn md">Import folder…</button>
+    <span class="muted" style="font-size: 12px; margin: 0 4px">Search</span>
+    <span class="field ph">Title, lyrics or author</span>
+  </div>
+  <div class="collections">
+    <button class="btn xs pill primary">All songs</button>
+    <button class="btn xs pill">Find &amp; replace…</button>
+    <button class="btn xs pill">Second language…</button>
+    <button class="btn xs pill">New song…</button>
+    <button class="btn xs pill">Edit words…</button>
+    <button class="btn xs pill">Collections for this song…</button>
+  </div>
+  <table>
+    <thead><tr><th style="width: 36%">Title</th><th style="width: 27%">Author</th><th style="width: 18%">Copyright</th><th>Default key</th></tr></thead>
+    <tbody>
+      <tr class="on"><td>Amazing Grace</td><td>John Newton</td><td>Public domain</td><td>G</td></tr>
+      <tr><td>Be Thou My Vision</td><td>Trad. Irish, tr. Mary Byrne</td><td>Public domain</td><td>Eb</td></tr>
+      <tr><td>Holy, Holy, Holy</td><td>Reginald Heber</td><td>Public domain</td><td>D</td></tr>
+      <tr><td>It Is Well with My Soul</td><td>Horatio Spafford</td><td>Public domain</td><td>C</td></tr>
+      <tr><td>Come Thou Fount</td><td>Robert Robinson</td><td>Public domain</td><td>D</td></tr>
+    </tbody>
+  </table>
+</footer>
+
+</div>
+</body>
+</html>

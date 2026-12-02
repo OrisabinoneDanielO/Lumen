@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en" data-look="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Presenter, edit mode (looks)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="looks.css">
+<script src="looks.js"></script>
+<style>
+/* Edit mode as the app draws it today (app/ui/EditorPanel.qml): the plan
+   stays on the left and the library at the bottom; the editor takes the
+   place of the slides and Preview/Live. A song shows its lyrics on the left
+   of the editor; a Slides presentation inserts and styles elements. */
+.editor { display: flex; flex-direction: column; background: var(--window); }
+[data-look$="glass"] .editor { background: var(--pane); }
+.ed-top { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; background: var(--panel);
+          border-bottom: 1px solid var(--border); flex: 0 0 auto; }
+[data-look$="glass"] .ed-top, [data-look$="glass"] .ed-side { background: transparent; }
+.ed-top .field { width: 260px; font-size: 13px; }
+.ed-state { flex: 1; font-size: 12px; color: var(--live-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-body { display: flex; flex: 1 1 0; min-height: 0; }
+.ed-side { background: var(--panel); flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.ed-lyrics { width: 280px; padding: 16px; border-right: 1px solid var(--border); }
+.ed-style { width: 300px; padding: 16px 16px 16px 17px; border-left: 1px solid var(--border); }
+.ed-side > :not(.grow) { flex-shrink: 0; }
+.hint { font-size: 11px; color: var(--text-muted); line-height: 1.45; }
+.flow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.flow.g6 { gap: 6px; }
+.textarea { background: var(--window); border: 1px solid var(--border); border-radius: 6px; padding: 8px;
+            font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow: hidden; }
+.textarea.focus { border-color: var(--next); }
+.ed-centre { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.ed-centre .insert { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.canvas-wrap { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
+/* The slide being edited: always the slide's own colours. */
+.canvas { position: relative; width: min(100cqw, calc(100cqh * 16 / 9)); aspect-ratio: 16 / 9; background: #000;
+          border: 1px solid var(--border); color: #fff; }
+.safe { position: absolute; inset: 5%; border: 1px solid rgba(255, 255, 255, 0.25); }
+.box { position: absolute; left: 10%; right: 10%; top: 32%; bottom: 32%; display: flex; align-items: center; justify-content: center;
+       text-align: center; font-weight: 600; font-size: clamp(14px, 2.4cqw, 34px); line-height: 1.3; border: 1px solid rgba(255, 255, 255, 0.19); }
+.box.chosen { border: 2px solid var(--next); }
+.box .handle { position: absolute; right: -6px; bottom: -6px; width: 10px; height: 10px; border-radius: 2px; background: var(--next); }
+.canvas .foot { position: absolute; bottom: 7%; left: 0; right: 0; text-align: center; font-size: clamp(8px, 1cqw, 13px); color: #ddd; }
+.strip { display: flex; gap: 8px; align-items: center; flex: 0 0 auto; }
+.strip .cards { display: flex; gap: 8px; overflow: hidden; flex: 1; }
+.scard { width: 150px; height: 100px; flex: 0 0 150px; border-radius: 8px; background: var(--panel); border: 2px solid var(--border);
+         padding: 4px 4px 4px; display: flex; flex-direction: column; gap: 4px; }
+.scard.chosen { border-color: var(--next); }
+.scard b { font-size: 11px; font-weight: 600; padding: 0 4px; }
+.scard div { flex: 1; border-radius: 4px; background: #000; color: #fff; font-size: 8px; display: flex; align-items: center;
+             justify-content: center; text-align: center; padding: 4px; }
+.strip .side { display: flex; flex-direction: column; gap: 6px; }
+.sw { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--border); display: inline-block; }
+.sw.on { outline: 2px solid var(--next); outline-offset: 1px; }
+.bgthumb { height: 60px; border-radius: 6px; background: #000; border: 1px solid var(--border); }
+
+/* Song or Slides (the mockup's second switch). */
+[data-item="song"] .insert-btn { opacity: 0.5; } /* a song takes no elements */
+[data-item="song"] .only-slides,[data-item="slides"] .only-song { display: none !important; }
+</style>
+</head>
+<body data-item="song">
+
+<div class="looks" role="toolbar" aria-label="Look">
+  <b>Look</b>
+  <button data-set="dark">Dark</button>
+  <button data-set="light">Light</button>
+  <button data-set="light-glass">Light glass</button>
+  <button data-set="dark-glass">Dark glass</button>
+  <b style="margin-left: 14px">Item</b>
+  <button data-item="song" aria-pressed="true">Song</button>
+  <button data-item="slides" aria-pressed="false">Slides</button>
+  <a href="index.html">All mockups</a>
+</div>
+<script>
+document.addEventListener("click", e => {
+  const b = e.target.closest(".looks button[data-item]");
+  if (!b) return;
+  document.body.dataset.item = b.dataset.item;
+  document.querySelectorAll(".looks button[data-item]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+});
+if (new URLSearchParams(location.search).get("item") === "slides") {
+  document.body.dataset.item = "slides";
+  document.querySelectorAll(".looks button[data-item]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.item === "slides")));
+}
+</script>
+
+<div class="window">
+
+<header class="toolbar">
+  <div class="group cap text brand">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke: var(--live); stroke-width: 2; stroke-linecap: round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>
+    <span class="name">Lumen</span>
+  </div>
+  <div class="group cap"><div class="seg"><a class="muted" href="Main-light.html" style="padding: 6px 14px; text-decoration: none">Show</a><span class="on">Edit</span></div></div>
+  <div class="planname cap text" style="justify-content: center"><b style="font-weight: 600">Sunday Service</b><small>12/2/26 · 9 items</small></div>
+  <div class="grow"></div>
+  <div class="group cap">
+    <button class="btn">Timers</button><button class="btn">Props</button><button class="btn">Message</button>
+  </div>
+  <div class="group cap">
+    <span class="narrow muted" style="font-size: 12px; padding: 0 4px">Clear</span>
+    <button class="btn"><span class="wide">Clear </span>BG <span class="k">F1</span></button>
+    <button class="btn"><span class="wide">Clear </span>Slide <span class="k">F2</span></button>
+    <button class="btn"><span class="wide">Clear </span>Props <span class="k">F3</span></button>
+    <button class="btn"><span class="wide">Clear </span>Msg <span class="k">F4</span></button>
+    <button class="btn warn"><span class="wide">Clear </span>All <span class="k">F5</span></button>
+  </div>
+  <div class="group cap">
+    <button class="btn">Logo <span class="k">F6</span></button>
+    <button class="btn black">Black <span class="k">F7</span></button>
+  </div>
+  <div class="lights cap text" style="align-items: center">
+    <span><i class="dot" style="background: var(--ok)"></i>Main</span>
+    <span><i class="dot" style="background: var(--ok)"></i>Stage</span>
+    <span><i class="dot" style="background: var(--unknown)"></i>Stream</span>
+  </div>
+</header>
+
+<div class="row grow">
+  <aside class="pane plan r">
+    <div class="plan-head">
+      <span class="label"><span class="wide-plan">SERVICE </span>PLAN</span>
+      <button class="btn md">+ Add</button>
+      <button class="btn md">Plan ▾</button>
+    </div>
+    <div class="plan-rows">
+      <div class="plan-row"><i></i><small>TIMER</small><div><b>Pre-service countdown</b><span>Announcement loop</span></div></div>
+      <div class="plan-row only-song"><i></i><small>SLIDES</small><div><b>Welcome</b><span>Native slides</span></div></div>
+      <div class="plan-row on only-slides"><i></i><small>SLIDES</small><div><b>Welcome</b><span>Native slides</span></div></div>
+      <div class="plan-row on only-song"><i></i><small>SONG</small><div><b>Amazing Grace</b><span>John Newton</span></div></div>
+      <div class="plan-row only-slides"><i></i><small>SONG</small><div><b>Amazing Grace</b><span>John Newton</span></div></div>
+      <div class="plan-row"><i></i><small>SONG</small><div><b>Holy, Holy, Holy</b><span>Reginald Heber</span></div></div>
+      <div class="plan-row"><i></i><small>BIBLE</small><div><b>John 3:16-18</b><span>World English Bible</span></div></div>
+      <div class="plan-row"><i></i><small>SLIDES</small><div><b>Announcements</b><span>PowerPoint import</span></div></div>
+      <div class="plan-row"><i></i><small>MEDIA</small><div><b>Offering video</b><span>[Video file]</span></div></div>
+      <div class="plan-row"><i></i><small>SLIDES</small><div><b>[Sermon title]</b><span>Sermon points</span></div></div>
+      <div class="plan-row"><i></i><small>SONG</small><div><b>Be Thou My Vision</b><span>Trad. Irish</span></div></div>
+    </div>
+  </aside>
+
+  <main class="pane editor grow">
+    <div class="ed-top">
+      <span class="field only-song">Amazing Grace</span>
+      <span class="field only-slides">Welcome</span>
+      <span class="ed-state">Unsaved changes. Nothing reaches the screen until you save.</span>
+      <button class="btn sm">New slides</button>
+      <button class="btn sm">Cancel</button>
+      <button class="btn sm primary">Save</button>
+    </div>
+    <div class="ed-body">
+
+      <!-- left: lyrics (songs only) -->
+      <div class="ed-side ed-lyrics only-song">
+        <span class="label">LYRICS</span>
+        <span class="hint">Type or paste lyrics. A blank line starts a new slide; a line like [Verse 2] starts a new group.</span>
+        <div class="flow">
+          <button class="btn xs">+ Verse</button><button class="btn xs">+ Chorus</button><button class="btn xs">+ Pre-chorus</button>
+          <button class="btn xs">+ Bridge</button><button class="btn xs">+ Tag</button><button class="btn xs">+ Ending</button>
+        </div>
+        <div class="textarea focus grow">[Verse 1]
+Amazing grace! How sweet the sound
+That saved a wretch like me!
+
+I once was lost, but now am found;
+Was blind, but now I see.
+
+[Verse 2]
+'Twas grace that taught my heart to fear,
+And grace my fears relieved;
+
+How precious did that grace appear
+The hour I first believed.
+
+[Verse 3]
+Through many dangers, toils and snares,
+I have already come;</div>
+        <div class="flow">
+          <span class="hint" style="padding-right: 4px">Slide size</span>
+          <button class="btn xs primary" style="height: 26px">2 lines</button>
+          <button class="btn xs" style="height: 26px">4 lines</button>
+          <button class="btn xs" style="height: 26px">Fit screen</button>
+        </div>
+        <div style="display: flex; gap: 6px">
+          <button class="btn md grow">Auto-split slides</button>
+          <button class="btn md grow">Edit arrangement</button>
+        </div>
+      </div>
+
+      <!-- centre: insert, canvas, slides -->
+      <div class="ed-centre">
+        <div class="insert">
+          <span class="muted" style="font-size: 12px">Insert</span>
+          <button class="btn md insert-btn">Text box</button><button class="btn md insert-btn">Shape</button>
+          <button class="btn md insert-btn">Image</button><button class="btn md insert-btn">Video</button>
+          <button class="btn md insert-btn">Clock</button><button class="btn md insert-btn">Countdown</button>
+          <span class="muted grow" style="font-size: 12px; text-align: right; white-space: nowrap; overflow: hidden">1920 × 1080</span>
+        </div>
+        <div class="canvas-wrap">
+          <div class="canvas">
+            <div class="safe"></div>
+            <div class="box only-song" style="border: 0">'Twas grace that taught my heart to fear,<br>And grace my fears relieved;</div>
+            <div class="foot only-song">Amazing Grace · John Newton · Public domain</div>
+            <div class="box chosen only-slides" style="top: 24%; bottom: 44%">Welcome to Sunday Service<span class="handle"></span></div>
+            <div class="box only-slides" style="top: 60%; bottom: 26%; font-weight: 400; font-size: clamp(10px, 1.4cqw, 20px)">Please silence your phones</div>
+          </div>
+        </div>
+        <div class="strip">
+          <div class="cards only-song">
+            <div class="scard"><b>Verse 1 · 1</b><div>Amazing grace! How sweet the sound That saved a wretch like me!</div></div>
+            <div class="scard"><b>Verse 1 · 2</b><div>I once was lost, but now am found; Was blind, but now I see.</div></div>
+            <div class="scard chosen"><b>Verse 2 · 3</b><div>'Twas grace that taught my heart to fear, And grace my fears relieved;</div></div>
+            <div class="scard"><b>Verse 2 · 4</b><div>How precious did that grace appear The hour I first believed.</div></div>
+            <div class="scard"><b>Verse 3 · 5</b><div>Through many dangers, toils and snares, I have already come;</div></div>
+            <div class="scard"><b>Verse 3 · 6</b><div>'Tis grace hath brought me safe thus far, And grace will lead me home.</div></div>
+            <div class="scard"><b>Verse 4 · 7</b><div>When we've been there ten thousand years, Bright shining as the sun,</div></div>
+          </div>
+          <div class="cards only-slides">
+            <div class="scard chosen"><b>Slide · 1</b><div>Welcome to Sunday Service</div></div>
+            <div class="scard"><b>Slide · 2</b><div>Coffee and tea after the service</div></div>
+            <div class="scard"><b>Slide · 3</b><div>Youth group: Friday 7 pm</div></div>
+          </div>
+          <div class="side only-slides">
+            <button class="btn sm">+ Slide</button><button class="btn sm">Duplicate</button><button class="btn sm">Delete</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- right: theme, element style, background, transition -->
+      <div class="ed-side ed-style">
+        <span class="label">THEME</span>
+        <div class="flow g6">
+          <button class="btn sm">None</button>
+          <button class="btn sm primary">Lyrics, centred</button>
+          <button class="btn sm">Lyrics, lower third</button>
+          <button class="btn sm">Scripture</button>
+        </div>
+        <span class="label only-song" style="margin-top: 4px">TEXT</span>
+        <span class="hint only-song">Click an element on the slide to style it, or insert one.</span>
+
+        <span class="label only-slides" style="margin-top: 4px">TEXT</span>
+        <div class="textarea focus only-slides" style="height: 80px">Welcome to Sunday Service</div>
+        <div class="flow g6 only-slides">
+          <button class="btn sm">Noto Sans</button><button class="btn sm">Noto Serif</button><button class="btn sm primary">Inter</button>
+        </div>
+        <div class="flow g6 only-slides">
+          <button class="btn sm">−</button><span style="font-size: 12px">72 px</span><button class="btn sm">+</button>
+        </div>
+        <div class="flow g6 only-slides">
+          <button class="btn sm">Left</button><button class="btn sm primary">Centre</button><button class="btn sm">Right</button>
+        </div>
+        <div class="flow g6 only-slides">
+          <span class="sw on" style="background: #FFFFFF"></span><span class="sw" style="background: #F2C38B"></span>
+          <span class="sw" style="background: #F08A24"></span><span class="sw" style="background: #E5484D"></span>
+          <span class="sw" style="background: #5B8DEF"></span><span class="sw" style="background: #70AD47"></span>
+          <span class="sw" style="background: #171A20"></span><span class="sw" style="background: #000000"></span>
+        </div>
+        <div class="flow g6 only-slides">
+          <button class="btn sm primary">Bold</button><button class="btn sm">Drop shadow</button>
+          <button class="btn sm">Outline</button><button class="btn sm primary">Shrink to fit</button>
+        </div>
+        <div class="flow g6 only-slides">
+          <button class="btn sm">Forward</button><button class="btn sm">Back</button><button class="btn sm">Delete</button>
+        </div>
+
+        <span class="label" style="margin-top: 4px">BACKGROUND</span>
+        <div class="bgthumb"></div>
+        <button class="btn sm">Choose image or motion loop…</button>
+        <span class="label" style="margin-top: 4px">SLIDE TRANSITION</span>
+        <div class="flow g6">
+          <button class="btn sm primary">Theme default</button><button class="btn sm">Cut</button><button class="btn sm">Dissolve</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer class="pane library t">
+  <div class="tabs">
+    <span class="tab on">Songs</span><span class="tab">Scripture</span><span class="tab">Media</span><span class="tab">Presentations</span><span class="tab">Themes</span>
+    <div class="grow"></div>
+    <button class="btn md">Add to plan</button>
+    <button class="btn md">Import songs…</button>
+    <button class="btn md">Import folder…</button>
+    <span class="muted" style="font-size: 12px; margin: 0 4px">Search</span>
+    <span class="field ph">Title, lyrics or author</span>
+  </div>
+  <div class="collections">
+    <button class="btn xs pill primary">All songs</button>
+    <button class="btn xs pill">Find &amp; replace…</button>
+    <button class="btn xs pill">Second language…</button>
+    <button class="btn xs pill">New song…</button>
+    <button class="btn xs pill">Edit words…</button>
+    <button class="btn xs pill">Collections for this song…</button>
+  </div>
+  <table>
+    <thead><tr><th style="width: 36%">Title</th><th style="width: 27%">Author</th><th style="width: 18%">Copyright</th><th>Default key</th></tr></thead>
+    <tbody>
+      <tr class="on"><td>Amazing Grace</td><td>John Newton</td><td>Public domain</td><td>G</td></tr>
+      <tr><td>Be Thou My Vision</td><td>Trad. Irish, tr. Mary Byrne</td><td>Public domain</td><td>Eb</td></tr>
+      <tr><td>Holy, Holy, Holy</td><td>Reginald Heber</td><td>Public domain</td><td>D</td></tr>
+      <tr><td>It Is Well with My Soul</td><td>Horatio Spafford</td><td>Public domain</td><td>C</td></tr>
+    </tbody>
+  </table>
+</footer>
+
+</div>
+</body>
+</html>

@@ -37,7 +37,7 @@ Branch: `liquid-glass` (from 0.2.4). Operator windows only: the audience output,
 
 ## Phase 2: the light palette
 
-**Status: in part, 2026-12-02** (branch `liquid-glass-p23`). The Light palette (Phase 1) and Light glass are in the app and checked for contrast (`tst_appearance::textContrast`, `glassTextContrast`); the main and scripture windows are screenshotted in Dark, Light, Dark glass and Light glass (`tst_appearance`, `tst_glass` with LUMEN_SCREENSHOT_DIR). Still to do: light variants of the Main, Editor and Scripture mockups for approval, and `tst_mainwindow`'s `fit-*` screenshots per mode at 1024 to 1920 px.
+**Status: in part, 2026-12-02** (branch `liquid-glass-p23`). The Light palette (Phase 1) and Light glass are in the app and checked for contrast (`tst_appearance::textContrast`, `glassTextContrast`); the main and scripture windows are screenshotted in Dark, Light, Dark glass and Light glass (`tst_appearance`, `tst_glass` with LUMEN_SCREENSHOT_DIR). Light variants of the Main, Editor and Scripture mockups drawn for approval (branch `mockups-light`: `design/mockups/Main-light.html`, `Editor-light.html`, `Scripture-light.html`, each with a Dark / Light / Light glass / Dark glass switch, flat colours only). Still to do: the user's approval of those mockups, and `tst_mainwindow`'s `fit-*` screenshots per mode at 1024 to 1920 px.
 
 - Design the light palette in the mockups first (`design/mockups`: a light variant of Main, Editor and Scripture), checked for contrast; tune Live orange and Next blue per mode so both pass on their backgrounds.
 - Screenshot tests in both modes (extend `tst_mainwindow`'s `fit-*` screenshots and the README screenshot tests with `-light`/`-dark`).
