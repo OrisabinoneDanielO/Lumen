@@ -293,6 +293,15 @@ void OutputWindow::place(QScreen *screen, bool fullscreen, QSize windowedSize)
     }
 }
 
+void OutputWindow::setOverscan(double percent)
+{
+    m_overscan = std::clamp(percent, 0.0, 5.0);
+    if (m_window && m_kind != Kind::Stream) {
+        m_window->setProperty("overscan", m_overscan / 100.0);
+        m_window->update();
+    }
+}
+
 void OutputWindow::setScene(const core::show::Scene &scene)
 {
     m_sceneAtMs = m_since.elapsed();

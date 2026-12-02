@@ -55,6 +55,12 @@ public:
     // Windowed: an ordinary window of windowedSize, centred on the screen.
     void place(QScreen *screen, bool fullscreen, QSize windowedSize = QSize(960, 540));
 
+    // Overscan margin: the picture is inset by `percent` (0 to 5) of the
+    // width and height on each side, for TVs that crop the edges of HDMI.
+    // Audience and stage outputs only.
+    void setOverscan(double percent);
+    double overscan() const { return m_overscan; }
+
     // Shows a scene; each layer transitions as the scene says.
     void setScene(const core::show::Scene &scene);
     const core::show::Scene &scene() const { return m_model.scene(); }
@@ -132,6 +138,7 @@ private:
     QSize m_streamSize{1920, 1080};
     int m_streamFps = 30;
     QString m_streamStatus;
+    double m_overscan = 0; // per cent
     bool m_dirty = true;
     RenderClock m_clock;
     SceneModel m_model;

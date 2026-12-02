@@ -18,6 +18,7 @@
 //       shows a large label naming this screen above everything ({}: hides it)
 //   {"v":10,"cmd":"screen","index":2}  -> moves the window, fullscreen, to that
 //       screen (or {"windowed":true}: a window on the operator's screen)
+//   {"v":14,"cmd":"overscan","percent":2.5}  -> insets the picture (0 to 5)
 //   {"v":4,"cmd":"preload","video":"/path"}  -> opens a video ahead of use
 //       (the item in Preview), so it starts at once when sent live
 //   "status" also reports "video": {frames, dropped, loops, stalls,
@@ -65,7 +66,10 @@ namespace lumen::core::render {
 // v13: pictures and videos say how they fill the screen ("fit": "fit" | "fill"
 //     | "stretch"); composed text slides may say how they were laid out
 //     ("layout", on the first element) to be laid out again for the output.
-inline constexpr int protocolVersion = 13;
+// v14: "overscan" ({"percent": 0 to 5}) insets the whole picture of an
+//     audience output or stage display by that share of each side (TVs that
+//     crop the edges of HDMI); "status" reports "overscan" (per cent).
+inline constexpr int protocolVersion = 14;
 
 // Longest line either side accepts, to bound memory use.
 inline constexpr qsizetype maxLineBytes = 1024 * 1024;
