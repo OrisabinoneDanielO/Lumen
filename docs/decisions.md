@@ -510,4 +510,4 @@ Asked for: "a timer in the corner of the screen with a picture, to say something
 
 ## 2026-12-02: scripture options in view; Enter twice shows
 
-The slide options (Verses per slide, Reference, Copyright line) moved from under the slide preview, where a short window scrolled them out of sight, to a row under "Side by side with" that wraps; the preview keeps the column's full width. In the Scripture window Enter sends the passage to Preview and Enter again on the same slide puts it on the screen (Shift+Enter still does it at once); the button reads "Show now (Enter again)". `tst_scripture_bundled::typingAReference` checks Enter twice.
+The slide options (Verses per slide, Reference, Copyright line) moved from under the slide preview, where a short window scrolled them out of sight, to a row under "Side by side with" that wraps; the preview keeps the column's full width. In the Scripture window Enter sends the passage to Preview and Enter again on the same slide puts it on the screen (Shift+Enter still does it at once); the button reads "Show now (Enter again)". `tst_scripture_bundled::quickSearchInTheWindow` checks Enter twice.
