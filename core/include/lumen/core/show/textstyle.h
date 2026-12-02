@@ -34,6 +34,9 @@ struct TextStyle
     int footerSize = 28;
     QColor footerColour{0xF2, 0xC3, 0x8B};
     bool italic = false;    // a song's own look may set it (in JSON only when true)
+    // The footer sits just under (or over) the words, the two centred
+    // together, instead of at the edge of the safe area (in JSON only when true).
+    bool footerFollowsText = false;
 
     QJsonObject toJson() const;
     static TextStyle fromJson(const QJsonObject &json); // missing fields keep defaults
