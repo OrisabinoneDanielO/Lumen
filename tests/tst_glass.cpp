@@ -1,6 +1,7 @@
 #include "appearance.h"
 #include "gpuprobe.h"
 #include "operatorharness.h"
+#include "songwords.h"
 
 #include "lumen/core/scripture/biblestore.h"
 
@@ -176,6 +177,31 @@ private slots:
     // Off by default and nothing of it made; on, a backdrop in each window
     // and glass behind the toolbar, plan, slides, Preview/Live, library and
     // the scripture dialog; off again, all gone.
+    // The song words window (New song…) is a glass panel too while open, and
+    // its part names are a darker shade in Light (the pale tint is for Dark).
+    void songWordsWindowFollowsTheLook()
+    {
+        app::Appearance appearance;
+        appearance.setMode(QStringLiteral("light"));
+        appearance.setGlass(true);
+        OperatorHarness ui;
+        QVERIFY(start(ui, appearance));
+        auto *words = qobject_cast<app::SongWordsController *>(ui.controller->songWords());
+        QVERIFY(words);
+        QQuickItem *box = ui.item(QStringLiteral("songWordsBox"));
+        QVERIFY(box);
+        QCOMPARE(box->findChildren<QQuickItem *>(QStringLiteral("glassPanel")).size(), 0); // closed: none
+        QVERIFY(words->openNew());
+        ui.settle();
+        QTRY_COMPARE(box->findChildren<QQuickItem *>(QStringLiteral("glassPanel")).size(), 1);
+        QObject *dialog = box->parentItem();
+        QVariant shade;
+        QVERIFY(QMetaObject::invokeMethod(dialog, "partText", Q_RETURN_ARG(QVariant, shade),
+                                          Q_ARG(QVariant, QColor(0xF0, 0x8A, 0x24)), Q_ARG(QVariant, QColor(0xF9, 0xD0, 0xA7))));
+        QVERIFY(shade.value<QColor>().lightnessF() < 0.45); // dark enough on a light panel
+        words->cancel();
+    }
+
     void glassItemsOnlyWhenOn()
     {
         app::Appearance appearance;

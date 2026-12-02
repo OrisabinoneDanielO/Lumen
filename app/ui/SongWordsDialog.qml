@@ -10,6 +10,11 @@ import Lumen.Slides
 // the song's theme. Slide design stays in Edit mode.
 Item {
     id: root
+    // A part's name in its colour: the pale tint made for dark panels, or in
+    // Light a darker shade that reads on the light panels.
+    function partText(colour, paleColour) {
+        return Theme.dark ? paleColour : Qt.darker(colour, 1.7)
+    }
 
     required property QtObject controller
     readonly property QtObject words: controller ? controller.songWords : null
@@ -265,9 +270,17 @@ Item {
         width: Math.min(1236, parent.width - 24)
         height: Math.min(968, parent.height - 24)
         radius: 12
-        color: Theme.window
+        color: Theme.glass ? Theme.panelFill : Theme.window
         border.color: Theme.border
         clip: true
+        // Glass (Plan ▾ → Appearance → Glass): the dialog is one glass panel
+        // over the main window's backdrop, like the Scripture window.
+        Loader {
+            anchors.fill: parent
+            z: -1
+            active: Theme.glass && root.visible // only while open
+            sourceComponent: GlassPanel { radius: 12 }
+        }
         Accessible.role: Accessible.Dialog
         Accessible.name: root.words && root.words.editing ? qsTr("Edit song") : qsTr("New song")
         readonly property bool compact: width < 1300
@@ -286,7 +299,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 40
-                color: Theme.panel
+                color: Theme.panelFill
                 RowLayout {
                     anchors.fill: parent
                     anchors.leftMargin: 16
@@ -319,7 +332,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: details.implicitHeight + 22
-                color: Theme.panel
+                color: Theme.panelFill
                 RowLayout {
                     id: details
                     anchors.left: parent.left
@@ -392,7 +405,7 @@ Item {
                 id: toolbar
                 Layout.fillWidth: true
                 implicitHeight: bar.implicitHeight + 16
-                color: Theme.panel
+                color: Theme.panelFill
                 z: 5
                 Flow {
                     id: bar
@@ -589,7 +602,7 @@ Item {
                     width: root.openPicker === "background" ? 320 : Math.max(200, anchorItem.width)
                     height: Math.min(pickerColumn.implicitHeight + 20, root.height * 0.6)
                     radius: 10
-                    color: Theme.panel
+                    color: Theme.panelFill
                     border.color: Theme.border
                     MouseArea { anchors.fill: parent }
                     Flickable {
@@ -840,7 +853,7 @@ Item {
                                         text: entry.modelData.label
                                         font.pixelSize: 11
                                         font.weight: Font.DemiBold
-                                        color: entry.modelData.textColour
+                                        color: root.partText(entry.modelData.colour, entry.modelData.textColour)
                                     }
                                     Column {
                                         x: 8
@@ -1139,7 +1152,7 @@ Item {
                                         width: (slidesColumn.width - 20) / 3
                                         height: thumbColumn.implicitHeight + 12
                                         radius: 8
-                                        color: Theme.panel
+                                        color: Theme.panelFill
                                         border.width: 2
                                         border.color: root.words.slide === index ? Theme.next : Theme.border
                                         Column {
@@ -1152,7 +1165,7 @@ Item {
                                                 spacing: 6
                                                 Rectangle { width: 8; height: 8; radius: 2; color: thumb.modelData.colour; anchors.verticalCenter: parent.verticalCenter }
                                                 LText { text: thumb.modelData.number; font.pixelSize: 11; font.weight: Font.DemiBold }
-                                                LText { text: thumb.modelData.label; font.pixelSize: 11; color: thumb.modelData.textColour }
+                                                LText { text: thumb.modelData.label; font.pixelSize: 11; color: root.partText(thumb.modelData.colour, thumb.modelData.textColour) }
                                                 LText {
                                                     font.pixelSize: 11
                                                     color: thumb.modelData.repeat ? Theme.textMuted : Theme.warnText
@@ -1204,7 +1217,7 @@ Item {
                     anchors.top: parent.top
                     anchors.bottom: parent.bottom
                     width: parent.rightWidth
-                    color: Theme.panel
+                    color: Theme.panelFill
                     Flickable {
                         anchors.fill: parent
                         clip: true
@@ -1227,7 +1240,7 @@ Item {
                                     textFormat: Text.StyledText
                                     text: !root.current ? "<font color='" + Theme.textMuted + "'>" + qsTr("No slides yet") + "</font>"
                                           : qsTr("Slide <b>%1</b> of %2").arg(root.current.number).arg(root.words.slides.length)
-                                            + " · <b><font color='" + root.current.textColour + "'>" + root.current.label + "</font></b>"
+                                            + " · <b><font color='" + root.partText(root.current.colour, root.current.textColour) + "'>" + root.current.label + "</font></b>"
                                             + (root.current.of > 1 ? " · " + qsTr("part %1 of %2").arg(root.current.index + 1).arg(root.current.of) : "")
                                             + (root.current.repeat ? " · <font color='" + Theme.textMuted + "'>" + qsTr("plays again") + "</font>" : "")
                                 }
@@ -1362,7 +1375,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: 56
-                color: Theme.panel
+                color: Theme.panelFill
                 Rectangle { width: parent.width; height: 1; color: Theme.border }
                 RowLayout {
                     anchors.fill: parent

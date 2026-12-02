@@ -548,3 +548,7 @@ From docs/plans/appearance-liquid-glass.md (decisions agreed 2026-12-02: glass o
 ## 2026-12-02: glass without gradients
 
 The user asked for no gradients in the glass look. The backdrop behind the glass panels is now one flat warm-neutral colour (`Theme.backdropTop`) with no glows; the cached blur and the panels are unchanged (they now sample a flat colour). Contrast checks still hold (the flat colour is within the range they test).
+
+## 2026-12-02: Props popover fits; the song window follows the look
+
+The Props popover's content was laid out at its own widest child's width, so long picture names pushed every row past the popover's right edge; it is now pinned to the popover's width, and the corner countdown's pictures are small thumbnails (the library's own) with the chosen picture's name under them. The song words window now follows the appearance: with Glass on it is one glass panel over the main window's backdrop (only while open), its sections use the glass-aware fill, and the part names use a darker shade of the part colour in Light (the pale tint was made for Dark). New `tst_glass::songWordsWindowFollowsTheLook`.
