@@ -20,6 +20,7 @@ Rectangle {
         spacing: root.height * 0.02
 
         Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality // crisp at large sizes (docs/decisions.md, 2026-12-02)
             objectName: "identifyNumber"
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.visible ? String(root.identify.number) : ""
@@ -29,6 +30,7 @@ Rectangle {
             font.pixelSize: root.height * 0.4
         }
         Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality
             objectName: "identifyName"
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
@@ -39,6 +41,7 @@ Rectangle {
             font.pixelSize: root.height * 0.05
         }
         Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality
             objectName: "identifyRole"
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
