@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Presenter, song words</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Montserrat:ital,wght@0,500;0,800;1,500;1,800&amp;family=Source+Serif+4:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+<style>
+/* Lumen colours (same as the other mockups) */
+:root{
+  --window:#0F1115; --panel:#171A20; --raised:#1E222A; --border:#2B303A;
+  --text:#E9ECF1; --muted:#A3ACBA; --accent:#4C8DFF; --link:#8DB4FF; --live:#F08A24; --ok:#3DCB8A;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--window);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:13px;overflow:hidden}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--link)}
+
+/* The main window, dimmed behind the dialog */
+.backdrop{position:fixed;inset:0;background:var(--window)}
+.backdrop .fakebar{height:52px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;padding:0 16px;font-weight:700;font-size:16px}
+.backdrop .shade{position:absolute;inset:0;background:rgba(5,6,8,.62)}
+
+/* Mockup-only controls, outside the dialog */
+.mock{position:fixed;right:10px;top:10px;z-index:5;display:flex;gap:4px;align-items:center;padding:4px 6px;background:#000a;border:1px dashed #5B6576;border-radius:8px;font-size:11px;color:var(--muted)}
+.mock button{background:var(--raised);border:1px solid var(--border);border-radius:5px;padding:3px 8px;font-size:11px}
+.mock button.on{border-color:var(--accent);color:#fff}
+
+/* Dialog: fits a 1280 x 1024 screen */
+.dialog{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1236px,calc(100vw - 24px));height:min(968px,calc(100vh - 24px));
+  display:flex;flex-direction:column;background:var(--window);border:1px solid var(--border);border-radius:12px;box-shadow:0 24px 80px #000c;overflow:hidden}
+.dhead{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border)}
+.dhead .what{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--muted)}
+.field{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);min-width:0}
+.field input{min-height:34px;background:var(--raised);border:1px solid var(--border);border-radius:6px;padding:0 10px;font-size:13px;color:var(--text)}
+.field input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:-1px}
+.title-input{font-size:17px !important;font-weight:600;min-height:38px !important}
+.details{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.4fr) minmax(0,1.6fr) minmax(0,.7fr);gap:10px;padding:10px 16px 12px;background:var(--panel);border-bottom:1px solid var(--border)}
+
+.bar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border);background:var(--panel);flex-wrap:nowrap}
+.tabs{display:flex;padding:3px;gap:2px;background:var(--window);border:1px solid var(--border);border-radius:8px}
+.tabs button{white-space:nowrap;padding:5px 14px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:13px}
+.tabs button.on{background:var(--border);color:var(--text);font-weight:600}
+.sep{width:1px;height:24px;background:var(--border);flex:none}
+.tb{min-height:32px;padding:0 10px;background:var(--raised);border:1px solid var(--border);border-radius:6px;font-size:12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tb.icon{width:32px;padding:0;justify-content:center}
+.tb.on{background:var(--border);border-color:var(--accent);color:#fff}
+.tb.over{box-shadow:inset 0 -2px 0 var(--live)}
+select.tb{padding:0 6px}
+.lbl{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.seg{display:flex;gap:2px}
+.seg .tb{border-radius:0}.seg .tb:first-child{border-radius:6px 0 0 6px}.seg .tb:last-child{border-radius:0 6px 6px 0}
+
+.body{flex:1 1 auto;display:flex;min-height:0}
+.left{flex:1 1 0;min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--border)}
+.right{flex:0 0 588px;display:flex;flex-direction:column;gap:12px;padding:14px 16px;overflow:auto;background:var(--panel)}
+.labelrow{display:flex;align-items:center;gap:4px;padding:8px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.chipbtn{height:24px;padding:0 8px;border-radius:6px;background:var(--raised);border:1px solid var(--border);font-size:11px}
+.chipbtn:hover{border-color:#5B6576}
+
+/* Words editor: gutter + text, both scrolled together */
+.edscroll{flex:1 1 auto;overflow:auto;position:relative;background:var(--window)}
+.edinner{position:relative;display:flex;min-height:100%}
+.gutter{flex:0 0 118px;position:relative;border-right:1px solid var(--border);background:#12151A}
+.textcol{flex:1 1 auto;position:relative;min-width:0}
+.bands,.mirror{position:absolute;left:0;top:0;width:100%}
+.bands{height:100%;pointer-events:none}
+.mirror{visibility:hidden;pointer-events:none}
+.mirror,#words{padding:14px 18px 40px;font-size:14px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:Inter,system-ui,sans-serif}
+.mirror div{min-height:24px}
+#words{position:relative;display:block;width:100%;min-height:100%;border:0;resize:none;overflow:hidden;background:transparent;color:var(--text);caret-color:#fff;tab-size:4}
+#words::placeholder{color:#5B6576}
+#words:focus{outline:none}
+
+.g-entry{position:absolute;left:0;right:0;cursor:pointer}
+.g-bar{position:absolute;right:6px;width:3px;border-radius:2px}
+.g-label{position:absolute;left:8px;right:34px;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:24px}
+.g-meta{position:absolute;left:8px;right:12px;font-size:10.5px;color:var(--muted);line-height:14px}
+.g-meta div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-meta b{font-weight:600;color:var(--live)}
+.g-pill{position:absolute;right:14px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--raised);border:1px solid var(--border);font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.g-pill.on{background:var(--accent);border-color:var(--accent);color:#0F1115}
+.g-entry:hover .g-label{text-decoration:underline}
+
+.b-block{position:absolute;left:0;right:0}
+.b-slide{position:absolute;left:0;right:0;background:rgba(76,141,255,.10);border-left:2px solid var(--accent)}
+.b-cut{position:absolute;left:12px;right:12px;border-top:1px dashed #F08A24aa}
+.b-cut span{position:absolute;right:0;top:-8px;font-size:10px;line-height:14px;padding:0 6px;border-radius:7px;background:#3A2A1E;color:#FFD8B0}
+.b-cut.forced{border-top-style:solid;border-color:#5B6576}
+.b-cut.forced span{background:var(--raised);color:var(--muted)}
+.b-hdr{position:absolute;height:22px;border-radius:5px}
+
+/* Right column */
+.preview{position:relative;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--border)}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+.stage.motion{background-size:300% 300% !important;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{from{background-position:0% 40%}to{background-position:100% 60%}}
+.pnav{display:flex;align-items:center;gap:8px}
+.pnav .where{flex:1;min-width:0;font-size:12.5px}
+.pnav .where b{font-weight:600}
+.sectionlabel{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--muted)}
+.order{display:flex;flex-wrap:wrap;gap:4px}
+.ochip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:6px;background:var(--raised);border:1px solid var(--border);font-size:11.5px}
+.ochip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.ochip.on{border-color:var(--accent)}
+.rules{margin:0;padding:10px 12px;list-style:none;display:flex;flex-direction:column;gap:6px;background:var(--window);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--muted);line-height:1.45}
+.rules code{font-family:inherit;color:var(--text);background:var(--raised);padding:0 4px;border-radius:4px}
+.warn{padding:8px 10px;border-radius:8px;background:#3A2A1E;color:#FFD8B0;font-size:12px;line-height:1.4}
+
+/* Slides tab */
+.slidesview{flex:1 1 auto;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:16px}
+.srow{display:flex;flex-direction:column;gap:8px}
+.srow .head{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+.srow .head i{width:10px;height:10px;border-radius:2px}
+.srow .head span{font-weight:400;color:var(--muted)}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.thumb{display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--panel);border:2px solid var(--border);border-radius:8px;text-align:left;font-size:11px}
+.thumb.on{border-color:var(--accent)}
+.thumb .mini{position:relative;width:100%;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#000}
+
+/* Background picker */
+.pop{position:absolute;z-index:10;width:300px;padding:12px;background:var(--panel);border:1px solid var(--border);border-radius:10px;box-shadow:0 16px 40px #000b;display:none;flex-direction:column;gap:10px}
+.pop.open{display:flex}
+.bggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bgsw{position:relative;aspect-ratio:16/9;border-radius:6px;border:1px solid var(--border);padding:0}
+.bgsw.on{border:2px solid var(--accent)}
+.bgsw span{position:absolute;left:4px;bottom:3px;font-size:9.5px;color:#fff;text-shadow:0 1px 2px #000}
+
+.dfoot{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-top:1px solid var(--border)}
+.btn{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;background:var(--raised);border:1px solid var(--border);border-radius:8px;font-size:13px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#0F1115;font-weight:700}
+.check{display:flex;align-items:center;gap:8px;font-size:13px}
+.check small{color:var(--muted);font-size:12px}
+.kbd{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true">
+  <div class="fakebar">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke:#F08A24;stroke-width:2;stroke-linecap:round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>
+    Lumen
+  </div>
+  <div class="shade"></div>
+</div>
+
+
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgWhat">
+
+  <div class="dhead">
+    <span class="what" id="dlgWhat">EDIT SONG</span>
+    <span id="dlgNote" style="font-size:12px;color:var(--muted)">In the library · used twice in today's plan</span>
+    <div style="flex:1"></div>
+    <span class="kbd">Ctrl+Enter saves · Esc cancels</span>
+    <div class="mock" style="position:static" aria-label="Mockup controls (not part of the design)">
+  Mockup:
+  <button id="mockNew">New song</button>
+  <button id="mockEdit" class="on">Edit song in plan</button>
+  <button id="mockClear">Empty text</button>
+  <button id="mockSample">Sample text</button>
+</div>
+  </div>
+
+  <div class="details">
+    <label class="field">Title
+      <input id="fTitle" class="title-input" value="Blessed Assurance" placeholder="Song title">
+    </label>
+    <label class="field">Author
+      <input id="fAuthor" value="Fanny Crosby" placeholder="Words by">
+    </label>
+    <label class="field">Copyright
+      <input id="fCopy" value="Public domain" placeholder="© year, holder">
+    </label>
+    <label class="field">CCLI song no.
+      <input id="fCcli" value="22324" inputmode="numeric" placeholder="Optional">
+    </label>
+  </div>
+
+  <div class="bar" role="toolbar" aria-label="Song look">
+    <div class="tabs" role="tablist">
+      <button id="tabWords" class="on" role="tab" aria-selected="true">Words</button>
+      <button id="tabSlides" role="tab" aria-selected="false">Slides <span id="tabCount" style="color:var(--muted);font-weight:400"></span></button>
+    </div>
+    <div class="sep"></div>
+    <span class="lbl">Theme</span>
+    <select id="theme" class="tb" style="width:150px" aria-label="Theme"></select>
+    <button id="bgBtn" class="tb" aria-haspopup="true" aria-label="Background"><span id="bgSw" style="width:22px;height:14px;border-radius:3px;border:1px solid #5B6576"></span><span id="bgName">Deep navy</span> ▾</button>
+    <div class="sep"></div>
+    <select id="font" class="tb" style="width:124px" aria-label="Font">
+      <option>Inter</option><option>Montserrat</option><option>Source Serif 4</option>
+    </select>
+    <div class="seg" aria-label="Size">
+      <button class="tb icon" id="sizeDown" aria-label="Smaller">−</button>
+      <span class="tb" id="sizeVal" style="border-radius:0;min-width:58px;justify-content:center">84 px</span>
+      <button class="tb icon" id="sizeUp" aria-label="Larger">+</button>
+    </div>
+    <button class="tb icon" id="bBold" aria-label="Bold" style="font-weight:800">B</button>
+    <button class="tb icon" id="bItalic" aria-label="Italic" style="font-style:italic;font-family:'Source Serif 4',serif;font-size:14px">I</button>
+    <div class="seg" aria-label="Alignment">
+      <button class="tb icon" data-align="left" aria-label="Align left"><svg width="14" height="12" viewBox="0 0 14 12" stroke="currentColor" stroke-width="1.6"><path d="M1 2h12M1 6h8M1 10h11"/></svg></button>
+      <button class="tb icon" data-align="center" aria-label="Centre"><svg width="14" height="12" viewBox="0 0 14 12" stroke="currentColor" stroke-width="1.6"><path d="M1 2h12M3 6h8M2 10h10"/></svg></button>
+      <button class="tb icon" data-align="right" aria-label="Align right"><svg width="14" height="12" viewBox="0 0 14 12" stroke="currentColor" stroke-width="1.6"><path d="M1 2h12M5 6h8M2 10h11"/></svg></button>
+    </div>
+    <button id="reset" class="tb" style="display:none;color:#FFD8B0" title="This song uses its own look; go back to the theme's">Use theme look</button>
+    <div style="flex:1"></div>
+    <span class="lbl">Slide size</span>
+    <div class="seg" id="sizeSeg">
+      <button class="tb" data-lines="2">2 lines</button>
+      <button class="tb" data-lines="4">4 lines</button>
+      <button class="tb" data-lines="0">Fit screen</button>
+    </div>
+  </div>
+
+  <div class="pop" id="bgPop" role="dialog" aria-label="Background">
+    <span class="sectionlabel">BACKGROUND</span>
+    <div class="bggrid" id="bgGrid"></div>
+    <button class="tb" style="justify-content:center">Choose image or motion loop…</button>
+    <span style="font-size:11.5px;color:var(--muted);line-height:1.4">Pictures and loops from the media library. The theme's background is marked; picking another one is kept with this song.</span>
+  </div>
+
+  <div class="body">
+    <section class="left" id="wordsPane">
+      <div class="labelrow">
+        <span class="lbl" style="margin-right:4px">Name the part</span>
+        <button class="chipbtn" data-label="Verse">+ Verse</button>
+        <button class="chipbtn" data-label="Chorus">+ Chorus</button>
+        <button class="chipbtn" data-label="Pre-chorus">+ Pre-chorus</button>
+        <button class="chipbtn" data-label="Bridge">+ Bridge</button>
+        <button class="chipbtn" data-label="Tag">+ Tag</button>
+        <button class="chipbtn" data-label="Ending">+ Ending</button>
+        <div style="flex:1"></div>
+        <button class="chipbtn" id="breakBtn" title="Insert --- to start a new slide here">Break slide here</button>
+      </div>
+      <div class="edscroll" id="edScroll">
+        <div class="edinner">
+          <div class="gutter" id="gutter" aria-label="Detected parts"></div>
+          <div class="textcol">
+            <div class="bands" id="bands"></div>
+            <div class="mirror" id="mirror" aria-hidden="true"></div>
+            <textarea id="words" spellcheck="false" aria-label="Song words"
+              placeholder="Type or paste the words.&#10;&#10;Leave a blank line between parts.&#10;Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen names it."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="left" id="slidesPane" style="display:none">
+      <div class="labelrow">
+        <span class="lbl">Slides come from the words. Edit the words to change them; extra boxes, images and timing are in Edit mode.</span>
+      </div>
+      <div class="slidesview" id="slidesView"></div>
+    </section>
+
+    <aside class="right">
+      <div class="pnav">
+        <div class="where" id="where"></div>
+        <button class="tb icon" id="prev" aria-label="Previous slide">‹</button>
+        <button class="tb icon" id="next" aria-label="Next slide">›</button>
+      </div>
+      <div class="preview" id="preview" aria-label="Slide preview"></div>
+      <div id="warns" style="display:flex;flex-direction:column;gap:6px"></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span class="sectionlabel" id="orderLabel">PLAY ORDER · AS WRITTEN</span>
+        <div class="order" id="order"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span class="sectionlabel">HOW LUMEN READS THE WORDS</span>
+        <ul class="rules">
+          <li>A blank line ends a part. The gutter shows each part, its name and its slide numbers.</li>
+          <li>A line such as <code>Verse 2</code>, <code>[Chorus]</code>, <code>V3:</code> or <code>Bridge</code> names the part under it. A part with no name becomes the next verse; words written out again become the chorus.</li>
+          <li>A name on its own (<code>Chorus</code>) plays that part again without copying it.</li>
+          <li>A part too long for one slide is shared over more slides (<b style="color:#FFD8B0;font-weight:600">2 slides</b>). Type <code>---</code> to choose where it breaks.</li>
+          <li>Chords in <code>[G]brackets</code> or on a line above are kept for the stage display, never shown to the audience.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="dfoot">
+    <label class="check" id="planCheckWrap"><input type="checkbox" id="planCheck" checked> <span id="planCheckText">Apply changes to items in plan</span> <small id="planCheckNote">(2 places in today's plan)</small></label>
+    <div style="flex:1"></div>
+    <span id="status" style="font-size:12px;color:var(--muted)"></span>
+    <button class="btn" id="cancel">Cancel</button>
+    <button class="btn primary" id="ok">Save</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+// ---- Sample (public domain) --------------------------------------------------
+const SAMPLE = `Verse 1
+Blessed assurance, Jesus is mine!
+O what a foretaste of glory divine!
+Heir of salvation, purchase of God,
+Born of His Spirit, washed in His blood.
+
+Chorus
+This is my story, this is my song,
+Praising my Savior all the day long;
+This is my story, this is my song,
+Praising my Savior all the day long.
+
+Perfect submission, perfect delight,
+Visions of rapture now burst on my sight;
+Angels descending bring from above
+Echoes of mercy, whispers of love.
+
+Chorus
+
+Verse 3
+Perfect submission, all is at rest,
+I in my Savior am happy and blest,
+Watching and waiting, looking above,
+Filled with His goodness, lost in His love.
+
+Ending
+This is my story, this is my song,
+Praising my Savior all the day long;
+This is my story, this is my song,
+Praising my Savior all the day long.
+Praising my Savior,
+All the day long.`;
+
+// ---- Themes and backgrounds --------------------------------------------------
+const BGS = {
+  navy:    {name:'Deep navy', css:'#14213D'},
+  charcoal:{name:'Charcoal', css:'#23262D'},
+  plum:    {name:'Plum', css:'#2E1F3A'},
+  black:   {name:'Black', css:'#000000'},
+  dawn:    {name:'Dawn', css:'linear-gradient(160deg,#1B1A2E 0%,#6B4523 55%,#E8B98A 100%)', kind:'Picture'},
+  ocean:   {name:'Ocean', css:'linear-gradient(120deg,#0B2540,#1C3A37,#22304A,#0B2540)', kind:'Motion loop'},
+};
+const THEMES = {
+  centred:{name:'Lyrics, centred', font:'Inter', size:84, bold:true, italic:false, align:'center', bg:'navy',
+           box:{x:96,y:96,w:1728,h:888}, valign:'center', band:false, upper:false},
+  lower:  {name:'Lyrics, lower third', font:'Inter', size:60, bold:true, italic:false, align:'center', bg:'dawn',
+           box:{x:96,y:700,w:1728,h:300}, valign:'flex-end', band:true, upper:false},
+  hymn:   {name:'Hymn, serif', font:'Source Serif 4', size:80, bold:false, italic:false, align:'center', bg:'plum',
+           box:{x:96,y:96,w:1728,h:888}, valign:'center', band:false, upper:false},
+  bold:   {name:'Big and bold', font:'Montserrat', size:92, bold:true, italic:false, align:'left', bg:'ocean',
+           box:{x:160,y:120,w:1600,h:840}, valign:'center', band:false, upper:true},
+};
+// Group colours: the same cycle as the slide grid in Show mode.
+const PALETTE = [['#5B8DEF','#BFD3FF'],['#3FB7A6','#A6E6DC'],['#A779E9','#D9C6FF'],['#E8833A','#FFD0A8'],['#D6608A','#F6C1D4'],['#7FAF4A','#D3E8B8']];
+
+const state = {themeKey:'centred', ov:{}, lines:4, slide:0, tab:'words', mode:'edit'};
+const eff = () => Object.assign({}, THEMES[state.themeKey], state.ov);
+
+// ---- Reading the words (a port of parseTextSong's rules) ---------------------
+const HDR = /^\s*[\[\(]?\s*(?:repeat\s+(?:the\s+)?)?(?:(\d+)(?:st|nd|rd|th)\s+)?(verse|v|chorus|c|refrain|pre-?\s*chorus|pc|bridge|b|tag|ending|end|outro|coda|intro|interlude)\s*(\d+|one|two|three|four|five|six|seven|eight|nine|ten)?\s*[\]\)]?\s*(?:[\(\[]?\s*(?:x\s*\d+|\d+\s*x|repeat(?:ed)?|twice)\s*[\)\]]?\s*)?[:.\-–]?\s*$/i;
+const WORDS = ['one','two','three','four','five','six','seven','eight','nine','ten'];
+function headerLabel(line){
+  const m = HDR.exec(line); if(!m) return '';
+  const kind = m[2].toLowerCase().replace(/[ -]/g,'');
+  let n = m[3] || m[1] || ''; const w = WORDS.indexOf(n.toLowerCase()); if(w>=0) n = String(w+1);
+  const extra = n && n !== '1';
+  if(kind==='verse'||kind==='v') return n ? 'Verse '+n : 'Verse';
+  let base = {chorus:'Chorus',c:'Chorus',refrain:'Chorus',prechorus:'Pre-chorus',pc:'Pre-chorus',bridge:'Bridge',b:'Bridge',
+              tag:'Tag',intro:'Intro',interlude:'Interlude'}[kind] || 'Ending';
+  return extra ? base+' '+n : base;
+}
+const INLINE = /^\s*(\S[^:]{0,20}):\s+(\S.*)$/;
+const CREDIT = /^\s*(?:(©|\(c\)|copyright\b).*|ccli\s*song.*|ccli\s*licen[cs]e.*|for use solely.*)$/i;
+const CHORDLINE = /^\s*(?:[A-G][#b]?(?:m|maj|min|sus|add|dim|aug)?\d*(?:\/[A-G][#b]?)?\s*)+$/;
+
+function parse(text){
+  const L = text.split('\n');
+  // Trailing credit lines are details, not slides.
+  let end = L.length; const credits = [];
+  while(end>0){ const t=L[end-1].trim(); if(!t){end--;continue} if(CREDIT.test(t)){credits.unshift(end-1);end--;continue} break; }
+
+  const stanzas = []; let cur = null; const breaks = [];
+  const close = () => { if(cur && (cur.lines.length || cur.label)) stanzas.push(cur); cur = null; };
+  for(let i=0;i<end;i++){
+    const raw = L[i], t = raw.trim();
+    if(!t){ close(); continue; }
+    if(t==='---'){ if(cur && cur.lines.length && cur.lines[cur.lines.length-1].brk!==true){ cur.breakAfter.add(cur.lines.length); breaks.push(i);} if(cur) cur.end=i; continue; }
+    const lab = headerLabel(t);
+    if(lab){ close(); cur = {label:lab, header:i, start:i, end:i, lines:[], breakAfter:new Set()}; continue; }
+    const m = INLINE.exec(t);
+    if(m && headerLabel(m[1])){ close(); cur = {label:headerLabel(m[1]), header:-1, start:i, end:i, lines:[{text:m[2],line:i}], breakAfter:new Set()}; continue; }
+    if(!cur) cur = {label:'', header:-1, start:i, end:i, lines:[], breakAfter:new Set()};
+    if(CHORDLINE.test(t) && /[A-G]/.test(t)){ cur.end=i; cur.chords=true; continue; } // chords: kept, not shown
+    cur.lines.push({text:t.replace(/\[[^\]]*\]/g,'').replace(/\s{2,}/g,' ').trim(), line:i}); cur.end=i;
+  }
+  close();
+
+  // A lone first line before labelled parts is the title.
+  let titleLine = -1;
+  if(stanzas.length>1 && !stanzas[0].label && stanzas[0].lines.length===1 && stanzas.slice(1).every(s=>s.label||!s.lines.length)){
+    titleLine = stanzas[0].start; stanzas.shift();
+  }
+  // A name on its own, then an unnamed part: the name is for that part.
+  const seen = [];
+  for(let i=0;i<stanzas.length;i++){
+    const s = stanzas[i], n = stanzas[i+1];
+    if(s.label && !s.lines.length && !seen.includes(s.label) && n && !n.label && n.lines.length){
+      n.label = s.label; n.header = s.header; n.start = s.start; s.dead = true; continue;
+    }
+    if(s.label && s.lines.length) seen.push(s.label);
+  }
+
+  const sections = [], entries = [];
+  const sameWords = (sec, st) => sec.lines.map(l=>l.text).join('\n').toLowerCase() === st.lines.map(l=>l.text).join('\n').toLowerCase();
+  for(const st of stanzas){
+    if(st.dead) continue;
+    if(!st.lines.length){
+      const target = sections.find(s=>s.label===st.label);
+      entries.push({type: target?'repeat':'empty', section:target, label:st.label, start:st.start, end:st.end, header:st.header});
+      continue;
+    }
+    const same = sections.find(s=>sameWords(s,st) && (!st.label || st.label==='Verse' || s.label===st.label));
+    if(same){ entries.push({type:'repeat', section:same, start:st.start, end:st.end, header:st.header, written:true}); same.plays++; continue; }
+    const sec = {label: (st.label && st.label!=='Verse') ? st.label : '', auto: !st.label || st.label==='Verse', unnamed: !st.label,
+                 lines: st.lines, breakAfter: st.breakAfter, plays:1, chords:!!st.chords};
+    sections.push(sec);
+    entries.push({type:'section', section:sec, start:st.start, end:st.end, header:st.header});
+  }
+  // Name the unnamed parts: words that repeat are the chorus, the rest verses.
+  const usedVerse = new Set(sections.filter(s=>/^Verse \d+$/.test(s.label)).map(s=>+s.label.split(' ')[1]));
+  let haveChorus = sections.some(s=>s.label==='Chorus'), v = 1;
+  for(const s of sections){
+    if(!s.auto) continue;
+    if(s.unnamed && s.plays>1 && !haveChorus){ s.label='Chorus'; haveChorus=true; continue; }
+    while(usedVerse.has(v)) v++; s.label = 'Verse '+v; usedVerse.add(v);
+  }
+  sections.forEach((s,i)=>{ s.colour = PALETTE[i % PALETTE.length]; s.slides = splitSection(s); });
+  for(const e of entries) if(e.type==='empty') e.colour = ['#5B6576','#A3ACBA'];
+
+  // Slides as played, numbered 1..n.
+  const played = [];
+  for(const e of entries){
+    if(!e.section) continue;
+    e.first = played.length;
+    e.section.slides.forEach((sl,k)=>played.push({entry:e, section:e.section, k, lines:sl.lines, forced:sl.forced}));
+  }
+  return {sections, entries, played, credits, titleLine, breaks};
+}
+
+// ---- Splitting a part into slides (as SongLibrary::split) --------------------
+function splitEven(lines, max){
+  const n = lines.length; if(!n) return [];
+  const count = Math.ceil(n/Math.max(1,max)), base = Math.floor(n/count), extra = n % count;
+  const out = []; let at = 0;
+  for(let i=0;i<count;i++){ const sz = base + (i<extra?1:0); out.push(lines.slice(at,at+sz)); at += sz; }
+  return out;
+}
+function fits(lines){
+  const e = eff(), charW = e.size * (e.font==='Montserrat'?0.6:e.font==='Inter'?0.54:0.5) * (e.upper?1.12:1);
+  let rows = 0; for(const l of lines) rows += Math.max(1, Math.ceil(l.text.length*charW / (e.box.w-48)));
+  return rows * e.size * 1.25 <= e.box.h - (e.band?48:0);
+}
+function splitBlock(lines){
+  if(state.lines>0) return splitEven(lines, state.lines);
+  const greedy = []; let i=0;
+  while(i<lines.length){ let j=i+1; while(j<lines.length && fits(lines.slice(i,j+1))) j++; greedy.push(lines.slice(i,j)); i=j; }
+  if(greedy.length<=1) return greedy;
+  const even = splitEven(lines, Math.ceil(lines.length/greedy.length));
+  return (even.length===greedy.length && even.every(fits)) ? even : greedy;
+}
+function splitSection(sec){
+  const blocks = [[]];
+  sec.lines.forEach((l,i)=>{ if(sec.breakAfter.has(i) && blocks[blocks.length-1].length) blocks.push([]); blocks[blocks.length-1].push(l); });
+  const out = [];
+  blocks.forEach((b,bi)=> splitBlock(b).forEach((lines,k)=> out.push({lines, forced: bi>0 && k===0})));
+  return out;
+}
+
+// ---- Drawing a slide ---------------------------------------------------------
+function drawSlide(host, lines, opts={}){
+  const e = eff(), bg = BGS[e.bg];
+  host.innerHTML = '';
+  const stage = document.createElement('div');
+  stage.className = 'stage' + (bg.kind==='Motion loop' && opts.motion ? ' motion' : '');
+  stage.style.background = bg.css;
+  stage.style.transform = `scale(${host.clientWidth/1920})`;
+  const box = document.createElement('div');
+  Object.assign(box.style,{position:'absolute',left:e.box.x+'px',top:e.box.y+'px',width:e.box.w+'px',height:e.box.h+'px',
+    display:'flex',flexDirection:'column',justifyContent:e.valign,overflow:'hidden'});
+  if(opts.safe){ const s=document.createElement('div'); Object.assign(s.style,{position:'absolute',left:'96px',top:'54px',right:'96px',bottom:'54px',border:'2px dashed #ffffff22',borderRadius:'4px'}); stage.appendChild(s); }
+  const t = document.createElement('div');
+  Object.assign(t.style,{fontFamily:`'${e.font}',Inter,sans-serif`,fontSize:e.size+'px',fontWeight:e.bold?(e.font==='Montserrat'?800:700):(e.font==='Montserrat'?500:400),
+    fontStyle:e.italic?'italic':'normal',lineHeight:1.25,color:'#fff',textAlign:e.align,whiteSpace:'pre-line',
+    textShadow:'0 3px 12px rgba(0,0,0,.85)',textTransform:e.upper?'uppercase':'none',letterSpacing:e.upper?'0.01em':'0'});
+  if(e.band){ Object.assign(t.style,{background:'rgba(8,10,14,.62)',padding:'24px 40px',borderRadius:'14px'}); }
+  if(lines && lines.length){ t.textContent = lines.map(l=>l.text).join('\n'); }
+  else if(opts.empty){ t.textContent = opts.empty; t.style.color = '#ffffff55'; t.style.fontSize='52px'; t.style.fontWeight=500; t.style.textShadow='none'; t.style.textTransform='none'; }
+  box.appendChild(t); stage.appendChild(box);
+  if(opts.credit){
+    const c = document.createElement('div');
+    Object.assign(c.style,{position:'absolute',left:0,right:0,bottom:'40px',textAlign:'center',color:'#C9D3E6',fontSize:'26px',fontFamily:'Inter,sans-serif',textShadow:'0 2px 6px #000'});
+    c.textContent = opts.credit; stage.appendChild(c);
+  }
+  host.appendChild(stage);
+  // Shrink to fit, as the renderer does.
+  let s = e.size; const room = () => box.clientHeight;
+  while(t.offsetHeight > room() && s > 28){ s -= 4; t.style.fontSize = s+'px'; }
+  return s < e.size;
+}
+function creditLine(){
+  const parts = [$('fTitle').value.trim(), $('fAuthor').value.trim()];
+  const c = $('fCopy').value.trim(); if(c) parts.push(/^public domain$/i.test(c) ? c : (c.startsWith('©')?c:'© '+c));
+  const ccli = $('fCcli').value.trim(); if(ccli) parts.push('CCLI '+ccli);
+  return parts.filter(Boolean).join(' · ');
+}
+
+// ---- The words editor --------------------------------------------------------
+const ta = $('words'), mirror = $('mirror'), gutter = $('gutter'), bands = $('bands');
+let model = null, lineTops = [], lineH = [];
+
+function lineOf(pos){ return ta.value.slice(0,pos).split('\n').length-1; }
+function lineStart(n){ const L = ta.value.split('\n'); let p=0; for(let i=0;i<n && i<L.length;i++) p += L[i].length+1; return p; }
+
+function measure(){
+  const L = ta.value.split('\n');
+  mirror.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for(const l of L){ const d=document.createElement('div'); const s=document.createElement('span'); s.textContent = l || '​'; d.appendChild(s); frag.appendChild(d); }
+  mirror.appendChild(frag);
+  lineTops = []; lineH = []; const widths = [];
+  for(const d of mirror.children){ lineTops.push(d.offsetTop); lineH.push(d.offsetHeight); widths.push(d.firstChild.offsetWidth); }
+  ta.style.height = 'auto'; ta.style.height = Math.max(ta.scrollHeight, mirror.offsetHeight) + 'px';
+  return widths;
+}
+const lineTop = n => lineTops[Math.min(n, lineTops.length-1)] || 14;
+const lineBottom = n => lineTop(n) + (lineH[Math.min(n, lineH.length-1)] || 24);
+
+function entryAtLine(n){
+  const es = model.entries;
+  for(const e of es) if(n>=e.start && n<=e.end) return e;
+  let best = null; for(const e of es) if(e.end < n) best = e; // a blank line: the part above it
+  return best || es[0] || null;
+}
+
+function syncFromCaret(){
+  if(!model) return;
+  const n = lineOf(ta.selectionStart);
+  const e = entryAtLine(n);
+  if(!e || e.first===undefined){ renderMarks(); renderPreview(); return; }
+  let k = 0;
+  if(e.type==='section') e.section.slides.forEach((sl,i)=>{ if(sl.lines[0].line <= n) k = i; });
+  state.slide = e.first + k;
+  renderMarks(); renderPreview(); renderSlidesTab(true);
+}
+
+function gotoSlide(i){
+  if(!model || !model.played.length) return;
+  state.slide = Math.max(0, Math.min(model.played.length-1, i));
+  const p = model.played[state.slide];
+  const line = p.entry.type==='section' ? p.lines[0].line : (p.entry.header>=0 ? p.entry.header : p.entry.start);
+  const pos = lineStart(line);
+  ta.setSelectionRange(pos,pos);
+  // Keep the slide's words in view.
+  const sc = $('edScroll'); const y = lineTop(line);
+  if(y < sc.scrollTop + 20 || y > sc.scrollTop + sc.clientHeight - 60) sc.scrollTop = y - 80;
+  renderMarks(); renderPreview(); renderSlidesTab(true);
+}
+
+function hex2rgba(h,a){ const n=parseInt(h.slice(1),16); return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`; }
+
+function renderMarks(){
+  const widths = measure();
+  gutter.innerHTML = ''; bands.innerHTML = '';
+  gutter.style.height = ta.style.height;
+  const cur = model.played[state.slide];
+  const html = (tag, cls, style, text) => { const d=document.createElement(tag); if(cls) d.className=cls; Object.assign(d.style, style||{}); if(text!==undefined) d.innerHTML=text; return d; };
+
+  if(model.titleLine>=0){
+    const g = html('div','g-entry',{top:lineTop(model.titleLine)+'px',height:'24px'});
+    g.appendChild(html('div','g-label',{top:0,color:'#E9ECF1'},'Title'));
+    g.appendChild(html('div','g-meta',{top:'22px'},'not a slide'));
+    gutter.appendChild(g);
+  }
+  if(model.credits.length){
+    const g = html('div','g-entry',{top:lineTop(model.credits[0])+'px',height:'24px'});
+    g.appendChild(html('div','g-label',{top:0,color:'#A3ACBA'},'Credits'));
+    g.appendChild(html('div','g-meta',{top:'22px'},'not a slide'));
+    gutter.appendChild(g);
+  }
+
+  for(const e of model.entries){
+    const col = e.section ? e.section.colour : e.colour;
+    const y0 = lineTop(e.start), y1 = lineBottom(e.end), active = cur && cur.entry===e;
+    const g = html('div','g-entry',{top:y0+'px',height:(y1-y0)+'px'});
+    g.title = 'Show this part in the preview';
+    g.appendChild(html('div','g-bar',{top:'2px',bottom:'2px',background:col[0],opacity:active?1:.55}));
+    const name = e.section ? e.section.label : e.label;
+    g.appendChild(html('div','g-label',{top:0,color:col[1]}, escapeHtml(name)));
+    let meta = '';
+    if(e.type==='repeat') meta = e.written ? '↻ same words' : '↻ plays again';
+    else if(e.type==='empty') meta = '<b>no words yet</b>';
+    else {
+      const n = e.section.slides.length;
+      const parts = [];
+      if(n>1) parts.push(`<b>${n} slides</b>`);
+      if(e.section.auto) parts.push('named by Lumen');
+      if(e.section.chords) parts.push('chords');
+      meta = parts.map(x=>`<div>${x}</div>`).join('');
+    }
+    if(meta) g.appendChild(html('div','g-meta',{top:'22px'},meta));
+    // Slide numbers, at the line each slide starts on.
+    if(e.type==='section'){
+      e.section.slides.forEach((sl,k)=>{
+        const n = e.first + k; const yy = (k===0 && e.header>=0) ? 0 : lineTop(sl.lines[0].line) - y0;
+        const pill = html('div','g-pill'+(state.slide===n?' on':''),{top:(yy+3)+'px'}, String(n+1));
+        g.appendChild(pill);
+      });
+    } else if(e.type==='repeat'){
+      const n = e.section.slides.length, on = cur && cur.entry===e;
+      g.appendChild(html('div','g-pill'+(on?' on':''),{top:'3px'}, n>1 ? `${e.first+1}–${e.first+n}` : String(e.first+1)));
+    }
+    g.addEventListener('mousedown', ev => { ev.preventDefault(); ta.focus(); gotoSlide(e.first!==undefined ? e.first : 0); if(e.first===undefined){ const p=lineStart(e.start); ta.setSelectionRange(p,p);} });
+    gutter.appendChild(g);
+
+    // Bands behind the text.
+    if(active) bands.appendChild(html('div','b-block',{top:y0+'px',height:(y1-y0)+'px',background:hex2rgba(col[0],.07)}));
+    if(e.header>=0) bands.appendChild(html('div','b-hdr',{top:(lineTop(e.header)+1)+'px',left:'12px',width:(widths[e.header]+12)+'px',background:hex2rgba(col[0],.28)}));
+    if(e.type==='section'){
+      e.section.slides.forEach((sl,k)=>{
+        const a = sl.lines[0].line, b = sl.lines[sl.lines.length-1].line, n = e.first + k;
+        if(state.slide===n) bands.appendChild(html('div','b-slide',{top:lineTop(a)+'px',height:(lineBottom(b)-lineTop(a))+'px'}));
+        if(k>0){
+          const cut = html('div','b-cut'+(sl.forced?' forced':''),{top:(lineTop(a)-1)+'px'});
+          cut.appendChild(html('span','',{}, sl.forced ? `your break · slide ${n+1}` : `auto split · slide ${n+1}`));
+          bands.appendChild(cut);
+        }
+      });
+    } else if(active){
+      bands.appendChild(html('div','b-slide',{top:y0+'px',height:(y1-y0)+'px'}));
+    }
+  }
+}
+
+function escapeHtml(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// ---- Preview, play order, warnings --------------------------------------------
+function renderPreview(){
+  const host = $('preview');
+  const p = model.played[state.slide];
+  const total = model.played.length;
+  let shrunk = false;
+  if(!p){
+    drawSlide(host, [], {empty: ta.value.trim() ? 'No words to show yet' : 'Type or paste the words on the left', safe:true, motion:true});
+    $('where').innerHTML = '<span style="color:var(--muted)">No slides yet</span>';
+  } else {
+    shrunk = drawSlide(host, p.lines, {credit: state.slide===0 || state.slide===total-1 ? creditLine() : '', safe:true, motion:true});
+    const of = p.section.slides.length>1 ? ` · part ${p.k+1} of ${p.section.slides.length}` : '';
+    const rep = p.entry.type==='repeat' ? ' · <span style="color:var(--muted)">plays again</span>' : '';
+    $('where').innerHTML = `Slide <b>${state.slide+1}</b> of ${total} · <b style="color:${p.section.colour[1]}">${escapeHtml(p.section.label)}</b>${of}${rep}`;
+  }
+  $('prev').disabled = !p || state.slide===0; $('next').disabled = !p || state.slide>=total-1;
+
+  // Play order
+  const order = $('order'); order.innerHTML = '';
+  for(const e of model.entries){
+    if(!e.section) continue;
+    const c = document.createElement('button'); c.className = 'ochip' + (p && p.entry===e ? ' on':'');
+    c.innerHTML = `<i style="background:${e.section.colour[0]}"></i>${escapeHtml(e.section.label)}`;
+    c.onclick = () => { ta.focus(); gotoSlide(e.first); };
+    order.appendChild(c);
+  }
+  if(!order.children.length) order.innerHTML = '<span style="font-size:12px;color:var(--muted)">Appears as you type.</span>';
+
+  // Warnings
+  const w = [];
+  for(const e of model.entries) if(e.type==='empty') w.push(`"${escapeHtml(e.label)}" has no words and there is no ${escapeHtml(e.label)} above it to repeat.`);
+  if(shrunk) w.push('This slide is too full for the chosen size, so its text is shown smaller. Choose a smaller slide size or add a <code style="background:#0003;padding:0 3px;border-radius:3px">---</code> break.');
+  if(!$('fTitle').value.trim()) w.push('The song needs a title before it can be saved.');
+  $('warns').innerHTML = w.map(x=>`<div class="warn">${x}</div>`).join('');
+
+  const nSec = model.sections.length;
+  $('status').textContent = total ? `${nSec} part${nSec===1?'':'s'} · ${total} slide${total===1?'':'s'} as played` : '';
+  $('tabCount').textContent = total ? `(${total})` : '';
+  $('ok').disabled = !$('fTitle').value.trim();
+  $('ok').style.opacity = $('ok').disabled ? .5 : 1;
+}
+
+function renderSlidesTab(onlySelection){
+  if(state.tab!=='slides') return;
+  const view = $('slidesView');
+  if(onlySelection){ view.querySelectorAll('.thumb').forEach(b=>b.classList.toggle('on', +b.dataset.n===state.slide)); return; }
+  view.innerHTML = '';
+  if(!model.played.length){ view.innerHTML = '<span style="color:var(--muted)">No slides yet. Type the words on the Words tab.</span>'; return; }
+  const grid = document.createElement('div'); grid.className='thumbs';
+  for(const e of model.entries){
+    if(!e.section) continue;
+    const n = e.section.slides.length;
+    e.section.slides.forEach((sl,k)=>{
+      const idx = e.first + k;
+      const b = document.createElement('button'); b.className = 'thumb'+(idx===state.slide?' on':''); b.dataset.n = idx;
+      const tag = e.type==='repeat' ? ' <span style="color:var(--muted)">↻ again</span>' : (n>1 ? ` <span style="color:#FFD8B0">${k+1}/${n}</span>` : '');
+      b.innerHTML = `<span style="display:flex;gap:6px;align-items:center"><i style="width:8px;height:8px;border-radius:2px;background:${e.section.colour[0]}"></i><b style="font-weight:600">${idx+1}</b> <span style="color:${e.section.colour[1]}">${escapeHtml(e.section.label)}</span>${tag}</span><span class="mini"></span>`;
+      if(e.type==='repeat') b.querySelector('.mini').style.opacity = .55;
+      b.onclick = () => gotoSlide(idx);
+      grid.appendChild(b);
+      requestAnimationFrame(()=>drawSlide(b.querySelector('.mini'), sl.lines, {}));
+    });
+  }
+  view.appendChild(grid);
+  const note = document.createElement('p');
+  note.style.cssText = 'margin:0;font-size:12px;color:var(--muted);line-height:1.5';
+  note.textContent = 'Numbers follow the play order. A part that plays again shows its slides again, dimmed: they are the same slides, so changing the words changes both.';
+  view.appendChild(note);
+}
+
+function update(){
+  model = parse(ta.value);
+  if(state.slide >= model.played.length) state.slide = Math.max(0, model.played.length-1);
+  if(document.activeElement===ta) syncFromCaret();
+  else { renderMarks(); renderPreview(); }
+  renderSlidesTab(false);
+}
+
+// ---- Toolbar -----------------------------------------------------------------
+function refreshToolbar(){
+  const e = eff(), th = THEMES[state.themeKey];
+  $('font').value = e.font; $('sizeVal').textContent = e.size+' px';
+  $('bBold').classList.toggle('on', e.bold); $('bItalic').classList.toggle('on', e.italic);
+  document.querySelectorAll('[data-align]').forEach(b=>b.classList.toggle('on', b.dataset.align===e.align));
+  document.querySelectorAll('#sizeSeg .tb').forEach(b=>b.classList.toggle('on', +b.dataset.lines===state.lines));
+  $('bgSw').style.background = BGS[e.bg].css; $('bgName').textContent = BGS[e.bg].name;
+  // Changed from the theme: marked, and one button puts it back.
+  const over = k => state.ov[k]!==undefined && state.ov[k]!==th[k];
+  $('font').classList.toggle('over', over('font')); $('sizeVal').classList.toggle('over', over('size'));
+  $('bBold').classList.toggle('over', over('bold')); $('bItalic').classList.toggle('over', over('italic'));
+  document.querySelectorAll('[data-align]').forEach(b=>b.classList.toggle('over', over('align') && b.dataset.align===e.align));
+  $('bgBtn').classList.toggle('over', over('bg'));
+  $('reset').style.display = Object.keys(state.ov).some(over) ? '' : 'none';
+  const grid = $('bgGrid'); grid.innerHTML = '';
+  for(const [k,b] of Object.entries(BGS)){
+    const s = document.createElement('button'); s.className = 'bgsw'+(k===e.bg?' on':''); s.style.background = b.css;
+    s.setAttribute('aria-label', b.name);
+    s.innerHTML = `<span>${b.name}${k===th.bg?' · theme':''}${b.kind?' · '+b.kind:''}</span>`;
+    s.onclick = () => { setOv('bg', k); };
+    grid.appendChild(s);
+  }
+}
+function setOv(k, v){ state.ov[k] = v; refreshToolbar(); update(); }
+
+const tsel = $('theme');
+for(const [k,t] of Object.entries(THEMES)){ const o=document.createElement('option'); o.value=k; o.textContent=t.name; tsel.appendChild(o); }
+tsel.onchange = () => { state.themeKey = tsel.value; state.ov = {}; refreshToolbar(); update(); };
+$('font').onchange = e => setOv('font', e.target.value);
+$('sizeDown').onclick = () => setOv('size', Math.max(32, eff().size-4));
+$('sizeUp').onclick = () => setOv('size', Math.min(160, eff().size+4));
+$('bBold').onclick = () => setOv('bold', !eff().bold);
+$('bItalic').onclick = () => setOv('italic', !eff().italic);
+document.querySelectorAll('[data-align]').forEach(b => b.onclick = () => setOv('align', b.dataset.align));
+document.querySelectorAll('#sizeSeg .tb').forEach(b => b.onclick = () => { state.lines = +b.dataset.lines; refreshToolbar(); update(); });
+$('reset').onclick = () => { state.ov = {}; refreshToolbar(); update(); };
+$('bgBtn').onclick = ev => {
+  const pop = $('bgPop'), r = $('bgBtn').getBoundingClientRect(), d = document.querySelector('.dialog').getBoundingClientRect();
+  pop.style.left = (r.left - d.left)+'px'; pop.style.top = (r.bottom - d.top + 6)+'px';
+  pop.classList.toggle('open'); ev.stopPropagation();
+};
+document.addEventListener('mousedown', ev => { if(!$('bgPop').contains(ev.target) && ev.target!==$('bgBtn') && !$('bgBtn').contains(ev.target)) $('bgPop').classList.remove('open'); });
+
+// Tabs
+function setTab(t){
+  state.tab = t;
+  $('tabWords').classList.toggle('on', t==='words'); $('tabSlides').classList.toggle('on', t==='slides');
+  $('tabWords').setAttribute('aria-selected', t==='words'); $('tabSlides').setAttribute('aria-selected', t==='slides');
+  $('wordsPane').style.display = t==='words' ? '' : 'none'; $('slidesPane').style.display = t==='slides' ? '' : 'none';
+  if(t==='words'){ renderMarks(); ta.focus({preventScroll:true}); } else renderSlidesTab(false);
+}
+$('tabWords').onclick = () => setTab('words');
+$('tabSlides').onclick = () => setTab('slides');
+
+// Label the part at the cursor (as the Edit-mode buttons do).
+document.querySelectorAll('[data-label]').forEach(b => b.addEventListener('mousedown', ev => {
+  ev.preventDefault();
+  const text = ta.value, pos = ta.selectionStart;
+  const gap = text.lastIndexOf('\n\n', Math.max(0, pos-1)); const start = gap<0 ? 0 : gap+2;
+  let label = b.dataset.label;
+  if(label==='Verse'){ const found = text.slice(0,start).match(/^\[?Verse[^\n]*$/gim); label += ' ' + ((found?found.length:0)+1); }
+  const lineEnd = text.indexOf('\n', start); const first = text.slice(start, lineEnd<0?text.length:lineEnd);
+  if(headerLabel(first.trim())) ta.setRangeText(label, start, start+first.length, 'end');
+  else ta.setRangeText(label+'\n', start, start, 'end');
+  ta.focus(); update();
+}));
+$('breakBtn').addEventListener('mousedown', ev => {
+  ev.preventDefault();
+  const pos = ta.selectionStart, ls = ta.value.lastIndexOf('\n', pos-1)+1;
+  ta.setRangeText('---\n', ls, ls, 'end'); ta.focus(); update();
+});
+
+// Editor events
+ta.addEventListener('input', update);
+['keyup','click','select','focus'].forEach(ev => ta.addEventListener(ev, syncFromCaret));
+document.addEventListener('selectionchange', () => { if(document.activeElement===ta) syncFromCaret(); });
+['fTitle','fAuthor','fCopy','fCcli'].forEach(id => $(id).addEventListener('input', renderPreview));
+$('prev').onclick = () => gotoSlide(state.slide-1);
+$('next').onclick = () => gotoSlide(state.slide+1);
+window.addEventListener('resize', () => { renderMarks(); renderPreview(); renderSlidesTab(false); });
+document.addEventListener('keydown', ev => {
+  if(ev.key==='Enter' && (ev.ctrlKey||ev.metaKey)) { $('ok').click(); ev.preventDefault(); }
+  if(ev.key==='Escape') { if($('bgPop').classList.contains('open')) $('bgPop').classList.remove('open'); }
+  if(ev.key==='PageDown' && ev.altKey) { gotoSlide(state.slide+1); ev.preventDefault(); }
+  if(ev.key==='PageUp' && ev.altKey) { gotoSlide(state.slide-1); ev.preventDefault(); }
+});
+$('ok').onclick = () => { if(!$('ok').disabled) flash(state.mode==='new' ? 'Added to the library' + ($('planCheck').checked?' and the plan':'') : 'Saved' + ($('planCheck').checked?'; the plan uses the new words':'')); };
+$('cancel').onclick = () => flash('Closed without saving');
+function flash(msg){ const s=$('status'), old=s.textContent; s.textContent = msg; s.style.color = 'var(--ok)'; setTimeout(()=>{ s.style.color=''; renderPreview(); }, 1600); }
+
+// Mockup states
+function setMode(m){
+  state.mode = m;
+  $('mockNew').classList.toggle('on', m==='new'); $('mockEdit').classList.toggle('on', m==='edit');
+  $('dlgWhat').textContent = m==='new' ? 'NEW SONG' : 'EDIT SONG';
+  $('dlgNote').textContent = m==='new' ? 'Saved to the song library' : "In the library · used twice in today's plan";
+  $('planCheckText').textContent = m==='new' ? 'Add to the plan after the selected item' : 'Apply changes to items in plan';
+  $('planCheckNote').textContent = m==='new' ? '(after "Welcome")' : "(2 places in today's plan)";
+  $('ok').textContent = m==='new' ? 'Add song' : 'Save';
+}
+$('mockNew').onclick = () => setMode('new');
+$('mockEdit').onclick = () => setMode('edit');
+$('mockClear').onclick = () => { ta.value=''; $('fTitle').value=''; $('fAuthor').value=''; $('fCopy').value=''; $('fCcli').value=''; state.slide=0; ta.focus(); update(); };
+$('mockSample').onclick = () => { ta.value=SAMPLE; $('fTitle').value='Blessed Assurance'; $('fAuthor').value='Fanny Crosby'; $('fCopy').value='Public domain'; $('fCcli').value='22324'; state.slide=0; ta.focus(); ta.setSelectionRange(0,0); update(); };
+
+// Start: the caret in the chorus.
+ta.value = SAMPLE;
+refreshToolbar();
+document.fonts.ready.then(() => { update(); });
+update();
+ta.focus();
+// Start on the last slide of the Ending, which Lumen split in two.
+// Review links: #slides opens the Slides tab, #theme=lower|hymn|bold picks a theme, #new the new-song state.
+const hash = location.hash.slice(1).split('&');
+for(const h of hash){
+  if(h==='new') setMode('new');
+  if(h.startsWith('theme=') && THEMES[h.slice(6)]){ state.themeKey = h.slice(6); tsel.value = state.themeKey; refreshToolbar(); update(); }
+  if(h.startsWith('lines=')){ state.lines = +h.slice(6); refreshToolbar(); update(); }
+}
+tsel.value = state.themeKey;
+gotoSlide(model.played.length-1);
+if(hash.includes('slides')) setTab('slides');
+</script>
+</body>
+</html>
