@@ -122,6 +122,9 @@ Window {
     }
     // Keys every part shares: Up to the book, Enter for Preview, Shift+Enter
     // to show it now, Escape to close.
+    // The slide Enter last sent to Preview (Enter again shows it).
+    property string previewedSlide: ""
+
     function handleCommonKey(event) {
         if (event.key === Qt.Key_Up) {
             focusPart(bookInput)
@@ -137,10 +140,16 @@ Window {
                     verseInput.text = "1"
             }
             refresh()
-            if (event.modifiers & Qt.ShiftModifier)
+            // Enter previews; Enter again on the same slide shows it (as does
+            // Shift+Enter at once).
+            const slide = JSON.stringify(root.scripture.previewSlide)
+            if ((event.modifiers & Qt.ShiftModifier) || (slide === root.previewedSlide && slide !== "{}")) {
                 root.scripture.showNow()
-            else
+                root.previewedSlide = ""
+            } else {
                 root.scripture.preview()
+                root.previewedSlide = slide
+            }
             return true
         }
         if (event.key === Qt.Key_Escape) {
@@ -616,6 +625,97 @@ Window {
                 }
             }
 
+            // How the slides are made: always in view above the verses and the preview.
+            Flow {
+                objectName: "scriptureOptionsRow"
+                Layout.fillWidth: true
+                Layout.leftMargin: 20
+                Layout.rightMargin: 20
+                Layout.bottomMargin: 12
+                spacing: 18
+                Row {
+                    spacing: 6
+                    LText {
+                        text: qsTr("Verses per slide")
+                        font.pixelSize: 12
+                        color: Theme.textMuted
+                        rightPadding: 6
+                        height: 32
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    Repeater {
+                        model: [1, 2, 0]
+                        delegate: LButton {
+                            required property int modelData
+                            objectName: "versesPerSlide-" + modelData
+                            implicitHeight: 32
+                            radius: 6
+                            text: modelData === 0 ? qsTr("Fit to slide") : String(modelData)
+                            variant: root.scripture.versesPerSlide === modelData ? "primary" : "default"
+                            onClicked: {
+                                root.scripture.versesPerSlide = modelData
+                                verseInput.forceActiveFocus()
+                            }
+                        }
+                    }
+                }
+                Row {
+                    spacing: 6
+                    LText {
+                        text: qsTr("Reference")
+                        font.pixelSize: 12
+                        color: Theme.textMuted
+                        rightPadding: 6
+                        height: 32
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    Repeater {
+                        model: [{ value: "below", label: qsTr("Below text") },
+                                { value: "above", label: qsTr("Above text") },
+                                { value: "lowerThird", label: qsTr("Lower third") }]
+                        delegate: LButton {
+                            required property var modelData
+                            objectName: "referencePosition-" + modelData.value
+                            implicitHeight: 32
+                            radius: 6
+                            text: modelData.label
+                            variant: root.scripture.referencePosition === modelData.value ? "primary" : "default"
+                            onClicked: {
+                                root.scripture.referencePosition = modelData.value
+                                verseInput.forceActiveFocus()
+                            }
+                        }
+                    }
+                }
+                Row {
+                    spacing: 6
+                    LText {
+                        text: qsTr("Copyright line")
+                        font.pixelSize: 12
+                        color: Theme.textMuted
+                        rightPadding: 6
+                        height: 32
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    LButton {
+                        objectName: "copyrightOn"
+                        implicitHeight: 32
+                        radius: 6
+                        text: qsTr("Show")
+                        variant: root.scripture.showCopyright ? "primary" : "default"
+                        onClicked: { root.scripture.showCopyright = true; verseInput.forceActiveFocus() }
+                    }
+                    LButton {
+                        objectName: "copyrightOff"
+                        implicitHeight: 32
+                        radius: 6
+                        text: qsTr("Hide")
+                        variant: root.scripture.showCopyright ? "default" : "primary"
+                        onClicked: { root.scripture.showCopyright = false; verseInput.forceActiveFocus() }
+                    }
+                }
+            }
+
             Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
 
             // Two equal columns: verses, then preview and options.
@@ -917,88 +1017,13 @@ Window {
                         font.pixelSize: 11
                         color: Theme.textMuted
                     }
-                    RowLayout {
-                        spacing: 6
-                        LText {
-                            text: qsTr("Verses per slide")
-                            font.pixelSize: 12
-                            color: Theme.textMuted
-                            rightPadding: 6
-                        }
-                        Repeater {
-                            model: [1, 2, 0]
-                            delegate: LButton {
-                                required property int modelData
-                                objectName: "versesPerSlide-" + modelData
-                                implicitHeight: 32
-                                radius: 6
-                                text: modelData === 0 ? qsTr("Fit to slide") : String(modelData)
-                                variant: root.scripture.versesPerSlide === modelData ? "primary" : "default"
-                                onClicked: {
-                                    root.scripture.versesPerSlide = modelData
-                                    verseInput.forceActiveFocus()
-                                }
-                            }
-                        }
-                    }
-                    RowLayout {
-                        spacing: 6
-                        LText {
-                            text: qsTr("Reference")
-                            font.pixelSize: 12
-                            color: Theme.textMuted
-                            rightPadding: 6
-                        }
-                        Repeater {
-                            model: [{ value: "below", label: qsTr("Below text") },
-                                    { value: "above", label: qsTr("Above text") },
-                                    { value: "lowerThird", label: qsTr("Lower third") }]
-                            delegate: LButton {
-                                required property var modelData
-                                objectName: "referencePosition-" + modelData.value
-                                implicitHeight: 32
-                                radius: 6
-                                text: modelData.label
-                                variant: root.scripture.referencePosition === modelData.value ? "primary" : "default"
-                                onClicked: {
-                                    root.scripture.referencePosition = modelData.value
-                                    verseInput.forceActiveFocus()
-                                }
-                            }
-                        }
-                    }
-                    RowLayout {
-                        spacing: 6
-                        LText {
-                            text: qsTr("Copyright line")
-                            font.pixelSize: 12
-                            color: Theme.textMuted
-                            rightPadding: 6
-                        }
-                        LButton {
-                            objectName: "copyrightOn"
-                            implicitHeight: 32
-                            radius: 6
-                            text: qsTr("Show")
-                            variant: root.scripture.showCopyright ? "primary" : "default"
-                            onClicked: { root.scripture.showCopyright = true; verseInput.forceActiveFocus() }
-                        }
-                        LButton {
-                            objectName: "copyrightOff"
-                            implicitHeight: 32
-                            radius: 6
-                            text: qsTr("Hide")
-                            variant: root.scripture.showCopyright ? "default" : "primary"
-                            onClicked: { root.scripture.showCopyright = false; verseInput.forceActiveFocus() }
-                        }
-                        LText {
-                            Layout.fillWidth: true
-                            visible: !root.scripture.showCopyright
-                            text: qsTr("CC BY-SA Bibles keep a short credit on the first slide (their licence asks for it).")
-                            wrapMode: Text.WordWrap
-                            font.pixelSize: 11
-                            color: Theme.textMuted
-                        }
+                    LText {
+                        Layout.fillWidth: true
+                        visible: !root.scripture.showCopyright
+                        text: qsTr("CC BY-SA Bibles keep a short credit on the first slide (their licence asks for it).")
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 11
+                        color: Theme.textMuted
                     }
                 }
                 }
@@ -1027,7 +1052,7 @@ Window {
                 }
                 LButton {
                     objectName: "scriptureShowNow"
-                    text: qsTr("Show now (Shift+Enter)")
+                    text: qsTr("Show now (Enter again)")
                     variant: "primary"
                     enabled: root.scripture.label !== ""
                     onClicked: root.scripture.showNow()
