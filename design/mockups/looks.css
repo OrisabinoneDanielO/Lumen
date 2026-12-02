@@ -1,0 +1,180 @@
+/* Lumen operator looks: Dark, Light, Light glass, Dark glass.
+   Shared by Main-light.html, Editor-light.html and Scripture-light.html.
+   Colours are app/ui/Theme.qml's darkPalette and lightPalette, by the same
+   names. Flat colours only: no gradients anywhere, the glass backdrop is one
+   flat warm neutral, and nothing has a shadow.
+   Slide cards, Preview, Live and every slide picture keep the slide's own
+   colours (black, white words) in every look. */
+
+:root, [data-look="dark"], [data-look="dark-glass"] {
+  --window: #0F1115; --panel: #171A20; --raised: #1E222A; --sunken: #12151A;
+  --border: #2B303A; --selected: #252B36; --row-selected: #22304A;
+  --text: #E9ECF1; --text-muted: #A3ACBA; --text-placeholder: #5B6576; --link: #8DB4FF;
+  --chosen-text: #BFD3FF;
+  --live: #F2685A; --live-text: #FF9286; --text-on-live: #200806;
+  --next: #4C8DFF; --next-text: #4C8DFF; --text-on-next: #0F1115;
+  --ok: #3DCB8A; --unknown: #5A6170;
+  --warn-bg: #3A2629; --warn-border: #7A3D3A; --warn-text: #FFC2BA; --warn-hint: #EBA49A;
+  --hover-veil: rgba(255, 255, 255, 0.12);
+}
+[data-look="light"], [data-look="light-glass"] {
+  --window: #F3F0EA; --panel: #FFFDF9; --raised: #F4F0E9; --sunken: #ECE7DE;
+  --border: #DDD5C9; --selected: #EFE7DA; --row-selected: #E4ECFB;
+  --text: #1D1A16; --text-muted: #6A6358; --text-placeholder: #9A9184; --link: #1D4ED8;
+  --chosen-text: #1E40AF;
+  --live: #D43F2E; --live-text: #B23526; --text-on-live: #FFFFFF;
+  --next: #2563EB; --next-text: #1D4ED8; --text-on-next: #FFFFFF;
+  --ok: #1F8A5B; --unknown: #8A8378;
+  --warn-bg: #FFEDEA; --warn-border: #F5B3AA; --warn-text: #9E2A1D; --warn-hint: #A8402F;
+  --hover-veil: rgba(0, 0, 0, 0.05);
+}
+
+/* What sits behind the panels, and the panels themselves. */
+:root, [data-look="dark"], [data-look="light"] {
+  --backdrop: var(--window); --pane: var(--panel); --bar: var(--panel);
+  --gap: 0px; --pane-radius: 0px; --rim: transparent; --blur: 0px;
+}
+/* Glass: one flat warm-neutral backdrop (between Theme's backdropTop and
+   backdropBottom), Theme's glassTint / glassBarTint over it, a flat 1 px
+   lighter rim (glassStroke), frosted with a blur. */
+[data-look="light-glass"] {
+  --backdrop: #ECE5DA; --pane: rgba(255, 255, 255, 0.72); --bar: rgba(255, 255, 255, 0.65);
+  --rim: rgba(255, 255, 255, 0.6); --gap: 8px; --pane-radius: 18px; --blur: 24px;
+  --capsule-on: rgba(255, 255, 255, 0.9);
+}
+[data-look="dark-glass"] {
+  --backdrop: #171513; --pane: rgba(16, 19, 26, 0.62); --bar: rgba(20, 23, 31, 0.6);
+  --rim: rgba(255, 255, 255, 0.16); --gap: 8px; --pane-radius: 18px; --blur: 24px;
+  --capsule-on: rgba(255, 255, 255, 0.14);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--backdrop); color: var(--text); font: 13px/1.35 Inter, system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* ---- The look switch (not part of the app) ---- */
+.looks { position: relative; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+         height: 44px; padding: 0 16px; background: #26231F; color: #F3F0EA; font-size: 12px; }
+.looks b { font-weight: 600; margin-right: 6px; }
+.looks button { padding: 5px 12px; border-radius: 999px; border: 1px solid #4A453E; background: #33302B; color: #F3F0EA; }
+.looks button[aria-pressed="true"] { background: #F3F0EA; border-color: #F3F0EA; color: #1D1A16; font-weight: 600; }
+.looks a { color: #F3F0EA; margin-left: auto; }
+.looks span { color: #B8B0A4; }
+
+/* The operator window fills the rest of the page. */
+.window { height: calc(100vh - 44px); min-height: 640px; display: flex; flex-direction: column;
+          gap: var(--gap); padding: var(--gap); background: var(--backdrop); overflow: hidden; }
+.row { display: flex; gap: var(--gap); min-height: 0; }
+.col { display: flex; flex-direction: column; min-height: 0; }
+.grow { flex: 1 1 0; min-width: 0; min-height: 0; }
+.muted { color: var(--text-muted); }
+
+/* A content panel: plain in Dark and Light (lines between panels), frosted
+   glass with a rim in the glass looks. */
+.pane { background: var(--pane); min-height: 0; }
+[data-look$="glass"] .pane { border: 1px solid var(--rim); border-radius: var(--pane-radius);
+  backdrop-filter: blur(var(--blur)) saturate(140%); -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  overflow: hidden; }
+[data-look="dark"] .pane.r, [data-look="light"] .pane.r { border-right: 1px solid var(--border); }
+[data-look="dark"] .pane.l, [data-look="light"] .pane.l { border-left: 1px solid var(--border); }
+[data-look="dark"] .pane.t, [data-look="light"] .pane.t { border-top: 1px solid var(--border); }
+[data-look="dark"] .pane.b, [data-look="light"] .pane.b { border-bottom: 1px solid var(--border); }
+
+/* ---- Controls (app/ui/LButton.qml) ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 36px; padding: 0 12px;
+       border-radius: 8px; border: 1px solid var(--border); background: var(--raised); color: var(--text);
+       font-size: 12px; white-space: nowrap; }
+.btn:hover { box-shadow: inset 0 0 0 100px var(--hover-veil); }
+.btn .k { color: var(--text-muted); }
+.btn.sm { height: 28px; border-radius: 6px; padding: 0 10px; }
+.btn.md { height: 32px; border-radius: 6px; }
+.btn.xs { height: 24px; border-radius: 6px; padding: 0 8px; font-size: 11px; }
+.btn.primary { background: var(--live); border-color: var(--live); color: var(--text-on-live); font-weight: 700; }
+.btn.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); font-weight: 600; }
+.btn.warn .k { color: var(--warn-hint); }
+.btn.black { background: #000; color: #E9ECF1; }
+.btn.black .k { color: #A3ACBA; }
+.btn.ghost { background: transparent; }
+.btn.link { background: transparent; color: var(--link); }
+.btn.off { opacity: 0.45; }
+.btn.chosen { background: var(--row-selected); border-color: var(--next); color: var(--chosen-text); font-weight: 600; }
+.pill { border-radius: 999px !important; }
+
+.label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--text-muted); }
+.field { display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: 6px;
+         background: var(--window); border: 1px solid var(--border); color: var(--text); }
+.field.ph { color: var(--text-placeholder); }
+.seg { display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: var(--sunken); border: 1px solid var(--border); }
+.seg span { padding: 6px 14px; border-radius: 6px; color: var(--text-muted); }
+.seg span.on { background: var(--raised); border: 1px solid var(--border); padding: 5px 13px; color: var(--text); font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 4px; display: inline-block; flex: 0 0 auto; }
+
+/* ---- Toolbar (app/ui/Toolbar.qml) ---- */
+.toolbar { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: var(--bar); flex: 0 0 auto; }
+[data-look="dark"] .toolbar, [data-look="light"] .toolbar { border-bottom: 1px solid var(--border); }
+.toolbar .group { display: flex; align-items: center; gap: 6px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
+.planname { display: flex; flex-direction: column; gap: 1px; white-space: nowrap; }
+.planname small { font-size: 12px; color: var(--text-muted); }
+.lights { display: flex; gap: 12px; font-size: 12px; color: var(--text-muted); }
+.lights span { display: flex; align-items: center; gap: 6px; }
+@media (max-width: 1700px) { .toolbar .btn .k { display: none; } }
+
+/* Glass: the toolbar is not a panel; its groups float as capsules with a
+   flat rim, the buttons inside them clear pills. */
+[data-look$="glass"] .toolbar { background: transparent; padding: 0; gap: 8px; }
+[data-look$="glass"] .toolbar .cap { background: var(--bar); border: 1px solid var(--rim); border-radius: 999px;
+  padding: 4px; min-height: 46px;
+  backdrop-filter: blur(var(--blur)) saturate(140%); -webkit-backdrop-filter: blur(var(--blur)) saturate(140%); }
+[data-look$="glass"] .toolbar .cap.text { padding: 4px 16px; }
+[data-look$="glass"] .toolbar .cap .btn { border-radius: 999px; border-color: transparent; background: transparent; }
+[data-look$="glass"] .toolbar .cap .btn.warn { background: var(--warn-bg); }
+[data-look$="glass"] .toolbar .cap .btn.black { background: #000; }
+[data-look$="glass"] .seg { background: transparent; border: 0; padding: 0; }
+[data-look$="glass"] .seg span { border-radius: 999px; }
+[data-look$="glass"] .seg span.on { background: var(--capsule-on); border-color: var(--rim); }
+[data-look$="glass"] .btn.capsule { border-radius: 999px; }
+
+/* Narrower windows (Toolbar.qml): the F-key hints go first, then the Clear
+   buttons shorten to "Clear: BG Slide Props Msg All". */
+.narrow { display: none; }
+@media (max-width: 1400px) { .wide { display: none; } .narrow { display: inline; } }
+@media (max-width: 1368px) { .wide-plan { display: none; } }
+@media (max-width: 1400px) {
+  [data-look$="glass"] .toolbar .cap .btn { padding: 0 9px; }
+  [data-look$="glass"] .toolbar .brand .name { display: none; }
+  [data-look$="glass"] .toolbar .cap.text { padding: 4px 12px; }
+  [data-look$="glass"] .seg span, [data-look$="glass"] .seg a { padding-left: 11px !important; padding-right: 11px !important; }
+}
+
+/* ---- Shared panels: service plan (ServicePlanPanel.qml) and library (LibraryPanel.qml) ---- */
+.plan { width: clamp(200px, 19vw, 320px); flex: 0 0 auto; }
+.right { width: clamp(280px, 25vw, 480px); flex: 0 0 auto; }
+.library { height: clamp(150px, 26vh, 300px); flex: 0 0 auto; }
+
+.plan-head { display: flex; align-items: center; gap: 6px; padding: 14px 12px 10px 16px; }
+.plan-head .label { flex: 1; }
+.plan-rows { display: flex; flex-direction: column; gap: 2px; padding: 0 8px; overflow: hidden; }
+.plan-row { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; }
+.plan-row.on { background: var(--selected); }
+.plan-row i { width: 6px; height: 6px; border-radius: 3px; flex: 0 0 6px; }
+.plan-row.on i { background: var(--live); }
+.plan-row small { width: 52px; flex: 0 0 52px; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--text-muted); }
+.plan-row div { min-width: 0; }
+.plan-row b { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.plan-row span { display: block; font-size: 11.5px; color: var(--text-muted); }
+
+.library { padding: 0 16px 10px; display: flex; flex-direction: column; overflow: hidden; }
+.tabs { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--border); min-height: 44px; }
+.tabs .tab { padding: 0 14px; height: 42px; display: flex; align-items: center; color: var(--text-muted); font-size: 13px; }
+.tabs .tab.on { color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--live); }
+.tabs .field { width: 240px; }
+.collections { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0 4px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+th { text-align: left; font-weight: 600; color: var(--text-muted); padding: 8px 6px; }
+td { padding: 7px 6px; }
+tr.on td { background: var(--row-selected); }
+tr.on td:first-child { border-radius: 6px 0 0 6px; }
+tr.on td:last-child { border-radius: 0 6px 6px 0; }
