@@ -242,6 +242,7 @@ target_compile_definitions(tst_editor PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_S
 # and editing songs (library and plan), the song's own look, small screens.
 lumen_add_test(tst_song_words tst_song_words.cpp operatorharness.h)
 target_link_libraries(tst_song_words PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_song_words PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 
 # Importing from EasyWorship, ProPresenter and OpenLP (batch 17). Done when:
 # libraries from each import without errors.
