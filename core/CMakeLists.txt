@@ -5,12 +5,14 @@ add_library(lumen_core STATIC
     include/lumen/core/buildinfo.h
     include/lumen/core/result.h
     include/lumen/core/render/protocol.h
+    include/lumen/core/show/layouts.h
     include/lumen/core/show/scene.h
     include/lumen/core/show/textstyle.h
     include/lumen/core/show/timecode.h
     include/lumen/core/textfold.h
     src/buildinfo.cpp
     src/render/protocol.cpp
+    src/show/layouts.cpp
     src/show/scene.cpp
     src/show/textstyle.cpp
     src/show/timecode.cpp

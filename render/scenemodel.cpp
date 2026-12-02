@@ -74,6 +74,14 @@ void LayerModel::show(const Content &content, const Transition &transition, qint
 {
     if (content == m_current.content())
         return;
+    // Only how a picture or video fills the screen changed: in place, at
+    // once (a transition would start a second copy of the video).
+    Content same = content;
+    same.fit = m_current.content().fit;
+    if (m_progress >= 1.0 && same == m_current.content()) {
+        m_current.set(content);
+        return;
+    }
     // A change during a fade starts the new fade from what is now fully in.
     m_previous.set(m_current.content());
     m_current.set(content);

@@ -53,6 +53,9 @@ struct SlideView
     QString chords{};
     // A song in two languages: the second language's lines on this slide.
     QString secondLanguage{};
+    // A picture or video: how it fills the screen ("fit", "fill",
+    // "stretch"; the presentation's "mediaFit"); empty: the layer's way.
+    QString mediaFit{};
 };
 
 // The JSON for composed content from a slide's stored elements, bottom

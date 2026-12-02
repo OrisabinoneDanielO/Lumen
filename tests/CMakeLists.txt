@@ -62,6 +62,10 @@ target_link_libraries(tst_show_controller PRIVATE Lumen::Show)
 lumen_add_test(tst_render_layers tst_render_layers.cpp rendercheck.h)
 target_link_libraries(tst_render_layers PRIVATE lumen_render_lib)
 
+lumen_add_test(tst_output_shape tst_output_shape.cpp rendercheck.h)
+target_link_libraries(tst_output_shape PRIVATE lumen_render_lib)
+target_compile_definitions(tst_output_shape PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+
 # Done when: scripted commands produce the expected frames.
 lumen_add_test(tst_show_script tst_show_script.cpp rendercheck.h)
 target_link_libraries(tst_show_script PRIVATE Lumen::Show Qt6::Gui)

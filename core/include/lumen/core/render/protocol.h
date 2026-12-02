@@ -62,7 +62,10 @@ namespace lumen::core::render {
 //     "positionMs", "durationMs", "playing"}, or empty).
 // v12: sound beside the slides: the scene's "audio" (a video content of an
 //     audio file, or empty), played by the audience output only.
-inline constexpr int protocolVersion = 12;
+// v13: pictures and videos say how they fill the screen ("fit": "fit" | "fill"
+//     | "stretch"); composed text slides may say how they were laid out
+//     ("layout", on the first element) to be laid out again for the output.
+inline constexpr int protocolVersion = 13;
 
 // Longest line either side accepts, to bound memory use.
 inline constexpr qsizetype maxLineBytes = 1024 * 1024;

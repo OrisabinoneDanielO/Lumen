@@ -62,6 +62,9 @@ struct Fit
     bool fits = false;
 };
 Fit fitText(const QString &text, const TextStyle &style, bool hasFooter);
+// The same on an output of another shape (in 1080p-height pixels, e.g.
+// 1350 x 1080 for a 5:4 screen).
+Fit fitText(const QString &text, const TextStyle &style, bool hasFooter, const QSizeF &output);
 
 // Height (1080p pixels) the text takes at pixelSize, wrapped to width, with
 // the style's font and line spacing; as the output measures it.
