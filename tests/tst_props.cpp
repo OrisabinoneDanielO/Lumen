@@ -7,6 +7,8 @@
 #include <QDateTime>
 #include <QFileInfo>
 #include <QQuickItem>
+#include <QWheelEvent>
+#include <QGuiApplication>
 #include <QTemporaryDir>
 #include <QUrl>
 
@@ -422,6 +424,57 @@ private slots:
 
     // The Props popover: heading, timer, picture, corner and size, then Add;
     // click it to put it up.
+    // Scrolling over the Props popover never scrolls Preview and Live behind
+    // it (a real report).
+    void popoverKeepsTheWheel()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(1280, 700); // short: the column behind can scroll
+        ui.settle();
+        QQuickItem *column = ui.item(QStringLiteral("previewLive"));
+        QVERIFY(column);
+        QQuickItem *behind = nullptr;
+        for (QQuickItem *child : column->findChildren<QQuickItem *>())
+            if (child->inherits("QQuickFlickable")) { behind = child; break; }
+        QVERIFY(behind);
+        // The test's wheel does scroll the column when nothing is over it.
+        const auto scrollAt = [&](QPointF at) {
+            // A mouse wheel, then a touchpad (pixel steps in a begin/update/end gesture).
+            for (int i = 0; i < 30; ++i) {
+                QWheelEvent wheel(at, ui.window->mapToGlobal(at), QPoint(), QPoint(0, -240), Qt::NoButton,
+                                  Qt::NoModifier, Qt::NoScrollPhase, false);
+                QGuiApplication::sendEvent(ui.window, &wheel);
+            }
+            for (int i = 0; i < 40; ++i) {
+                const Qt::ScrollPhase phase = i == 0 ? Qt::ScrollBegin : i == 39 ? Qt::ScrollEnd : Qt::ScrollUpdate;
+                QWheelEvent pad(at, ui.window->mapToGlobal(at), QPoint(0, phase == Qt::ScrollEnd ? 0 : -60),
+                                QPoint(0, phase == Qt::ScrollEnd ? 0 : -120), Qt::NoButton, Qt::NoModifier, phase, false);
+                QGuiApplication::sendEvent(ui.window, &pad);
+                QTest::qWait(5);
+            }
+            QTest::qWait(600); // a wheel flick settles
+        };
+        scrollAt(column->mapToScene(QPointF(column->width() / 2, column->height() / 2)));
+        QVERIFY2(behind->property("contentY").toReal() > 0, "the test's wheel did not scroll the column");
+        behind->setProperty("contentY", 0);
+        QVERIFY(ui.click("propsButton"));
+        ui.settle();
+        QQuickItem *popover = ui.item(QStringLiteral("propsPopover"));
+        QVERIFY(popover);
+        QQuickItem *guard = popover->findChild<QQuickItem *>(QStringLiteral("popupWheelGuard"));
+        QVERIFY(guard && guard->isVisible());
+        QVERIFY(behind->property("contentHeight").toReal() > behind->height()); // it could scroll
+        const qreal before = behind->property("contentY").toReal();
+        // Over the popover's own list, scrolled well past its end, where the
+        // popover is over the Preview/Live column.
+        const QPointF at = guard->mapToScene(QPointF(guard->width() - 40, guard->height() / 2));
+        QVERIFY(column->contains(column->mapFromScene(at)));
+        scrollAt(at);
+        QCOMPARE(behind->property("contentY").toReal(), before);
+    }
+
     void cornerCountdownPopover()
     {
         test::OperatorHarness ui;

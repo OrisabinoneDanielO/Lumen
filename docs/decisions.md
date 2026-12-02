@@ -580,3 +580,7 @@ From docs/plans/appearance-liquid-glass.md, with the user's later rules: **no gr
 ## 2026-12-02: the glass tests on CI (macOS crash, Windows output)
 
 On CI (Qt 6.8.3) macOS crashed inside the GPU probe's window in `tst_glass` and `tst_send_live_latency_glass` (offscreen platform with Qt RHI), and Windows' failure output was lost because the rerun step forced the software renderer (every glass case skipped). The probe is now its own program, `lumen_gpu_probe`, run as a child process: it draws what glass uses (a MultiEffect blur, a cached `live: false` texture, a shader effect) and must present three frames; a crash, abort, scene graph error or software fallback there only makes the tests skip, with the probe's reason. `tst_glass` prints unbuffered and reports scene graph errors as warnings. The CI rerun step now reruns failed tests through `ctest -R <name> -V`, with each test's own environment.
+
+## 2026-12-02: popovers keep the mouse wheel
+
+A real report: scrolling the Props popover's list also scrolled Preview and Live behind it. With a touchpad (pixel steps in a begin/update/end gesture), once the popover's list reached its end the rest of the gesture went on to the Preview/Live column underneath. Every popover is a `GlassPopup`, which now has a full-size `MouseArea` under its content that accepts any wheel event its own content does not take. `tst_props::popoverKeepsTheWheel` scrolls past the end of the Props list with a mouse wheel and a touchpad gesture and checks the column behind does not move (it fails without the guard).

@@ -28,6 +28,17 @@ Rectangle {
     border.color: Theme.popupStroke
     transformOrigin: growFrom
 
+    // A popover keeps the mouse wheel: scrolling over it (past the end of its
+    // own list, or where it has none) never scrolls what is behind it
+    // (Preview and Live scrolled with the Props list).
+    MouseArea {
+        objectName: "popupWheelGuard"
+        anchors.fill: parent
+        z: -2
+        acceptedButtons: Qt.NoButton
+        onWheel: wheel => wheel.accepted = true
+    }
+
     Loader {
         id: glass
         anchors.fill: parent
