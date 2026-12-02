@@ -8,7 +8,9 @@
 // blur, a ShaderEffectSource cached with live: false, a ShaderEffect showing
 // it) and waits for three frames. Exit codes: 0 a GPU renderer drew them;
 // 2 Qt Quick drew with its software renderer; 3 a scene graph error; 4 no
-// frame in time; 5 the QML did not load. The reason is printed either way.
+// frame in time; 5 the QML did not load; 6 frames were drawn but could not
+// be shown (no swapchain: Windows CI runners have no display for D3D11,
+// 2026-12-02). The reason is printed either way.
 
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -18,8 +20,25 @@
 
 #include <cstdio>
 
+namespace {
+// Qt reports a window it cannot show only as warnings ("Failed to create
+// D3D11 swapchain", "Failed to present"); frames still count as swapped.
+QString g_unshown;
+QtMessageHandler g_previous = nullptr;
+void watch(QtMsgType type, const QMessageLogContext &context, const QString &message)
+{
+    if (g_unshown.isEmpty()
+        && (message.contains(QLatin1String("swapchain"), Qt::CaseInsensitive)
+            || message.contains(QLatin1String("Failed to present"))))
+        g_unshown = message;
+    if (g_previous)
+        g_previous(type, context, message);
+}
+} // namespace
+
 int main(int argc, char *argv[])
 {
+    g_previous = qInstallMessageHandler(watch);
     QGuiApplication app(argc, argv);
     QQmlApplicationEngine engine;
     engine.loadData(R"(
@@ -69,7 +88,10 @@ Window {
             return;
         }
         const QSGRendererInterface *renderer = window->rendererInterface();
-        if (renderer && renderer->graphicsApi() != QSGRendererInterface::Software) {
+        if (!g_unshown.isEmpty()) {
+            std::printf("frames could not be shown: %s\n", qPrintable(g_unshown));
+            code = 6;
+        } else if (renderer && renderer->graphicsApi() != QSGRendererInterface::Software) {
             std::printf("GPU renderer (graphics API %d)\n", int(renderer->graphicsApi()));
             code = 0;
         } else {

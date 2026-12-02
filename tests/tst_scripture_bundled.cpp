@@ -528,8 +528,11 @@ private slots:
         ui.scripture->lookup(QStringLiteral("johanu 3 16"));
         QCOMPARE(ui.scripture->label(), QStringLiteral("Johanu 3:16"));
         QCOMPARE(ui.scripture->previewText(), QStringLiteral("Nitori Ọlọrun fẹ araiye tobẹ̃ gẹ"));
-        // Its notice says to check the licence before public use.
+        // The operator is reminded to check its licence (under the preview);
+        // the slides never show that reminder (the user's request).
         QVERIFY(ui.scripture->copyright().contains(QStringLiteral("check its licence")));
+        QVERIFY(!ui.scripture->previewSlide().value("footer").toString().contains(QStringLiteral("licence")));
+        QVERIFY(!ui.scripture->previewSlide().value("footer").toString().contains(QStringLiteral("Added from a file")));
         ui.scripture->setStores(m_store.get(), nullptr);
     }
 
