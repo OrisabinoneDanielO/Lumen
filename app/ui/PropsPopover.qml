@@ -108,6 +108,7 @@ GlassPopup {
                     required property string titleColour
                     required property string boxColour
                     required property string accentColour
+                    required property int boxOpacity
                     // The colour choices, opened from the row's Colours button.
                     property bool colouring: false
                     objectName: "propRow-" + index
@@ -211,6 +212,28 @@ GlassPopup {
                                     text: qsTr("Default")
                                     variant: "ghost"
                                     onClicked: root.props.setColour(row.index, modelData.key, "")
+                                }
+                            }
+                        }
+                        // How solid the box is: see-through over a picture or video.
+                        RowLayout {
+                            visible: row.kind !== "bug" || row.boxColour !== ""
+                            spacing: 4
+                            LText {
+                                Layout.preferredWidth: 44
+                                text: qsTr("See-through")
+                                font.pixelSize: 11
+                                color: Theme.textMuted
+                                elide: Text.ElideRight
+                            }
+                            Repeater {
+                                model: [100, 75, 50, 25]
+                                delegate: Small {
+                                    required property int modelData
+                                    objectName: "propBoxOpacity-" + row.index + "-" + modelData
+                                    text: modelData === 100 ? qsTr("Solid") : modelData + "%"
+                                    variant: row.boxOpacity === modelData ? "primary" : "default"
+                                    onClicked: root.props.setBoxOpacity(row.index, modelData)
                                 }
                             }
                         }

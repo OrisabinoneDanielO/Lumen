@@ -211,6 +211,51 @@ private slots:
         QTRY_VERIFY(!ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject().contains("boxColour"));
     }
 
+    // A prop's box can be see-through (75, 50 or 25%) over a picture or video:
+    // kept, in the popover's rows, sent to the output, back to solid.
+    void boxOpacityIsKeptAndShown()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade Johnson"), QStringLiteral("Lead pastor")));
+        const int lower = rowOf(props.props(), "Pastor Ade Johnson");
+        QVERIFY(props.show(lower));
+        QVERIFY(!props.setBoxOpacity(lower, 10)); // not a choice
+        QVERIFY(props.setBoxOpacity(lower, 50));
+        const auto rowValue = [&](const char *key) {
+            return qobject_cast<RowModel *>(props.props())->get(rowOf(props.props(), "Pastor Ade Johnson")).value(key);
+        };
+        QCOMPARE(rowValue("boxOpacity").toInt(), 50);
+        const QJsonObject up = ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject();
+        QCOMPARE(up.value("boxOpacity").toInt(), 50); // on the output at once
+        QVERIFY(props.setBoxOpacity(lower, 100));
+        QCOMPARE(rowValue("boxOpacity").toInt(), 100);
+        QVERIFY(!ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject().contains("boxOpacity"));
+    }
+
+    // At 50% the background shows through the box on the output.
+    void rendererDrawsASeeThroughBox()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(960, 540));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Background).content = Content::fill(QColor(0xFF, 0xFF, 0xFF));
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+            {"lowerThird", QJsonObject{{"id", "a"}, {"line1", "Pastor Ade Johnson"}, {"line2", "Lead pastor"},
+                                       {"boxColour", "#000000"}, {"boxOpacity", 50}}}});
+        output.setScene(scene);
+        QTRY_VERIFY(output.visibleTexts("lowerThird").value("lowerThirdLine1").toString() == QLatin1String("Pastor Ade Johnson"));
+        QImage frame;
+        // Black at 50% over white: mid grey.
+        QTRY_VERIFY((frame = output.grab(), test::near(test::colourAt(frame, 0.07, 0.755), QColor(0x80, 0x80, 0x80), 16)));
+    }
+
     void rendererDrawsPropColours()
     {
         render::OutputWindow output;

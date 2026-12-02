@@ -85,6 +85,14 @@ Item {
     readonly property bool isProps: layerName === "props"
     readonly property bool isMessage: layerName === "messages"
 
+    // A prop's box colour, as solid as its boxOpacity (percent; 100 if unset),
+    // so a picture or video behind can show through.
+    function boxFill(part, fallback) {
+        const c = Qt.color(part && part.boxColour ? part.boxColour : fallback)
+        const opacity = part && part.boxOpacity ? part.boxOpacity / 100 : 1
+        return Qt.rgba(c.r, c.g, c.b, c.a * opacity)
+    }
+
     function hAlign(value) {
         return value === "left" ? Text.AlignLeft : value === "right" ? Text.AlignRight : Text.AlignHCenter
     }
@@ -374,7 +382,7 @@ Item {
         y: Math.round(view.height * 0.74)
         width: Math.min(view.width - 2 * view.margin, lowerThirdColumn.implicitWidth + Math.round(view.height * 0.08))
         height: lowerThirdColumn.implicitHeight + Math.round(view.height * 0.04)
-        color: view.lowerThird && view.lowerThird.boxColour ? view.lowerThird.boxColour : "#E6171A20"
+        color: view.boxFill(view.lowerThird, "#E6171A20")
         Rectangle {
             objectName: "lowerThirdAccent"
             width: Math.max(2, Math.round(view.height * 0.008))
@@ -417,7 +425,7 @@ Item {
         width: bugImage.width + 2 * pad
         height: bugImage.height + 2 * pad
         radius: pad
-        color: view.bug && view.bug.boxColour ? view.bug.boxColour : "transparent"
+        color: view.bug && view.bug.boxColour ? view.boxFill(view.bug, "transparent") : "transparent"
     }
     Image {
         id: bugImage
@@ -460,7 +468,7 @@ Item {
         x: corner.endsWith("Left") ? inset : view.width - width - inset
         y: corner.startsWith("top") ? inset : view.height - height - inset
         radius: pad
-        color: view.countdown && view.countdown.boxColour ? view.countdown.boxColour : "#D9171A20"
+        color: view.boxFill(view.countdown, "#D9171A20")
         Row {
             id: countdownRow
             x: countdownBox.pad
