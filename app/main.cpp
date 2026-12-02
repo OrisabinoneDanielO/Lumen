@@ -528,7 +528,16 @@ int main(int argc, char *argv[])
     // Media: thumbnails go beside the library.
     const QString thumbnailFolder =
         QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(QStringLiteral("thumbnails"));
-    app::MediaLibrary mediaLibrary(*library, thumbnailFolder);
+    // Lumen's own copies of imported pictures, videos and audio.
+    const QString mediaFolder =
+        QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(QStringLiteral("media"));
+    app::MediaLibrary mediaLibrary(*library, thumbnailFolder, mediaFolder);
+    // Once: Lumen keeps its own copy of media imported before it did, so a
+    // picture later deleted from where it came from still shows.
+    if (settings.value(QStringLiteral("media/keptCopies"), 0).toInt() < 1 && library->path() != data::Database::inMemory()) {
+        mediaLibrary.keepCopiesOfOlderMedia();
+        QSettings().setValue(QStringLiteral("media/keptCopies"), 1);
+    }
     controller.attachMedia(mediaLibrary);
 
     // Slide decks: one picture per slide, in a folder per deck.

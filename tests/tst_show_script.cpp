@@ -118,7 +118,12 @@ private:
                 m_show.setContent(*layer, Content::textContent(w[3]));
                 return {};
             }
-            return QStringLiteral("set needs colour or text");
+            // "set background image bars-720p.png": a picture from tests/data/media.
+            if (w[2] == QLatin1String("image")) {
+                m_show.setContent(*layer, Content::image(QStringLiteral(LUMEN_MEDIA_DIR "/") + w[3]));
+                return {};
+            }
+            return QStringLiteral("set needs colour, text or image");
         }
 
         if (verb == QLatin1String("clear") && w.size() == 2) {

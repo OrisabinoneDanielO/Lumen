@@ -1,0 +1,9 @@
+# A picture as the background, under a song's words (a picture dragged onto a
+# song): drawn on the output, not black.
+set background image bars-720p.png
+expect colour #BEBEBE at 0.05 0.3
+expect colour #0000BF at 0.95 0.3
+set slide text "Amazing grace! How sweet the sound"
+expect text in middle
+expect colour #BEBEBE at 0.05 0.3
+expect colour #0000BF at 0.95 0.3

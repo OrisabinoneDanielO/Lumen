@@ -40,7 +40,7 @@ struct MediaImportReport
 class MediaLibrary
 {
 public:
-    MediaLibrary(core::data::Database &db, QString thumbnailFolder);
+    MediaLibrary(core::data::Database &db, QString thumbnailFolder, QString filesFolder = {});
 
     static bool isVideo(const QString &path);
     static bool isImage(const QString &path);
@@ -49,6 +49,12 @@ public:
     static qint64 probeAudio(const QString &path, int timeoutMs = 5000);
 
     MediaImportReport importFiles(const QStringList &paths);
+    // Lumen keeps its own copy of each file it imports (in `files()`), so a
+    // picture deleted or moved from where it came from still shows. Copies
+    // the files of media imported before this, still where they were, and
+    // points song and theme backgrounds at the copies; returns how many.
+    int keepCopiesOfOlderMedia();
+    QString files() const { return m_files; }
     core::Result<std::vector<MediaRow>> list() const;
     // Takes a video or picture out of the library (and out of the plans
     // that use it): the file itself stays where it is; its thumbnail goes.
@@ -70,6 +76,8 @@ public:
 private:
     core::data::Database &m_db;
     QString m_thumbnails;
+    QString m_files; // Lumen's own copies of imported files
+    QString keepCopy(const QString &path, const QString &hash) const;
 };
 
 } // namespace lumen::app

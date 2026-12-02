@@ -26,6 +26,11 @@ class TestMedia : public QObject
 
 private:
     static QString media(const char *name) { return QStringLiteral(LUMEN_MEDIA_DIR "/") + QLatin1String(name); }
+    // The file Lumen plays for a test file: its own copy (same name).
+    static bool isMedia(const QString &path, const char *name)
+    {
+        return path == media(name) || QFileInfo(path).fileName() == QLatin1String(name);
+    }
 
     static std::unique_ptr<Database> emptyLibrary()
     {
@@ -104,6 +109,41 @@ private slots:
             QCOMPARE(p.kind, PresentationKind::Media);
     }
 
+    // Lumen keeps its own copy of what it imports: a picture deleted from where
+    // it came from still shows (a real report: a song's background went black
+    // after the screenshot it used was deleted). Older media is copied once,
+    // and song and theme backgrounds follow the copies.
+    void importedFilesAreKeptByLumen()
+    {
+        auto db = emptyLibrary();
+        QTemporaryDir folder;
+        const QString original = folder.filePath(QStringLiteral("Screenshot From 2026-11-28 11-56-06.png"));
+        QVERIFY(QFile::copy(media("bars-720p.png"), original));
+        app::MediaLibrary library(*db, folder.filePath(QStringLiteral("thumbs")));
+        QCOMPARE(library.importFiles({original}).imported, 1);
+        auto assets = Repository<MediaAsset>(*db).list().value();
+        QCOMPARE(int(assets.size()), 1);
+        QVERIFY2(assets.front().filePath.startsWith(library.files() + u'/'), qPrintable(assets.front().filePath));
+        QVERIFY(QFile::remove(original));
+        QVERIFY(QFileInfo::exists(assets.front().filePath)); // the copy stays
+
+        // Media from before: copied once, backgrounds repointed.
+        const QString older = folder.filePath(QStringLiteral("older.png"));
+        QVERIFY(QFile::copy(media("bars-720p.png"), older));
+        MediaAsset asset = assets.front();
+        asset.filePath = older;
+        QVERIFY(Repository<MediaAsset>(*db).update(asset).ok());
+        const Library lib = Repository<Library>(*db).list().value().front();
+        auto song = Repository<Presentation>(*db).create(
+            {.libraryId = lib.id, .kind = PresentationKind::Song, .title = "S", .metadata = {{"background", QJsonObject{{"image", older}}}}});
+        QVERIFY(song.ok());
+        QCOMPARE(library.keepCopiesOfOlderMedia(), 1);
+        const QString kept = Repository<MediaAsset>(*db).get(asset.id).value().filePath;
+        QVERIFY(kept.startsWith(library.files() + u'/'));
+        QCOMPARE(Repository<Presentation>(*db).get(song.value().id).value().metadata.value("background").toObject().value("image").toString(), kept);
+        QCOMPARE(library.keepCopiesOfOlderMedia(), 0); // nothing left to copy
+    }
+
     void duplicatesAndBadFilesAreReported()
     {
         auto db = emptyLibrary();
@@ -150,15 +190,15 @@ private slots:
         QCOMPARE(h.controller->selectedMedia(), clip);
         // In Preview, so the renderer is asked to open it ahead of time.
         QCOMPARE(preload.count(), 1);
-        QCOMPARE(preload.at(0).at(0).toString(), media("clip-360p-h264.mp4"));
-        QCOMPARE(h.controller->previewVideo(), media("clip-360p-h264.mp4"));
+        QVERIFY2(isMedia(preload.at(0).at(0).toString(), "clip-360p-h264.mp4"), qPrintable(preload.at(0).at(0).toString()));
+        QVERIFY2(isMedia(h.controller->previewVideo(), "clip-360p-h264.mp4"), qPrintable(h.controller->previewVideo()));
         QVERIFY(h.controller->previewPoster().isLocalFile());
 
         // A song is live first; the video replaces its text.
         h.controller->goLive(0);
         QCOMPARE(h.show.scene().layer(Layer::Media).content.kind, Content::Kind::Video);
         const Content video = h.show.scene().layer(Layer::Media).content;
-        QCOMPARE(video.videoPath, media("clip-360p-h264.mp4"));
+        QVERIFY2(isMedia(video.videoPath, "clip-360p-h264.mp4"), qPrintable(video.videoPath));
         QVERIFY(!video.loop);
         QCOMPARE(video.volume, 1.0);
         QVERIFY(h.show.scene().layer(Layer::Slide).content.isEmpty());
@@ -172,7 +212,7 @@ private slots:
         QVERIFY(h.controller->showMedia(mediaRow(*h.controller, QStringLiteral("bars-720p"))));
         h.controller->goLive(0);
         QCOMPARE(h.show.scene().layer(Layer::Media).content.kind, Content::Kind::Image);
-        QCOMPARE(h.show.scene().layer(Layer::Media).content.imagePath, media("bars-720p.png"));
+        QVERIFY2(isMedia(h.show.scene().layer(Layer::Media).content.imagePath, "bars-720p.png"), qPrintable(h.show.scene().layer(Layer::Media).content.imagePath));
 
         // The next text slide takes the media off.
         QVERIFY(h.controller->addMediaToPlan(clip));
@@ -410,9 +450,9 @@ private slots:
         QSignalSpy kept(h.controller.get(), &app::OperatorController::logoMediaChanged);
         QVERIFY(h.controller->useAsLogo(mediaRow(*h.controller, QStringLiteral("bars-720p"))));
         QCOMPARE(h.show.scene().logoContent.kind, Content::Kind::Image);
-        QCOMPARE(h.show.scene().logoContent.imagePath, media("bars-720p.png"));
+        QVERIFY2(isMedia(h.show.scene().logoContent.imagePath, "bars-720p.png"), qPrintable(h.show.scene().logoContent.imagePath));
         QCOMPARE(kept.count(), 1);
-        QCOMPARE(kept.at(0).at(0).toString(), media("bars-720p.png"));
+        QVERIFY2(isMedia(kept.at(0).at(0).toString(), "bars-720p.png"), qPrintable(kept.at(0).at(0).toString()));
         QVERIFY(h.controller->useAsLogo(mediaRow(*h.controller, QStringLiteral("loop-1080p-vp9"))));
         const Content logo = h.show.scene().logoContent;
         QCOMPARE(logo.kind, Content::Kind::Video);
@@ -492,7 +532,7 @@ private slots:
         QVERIFY(h.controller->shownIsAudio());
         QVERIFY(h.controller->shownIsVideo()); // Play once / Loop
         QVERIFY(h.controller->playMedia(tone));
-        QCOMPARE(h.show.scene().audio.videoPath, media("tone-2s.wav"));
+        QVERIFY2(isMedia(h.show.scene().audio.videoPath, "tone-2s.wav"), qPrintable(h.show.scene().audio.videoPath));
         QCOMPARE(h.show.scene().layer(Layer::Slide).content, slide); // untouched
         QVERIFY(h.show.scene().layer(Layer::Media).content.isEmpty());
         QCOMPARE(h.controller->liveAudio(), QStringLiteral("tone-2s"));
@@ -502,7 +542,7 @@ private slots:
         // Next still steps through the song.
         h.controller->selectItem(2);
         QVERIFY(h.controller->next());
-        QCOMPARE(h.show.scene().audio.videoPath, media("tone-2s.wav"));
+        QVERIFY2(isMedia(h.show.scene().audio.videoPath, "tone-2s.wav"), qPrintable(h.show.scene().audio.videoPath));
         // Stop, in the Layers list.
         h.settle();
         QTRY_VERIFY(h.item(QStringLiteral("audioStop")) && h.item(QStringLiteral("audioStop"))->isVisible());

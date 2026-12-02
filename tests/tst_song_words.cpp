@@ -366,6 +366,26 @@ private slots:
         QCOMPARE(groups, QStringList({"Verse 1", "Chorus", "Verse 2", "Chorus", "Verse 3", "Chorus"}));
     }
 
+    // A background chosen in the song window shows when the song goes live.
+    void backgroundChosenInTheWordsWindowShowsLive()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(true, &error), qPrintable(error));
+        auto *words = qobject_cast<SongWordsController *>(ui.controller->songWords());
+        ui.controller->importMedia({QUrl::fromLocalFile(QStringLiteral(LUMEN_MEDIA_DIR "/bars-720p.png"))});
+        QVERIFY(words->openPlanItem(2));
+        QVERIFY2(!words->backgrounds().isEmpty(), "no pictures or videos to choose");
+        words->setBackground(0);
+        const QString kind = words->backgrounds().front().toMap().value("kind").toString();
+        QVERIFY(words->save());
+        ui.controller->selectItem(2);
+        QVERIFY(ui.controller->itemHasOwnBackground());
+        QVERIFY(ui.controller->goLive(0));
+        const auto &bg = ui.show.scene().layer(core::show::Layer::Background).content;
+        QCOMPARE(bg.kind, kind == QLatin1String("video") ? core::show::Content::Kind::Video : core::show::Content::Kind::Image);
+    }
+
     void editedWordsReachThePlanWhenTicked()
     {
         test::OperatorHarness ui;
