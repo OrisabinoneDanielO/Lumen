@@ -175,8 +175,25 @@ QString ScriptureController::shortCredit(const Translation &t)
     return QStringLiteral("%1 © %2, %3").arg(t.abbreviation, m.captured(1).trimmed(), t.licence);
 }
 
-QString ScriptureController::creditFor(const Translation &t, bool firstSlide) const
+namespace {
+// A Bible added from a file: its line on the slides is the file's own
+// notice, or nothing; the reminder to check its licence is shown to the
+// operator only (Bibles added before this kept it in their line).
+bool addedFromFile(const Translation &t) { return t.id.startsWith(QLatin1String("user-")); }
+QString slideLine(const Translation &t)
 {
+    // No notice in the file: the reference already names it ("John 1:1
+    // (NKJV)"), so nothing more.
+    if (addedFromFile(t) && t.notice.isEmpty())
+        return {};
+    return t.copyright;
+}
+} // namespace
+
+QString ScriptureController::creditFor(const Translation &given, bool firstSlide) const
+{
+    Translation t = given;
+    t.copyright = slideLine(given);
     // Shown: the full line on every slide. Hidden: public domain needs no
     // credit; anything else (CC BY-SA) a short one, on the first slide.
     if (t.copyright.isEmpty())
@@ -379,7 +396,13 @@ QString ScriptureController::copyright() const
 {
     if (m_sources.empty())
         return {};
-    return m_sources[std::size_t(m_translation)].translation.copyright;
+    const Translation &t = m_sources[std::size_t(m_translation)].translation;
+    // Under the preview, for the operator: a Bible added from a file without
+    // a notice of its own is a reminder to check its licence (never on the
+    // slides).
+    if (addedFromFile(t) && t.notice.isEmpty())
+        return tr("%1. Added from a file: check its licence before public use.").arg(t.title);
+    return slideLine(t);
 }
 
 void ScriptureController::rebuild()
@@ -737,8 +760,8 @@ QString ScriptureController::addBible(const QUrl &location)
                                   name,
                                   QString(),
                                   tr("Added from a file"),
-                                  notice.isEmpty() ? tr("%1. Added from a file: check its licence before public use.").arg(name)
-                                                   : notice.left(160),
+                                  // On the slides: the file's own notice, else nothing.
+                                  notice.left(160),
                                   path,
                                   notice};
     if (auto added = m_user->add(translation, books.value()); !added.ok()) {
