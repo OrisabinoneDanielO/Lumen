@@ -18,13 +18,17 @@ namespace lumen::app {
 // name and role (drawn by the renderer on its screens and by the operator
 // window on the others), so the operator can tell them apart.
 //
+// Each screen also has an overscan margin (0 to 5 per cent of each side,
+// QSettings "screens/overscan", by screen): the output on it is inset by that
+// much, for TVs that crop the edges of their HDMI picture.
+//
 // Each set of screens remembers its roles (QSettings "screens/setups"), so the
 // outputs go back to the right screens at the next start. A set of screens
 // seen for the first time needs setting up: the setup opens by itself.
 class ScreenSetup : public QObject
 {
     Q_OBJECT
-    // Rows: number, name, size, role, operator (bool), labelHere (bool: the
+    // Rows: number, name, size, role, overscan (per cent), operator (bool), labelHere (bool: the
     // operator window draws this screen's label), and areaX, areaY, areaW,
     // areaH: where the screen is in the arrangement, as fractions of the whole.
     Q_PROPERTY(QObject *screens READ screens CONSTANT)
@@ -62,6 +66,10 @@ public:
     // one role and a role one screen: the screen that had it is left unused.
     Q_INVOKABLE void setRole(int index, const QString &role);
     Q_INVOKABLE void openSetup();
+    // The overscan margin of screen `index`, in per cent (0 to 5, in steps
+    // of 0.5); remembered for that screen.
+    Q_INVOKABLE void setOverscan(int index, double percent);
+    double overscan(int index) const;
     // Closes the setup and remembers the roles for this set of screens.
     Q_INVOKABLE void close();
 
@@ -96,6 +104,8 @@ signals:
     void openChanged();
     // Main or stage moved to another screen (or to none).
     void rolesChanged();
+    // Screen `index` has a new overscan margin.
+    void overscanChanged(int index);
 
 private:
     int indexOf(const QString &role) const;
@@ -116,7 +126,7 @@ private:
     QString m_actualStage;
     double m_spanX = 1;
     double m_spanY = 1;
-    RowModel m_rows{{"index", "number", "name", "size", "role", "operator", "labelHere", "areaX", "areaY", "areaW", "areaH"}};
+    RowModel m_rows{{"index", "number", "name", "size", "role", "overscan", "operator", "labelHere", "areaX", "areaY", "areaW", "areaH"}};
 };
 
 } // namespace lumen::app

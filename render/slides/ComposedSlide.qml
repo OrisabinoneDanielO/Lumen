@@ -52,6 +52,7 @@ Item {
 
     // Text, clock and timer elements share these settings.
     component StyledText: Text {
+        renderTypeQuality: Text.VeryHighRenderTypeQuality // crisp at large sizes (docs/decisions.md, 2026-12-02)
         property var s: ({})
         color: s.colour || "white"
         font.family: s.font || "Noto Sans"
@@ -66,7 +67,10 @@ Item {
         lineHeightMode: Text.ProportionalHeight
         lineHeight: s.lineHeight || 1.0
         fontSizeMode: s.fit === false ? Text.FixedSize : Text.Fit
-        minimumPixelSize: Math.max(1, Math.round((s.minSize || 12) * root.unit))
+        // Shrinks to fit down to its minSize, but never below 22 px at 1080p
+        // (readable on a large TV from the back; docs/decisions.md,
+        // 2026-12-02); text designed smaller keeps its own size.
+        minimumPixelSize: Math.max(1, Math.min(font.pixelSize, Math.round(Math.max(s.minSize || 12, 22) * root.unit)))
         style: (s.outline || 0) > 0 ? Text.Outline : s.shadow === true ? Text.Raised : Text.Normal
         styleColor: (s.outline || 0) > 0 ? (s.outlineColour || "black") : "#99000000"
     }
@@ -121,6 +125,7 @@ Item {
                 clip: element.s.fit === "cover"
                 asynchronous: true
                 smooth: true
+                mipmap: true // full size, smoothed when shown smaller (as in SlideContent)
             }
 
             // Video: played where the slide is shown live; a dark box with a
@@ -130,6 +135,7 @@ Item {
                 visible: element.modelData.type === "video" && !root.playVideo
                 color: "#80000000"
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     anchors.centerIn: parent
                     text: "▶"
                     color: "white"

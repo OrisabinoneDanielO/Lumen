@@ -1049,38 +1049,36 @@ Rectangle {
             }
         }
 
-        Flickable {
+        // A ListView, not a Repeater: only the rows on screen are made, so a
+        // library of 1,200 songs does not make 500 rows on every keystroke
+        // in the search (about 100 ms each, measured by tst_library_scale).
+        ListView {
+            id: songTable
+            objectName: "songTable"
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: root.page === 0
             clip: true
-            contentHeight: table.height
             boundsBehavior: Flickable.StopAtBounds
-
-            Column {
-                id: table
-                width: parent.width
-
-                TableRow {
-                    header: true
-                    cells: [qsTr("Title"), qsTr("Author"), qsTr("Copyright"), qsTr("Default key")]
-                }
-                Repeater {
-                    model: root.controller.songs
-                    delegate: TableRow {
-                        required property int index
-                        required property string title
-                        required property string author
-                        required property string copyright
-                        required property string key
-                        objectName: "songRow-" + index
-                        cells: [title, author, copyright, key]
-                        dragRow: index
-                        selected: index === root.controller.selectedSong
-                        onClicked: { root.picked(); root.controller.showSong(index) }
-                        onDoubleClicked: root.controller.playSong(index)
-                    }
-                }
+            model: root.controller.songs
+            header: TableRow {
+                width: songTable.width
+                header: true
+                cells: [qsTr("Title"), qsTr("Author"), qsTr("Copyright"), qsTr("Default key")]
+            }
+            delegate: TableRow {
+                required property int index
+                required property string title
+                required property string author
+                required property string copyright
+                required property string key
+                width: songTable.width
+                objectName: "songRow-" + index
+                cells: [title, author, copyright, key]
+                dragRow: index
+                selected: index === root.controller.selectedSong
+                onClicked: { root.picked(); root.controller.showSong(index) }
+                onDoubleClicked: root.controller.playSong(index)
             }
         }
 

@@ -16,34 +16,53 @@ Window {
     title: "Lumen Output"
     color: "#000000" // an output starts black
 
-    LayerStack {
-        anchors.fill: parent
-        scene: output.scene
-    }
+    // Overscan margin (a fraction of the width and height, 0 to 0.05, set
+    // per screen in Screens): a TV that crops the edges of its HDMI picture
+    // still shows the whole slide. The slide is laid out again in the smaller
+    // area (not scaled down as a picture), so it stays sharp; the border is
+    // black.
+    property real overscan: 0
+    readonly property int insetX: Math.round(width * Math.max(0, Math.min(0.05, overscan)))
+    readonly property int insetY: Math.round(height * Math.max(0, Math.min(0.05, overscan)))
 
-    // Logo: the logo content on black, above every layer.
-    Rectangle {
-        z: 100
-        anchors.fill: parent
-        color: "#000000"
-        opacity: output.scene.logoLevel
-        visible: opacity > 0
+    Item {
+        id: picture
+        objectName: "outputPicture"
+        x: output.insetX
+        y: output.insetY
+        width: output.width - 2 * output.insetX
+        height: output.height - 2 * output.insetY
+        clip: output.insetX > 0 || output.insetY > 0
 
-        SlideContent {
-            readonly property QtObject content: output.scene.logo
+        LayerStack {
             anchors.fill: parent
-            kind: content.kind
-            colour: content.colour
-            text: content.text
-            image: content.image
-            style: content.style
-            footer: content.footer
-            // A video logo loops, silent, and decodes only while it shows.
-            video: content.video
-            loop: true
-            volume: 0
-            playVideo: output.scene.logoLevel > 0
-            layerName: "logo"
+            scene: output.scene
+        }
+
+        // Logo: the logo content on black, above every layer.
+        Rectangle {
+            z: 100
+            anchors.fill: parent
+            color: "#000000"
+            opacity: output.scene.logoLevel
+            visible: opacity > 0
+
+            SlideContent {
+                readonly property QtObject content: output.scene.logo
+                anchors.fill: parent
+                kind: content.kind
+                colour: content.colour
+                text: content.text
+                image: content.image
+                style: content.style
+                footer: content.footer
+                // A video logo loops, silent, and decodes only while it shows.
+                video: content.video
+                loop: true
+                volume: 0
+                playVideo: output.scene.logoLevel > 0
+                layerName: "logo"
+            }
         }
     }
 

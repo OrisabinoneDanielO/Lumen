@@ -11,6 +11,8 @@ qt_add_library(lumen_render_lib STATIC
     processwatch.cpp
     keyfill.h
     keyfill.cpp
+    keepawake.h
+    keepawake.cpp
     ndisink.h
     ndisink.cpp
     cuerunner.h

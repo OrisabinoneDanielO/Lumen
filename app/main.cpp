@@ -36,6 +36,9 @@
 
 #include <QCommandLineParser>
 #include <QDeadlineTimer>
+#include <QElapsedTimer>
+#include <QLoggingCategory>
+#include <QQuickWindow>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
@@ -64,6 +67,10 @@ Q_IMPORT_QML_PLUGIN(Lumen_SlidesPlugin)
 
 using namespace lumen;
 using namespace lumen::core;
+
+// How long each step of starting up takes, for finding what makes a start
+// slow on a church's computer: run with QT_LOGGING_RULES="lumen.startup=true".
+Q_LOGGING_CATEGORY(lcStartup, "lumen.startup", QtWarningMsg)
 
 namespace {
 
@@ -255,7 +262,13 @@ int main(int argc, char *argv[])
     // Windows display scaling of 125% or 150% is used as it is, not rounded
     // to 100% or 200% (Qt 6's default; set here so it stays that way).
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
+    QElapsedTimer startClock;
+    startClock.start();
+    const auto startupStep = [&startClock](const char *step) {
+        qCInfo(lcStartup, "%6lld ms  %s", static_cast<long long>(startClock.elapsed()), step);
+    };
     QGuiApplication app(argc, argv);
+    startupStep("application created");
     QGuiApplication::setApplicationName(appName());
     QGuiApplication::setApplicationDisplayName(appName());
     QGuiApplication::setOrganizationName(organisationName());
@@ -330,6 +343,7 @@ int main(int argc, char *argv[])
     auto library = openLibrary();
     if (!library)
         return EXIT_FAILURE;
+    startupStep("library opened");
 
     if (auto themed = app::ensureDefaultThemes(*library); !themed.ok())
         qWarning("Default themes not set up: %s", qPrintable(themed.error().message));
@@ -356,7 +370,9 @@ int main(int argc, char *argv[])
         else if (library->path() != data::Database::inMemory())
             QSettings().setValue(QStringLiteral("songs/chorusAfterVerse"), 1);
     }
+    startupStep("song index checked");
     controller.attachLibrary(*library, songLibrary);
+    startupStep("song list loaded");
 
     // Backups (daily, the newest 14) and the session saved every 30 s. An
     // in-memory library (the user's could not be opened) has neither.
@@ -408,6 +424,7 @@ int main(int argc, char *argv[])
         if (auto store = scripture::BibleStore::open(QDir(folder).filePath(QStringLiteral("user-bibles.db")), false); store.ok())
             userBibleStore = std::move(store).value();
     }
+    startupStep("Bibles opened");
     app::ScriptureController scriptureController(controller);
     scriptureController.setStores(bundledBibleStore.get(), userBibleStore.get());
     // The copyright line on scripture slides (public-domain Bibles may leave
@@ -518,6 +535,7 @@ int main(int argc, char *argv[])
         QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(QStringLiteral("slides"));
     app::PresentationLibrary presentationLibrary(*library, slideFolder);
     controller.attachPresentations(presentationLibrary);
+    startupStep("media and presentations listed");
 
     // Which screen shows what (the Screens setup): remembered for each set of
     // screens; a set seen for the first time opens the setup.
@@ -528,6 +546,11 @@ int main(int argc, char *argv[])
         if (index >= 0)
             return {QStringLiteral("--screen=%1").arg(index)};
         return screenSetup.count() > 1 ? QStringList{QStringLiteral("--windowed")} : QStringList{};
+    };
+    // The overscan margin of the screen an output is on (0 when windowed).
+    const auto overscanCommand = [&screenSetup](int index) {
+        return QJsonObject{{QStringLiteral("cmd"), QStringLiteral("overscan")},
+                           {QStringLiteral("percent"), screenSetup.overscan(index)}};
     };
     const auto screenCommand = [&screenSetup](int index) {
         return index >= 0 ? QJsonObject{{QStringLiteral("cmd"), QStringLiteral("screen")}, {QStringLiteral("index"), index}}
@@ -546,6 +569,8 @@ int main(int argc, char *argv[])
         // A renderer that kept running from before may be on another screen.
         if (output && !parser.isSet(renderOption) && (screenSetup.mainScreen() >= 0 || screenSetup.count() > 1))
             (void)output->link->send(screenCommand(screenSetup.mainScreen()));
+        if (output)
+            (void)output->link->send(overscanCommand(screenSetup.mainScreen()));
         controller.setOutputConnected(output != nullptr);
         // The video Space would send next is opened ahead of time, so it
         // starts at once when it goes live.
@@ -562,6 +587,7 @@ int main(int argc, char *argv[])
                               : settings.value(QLatin1String(outputEnabledKey), true).toBool();
     if (outputWanted)
         turnOutputOn();
+    startupStep(output ? "output started" : "no output");
     // The Main light in the toolbar turns the output off and on (and is
     // remembered for the next start).
     QObject::connect(&controller, &app::OperatorController::outputToggleRequested, &app, [&](bool on) {
@@ -590,6 +616,7 @@ int main(int argc, char *argv[])
                            screenSetup.rendererArguments());
         if (stage) {
             (void)stage->send(screenCommand(screenSetup.stageScreen()));
+            (void)stage->send(overscanCommand(screenSetup.stageScreen()));
             render::RenderLink *link = stage.get();
             stageController.setSender([link](const QJsonObject &state) {
                 (void)link->send({{QStringLiteral("cmd"), QStringLiteral("stage")}, {QStringLiteral("stage"), state}});
@@ -697,8 +724,10 @@ int main(int argc, char *argv[])
     };
     int stageScreenBefore = screenSetup.stageScreen();
     QObject::connect(&screenSetup, &app::ScreenSetup::rolesChanged, &app, [&] {
-        if (output)
+        if (output) {
             (void)output->link->send(screenCommand(screenSetup.mainScreen()));
+            (void)output->link->send(overscanCommand(screenSetup.mainScreen()));
+        }
         const int stageScreen = screenSetup.stageScreen();
         if (stageScreen >= 0 && !stage) {
             // Giving a screen the stage role turns the stage display on.
@@ -706,6 +735,7 @@ int main(int argc, char *argv[])
             QSettings().setValue(QLatin1String(stageEnabledKey), true);
         } else if (stageScreen >= 0 && stage) {
             (void)stage->send(screenCommand(stageScreen));
+            (void)stage->send(overscanCommand(stageScreen));
         } else if (stageScreen < 0 && stageScreenBefore >= 0 && stage) {
             // Its screen was given to something else: the stage display goes off.
             stageController.setConnected(false);
@@ -718,6 +748,13 @@ int main(int argc, char *argv[])
         showLabels();
     });
     QObject::connect(&screenSetup, &app::ScreenSetup::openChanged, &app, showLabels);
+    // A new overscan margin: the output on that screen takes it at once.
+    QObject::connect(&screenSetup, &app::ScreenSetup::overscanChanged, &app, [&](int index) {
+        if (output && index == screenSetup.mainScreen())
+            (void)output->link->send(overscanCommand(index));
+        if (stage && index == screenSetup.stageScreen())
+            (void)stage->send(overscanCommand(index));
+    });
     QObject::connect(&controller, &app::OperatorController::stateChanged, &app, [&] {
         screenSetup.setRunning(output != nullptr, stage != nullptr);
     });
@@ -837,7 +874,15 @@ int main(int argc, char *argv[])
                                  {QStringLiteral("updates"), QVariant::fromValue<QObject *>(&updates)},
                                  {QStringLiteral("language"), QVariant::fromValue<QObject *>(&language)},
                                  {QStringLiteral("appearance"), QVariant::fromValue<QObject *>(&appearance)}});
+    startupStep("starting the window");
     engine.loadFromModule("Lumen.Ui", "Main");
+    startupStep("window loaded");
+    if (lcStartup().isInfoEnabled() && !engine.rootObjects().isEmpty()) {
+        if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first())) {
+            QObject::connect(window, &QQuickWindow::frameSwapped, &app, [startupStep] { startupStep("first frame shown"); },
+                             Qt::SingleShotConnection);
+        }
+    }
     // Inside the screen's usable area (not under the taskbar), where it was
     // last time, or maximized on a screen too small for its default size.
     if (!engine.rootObjects().isEmpty())

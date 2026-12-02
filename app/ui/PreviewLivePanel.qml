@@ -121,6 +121,33 @@ Rectangle {
                         font.bold: true
                         color: Theme.liveText
                     }
+                    // Whether a live video also plays in this frame (a
+                    // second, silent copy on this computer) or shows its
+                    // poster: off saves work on a slow computer.
+                    LText {
+                        id: frameVideoToggle
+                        objectName: "liveVideoPreviewToggle"
+                        function hasVideo(c) {
+                            return c !== null && c !== undefined && c.video !== undefined && c.video.toString() !== ""
+                        }
+                        readonly property bool videoLive: hasVideo(root.controller.liveMediaContent)
+                                                          || hasVideo(root.controller.liveBackgroundContent)
+                        anchors.left: liveTag.right
+                        anchors.leftMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: videoLive
+                        text: root.controller.liveVideoPreview ? qsTr("Video here: on") : qsTr("Video here: off")
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                        Accessible.role: Accessible.CheckBox
+                        Accessible.checked: root.controller.liveVideoPreview
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.controller.liveVideoPreview = !root.controller.liveVideoPreview
+                        }
+                    }
                     LText {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
@@ -146,7 +173,7 @@ Rectangle {
                     backgroundContent: root.controller.liveBackgroundContent
                     mediaContent: root.controller.liveMediaContent
                     props: root.controller.liveProps
-                    playVideos: root.visible
+                    playVideos: root.visible && root.controller.liveVideoPreview
                     videoSync: root.controller.liveVideo
                     videoPositionMs: transport.position
                     videoPlaying: root.controller.liveVideoPlaying

@@ -66,6 +66,18 @@ lumen_add_test(tst_output_shape tst_output_shape.cpp rendercheck.h)
 target_link_libraries(tst_output_shape PRIVATE lumen_render_lib)
 target_compile_definitions(tst_output_shape PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 
+# Outputs on large TVs: drawn at the screen's own pixels on 1080p and 4K
+# screens, at 100%, 150% and 200% scaling (QT_SCALE_FACTOR).
+lumen_add_test(tst_output_clarity tst_output_clarity.cpp rendercheck.h)
+target_link_libraries(tst_output_clarity PRIVATE lumen_render_lib)
+set_tests_properties(tst_output_clarity PROPERTIES ENVIRONMENT "${lumen_test_env};QT_SCALE_FACTOR=1" TIMEOUT 120)
+foreach(scale 1.5 2)
+    string(REPLACE "." "_" scale_name ${scale})
+    add_test(NAME tst_output_clarity_scale_${scale_name} COMMAND tst_output_clarity)
+    set_tests_properties(tst_output_clarity_scale_${scale_name} PROPERTIES
+        ENVIRONMENT "${lumen_test_env};QT_SCALE_FACTOR=${scale}" TIMEOUT 120)
+endforeach()
+
 # Done when: scripted commands produce the expected frames.
 lumen_add_test(tst_show_script tst_show_script.cpp rendercheck.h)
 target_link_libraries(tst_show_script PRIVATE Lumen::Show Qt6::Gui)
@@ -350,3 +362,9 @@ target_link_libraries(tst_appearance PRIVATE lumen_ui lumen_uiplugin Lumen::Oper
 target_compile_definitions(tst_appearance PRIVATE LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}")
 add_dependencies(tst_appearance bibles)
 set_tests_properties(tst_appearance PROPERTIES TIMEOUT 120)
+
+# A church-sized library (1,200 songs): the search keeps up with typing and
+# the song list makes rows only for what is on screen (Windows optimisation).
+lumen_add_test(tst_library_scale tst_library_scale.cpp operatorharness.h)
+target_link_libraries(tst_library_scale PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+set_tests_properties(tst_library_scale PROPERTIES TIMEOUT 180)

@@ -67,6 +67,17 @@ Item {
     readonly property bool themed: kind === "text" && style !== null && style !== undefined
                                    && style.size !== undefined
     readonly property real unit: height / 1080
+    // The smallest size text shrinks to when it must fit, in 1080p pixels
+    // (scaled to this view, so the same share of any screen's height): body
+    // text 24 (2.2% of the height), credits, footers and other text 22 (the
+    // side by side credit minimum). Text designed smaller than that is drawn
+    // at its own size, only not shrunk further. See docs/decisions.md
+    // (2026-12-02, outputs on large TVs).
+    readonly property int bodyFloor: 24
+    readonly property int textFloor: 22
+    function shrinkLimit(designedPx, minimum1080) {
+        return Math.max(1, Math.min(designedPx, Math.round(minimum1080 * unit)))
+    }
     readonly property real margin: Math.round(width * 0.06)
     readonly property bool isProps: layerName === "props"
     readonly property bool isMessage: layerName === "messages"
@@ -92,7 +103,12 @@ Item {
         fillMode: view.fitMode === "fill" ? Image.PreserveAspectCrop
                 : view.fitMode === "stretch" ? Image.Stretch : Image.PreserveAspectFit
         clip: view.fitMode === "fill"
+        // Loaded at the picture's own size (no sourceSize cap), so a photo
+        // is never shown at less than the screen's resolution; mipmaps keep a
+        // large photo shown smaller (a 24 MP camera picture on 1080p) from
+        // shimmering or looking jagged.
         smooth: true
+        mipmap: true
     }
 
     // Video, decoded here in the render process (hardware decode where the
@@ -289,6 +305,7 @@ Item {
         height: Math.round(view.height * 0.12)
         clip: true
         Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality // crisp at large sizes (docs/decisions.md, 2026-12-02)
             id: tickerText
             objectName: "tickerText"
             anchors.verticalCenter: parent.verticalCenter
@@ -309,6 +326,7 @@ Item {
     }
 
     Text {
+        renderTypeQuality: Text.VeryHighRenderTypeQuality
         visible: !view.themed && view.kind === "text" && !view.ticker
         x: view.margin
         y: view.isMessage ? 0 : view.isProps ? Math.round(view.height * 0.75) : view.margin
@@ -322,7 +340,7 @@ Item {
         horizontalAlignment: view.isProps ? Text.AlignLeft : Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         fontSizeMode: Text.Fit
-        minimumPixelSize: 10
+        minimumPixelSize: view.shrinkLimit(font.pixelSize, view.textFloor)
         font.family: "Noto Sans" // bundled, so every OS draws the same
         font.pixelSize: Math.max(12, Math.round(view.height * (view.isMessage ? 0.05 : view.isProps ? 0.06 : 0.07)))
         font.weight: Font.DemiBold
@@ -366,6 +384,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(view.height * 0.004)
             Text {
+                renderTypeQuality: Text.VeryHighRenderTypeQuality
                 objectName: "lowerThirdLine1"
                 text: view.lowerThird ? (view.lowerThird.line1 || "") : ""
                 color: view.lowerThird && view.lowerThird.textColour ? view.lowerThird.textColour : "white"
@@ -374,6 +393,7 @@ Item {
                 font.pixelSize: Math.max(10, Math.round(view.height * 0.05))
             }
             Text {
+                renderTypeQuality: Text.VeryHighRenderTypeQuality
                 objectName: "lowerThirdLine2"
                 visible: text !== ""
                 text: view.lowerThird ? (view.lowerThird.line2 || "") : ""
@@ -409,6 +429,7 @@ Item {
         source: view.bug && view.bug.image ? view.bug.image : "" // a file:// URL
         fillMode: Image.PreserveAspectFit
         smooth: true
+        mipmap: true
         opacity: 0.9
     }
 
@@ -421,6 +442,7 @@ Item {
         color: "#B3000000"
     }
     Text {
+        renderTypeQuality: Text.VeryHighRenderTypeQuality
         objectName: "timerBanner"
         visible: view.kind === "timer" && view.isMessage
         x: view.margin
@@ -431,7 +453,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         fontSizeMode: Text.Fit
-        minimumPixelSize: 10
+        minimumPixelSize: view.shrinkLimit(font.pixelSize, view.textFloor)
         font.family: "Noto Sans"
         font.pixelSize: Math.max(12, Math.round(view.height * 0.06))
         font.weight: Font.DemiBold
@@ -443,6 +465,7 @@ Item {
         width: view.width - 2 * view.margin
         spacing: Math.round(view.height * 0.02)
         Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality
             width: parent.width
             visible: text !== ""
             text: view.kind === "timer" ? view.text : ""
@@ -456,6 +479,7 @@ Item {
             styleColor: "#80000000"
         }
         Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality
             objectName: "timerText"
             width: parent.width
             text: view.kind === "timer" ? view.timerText : ""
@@ -491,6 +515,7 @@ Item {
 
         // Shadow: the same text, dark and offset, behind the body.
         Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality
             visible: themedText.s.shadow === true
             x: body.x + themedText.shadowOffset
             y: body.y + themedText.shadowOffset
@@ -508,6 +533,7 @@ Item {
         }
 
         Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality
             id: body
             objectName: "bodyText"
             x: themedText.bodyRect.x
@@ -526,13 +552,14 @@ Item {
             // The size was fitted in advance; this only shrinks text that would
             // still overflow (e.g. a different output shape).
             fontSizeMode: Text.Fit
-            minimumPixelSize: Math.max(1, Math.round((themedText.s.minSize || 36) * view.unit * 0.8))
+            minimumPixelSize: view.shrinkLimit(font.pixelSize, Math.max((themedText.s.minSize || 36) * 0.8, view.bodyFloor))
             lineHeight: themedText.s.lineHeight || 1.2
             style: (themedText.s.outline || 0) > 0 ? Text.Outline : Text.Normal
             styleColor: themedText.s.outlineColour || "black"
         }
 
         Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality
             objectName: "footerText"
             visible: themedText.hasFooter
             x: themedText.safe.x
@@ -548,7 +575,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: Math.max(1, Math.round((themedText.s.footerSize || 28) * view.unit * 0.6))
+            minimumPixelSize: view.shrinkLimit(font.pixelSize, Math.max((themedText.s.footerSize || 28) * 0.6, view.textFloor))
             style: body.style
             styleColor: body.styleColor
         }

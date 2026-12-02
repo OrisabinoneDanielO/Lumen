@@ -59,6 +59,7 @@ OperatorController::OperatorController(ShowController &show, bool editAvailable,
     applyTransition();
     m_slideTileWidth = std::clamp(settings.value(QStringLiteral("view/slideTileWidth"), 200).toInt(), 150, 420);
     m_mediaTileWidth = std::clamp(settings.value(QStringLiteral("view/mediaTileWidth"), 168).toInt(), 120, 300);
+    m_liveVideoPreview = settings.value(QStringLiteral("view/liveVideoPreview"), true).toBool();
     m_verseTimeout.setSingleShot(true);
     m_verseTimeout.setInterval(1500);
     connect(&m_verseTimeout, &QTimer::timeout, this, [this] { m_versePending = false; });
@@ -831,6 +832,15 @@ void OperatorController::setSlideTileWidth(int width)
     m_slideTileWidth = width;
     QSettings().setValue(QStringLiteral("view/slideTileWidth"), width);
     emit slideTileWidthChanged();
+}
+
+void OperatorController::setLiveVideoPreview(bool on)
+{
+    if (on == m_liveVideoPreview)
+        return;
+    m_liveVideoPreview = on;
+    QSettings().setValue(QStringLiteral("view/liveVideoPreview"), on);
+    emit liveVideoPreviewChanged();
 }
 
 void OperatorController::setMediaTileWidth(int width)

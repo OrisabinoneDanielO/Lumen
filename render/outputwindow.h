@@ -1,5 +1,6 @@
 #pragma once
 
+#include "keepawake.h"
 #include "renderclock.h"
 #include "scenemodel.h"
 #include "videomonitor.h"
@@ -54,6 +55,12 @@ public:
     // Fullscreen: borderless, always on top, no cursor, covering the screen.
     // Windowed: an ordinary window of windowedSize, centred on the screen.
     void place(QScreen *screen, bool fullscreen, QSize windowedSize = QSize(960, 540));
+
+    // Overscan margin: the picture is inset by `percent` (0 to 5) of the
+    // width and height on each side, for TVs that crop the edges of HDMI.
+    // Audience and stage outputs only.
+    void setOverscan(double percent);
+    double overscan() const { return m_overscan; }
 
     // Shows a scene; each layer transitions as the scene says.
     void setScene(const core::show::Scene &scene);
@@ -113,6 +120,10 @@ public:
     QImage grab();
     QQuickWindow *window() const { return m_window; }
 
+    // The screens are kept on (no display sleep or screen saver) while this
+    // output is fullscreen on a screen, or always for a stream (keepawake.h).
+    bool keepingAwake() const { return m_keepAwake.active(); }
+
 signals:
     // Stream outputs: a new frame (premultiplied ARGB, transparent where
     // nothing is drawn), sent when the picture changes.
@@ -126,12 +137,14 @@ private:
     void watchVideos();
 
     Kind m_kind;
+    KeepAwake m_keepAwake;
     std::unique_ptr<QQuickRenderControl> m_control;
     std::unique_ptr<QQuickWindow> m_offscreen;
     QImage m_frame;
     QSize m_streamSize{1920, 1080};
     int m_streamFps = 30;
     QString m_streamStatus;
+    double m_overscan = 0; // per cent
     bool m_dirty = true;
     RenderClock m_clock;
     SceneModel m_model;

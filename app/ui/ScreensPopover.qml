@@ -158,15 +158,19 @@ Rectangle {
                 required property string size
                 required property string role
                 required property bool operator
+                required property real overscan
                 objectName: "screenRow-" + number
                 Layout.fillWidth: true
-                implicitHeight: 52
+                implicitHeight: row.operator ? 52 : 86
                 radius: 6
                 color: Theme.panel
                 border.color: Theme.border
 
                 RowLayout {
-                    anchors.fill: parent
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    height: 52
                     anchors.leftMargin: 10
                     anchors.rightMargin: 8
                     spacing: 10
@@ -212,6 +216,50 @@ Rectangle {
                                 onClicked: root.setup.setRole(row.index, modelData.key)
                             }
                         }
+                    }
+                }
+                // Overscan margin: for a TV that cuts off the edges of the
+                // picture (better: turn on the TV's Just Scan or Screen Fit).
+                RowLayout {
+                    visible: !row.operator
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    height: 34
+                    anchors.leftMargin: 44
+                    anchors.rightMargin: 8
+                    anchors.bottomMargin: 4
+                    spacing: 6
+                    LText {
+                        Layout.fillWidth: true
+                        text: qsTr("Overscan margin (if the TV cuts off the edges)")
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                    }
+                    LButton {
+                        objectName: "screenOverscanLess-" + row.number
+                        implicitHeight: 26
+                        implicitWidth: 26
+                        radius: 6
+                        text: "−"
+                        enabled: row.overscan > 0
+                        onClicked: root.setup.setOverscan(row.index, row.overscan - 0.5)
+                    }
+                    LText {
+                        objectName: "screenOverscan-" + row.number
+                        Layout.preferredWidth: 40
+                        horizontalAlignment: Text.AlignHCenter
+                        text: qsTr("%1%").arg(row.overscan.toLocaleString(Qt.locale(), "f", row.overscan % 1 === 0 ? 0 : 1))
+                        font.pixelSize: 12
+                    }
+                    LButton {
+                        objectName: "screenOverscanMore-" + row.number
+                        implicitHeight: 26
+                        implicitWidth: 26
+                        radius: 6
+                        text: "+"
+                        enabled: row.overscan < 5
+                        onClicked: root.setup.setOverscan(row.index, row.overscan + 0.5)
                     }
                 }
             }

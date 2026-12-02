@@ -161,6 +161,16 @@ QJsonObject RenderServer::handle(const QJsonObject &request)
         return okReply();
     }
 
+    if (command == QLatin1String("overscan")) {
+        if (m_output.kind() == OutputWindow::Kind::Stream)
+            return errorReply(QStringLiteral("a stream output has no screen to inset"));
+        const QJsonValue percent = request.value(QStringLiteral("percent"));
+        if (!percent.isDouble() || percent.toDouble() < 0 || percent.toDouble() > 5)
+            return errorReply(QStringLiteral("\"overscan\" needs \"percent\" from 0 to 5"));
+        m_output.setOverscan(percent.toDouble());
+        return okReply();
+    }
+
     if (command == QLatin1String("stage")) {
         if (m_output.kind() != OutputWindow::Kind::Stage)
             return errorReply(QStringLiteral("\"stage\" is for stage displays (lumen-render --stage)"));
@@ -235,8 +245,10 @@ QJsonObject RenderServer::handle(const QJsonObject &request)
                         {QStringLiteral("timeline"), timeline},
                         {QStringLiteral("screen"), m_output.screenName()},
                         {QStringLiteral("identify"), m_output.identify()},
+                        {QStringLiteral("overscan"), m_output.overscan()},
                         {QStringLiteral("videoErrors"), m_output.videoErrors()},
                         {QStringLiteral("videoPosition"), m_output.videoPosition()},
+                        {QStringLiteral("keepAwake"), m_output.keepingAwake()},
                         {QStringLiteral("server"), m_server.serverName()}});
     }
 
