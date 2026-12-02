@@ -549,6 +549,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>New song…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit words…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Collections for this song…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1642,6 +1650,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Edit words…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Notes…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1940,6 +1952,364 @@
     </message>
     <message>
         <source>Edit the words of slide %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SongWordsDialog</name>
+    <message>
+        <source>Edit song</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New song</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>EDIT SONG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>NEW SONG</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved to the song library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In the library · used once in the open plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In the library · used %1 times in the open plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ctrl+Enter saves · Esc cancels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Song title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Words by</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copyright</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>© year, holder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CCLI song no.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smaller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 px</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Larger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Italic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Align left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Align right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use theme look</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>4 lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>BACKGROUND</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Theme&apos;s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · loop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import pictures or motion loops in the Media tab to choose one here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pictures and loops from the media library. Picking one keeps it with this song.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name the part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ Verse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ Chorus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ Pre-chorus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ Bridge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ Ending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Break slide here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not a slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>↻ same words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>↻ plays again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no words yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>named by Lumen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>chords</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>your break · slide %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>auto split · slide %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Song words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type or paste the words.
+
+Leave a blank line between parts.
+Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen names it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slides come from the words. Edit the words to change them; extra boxes, images and timing are in Edit mode.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No slides yet. Type the words on the Words tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>↻ again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Numbers follow the play order. A part that plays again shows its slides again, dimmed: they are the same slides, so changing the words changes both.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No slides yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slide &lt;b&gt;%1&lt;/b&gt; of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>part %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>plays again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No words to show yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type or paste the words on the left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This slide is too full for the chosen size, so its text is shown smaller. Choose a smaller slide size or add a --- break.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PLAY ORDER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Appears as you type.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>HOW LUMEN READS THE WORDS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A blank line ends a part. The gutter shows each part, its name and its slide numbers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A line such as Verse 2, [Chorus], V3: or Bridge names the part under it. A part with no name becomes the next verse; words written out again become the chorus.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A name on its own (Chorus) plays that part again without copying it. A name used again with different words becomes a new part (Chorus 2).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A part too long for one slide is shared over more slides. Type --- to choose where it breaks.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chords in [G]brackets or on a line above are kept for the stage display, never shown to the audience.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply changes to items in plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to the plan after the selected item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(1 place in the open plan)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(%1 places in the open plan)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(after &quot;%1&quot;)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(at the end)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add song</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3203,6 +3573,69 @@
     </message>
     <message>
         <source>Sent. The other computer: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::SongWordsController</name>
+    <message>
+        <source>The song&apos;s own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Credits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; has no words and there is no %1 above it to repeat.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The song needs a title before it can be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 part</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 slide as played</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 slides as played</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the words first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; with these words is already in the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

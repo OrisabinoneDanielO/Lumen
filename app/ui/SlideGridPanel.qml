@@ -192,6 +192,37 @@ Item {
                         onClicked: root.controller.shownVideoLoops = true
                     }
                 }
+                // A picture or video: how it fills the screen (kept with it).
+                Row {
+                    objectName: "mediaSize"
+                    Layout.alignment: Qt.AlignBottom
+                    visible: root.controller.shownMediaFit !== ""
+                    spacing: 4
+                    LText {
+                        height: 28
+                        verticalAlignment: Text.AlignVCenter
+                        rightPadding: 2
+                        text: qsTr("Size:")
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                    }
+                    Repeater {
+                        model: [{ key: "fit", name: qsTr("Fit"), tip: qsTr("All of it, with bars if the shape differs") },
+                                { key: "fill", name: qsTr("Fill"), tip: qsTr("Covers the screen; the edges may be cut off") },
+                                { key: "stretch", name: qsTr("Stretch"), tip: qsTr("Covers the screen, stretched to its shape") }]
+                        LButton {
+                            required property var modelData
+                            objectName: "mediaSize-" + modelData.key
+                            text: modelData.name
+                            Accessible.description: modelData.tip
+                            variant: root.controller.shownMediaFit === modelData.key ? "primary" : "default"
+                            implicitHeight: 28
+                            radius: 6
+                            fontSize: 11
+                            onClicked: root.controller.shownMediaFit = modelData.key
+                        }
+                    }
+                }
                 // Where it starts and ends (kept with the video): Enter or
                 // leaving the box sets them.
                 Row {

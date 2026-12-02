@@ -549,6 +549,14 @@
         <translation>Deuxième langue…</translation>
     </message>
     <message>
+        <source>New song…</source>
+        <translation>Nouveau chant…</translation>
+    </message>
+    <message>
+        <source>Edit words…</source>
+        <translation>Modifier les paroles…</translation>
+    </message>
+    <message>
         <source>Collections for this song…</source>
         <translation>Collections de ce chant…</translation>
     </message>
@@ -1642,6 +1650,10 @@
         <translation>Descendre</translation>
     </message>
     <message>
+        <source>Edit words…</source>
+        <translation>Modifier les paroles…</translation>
+    </message>
+    <message>
         <source>Notes…</source>
         <translation>Notes…</translation>
     </message>
@@ -1941,6 +1953,367 @@
     <message>
         <source>Edit the words of slide %1</source>
         <translation>Modifier le texte de la diapo %1</translation>
+    </message>
+</context>
+<context>
+    <name>SongWordsDialog</name>
+    <message>
+        <source>Edit song</source>
+        <translation>Modifier le chant</translation>
+    </message>
+    <message>
+        <source>New song</source>
+        <translation>Nouveau chant</translation>
+    </message>
+    <message>
+        <source>EDIT SONG</source>
+        <translation>MODIFIER LE CHANT</translation>
+    </message>
+    <message>
+        <source>NEW SONG</source>
+        <translation>NOUVEAU CHANT</translation>
+    </message>
+    <message>
+        <source>Saved to the song library</source>
+        <translation>Enregistré dans la bibliothèque de chants</translation>
+    </message>
+    <message>
+        <source>In the library · used once in the open plan</source>
+        <translation>Dans la bibliothèque · utilisé une fois dans le plan ouvert</translation>
+    </message>
+    <message>
+        <source>In the library · used %1 times in the open plan</source>
+        <translation>Dans la bibliothèque · utilisé %1 fois dans le plan ouvert</translation>
+    </message>
+    <message>
+        <source>In the library</source>
+        <translation>Dans la bibliothèque</translation>
+    </message>
+    <message>
+        <source>Ctrl+Enter saves · Esc cancels</source>
+        <translation>Ctrl+Entrée enregistre · Échap annule</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titre</translation>
+    </message>
+    <message>
+        <source>Song title</source>
+        <translation>Titre du chant</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation>Auteur</translation>
+    </message>
+    <message>
+        <source>Words by</source>
+        <translation>Paroles de</translation>
+    </message>
+    <message>
+        <source>Copyright</source>
+        <translation>Copyright</translation>
+    </message>
+    <message>
+        <source>© year, holder</source>
+        <translation>© année, titulaire</translation>
+    </message>
+    <message>
+        <source>CCLI song no.</source>
+        <translation>N° CCLI du chant</translation>
+    </message>
+    <message>
+        <source>Optional</source>
+        <translation>Facultatif</translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation>Paroles</translation>
+    </message>
+    <message>
+        <source>Slides</source>
+        <translation>Diapositives</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Thème</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>Smaller</source>
+        <translation>Plus petit</translation>
+    </message>
+    <message>
+        <source>%1 px</source>
+        <translation>%1 px</translation>
+    </message>
+    <message>
+        <source>Larger</source>
+        <translation>Plus grand</translation>
+    </message>
+    <message>
+        <source>Bold</source>
+        <translation>Gras</translation>
+    </message>
+    <message>
+        <source>Italic</source>
+        <translation>Italique</translation>
+    </message>
+    <message>
+        <source>Align left</source>
+        <translation>Aligner à gauche</translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation>Centre</translation>
+    </message>
+    <message>
+        <source>Align right</source>
+        <translation>Aligner à droite</translation>
+    </message>
+    <message>
+        <source>Use theme look</source>
+        <translation>Style du thème</translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation>Taille des diapos</translation>
+    </message>
+    <message>
+        <source>2 lines</source>
+        <translation>2 lignes</translation>
+    </message>
+    <message>
+        <source>4 lines</source>
+        <translation>4 lignes</translation>
+    </message>
+    <message>
+        <source>Fit screen</source>
+        <translation>Selon l&apos;écran</translation>
+    </message>
+    <message>
+        <source>BACKGROUND</source>
+        <translation>ARRIÈRE-PLAN</translation>
+    </message>
+    <message>
+        <source>Theme&apos;s</source>
+        <translation>Du thème</translation>
+    </message>
+    <message>
+        <source> · loop</source>
+        <translation> · boucle</translation>
+    </message>
+    <message>
+        <source>Import pictures or motion loops in the Media tab to choose one here.</source>
+        <translation>Importez des images ou des boucles animées dans l&apos;onglet Médias pour en choisir une ici.</translation>
+    </message>
+    <message>
+        <source>Pictures and loops from the media library. Picking one keeps it with this song.</source>
+        <translation>Images et boucles de la médiathèque. Celle choisie est gardée avec ce chant.</translation>
+    </message>
+    <message>
+        <source>Name the part</source>
+        <translation>Nommer la partie</translation>
+    </message>
+    <message>
+        <source>+ Verse</source>
+        <translation>+ Verse</translation>
+    </message>
+    <message>
+        <source>+ Chorus</source>
+        <translation>+ Chorus</translation>
+    </message>
+    <message>
+        <source>+ Pre-chorus</source>
+        <translation>+ Pre-chorus</translation>
+    </message>
+    <message>
+        <source>+ Bridge</source>
+        <translation>+ Bridge</translation>
+    </message>
+    <message>
+        <source>+ Tag</source>
+        <translation>+ Tag</translation>
+    </message>
+    <message>
+        <source>+ Ending</source>
+        <translation>+ Ending</translation>
+    </message>
+    <message>
+        <source>Break slide here</source>
+        <translation>Couper la diapo ici</translation>
+    </message>
+    <message>
+        <source>not a slide</source>
+        <translation>pas une diapo</translation>
+    </message>
+    <message>
+        <source>↻ same words</source>
+        <translation>↻ mêmes paroles</translation>
+    </message>
+    <message>
+        <source>↻ plays again</source>
+        <translation>↻ rejoué</translation>
+    </message>
+    <message>
+        <source>no words yet</source>
+        <translation>pas encore de paroles</translation>
+    </message>
+    <message>
+        <source>%1 slides</source>
+        <translation>%1 diapositives</translation>
+    </message>
+    <message>
+        <source>named by Lumen</source>
+        <translation>nommé par Lumen</translation>
+    </message>
+    <message>
+        <source>chords</source>
+        <translation>accords</translation>
+    </message>
+    <message>
+        <source>your break · slide %1</source>
+        <translation>votre coupure · diapo %1</translation>
+    </message>
+    <message>
+        <source>auto split · slide %1</source>
+        <translation>coupure auto · diapo %1</translation>
+    </message>
+    <message>
+        <source>Song words</source>
+        <translation>Paroles du chant</translation>
+    </message>
+    <message>
+        <source>Type or paste the words.
+
+Leave a blank line between parts.
+Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen names it.</source>
+        <translation>Tapez ou collez les paroles.
+
+Laissez une ligne vide entre les parties.
+Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nommer.</translation>
+    </message>
+    <message>
+        <source>Slides come from the words. Edit the words to change them; extra boxes, images and timing are in Edit mode.</source>
+        <translation>Les diapositives viennent des paroles : modifiez les paroles pour les changer ; les zones, images et minutages en plus se font en mode Édition.</translation>
+    </message>
+    <message>
+        <source>No slides yet. Type the words on the Words tab.</source>
+        <translation>Pas encore de diapositives. Tapez les paroles dans l&apos;onglet Paroles.</translation>
+    </message>
+    <message>
+        <source>↻ again</source>
+        <translation>↻ encore</translation>
+    </message>
+    <message>
+        <source>Numbers follow the play order. A part that plays again shows its slides again, dimmed: they are the same slides, so changing the words changes both.</source>
+        <translation>Les numéros suivent l&apos;ordre de passage. Une partie rejouée montre à nouveau ses diapositives, estompées : ce sont les mêmes, donc changer les paroles change les deux.</translation>
+    </message>
+    <message>
+        <source>No slides yet</source>
+        <translation>Pas encore de diapositives</translation>
+    </message>
+    <message>
+        <source>Slide &lt;b&gt;%1&lt;/b&gt; of %2</source>
+        <translation>Diapo &lt;b&gt;%1&lt;/b&gt; sur %2</translation>
+    </message>
+    <message>
+        <source>part %1 of %2</source>
+        <translation>partie %1 sur %2</translation>
+    </message>
+    <message>
+        <source>plays again</source>
+        <translation>rejoué</translation>
+    </message>
+    <message>
+        <source>Previous slide</source>
+        <translation>Diapositive précédente</translation>
+    </message>
+    <message>
+        <source>Next slide</source>
+        <translation>Diapositive suivante</translation>
+    </message>
+    <message>
+        <source>No words to show yet</source>
+        <translation>Pas encore de paroles à afficher</translation>
+    </message>
+    <message>
+        <source>Type or paste the words on the left</source>
+        <translation>Tapez ou collez les paroles à gauche</translation>
+    </message>
+    <message>
+        <source>This slide is too full for the chosen size, so its text is shown smaller. Choose a smaller slide size or add a --- break.</source>
+        <translation>Cette diapositive est trop pleine pour la taille choisie, son texte est donc plus petit. Choisissez une taille plus petite ou ajoutez une coupure ---.</translation>
+    </message>
+    <message>
+        <source>PLAY ORDER</source>
+        <translation>ORDRE DE PASSAGE</translation>
+    </message>
+    <message>
+        <source>Appears as you type.</source>
+        <translation>Apparaît pendant la saisie.</translation>
+    </message>
+    <message>
+        <source>HOW LUMEN READS THE WORDS</source>
+        <translation>COMMENT LUMEN LIT LES PAROLES</translation>
+    </message>
+    <message>
+        <source>A blank line ends a part. The gutter shows each part, its name and its slide numbers.</source>
+        <translation>Une ligne vide termine une partie. La marge montre chaque partie, son nom et les numéros de ses diapositives.</translation>
+    </message>
+    <message>
+        <source>A line such as Verse 2, [Chorus], V3: or Bridge names the part under it. A part with no name becomes the next verse; words written out again become the chorus.</source>
+        <translation>Une ligne comme Verse 2, [Chorus], V3: ou Bridge (en anglais) nomme la partie en dessous. Une partie sans nom devient le couplet suivant ; des paroles écrites une seconde fois deviennent le refrain.</translation>
+    </message>
+    <message>
+        <source>A name on its own (Chorus) plays that part again without copying it. A name used again with different words becomes a new part (Chorus 2).</source>
+        <translation>Un nom seul (Chorus) rejoue cette partie sans la recopier. Un nom réutilisé avec d&apos;autres paroles devient une nouvelle partie (Chorus 2).</translation>
+    </message>
+    <message>
+        <source>A part too long for one slide is shared over more slides. Type --- to choose where it breaks.</source>
+        <translation>Une partie trop longue pour une diapositive est répartie sur plusieurs. Tapez --- pour choisir où couper.</translation>
+    </message>
+    <message>
+        <source>Chords in [G]brackets or on a line above are kept for the stage display, never shown to the audience.</source>
+        <translation>Les accords entre [G]crochets ou sur la ligne au-dessus sont gardés pour l&apos;écran de scène, jamais montrés à l&apos;assemblée.</translation>
+    </message>
+    <message>
+        <source>Apply changes to items in plan</source>
+        <translation>Appliquer aux éléments du plan</translation>
+    </message>
+    <message>
+        <source>Add to the plan after the selected item</source>
+        <translation>Ajouter au plan après l&apos;élément choisi</translation>
+    </message>
+    <message>
+        <source>(1 place in the open plan)</source>
+        <translation>(1 endroit dans le plan ouvert)</translation>
+    </message>
+    <message>
+        <source>(%1 places in the open plan)</source>
+        <translation>(%1 endroits dans le plan ouvert)</translation>
+    </message>
+    <message>
+        <source>(after &quot;%1&quot;)</source>
+        <translation>(après « %1 »)</translation>
+    </message>
+    <message>
+        <source>(at the end)</source>
+        <translation>(à la fin)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>Add song</source>
+        <translation>Ajouter le chant</translation>
     </message>
 </context>
 <context>
@@ -3207,6 +3580,69 @@
     <message>
         <source>Sent. The other computer: %1</source>
         <translation>Envoyé. L&apos;autre ordinateur : %1</translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::SongWordsController</name>
+    <message>
+        <source>The song&apos;s own</source>
+        <translation>Celui du chant</translation>
+    </message>
+    <message>
+        <source>From the theme</source>
+        <translation>Celui du thème</translation>
+    </message>
+    <message>
+        <source>Verse</source>
+        <translation>Couplet</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titre</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Détails</translation>
+    </message>
+    <message>
+        <source>Credits</source>
+        <translation>Crédits</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; has no words and there is no %1 above it to repeat.</source>
+        <translation>« %1 » n’a pas de paroles et il n’y a pas de %1 au-dessus à rejouer.</translation>
+    </message>
+    <message>
+        <source>The song needs a title before it can be saved.</source>
+        <translation>Le chant doit avoir un titre pour être enregistré.</translation>
+    </message>
+    <message>
+        <source>1 part</source>
+        <translation>1 partie</translation>
+    </message>
+    <message>
+        <source>%1 parts</source>
+        <translation>%1 parties</translation>
+    </message>
+    <message>
+        <source>1 slide as played</source>
+        <translation>1 diapo jouée</translation>
+    </message>
+    <message>
+        <source>%1 slides as played</source>
+        <translation>%1 diapos jouées</translation>
+    </message>
+    <message>
+        <source>Type the words first.</source>
+        <translation>Tapez d&apos;abord les paroles.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; with these words is already in the library</source>
+        <translation>« %1 » avec ces paroles est déjà dans la bibliothèque</translation>
+    </message>
+    <message>
+        <source>Not saved: %1</source>
+        <translation>Non enregistré : %1</translation>
     </message>
 </context>
 <context>

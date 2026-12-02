@@ -885,6 +885,23 @@ Window {
                             elements: root.scripture.previewSlide.elements || []
                             frameWidth: 0
                         }
+                        // No passage (nothing typed, or a reference that was not
+                        // understood): say so rather than show a bare black box.
+                        LText {
+                            objectName: "scripturePreviewEmpty"
+                            anchors.fill: parent
+                            anchors.margins: 16
+                            visible: (root.scripture.previewSlide.text || "") === ""
+                                     && (root.scripture.previewSlide.elements || []).length === 0
+                            text: root.scripture.error !== "" && root.referenceText !== "" && !root.suggesting
+                                  ? root.scripture.error
+                                  : qsTr("The slide shows here once a passage is found.")
+                            color: Theme.textMuted
+                            font.pixelSize: 12
+                            wrapMode: Text.WordWrap
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
                     }
                     LText {
                         objectName: "scriptureCopyright"

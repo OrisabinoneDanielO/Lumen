@@ -36,6 +36,9 @@ class OperatorController : public QObject
     Q_PROPERTY(QObject *plan READ plan CONSTANT)
     Q_PROPERTY(QObject *slides READ slides CONSTANT)
     Q_PROPERTY(QObject *songs READ songs CONSTANT)
+    // The song words dialog (songwords.h): typing in a new song, or a
+    // song's words.
+    Q_PROPERTY(QObject *songWords READ songWords CONSTANT)
     Q_PROPERTY(QObject *media READ media CONSTANT)
     Q_PROPERTY(int selectedMedia READ selectedMedia NOTIFY stateChanged)
     Q_PROPERTY(QString mediaSummary READ mediaSummary NOTIFY stateChanged)
@@ -95,6 +98,9 @@ class OperatorController : public QObject
     Q_PROPERTY(int mediaTileWidth READ mediaTileWidth WRITE setMediaTileWidth NOTIFY mediaTileWidthChanged)
     Q_PROPERTY(QVariantList transitions READ transitions NOTIFY stateChanged) // {key, name}
     Q_PROPERTY(bool shownVideoLoops READ shownVideoLoops WRITE setShownVideoLoops NOTIFY stateChanged)
+    // The shown picture or video: how it fills the screen, "fit"
+    // (letterboxed), "fill" (cropped) or "stretch"; "" if it is not one.
+    Q_PROPERTY(QString shownMediaFit READ shownMediaFit WRITE setShownMediaFit NOTIFY stateChanged)
     // The shown video's start and end points ("m:ss"; end empty: the end).
     // A song: its key as the band plays it, and how far it is transposed.
     Q_PROPERTY(bool shownIsSong READ shownIsSong NOTIFY stateChanged)
@@ -131,6 +137,16 @@ class OperatorController : public QObject
     Q_PROPERTY(QVariantMap liveStyle READ liveStyle NOTIFY stateChanged)
     Q_PROPERTY(QString liveFooter READ liveFooter NOTIFY stateChanged)
     Q_PROPERTY(QColor liveBackground READ liveBackground NOTIFY stateChanged)
+    // What the Live frame draws under and over the slide, as on the output:
+    // the Background and Media layers ({kind: empty | colour | image | video,
+    // colour, image (a picture, or a video's poster), video (a file URL, or
+    // empty when the frame must not open it: cameras, network streams),
+    // loop, trimInMs, trimOutMs, fit}) and the Props layer (its prop JSON, or
+    // empty). The Preview frame gets the next item's own background.
+    Q_PROPERTY(QVariantMap liveBackgroundContent READ liveBackgroundContent NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap liveMediaContent READ liveMediaContent NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap liveProps READ liveProps NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap previewBackgroundContent READ previewBackgroundContent NOTIFY stateChanged)
     Q_PROPERTY(QVariantList layers READ layers NOTIFY stateChanged)
     Q_PROPERTY(bool logoOn READ logoOn NOTIFY stateChanged)
     Q_PROPERTY(bool blackOn READ blackOn NOTIFY stateChanged)
@@ -164,6 +180,7 @@ public:
     QObject *plan() { return &m_planModel; }
     QObject *slides() { return &m_slideModel; }
     QObject *songs() { return &m_songModel; }
+    QObject *songWords(); // made on first use (songwords.cpp)
     QObject *media() { return &m_mediaModel; }
     int selectedMedia() const { return m_selectedMedia; }
     QString mediaSummary() const { return m_mediaSummary; }
@@ -277,6 +294,11 @@ public:
     static QString formatTime(qint64 ms);
     static qint64 parseTime(const QString &text);
     Q_INVOKABLE void setShownVideoLoops(bool loops);
+    // Kept with the picture or video (in the library and every plan); what
+    // is on air takes it at once. Unset, a picture fits full screen and
+    // fills as a background.
+    QString shownMediaFit() const;
+    Q_INVOKABLE void setShownMediaFit(const QString &fit);
 
     QString transition() const { return m_transition; }
     void setTransition(const QString &kind);
@@ -427,6 +449,12 @@ public:
     QVariantMap liveStyle() const;
     QString liveFooter() const;
     QColor liveBackground() const;
+    QVariantMap liveBackgroundContent() const;
+    QVariantMap liveMediaContent() const;
+    QVariantMap liveProps() const;
+    QVariantMap previewBackgroundContent() const;
+    // A layer's content as the operator's frames draw it (see above).
+    static QVariantMap frameContent(const core::show::Content &content);
     QVariantList layers() const;
     bool logoOn() const { return m_show.scene().logo; }
     bool blackOn() const { return m_show.scene().black; }

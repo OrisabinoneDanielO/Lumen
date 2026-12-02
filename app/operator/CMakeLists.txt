@@ -53,6 +53,8 @@ add_library(lumen_operator STATIC
     streamcontroller.cpp
     editorcontroller.h
     editorcontroller.cpp
+    songwords.h
+    songwords.cpp
     sharing.h
     sharing.cpp
     sharedscreen.h
@@ -67,6 +69,8 @@ add_library(lumen_operator STATIC
     midiinput.cpp
     cuecontroller.h
     cuecontroller.cpp
+    windowplacement.h
+    windowplacement.cpp
 )
 # The phone remote's page (batch 19).
 qt_add_resources(lumen_operator "remote_page"

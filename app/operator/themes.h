@@ -27,7 +27,7 @@ struct ThemeView
     core::show::TextStyle style;
 };
 
-// The built-in look for each kind: songs centred on navy, scripture left
+// The built-in look for each kind: songs centred with no background (black), scripture left
 // aligned in a serif face with a gold reference footer, lower thirds at the
 // bottom over the picture.
 ThemeView builtInTheme(core::data::ThemeTarget target);

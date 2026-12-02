@@ -12,7 +12,7 @@ namespace lumen::core::show {
 
 QJsonObject TextStyle::toJson() const
 {
-    return {{"font", font},
+    QJsonObject json{{"font", font},
             {"weight", weight},
             {"maxSize", maxSize},
             {"minSize", minSize},
@@ -28,6 +28,9 @@ QJsonObject TextStyle::toJson() const
             {"footerPosition", footerPosition},
             {"footerSize", footerSize},
             {"footerColour", footerColour.name(QColor::HexArgb)}};
+    if (italic)
+        json.insert("italic", true);
+    return json;
 }
 
 TextStyle TextStyle::fromJson(const QJsonObject &json)
@@ -58,6 +61,7 @@ TextStyle TextStyle::fromJson(const QJsonObject &json)
     s.footerPosition = json.value("footerPosition").toString(s.footerPosition);
     s.footerSize = qMax(8, json.value("footerSize").toInt(s.footerSize));
     s.footerColour = colour("footerColour", s.footerColour);
+    s.italic = json.value("italic").toBool(false);
     return s;
 }
 
@@ -128,6 +132,7 @@ QFont styleFont(const TextStyle &style, int pixelSize)
     QFont font(style.font);
     font.setPixelSize(pixelSize);
     font.setWeight(QFont::Weight(qBound(100, style.weight, 900)));
+    font.setItalic(style.italic);
     return font;
 }
 
@@ -181,9 +186,14 @@ double textHeight(const QString &text, const TextStyle &style, int pixelSize, do
 
 Fit fitText(const QString &text, const TextStyle &style, bool hasFooter)
 {
+    return fitText(text, style, hasFooter, referenceSize);
+}
+
+Fit fitText(const QString &text, const TextStyle &style, bool hasFooter, const QSizeF &output)
+{
     if (!canUseFonts())
         return {style.maxSize, true}; // cannot measure; the renderer still shrinks to fit
-    const QRectF body = textAreas(style, referenceSize, hasFooter).body;
+    const QRectF body = textAreas(style, output, hasFooter).body;
     if (fitsAt(text, style, body, style.maxSize))
         return {style.maxSize, true};
     if (!fitsAt(text, style, body, style.minSize))

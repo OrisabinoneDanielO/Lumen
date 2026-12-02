@@ -126,29 +126,7 @@ Rectangle {
         fontSize: 11
         variant: chosen ? "primary" : "default"
     }
-    component Swatches: Row {
-        id: swatches
-        property string current
-        signal picked(string colour)
-        spacing: 6
-        Repeater {
-            model: ["#FFFFFF", "#F2C38B", "#F08A24", "#E5484D", "#5B8DEF", "#70AD47", "#171A20", "#000000"]
-            delegate: Rectangle {
-                required property string modelData
-                width: 24
-                height: 24
-                radius: 12
-                color: modelData
-                border.width: swatches.current.toUpperCase() === modelData ? 3 : 1
-                border.color: swatches.current.toUpperCase() === modelData ? Theme.next : Theme.border
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: swatches.picked(parent.modelData)
-                }
-            }
-        }
-    }
+    component Swatches: ColourSwatches {}
 
     ColumnLayout {
         anchors.fill: parent

@@ -72,6 +72,7 @@ Rectangle {
                     timerText: root.controller.previewTimerText
                     elements: root.controller.previewElements
                     background: root.controller.previewBackground
+                    backgroundContent: root.controller.previewBackgroundContent
                     frameColor: Theme.next
 
                     BackgroundDrop {
@@ -139,6 +140,16 @@ Rectangle {
                     timerText: root.controller.liveTimerText
                     elements: root.controller.liveElements
                     background: root.controller.liveBackground
+                    // As on the output: the background picture or video, a
+                    // full-screen video playing (silent, following the
+                    // output's position) and the props over the slide.
+                    backgroundContent: root.controller.liveBackgroundContent
+                    mediaContent: root.controller.liveMediaContent
+                    props: root.controller.liveProps
+                    playVideos: root.visible
+                    videoSync: root.controller.liveVideo
+                    videoPositionMs: transport.position
+                    videoPlaying: root.controller.liveVideoPlaying
                     frameColor: Theme.live
                     frameWidth: 3
 
@@ -334,8 +345,12 @@ Rectangle {
                     spacing: 8
 
                     LButton {
+                        id: previousButton
                         objectName: "previousSlide"
-                        width: (parent.width - parent.spacing) / 3
+                        // A third, or as wide as its words need (up to half)
+                        // so "Previous (←)" is never cut short.
+                        width: Math.min((parent.width - parent.spacing) / 2,
+                                        Math.max((parent.width - parent.spacing) / 3, implicitWidth))
                         implicitHeight: 44
                         fontSize: 13
                         text: qsTr("Previous (←)")
@@ -343,7 +358,7 @@ Rectangle {
                     }
                     LButton {
                         objectName: "nextSlide"
-                        width: (parent.width - parent.spacing) * 2 / 3
+                        width: parent.width - parent.spacing - previousButton.width
                         implicitHeight: 44
                         fontSize: 13
                         variant: "primary"

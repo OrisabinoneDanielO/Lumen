@@ -130,6 +130,7 @@ Window {
 
             Toolbar {
                 id: toolbar
+                z: 2 // its folded Clear menu opens over the panels below
                 objectName: "toolbar"
                 Layout.fillWidth: true
                 Layout.preferredHeight: implicitHeight
@@ -313,6 +314,12 @@ Window {
             themes: window.themes
             onClosed: keyRoot.forceActiveFocus()
         }
+    }
+
+    // The song words dialog: Library > New song, Edit words (song or plan item).
+    SongWordsDialog {
+        controller: window.controller
+        onClosed: keyRoot.forceActiveFocus()
     }
 
     Connections {

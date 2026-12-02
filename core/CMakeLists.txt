@@ -5,12 +5,14 @@ add_library(lumen_core STATIC
     include/lumen/core/buildinfo.h
     include/lumen/core/result.h
     include/lumen/core/render/protocol.h
+    include/lumen/core/show/layouts.h
     include/lumen/core/show/scene.h
     include/lumen/core/show/textstyle.h
     include/lumen/core/show/timecode.h
     include/lumen/core/textfold.h
     src/buildinfo.cpp
     src/render/protocol.cpp
+    src/show/layouts.cpp
     src/show/scene.cpp
     src/show/textstyle.cpp
     src/show/timecode.cpp
@@ -103,6 +105,8 @@ add_library(lumen_songs STATIC
     src/songs/chords.cpp
     src/songs/songlibrary.cpp
     src/songs/foreignimport.cpp
+    include/lumen/core/songs/songwords.h
+    src/songs/songwords.cpp
 )
 add_library(Lumen::Songs ALIAS lumen_songs)
 target_link_libraries(lumen_songs
