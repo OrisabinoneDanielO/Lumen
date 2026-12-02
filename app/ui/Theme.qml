@@ -24,7 +24,7 @@ QtObject {
 
     readonly property color live: "#F08A24"
     readonly property color next: "#4C8DFF"
-    readonly property color slideBackground: "#14213D"
+    readonly property color slideBackground: "#000000"
     readonly property color ok: "#3DCB8A"
     readonly property color unknown: "#5A6170"
 

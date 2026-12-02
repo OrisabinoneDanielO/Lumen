@@ -7,6 +7,7 @@
 #include "lumen/core/show/textstyle.h"
 
 #include <QRegularExpression>
+#include <QSettings>
 #include <QTest>
 
 using namespace lumen;
@@ -39,7 +40,12 @@ private:
     }
 
 private slots:
-    void initTestCase() { QVERIFY(!registerOutputFonts().isEmpty()); }
+    void initTestCase()
+    {
+        QCoreApplication::setOrganizationName(QStringLiteral("LumenTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("tst_themes"));
+        QVERIFY(!registerOutputFonts().isEmpty());
+    }
 
     // ---- style and fitting ----------------------------------------------------
 
@@ -135,7 +141,34 @@ private slots:
         const auto adopted = app::defaultTheme(*db, ThemeTarget::Song);
         QCOMPARE(adopted->id, mine.id);
         QCOMPARE(adopted->name, QStringLiteral("Our songs"));
-        QVERIFY(!adopted->background.isEmpty()); // given the built-in background
+        QVERIFY(adopted->background.isEmpty()); // the built-in background is none (black)
+    }
+
+    void builtInThemesHaveNoBackground()
+    {
+        QVERIFY(app::builtInTheme(ThemeTarget::Song).background.isEmpty());
+        QVERIFY(app::builtInTheme(ThemeTarget::Scripture).background.isEmpty());
+    }
+
+    void oldNavyDefaultsBecomeBlackOnce()
+    {
+        QSettings().remove(QStringLiteral("themes/noDefaultBackground"));
+        auto db = emptyLibrary();
+        Repository<Theme>(*db).create({.name = "Lyrics, centred", .appliesTo = ThemeTarget::Song, .background = {{"colour", "#14213D"}}, .isDefault = true});
+        Repository<Theme>(*db).create({.name = "Scripture", .appliesTo = ThemeTarget::Scripture, .background = {{"colour", "#1B1F2B"}}, .isDefault = true});
+        Repository<Theme>(*db).create({.name = "Red", .appliesTo = ThemeTarget::Song, .background = {{"colour", "#AA0000"}}});
+        QVERIFY(app::ensureDefaultThemes(*db).ok());
+        QVERIFY(app::defaultTheme(*db, ThemeTarget::Song)->background.isEmpty());
+        QVERIFY(app::defaultTheme(*db, ThemeTarget::Scripture)->background.isEmpty());
+        bool redKept = false;
+        for (const Theme &t : Repository<Theme>(*db).list().value())
+            redKept = redKept || (t.name == QLatin1String("Red") && t.background.value("colour").toString() == QLatin1String("#AA0000"));
+        QVERIFY(redKept); // a colour someone chose stays
+        // Only once: navy chosen afterwards is kept.
+        auto db2 = emptyLibrary();
+        Repository<Theme>(*db2).create({.name = "Navy", .appliesTo = ThemeTarget::Song, .background = {{"colour", "#14213D"}}, .isDefault = true});
+        QVERIFY(app::ensureDefaultThemes(*db2).ok());
+        QCOMPARE(app::defaultTheme(*db2, ThemeTarget::Song)->background.value("colour").toString(), QStringLiteral("#14213D"));
     }
 
     void themeForAPresentation()
@@ -185,8 +218,8 @@ private slots:
         QCOMPARE(slide.footer, QStringLiteral("Amazing Grace · John Newton · Public domain"));
         const int size = slide.style.value("size").toInt();
         QVERIFY(size >= slide.style.value("minSize").toInt() && size <= slide.style.value("maxSize").toInt());
-        // The theme's background came with it, in the same change.
-        QCOMPARE(ui.show.scene().layer(Layer::Background).content, Content::fill(QColor(0x14, 0x21, 0x3D)));
+        // The built-in theme brings no background: black, never navy.
+        QVERIFY(ui.show.scene().layer(Layer::Background).content.isEmpty());
         QCOMPARE(ui.controller->liveFooter(), slide.footer);
         QCOMPARE(ui.controller->liveStyle().value("size").toInt(), size);
     }

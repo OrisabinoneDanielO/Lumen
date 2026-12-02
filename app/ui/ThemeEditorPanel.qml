@@ -377,7 +377,7 @@ Item {
                         Field {
                             label: qsTr("Background")
                             Repeater {
-                                model: ["#14213D", "#1B1F2B", "#23262D", "#2E1F3A", "#000000"]
+                                model: ["#000000", "#14213D", "#1B1F2B", "#23262D", "#2E1F3A"]
                                 delegate: Swatch {
                                     required property string modelData
                                     objectName: "themeBackground-" + modelData.substring(1)
