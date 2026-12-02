@@ -847,24 +847,28 @@ Window {
                 Rectangle { x: parent.width / 2; width: 1; height: parent.height; color: Theme.border }
 
                 // Preview and options.
-                ColumnLayout {
+                // The slide preview takes the column's full width (16:9) so its
+                // words can be read; on a short window the options under it
+                // scroll rather than the preview shrinking.
+                Flickable {
+                    objectName: "scripturePreviewColumn"
                     x: parent.width / 2 + 21
                     y: 16
                     width: parent.width / 2 - 41
                     height: parent.height - 32
+                    contentHeight: previewColumn.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                ColumnLayout {
+                    id: previewColumn
+                    width: parent.width
                     spacing: 12
 
                     SectionLabel { text: qsTr("SLIDE PREVIEW") }
                     Rectangle {
                         objectName: "scripturePreview"
-                        // Always 16:9, like the screen: the full width when
-                        // there is room, else smaller (centred) so the options
-                        // below stay in view, never a squashed strip.
-                        Layout.fillHeight: true
-                        Layout.maximumHeight: parent.width * 9 / 16
-                        Layout.minimumHeight: 90
-                        Layout.preferredWidth: Math.min(parent.width, height * 16 / 9)
-                        Layout.alignment: Qt.AlignHCenter
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: width * 9 / 16
                         radius: 8
                         color: "#000000"
                         // Click: in Preview. Double-click: on the screen now.
@@ -996,6 +1000,7 @@ Window {
                             color: Theme.textMuted
                         }
                     }
+                }
                 }
             }
 
