@@ -957,8 +957,102 @@ bool OperatorController::clearItemBackground()
     return setPresentationBackground({});
 }
 
+bool OperatorController::isScriptureWindowItem(const ItemView &item)
+{
+    return item.presentationId.startsWith(QLatin1String("scripture:"));
+}
+
+bool OperatorController::setThemeBackground(core::data::ThemeTarget target, const QJsonObject &background)
+{
+    if (!m_db || m_editMode || !ensureDefaultThemes(*m_db).ok())
+        return false;
+    auto theme = defaultTheme(*m_db, target);
+    if (!theme)
+        return false;
+    theme->background = background;
+    if (!saveTheme(*m_db, *theme).ok())
+        return false;
+    refreshThemes();
+    // What is live now follows, if it is of that kind and has no background
+    // of its own.
+    if (m_onAir) {
+        const ItemView *live = item(m_positionItem);
+        const bool scripture = live && live->kind == QLatin1String("BIBLE");
+        const bool matches = live && !live->ownBackground
+                             && (target == core::data::ThemeTarget::Scripture ? scripture : !scripture);
+        if (matches) {
+            const auto content = backgroundContent(background);
+            m_manualBackground = false;
+            m_show.setContent(Layer::Background, content ? *content : Content::empty());
+        }
+    }
+    emit stateChanged();
+    return true;
+}
+
+namespace {
+QJsonObject backgroundOfMedia(const QVariantMap &media)
+{
+    const QString kind = media.value(QStringLiteral("kind")).toString();
+    if (media.isEmpty() || (kind != QLatin1String("video") && kind != QLatin1String("image")))
+        return {};
+    QJsonObject background{{kind, media.value(QStringLiteral("path")).toString()}};
+    if (kind == QLatin1String("video"))
+        background.insert(QStringLiteral("poster"), media.value(QStringLiteral("thumbnail")).toUrl().toLocalFile());
+    return background;
+}
+} // namespace
+
+bool OperatorController::useForAllSongs(int mediaRow)
+{
+    const QJsonObject background = backgroundOfMedia(m_mediaModel.get(mediaRow));
+    return !background.isEmpty() && setThemeBackground(core::data::ThemeTarget::Song, background);
+}
+
+bool OperatorController::useForAllScriptures(int mediaRow)
+{
+    const QJsonObject background = backgroundOfMedia(m_mediaModel.get(mediaRow));
+    return !background.isEmpty() && setThemeBackground(core::data::ThemeTarget::Scripture, background);
+}
+
+bool OperatorController::clearBackgroundForAll(const QString &kind)
+{
+    return setThemeBackground(kind == QLatin1String("scripture") ? core::data::ThemeTarget::Scripture
+                                                                 : core::data::ThemeTarget::Song, {});
+}
+
+QString OperatorController::backgroundForAll(const QString &kind) const
+{
+    if (!m_db)
+        return {};
+    const auto theme = defaultTheme(*m_db, kind == QLatin1String("scripture") ? core::data::ThemeTarget::Scripture
+                                                                              : core::data::ThemeTarget::Song);
+    if (!theme)
+        return {};
+    const QString path = theme->background.value(QStringLiteral("image")).toString(
+        theme->background.value(QStringLiteral("video")).toString());
+    return path.isEmpty() ? QString() : QFileInfo(path).completeBaseName();
+}
+
 bool OperatorController::setPresentationBackground(const QJsonObject &background)
 {
+    // A passage from the Scripture window is not kept in the library: a
+    // picture dropped on it is the background of every passage (the
+    // scripture theme's).
+    if (const ItemView *view = selected(); view && isScriptureWindowItem(*view)) {
+        if (!setThemeBackground(core::data::ThemeTarget::Scripture, background))
+            return false;
+        if (m_current == libraryItem && m_librarySong) {
+            m_librarySong->background = background;
+            if (m_onAir && m_positionItem == m_current) {
+                const auto content = backgroundContent(background);
+                m_manualBackground = false;
+                m_show.setContent(Layer::Background, content ? *content : Content::empty());
+            }
+        }
+        emit stateChanged();
+        return true;
+    }
     if (!setPresentationMeta(QStringLiteral("background"), background.isEmpty() ? QJsonValue() : QJsonValue(background)))
         return false;
     // Live now: the screen follows at once.
@@ -1425,6 +1519,12 @@ bool OperatorController::showItem(ItemView item)
 {
     if (item.slides.empty())
         return false;
+    // A passage from the Scripture window takes the scripture theme's
+    // background as it is now (it may have changed since the passage was made).
+    if (isScriptureWindowItem(item) && !item.ownBackground && m_db) {
+        if (const auto theme = defaultTheme(*m_db, core::data::ThemeTarget::Scripture))
+            item.background = theme->background;
+    }
     m_librarySong = std::move(item);
     m_selectedSong = -1;
     m_current = libraryItem;
@@ -1442,8 +1542,12 @@ void OperatorController::refreshThemes()
         auto presentation = core::data::Repository<core::data::Presentation>(*m_db).get(item.presentationId);
         if (!presentation.ok())
             return;
-        if (const auto theme = themeFor(*m_db, presentation.value()))
+        if (const auto theme = themeFor(*m_db, presentation.value())) {
+            const QJsonObject own = item.background; // a background of its own stays
             applyTheme(item, theme->style, theme->background);
+            if (item.ownBackground)
+                item.background = own;
+        }
     };
     if (m_plan) {
         for (ItemView &item : m_plan->items)

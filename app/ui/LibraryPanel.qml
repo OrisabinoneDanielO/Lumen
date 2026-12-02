@@ -348,6 +348,26 @@ Rectangle {
                     enabled: root.controller.selectedMedia >= 0
                     onClicked: root.controller.useAsBackground(root.controller.selectedMedia)
                 }
+                // The picture or video behind every song, or every passage
+                // (songs with their own keep theirs).
+                LButton {
+                    objectName: "useForAllSongs"
+                    visible: root.page === 2
+                    implicitHeight: 32
+                    radius: 6
+                    text: qsTr("For all songs")
+                    enabled: root.controller.selectedMedia >= 0
+                    onClicked: root.controller.useForAllSongs(root.controller.selectedMedia)
+                }
+                LButton {
+                    objectName: "useForAllScriptures"
+                    visible: root.page === 2
+                    implicitHeight: 32
+                    radius: 6
+                    text: qsTr("For all scriptures")
+                    enabled: root.controller.selectedMedia >= 0
+                    onClicked: root.controller.useForAllScriptures(root.controller.selectedMedia)
+                }
                 // The video chosen: when it ends, stop on its last frame or play
                 // again (kept with the video, as above the slides).
                 Row {
