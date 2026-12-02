@@ -19,6 +19,8 @@ add_library(lumen_operator STATIC
     language.cpp
     appearance.h
     appearance.cpp
+    framemonitor.h
+    framemonitor.cpp
     scripturecontroller.h
     scripturecontroller.cpp
     themes.h

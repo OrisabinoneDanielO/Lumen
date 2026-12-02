@@ -1,7 +1,10 @@
 # Tests run offscreen with the software Qt Quick renderer. On Windows the
 # offscreen platform reads fonts from a folder
 # (Qt's lib/fonts by default, which Qt no longer ships); give it Windows'.
-set(lumen_test_env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software)
+# The computer's reduce motion and high contrast settings are not read in
+# tests (each test that needs them sets them): results never depend on the
+# machine.
+set(lumen_test_env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software LUMEN_REDUCE_MOTION=0 LUMEN_HIGH_CONTRAST=0)
 if(WIN32)
     file(TO_CMAKE_PATH "$ENV{WINDIR}/Fonts" windows_fonts)
     list(APPEND lumen_test_env "QT_QPA_FONTDIR=${windows_fonts}")
