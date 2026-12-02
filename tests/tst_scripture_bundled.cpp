@@ -276,6 +276,14 @@ private slots:
                                            value.toObject().value("copyright").toString()));
             QVERIFY(!live.style.isEmpty()); // drawn with the scripture theme
             QCOMPARE(ui.controller->slides()->property("count").toInt(), 3);
+
+            // Enter twice: the first to Preview, the second on the screen.
+            ui.controller->clearLayer(QStringLiteral("slide"));
+            QVERIFY(ui.controller->liveText().isEmpty());
+            QTest::keyClick(scriptureWindow, Qt::Key_Return);
+            QVERIFY(ui.controller->liveText().isEmpty());
+            QTest::keyClick(scriptureWindow, Qt::Key_Return);
+            QTRY_VERIFY2(ui.controller->liveText().startsWith(expected.start), qPrintable(ui.controller->liveText()));
         }
     }
 
