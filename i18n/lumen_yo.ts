@@ -441,6 +441,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>For all songs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For all scriptures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>When it ends:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1061,6 +1069,14 @@
     </message>
     <message>
         <source>Default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>See-through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -329,6 +329,14 @@ public:
     // picture or video dropped on Preview or the slide grid. Kept with the
     // song; shown with it, over its theme's. On screen at once if it is live.
     Q_INVOKABLE bool setItemBackground(int mediaRow);
+    // A picture or video for every song, or every passage (the default song
+    // or scripture theme's background); songs with their own keep theirs.
+    Q_INVOKABLE bool useForAllSongs(int mediaRow);
+    Q_INVOKABLE bool useForAllScriptures(int mediaRow);
+    Q_INVOKABLE bool clearBackgroundForAll(const QString &kind); // "song" or "scripture"
+    Q_INVOKABLE QString backgroundForAll(const QString &kind) const; // its name, or ""
+    bool setThemeBackground(core::data::ThemeTarget target, const QJsonObject &background);
+    static bool isScriptureWindowItem(const ItemView &item);
     Q_INVOKABLE bool clearItemBackground();
     // The selected item's text bigger (+1) or smaller (-1), 10% a step
     // (50% to 200%), or back to as fitted (0); kept with the song. A live

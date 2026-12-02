@@ -293,6 +293,41 @@ private slots:
     // book. Enter: Preview; Shift+Enter: on the screen.
     // design/mockups/Scripture.html: a second translation side by side,
     // Fit to slide, and where the reference goes; kept when added to the plan.
+    // A picture as the background of a passage: dropped on Preview while a
+    // passage from the Scripture window is there, or used as the background,
+    // it shows behind the verses (a real report: it worked for songs only).
+    void pictureBehindAPassage()
+    {
+        using lumen::core::show::Content;
+        using lumen::core::show::Layer;
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.controller->importMedia({QUrl::fromLocalFile(QStringLiteral(LUMEN_MEDIA_DIR "/bars-720p.png"))});
+        int picture = -1;
+        auto *media = qobject_cast<app::RowModel *>(ui.controller->media());
+        for (int r = 0; r < media->count(); ++r)
+            if (media->get(r).value("title").toString() == QLatin1String("bars-720p"))
+                picture = r;
+        QVERIFY(picture >= 0);
+        app::ScriptureController &scripture = *ui.scripture;
+        scripture.lookup(QStringLiteral("John 3:16"));
+        QVERIFY(scripture.preview());
+        QVERIFY(ui.click(QStringLiteral("libraryTab-2")));
+        QTRY_VERIFY(ui.item(QStringLiteral("mediaCard-%1").arg(picture)));
+        QVERIFY(ui.drag(QStringLiteral("mediaCard-%1").arg(picture), QStringLiteral("previewFrame")));
+        QVERIFY(scripture.showNow());
+        QCOMPARE(ui.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image);
+        // Side by side too.
+        ui.controller->clearLayer(QStringLiteral("background"));
+        QVERIFY(ui.drag(QStringLiteral("mediaCard-%1").arg(picture), QStringLiteral("liveFrame"))); // on screen now
+        QCOMPARE(ui.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image);
+        scripture.lookup(QStringLiteral("John 3:17"));
+        QVERIFY(scripture.showNow());
+        QCOMPARE(ui.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image); // stays
+    }
+
     void slideOptions()
     {
         using lumen::core::show::Content;

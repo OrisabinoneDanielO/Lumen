@@ -580,6 +580,59 @@ private slots:
     // it); dropped on Live, the background now. Text bigger or smaller with
     // A+ / A-, live at once. A slide's words fixed from the slide grid.
     // Library card sizes.
+    // One picture or video behind every song, another behind every passage
+    // (the default song and scripture themes' backgrounds). A song with its
+    // own background keeps it; what is live follows at once.
+    void backgroundForAllSongsAndScriptures()
+    {
+        OperatorHarness h;
+        QString error;
+        QVERIFY2(h.load(false, &error), qPrintable(error));
+        h.controller->importMedia({QUrl::fromLocalFile(media("loop-1080p-vp9.webm")),
+                                   QUrl::fromLocalFile(media("bars-720p.png"))});
+        const int picture = mediaRow(*h.controller, QStringLiteral("bars-720p"));
+        const int video = mediaRow(*h.controller, QStringLiteral("loop-1080p-vp9"));
+        QVERIFY(picture >= 0 && video >= 0);
+        QVERIFY(h.click(QStringLiteral("libraryTab-2")));
+        QVERIFY(h.item(QStringLiteral("useForAllSongs"))->isVisible());
+
+        // A song live, then the picture for all songs: on screen at once.
+        h.controller->selectItem(2); // Amazing Grace
+        QVERIFY(h.controller->goLive(0));
+        QVERIFY(h.controller->useForAllSongs(picture));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image);
+        QCOMPARE(h.controller->backgroundForAll(QStringLiteral("song")), QStringLiteral("bars-720p"));
+        // Another song brings it too.
+        h.controller->clearLayer(QStringLiteral("background"));
+        h.controller->selectItem(3);
+        QVERIFY(h.controller->goLive(0));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image);
+
+        // The video for all scriptures; songs keep the picture.
+        QVERIFY(h.controller->useForAllScriptures(video));
+        QCOMPARE(h.controller->backgroundForAll(QStringLiteral("scripture")), QStringLiteral("loop-1080p-vp9"));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image); // a song is live
+        int bible = -1;
+        auto *plan = qobject_cast<app::RowModel *>(h.controller->plan());
+        for (int r = 0; r < plan->count(); ++r)
+            if (plan->get(r).value("kind").toString() == QLatin1String("BIBLE"))
+                bible = r;
+        QVERIFY(bible >= 0);
+        h.controller->selectItem(bible);
+        QVERIFY(h.controller->goLive(0));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Video);
+
+        // A song with its own background keeps it.
+        h.controller->selectItem(2);
+        QVERIFY(h.controller->setItemBackground(video));
+        QVERIFY(h.controller->goLive(0));
+        QCOMPARE(h.show.scene().layer(Layer::Background).content.kind, Content::Kind::Video);
+
+        // Cleared: none for songs (black).
+        QVERIFY(h.controller->clearBackgroundForAll(QStringLiteral("song")));
+        QVERIFY(h.controller->backgroundForAll(QStringLiteral("song")).isEmpty());
+    }
+
     void quickChangesFromTheGrid()
     {
         OperatorHarness h;
