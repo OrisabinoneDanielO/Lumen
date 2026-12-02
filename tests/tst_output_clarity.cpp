@@ -1,0 +1,379 @@
+#include "outputwindow.h"
+#include "rendercheck.h"
+
+#include "lumen/core/show/textstyle.h"
+
+#include <QFile>
+#include <QGuiApplication>
+#include <QImage>
+#include <QJSValue>
+#include <QPainter>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QScreen>
+#include <QTemporaryDir>
+#include <QTest>
+
+using lumen::render::OutputWindow;
+using namespace lumen::core::show;
+using namespace lumen::test;
+
+// Outputs on large TVs (a 55" set, 1080p or 4K, driven over HDMI from a PC
+// that may scale the screen by 150% or 200%) are drawn at the screen's own
+// pixels: the picture, its text and its pictures are never drawn smaller
+// and scaled up. Run three times by CTest, with QT_SCALE_FACTOR 1, 1.5 and 2
+// (the device pixel ratio Windows gives a TV at 100%, 150% and 200%), on two
+// virtual screens: a 1080p TV and a 4K TV.
+namespace {
+
+const char *const screensFile = "lumen-clarity-screens.json";
+
+void writeScreens()
+{
+    QFile config(QString::fromLatin1(screensFile));
+    if (!config.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        qFatal("cannot write %s", screensFile);
+    config.write(R"({"screens": [
+        {"name": "TV-1080p", "x": 0, "y": 0, "width": 1920, "height": 1080, "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1},
+        {"name": "TV-4K", "x": 1920, "y": 0, "width": 3840, "height": 2160, "logicalDpi": 96, "logicalBaseDpi": 96, "dpr": 1}
+    ]})");
+}
+
+} // namespace
+
+class TestOutputClarity : public QObject
+{
+    Q_OBJECT
+
+    QTemporaryDir m_dir;
+    QString m_photo; // a 4000 x 3000 picture
+
+    static QQuickItem *find(QQuickItem *item, const QString &name)
+    {
+        if (!item)
+            return nullptr;
+        if (item->objectName() == name && item->isVisible())
+            return item;
+        for (QQuickItem *child : item->childItems()) {
+            if (QQuickItem *found = find(child, name))
+                return found;
+        }
+        return nullptr;
+    }
+    static QRectF box(QQuickItem *item) { return item->mapRectToScene(QRectF(0, 0, item->width(), item->height())); }
+    static int drawnSize(QQuickItem *text)
+    {
+        return text->property("fontInfo").value<QJSValue>().property("pixelSize").toInt();
+    }
+
+    // Every visible item that draws through an offscreen texture (a layer,
+    // a ShaderEffectSource) smaller than its own size in physical pixels.
+    static void lowResolutionTextures(QQuickItem *item, qreal dpr, QStringList &found)
+    {
+        if (!item || !item->isVisible())
+            return;
+        const QSize physical = (QSizeF(item->width(), item->height()) * dpr).toSize();
+        const QString className = QString::fromLatin1(item->metaObject()->className());
+        if (className.contains(QLatin1String("ShaderEffectSource"))) {
+            const QSize size = item->property("textureSize").toSize();
+            if (!size.isEmpty() && (size.width() < physical.width() || size.height() < physical.height()))
+                found << className + QLatin1Char(' ') + item->objectName();
+        }
+        if (QObject *layer = item->property("layer").value<QObject *>(); layer && layer->property("enabled").toBool()) {
+            const QSize size = layer->property("textureSize").toSize();
+            // A layer without a textureSize is drawn at the item's size in
+            // logical pixels times the window's ratio (fine); a fixed one must
+            // be at least the physical size.
+            if (!size.isEmpty() && (size.width() < physical.width() || size.height() < physical.height()))
+                found << QStringLiteral("layer on ") + className + QLatin1Char(' ') + item->objectName();
+        }
+        for (QQuickItem *child : item->childItems())
+            lowResolutionTextures(child, dpr, found);
+    }
+
+    static QScreen *screenNamed(const QString &name)
+    {
+        for (QScreen *screen : QGuiApplication::screens()) {
+            if (screen->name() == name)
+                return screen;
+        }
+        return nullptr;
+    }
+
+    static std::unique_ptr<OutputWindow> fullscreenOn(QScreen *screen)
+    {
+        auto window = std::make_unique<OutputWindow>();
+        if (!window->create())
+            return nullptr;
+        window->setManualClock(true);
+        window->place(screen, true);
+        if (!QTest::qWaitForWindowExposed(window->window()))
+            return nullptr;
+        return window;
+    }
+
+    static QJsonObject songStyle(int size, int minSize = 40)
+    {
+        TextStyle style;
+        style.maxSize = 72;
+        style.minSize = minSize;
+        style.outline = 2;
+        style.shadow = true;
+        QJsonObject json = style.toJson();
+        json.insert("size", size);
+        return json;
+    }
+
+    static qreal scaleFactor() { return qEnvironmentVariableIsSet("QT_SCALE_FACTOR") ? qEnvironmentVariable("QT_SCALE_FACTOR").toDouble() : 1.0; }
+
+private slots:
+    void initTestCase()
+    {
+        QVERIFY(m_dir.isValid());
+        QCOMPARE(QGuiApplication::screens().size(), 2);
+        // A photo larger than 4K, with a fine checker in one corner (it
+        // shows if the picture were ever loaded smaller).
+        QImage photo(4000, 3000, QImage::Format_RGB32);
+        photo.fill(QColor(0x20, 0x60, 0x40));
+        QPainter p(&photo);
+        for (int y = 0; y < 64; ++y)
+            for (int x = 0; x < 64; ++x)
+                p.fillRect(x * 2, y * 2, 2, 2, (x + y) % 2 ? Qt::white : Qt::black);
+        p.end();
+        m_photo = m_dir.filePath(QStringLiteral("photo.png"));
+        QVERIFY(photo.save(m_photo));
+    }
+
+    void nativeResolution_data()
+    {
+        QTest::addColumn<QString>("screen");
+        QTest::addColumn<QSize>("physical");
+        QTest::newRow("1080p TV") << QStringLiteral("TV-1080p") << QSize(1920, 1080);
+        QTest::newRow("4K TV") << QStringLiteral("TV-4K") << QSize(3840, 2160);
+    }
+
+    // Fullscreen covers the screen exactly, the window's ratio is the
+    // screen's (1.5 not rounded), and a frame is the screen's own pixels.
+    void nativeResolution()
+    {
+        QFETCH(QString, screen);
+        QFETCH(QSize, physical);
+        QScreen *target = screenNamed(screen);
+        QVERIFY(target);
+        const qreal dpr = scaleFactor();
+        QCOMPARE(target->devicePixelRatio(), dpr);
+        auto out = fullscreenOn(target);
+        QVERIFY(out);
+        QQuickWindow *window = out->window();
+        QCOMPARE(window->screen(), target);
+        QCOMPARE(window->geometry(), target->geometry());
+        QVERIFY(window->flags().testFlag(Qt::FramelessWindowHint));
+        QCOMPARE(window->devicePixelRatio(), dpr);
+        QCOMPARE((QSizeF(window->size()) * dpr).toSize(), physical);
+
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Background).content = Content::fill(QColor(0x10, 0x20, 0x30));
+        scene.layer(Layer::Slide).content = Content::styledText(QStringLiteral("Amazing grace, how sweet the sound"), songStyle(72),
+                                                                QStringLiteral("John Newton"));
+        out->setScene(scene);
+        QTRY_VERIFY(find(window->contentItem(), QStringLiteral("bodyText")));
+        const QImage frame = out->grab();
+        // (The grabbed picture's own devicePixelRatio tag differs between
+        // renderers; its size is what counts.)
+        QCOMPARE(frame.size(), physical);
+        // Drawn into every pixel (not a logical-size picture in a corner).
+        QVERIFY(backgroundIs(frame, QColor(0x10, 0x20, 0x30)));
+        QVERIFY(near(frame.pixelColor(frame.width() - 3, frame.height() - 3), QColor(0x10, 0x20, 0x30), 2));
+        QVERIFY(textPixels(frame) > 0);
+    }
+
+    void textScalesWithTheScreen_data() { nativeResolution_data(); }
+
+    // Text is laid out for the screen's height: a 72 px (1080p) line is
+    // 72 physical pixels on 1080p and 144 on 4K, whatever the scaling. No
+    // part of the picture goes through a texture smaller than the screen,
+    // also in the middle of a transition.
+    void textScalesWithTheScreen()
+    {
+        QFETCH(QString, screen);
+        QFETCH(QSize, physical);
+        const qreal dpr = scaleFactor();
+        auto out = fullscreenOn(screenNamed(screen));
+        QVERIFY(out);
+        QQuickItem *root = out->window()->contentItem();
+
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Slide).content = Content::styledText(QStringLiteral("Amazing grace"), songStyle(72), QStringLiteral("John Newton"));
+        out->setScene(scene);
+        QTRY_VERIFY(find(root, QStringLiteral("bodyText")));
+        QQuickItem *body = find(root, QStringLiteral("bodyText"));
+        const double expected = 72.0 * physical.height() / 1080.0;
+        QVERIFY2(qAbs(drawnSize(body) * dpr - expected) <= 1.5 * dpr,
+                 qPrintable(QStringLiteral("%1 x %2 vs %3").arg(drawnSize(body)).arg(dpr).arg(expected)));
+        // Large text uses the very high quality glyphs (sharp corners at
+        // 100 to 300 px on the GPU renderer).
+        QCOMPARE(body->property("renderTypeQuality").toInt(), 208);
+        QStringList low;
+        lowResolutionTextures(root, dpr, low);
+        QVERIFY2(low.isEmpty(), qPrintable(low.join(", ")));
+
+        // Mid-fade and mid-zoom: still drawn directly.
+        for (TransitionKind kind : {TransitionKind::Fade, TransitionKind::Zoom}) {
+            scene.sequence += 1;
+            scene.layer(Layer::Slide).transition = Transition::of(kind, 1000);
+            scene.layer(Layer::Slide).content = Content::styledText(QStringLiteral("How sweet the sound %1").arg(scene.sequence),
+                                                                    songStyle(72), QStringLiteral("John Newton"));
+            out->setScene(scene);
+            out->advanceClock(500);
+            QTest::qWait(50);
+            low.clear();
+            lowResolutionTextures(root, dpr, low);
+            QVERIFY2(low.isEmpty(), qPrintable(low.join(", ")));
+            QCOMPARE(out->grab().size(), physical);
+            out->advanceClock(600);
+        }
+
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty() && physical.height() == 2160) {
+            scene.sequence += 1;
+            scene.layer(Layer::Slide).transition = Transition::of(TransitionKind::Cut, 0);
+            scene.layer(Layer::Background).content = Content::image(m_photo);
+            scene.layer(Layer::Slide).content = Content::styledText(
+                QStringLiteral("Amazing grace, how sweet the sound\nThat saved a wretch like me"), songStyle(72),
+                QStringLiteral("Amazing Grace · John Newton · Public domain"));
+            out->setScene(scene);
+            QTest::qWait(300);
+            QVERIFY(out->grab().save(dir + QStringLiteral("/output-4k-dpr%1.png").arg(dpr)));
+        }
+    }
+
+    void picturesAtFullResolution_data() { nativeResolution_data(); }
+
+    // A background photo is loaded at its own size (larger than the
+    // screen), smoothed and mipmapped, never capped to a small size.
+    void picturesAtFullResolution()
+    {
+        QFETCH(QString, screen);
+        QFETCH(QSize, physical);
+        auto out = fullscreenOn(screenNamed(screen));
+        QVERIFY(out);
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Background).content = Content::image(m_photo);
+        out->setScene(scene);
+        QQuickItem *root = out->window()->contentItem();
+        QTRY_VERIFY(find(root, QStringLiteral("slideImage")));
+        QQuickItem *image = find(root, QStringLiteral("slideImage"));
+        QTRY_COMPARE(image->property("status").toInt(), 1); // Image.Ready
+        const QSize loaded = image->property("sourceSize").toSize();
+        QCOMPARE(loaded, QSize(4000, 3000));
+        QVERIFY(loaded.width() >= physical.width() && loaded.height() >= physical.height());
+        QVERIFY(image->property("smooth").toBool());
+        QVERIFY(image->property("mipmap").toBool());
+        QCOMPARE((box(image).size() * scaleFactor()).toSize(), physical);
+    }
+
+    void overscanInsetsThePicture_data() { nativeResolution_data(); }
+
+    // Overscan margin: the whole slide moves in by that share of each side
+    // (black around it), laid out again in the smaller area at the screen's
+    // own pixels, not scaled down.
+    void overscanInsetsThePicture()
+    {
+        QFETCH(QString, screen);
+        QFETCH(QSize, physical);
+        const qreal dpr = scaleFactor();
+        auto out = fullscreenOn(screenNamed(screen));
+        QVERIFY(out);
+        QQuickItem *root = out->window()->contentItem();
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Background).content = Content::fill(QColor(0x30, 0x50, 0x90));
+        scene.layer(Layer::Slide).content = Content::styledText(QStringLiteral("Amazing grace"), songStyle(72));
+        out->setScene(scene);
+        QTRY_VERIFY(find(root, QStringLiteral("bodyText")));
+        const QSizeF logical = out->window()->size();
+        QCOMPARE(box(find(root, QStringLiteral("outputPicture"))), QRectF(QPointF(0, 0), logical));
+
+        out->setOverscan(5);
+        QCOMPARE(out->overscan(), 5.0);
+        const QRectF inset = box(find(root, QStringLiteral("outputPicture")));
+        QCOMPARE(inset.x(), std::round(logical.width() * 0.05));
+        QCOMPARE(inset.y(), std::round(logical.height() * 0.05));
+        QCOMPARE(inset.right(), logical.width() - inset.x());
+        QCOMPARE(inset.bottom(), logical.height() - inset.y());
+        // The text is sized for the inset area, drawn at its own pixels.
+        QQuickItem *body = find(root, QStringLiteral("bodyText"));
+        const double expected = 72.0 * inset.height() / 1080.0 * dpr;
+        QVERIFY2(qAbs(drawnSize(body) * dpr - expected) <= 1.5 * dpr,
+                 qPrintable(QStringLiteral("%1 vs %2").arg(drawnSize(body) * dpr).arg(expected)));
+        QTest::qWait(50);
+        const QImage frame = out->grab();
+        QCOMPARE(frame.size(), physical);
+        QVERIFY(near(frame.pixelColor(2, 2), Qt::black, 2)); // the margin
+        QVERIFY(near(colourAt(frame, 0.08, 0.08), QColor(0x30, 0x50, 0x90), 2)); // the picture
+        QStringList low;
+        lowResolutionTextures(root, dpr, low);
+        QVERIFY2(low.isEmpty(), qPrintable(low.join(", ")));
+
+        // Out of range: kept to 0 to 5.
+        out->setOverscan(9);
+        QCOMPARE(out->overscan(), 5.0);
+        out->setOverscan(-1);
+        QCOMPARE(out->overscan(), 0.0);
+        QCOMPARE(box(find(root, QStringLiteral("outputPicture"))), QRectF(QPointF(0, 0), logical));
+    }
+
+    // Text that must shrink to fit never goes below a readable size for
+    // the screen: body text 24 px and credits 22 px at 1080p (twice that on
+    // 4K), even when a theme allows smaller; text designed smaller is drawn
+    // as designed.
+    void readableFloors()
+    {
+        auto out = fullscreenOn(screenNamed(QStringLiteral("TV-4K")));
+        QVERIFY(out);
+        const qreal dpr = scaleFactor();
+        const double unit = out->window()->height() / 1080.0;
+        QQuickItem *root = out->window()->contentItem();
+        QString longText;
+        for (int i = 0; i < 40; ++i)
+            longText += QStringLiteral("Amazing grace how sweet the sound that saved a wretch like me ");
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Slide).content = Content::styledText(longText, songStyle(72, 8), QStringLiteral("A reference"));
+        out->setScene(scene);
+        QTRY_VERIFY(find(root, QStringLiteral("bodyText")));
+        QQuickItem *body = find(root, QStringLiteral("bodyText"));
+        QVERIFY2(drawnSize(body) >= std::round(24 * unit),
+                 qPrintable(QStringLiteral("%1 < %2").arg(drawnSize(body)).arg(24 * unit)));
+        QVERIFY(drawnSize(body) * dpr >= 48 - dpr); // 4K physical pixels
+
+        // Designed at 16 px: drawn at 16 (the floor does not enlarge it).
+        scene.sequence = 2;
+        scene.layer(Layer::Slide).content = Content::styledText(QStringLiteral("Small"), songStyle(16, 8));
+        out->setScene(scene);
+        QTRY_COMPARE(drawnSize(find(root, QStringLiteral("bodyText"))), int(std::round(16 * unit)));
+
+        // Editor slides: a text box too small shrinks to 22 px, not to 12.
+        scene.sequence = 3;
+        scene.layer(Layer::Slide).content = Content::composed(QJsonArray{
+            QJsonObject{{"type", "text"}, {"frame", QJsonArray{100, 100, 300, 60}}, {"text", longText},
+                        {"style", QJsonObject{{"size", 64}}}}});
+        out->setScene(scene);
+        QTRY_VERIFY(find(root, QStringLiteral("elementText-0")));
+        QCOMPARE(drawnSize(find(root, QStringLiteral("elementText-0"))), int(std::round(22 * unit)));
+    }
+};
+
+int main(int argc, char *argv[])
+{
+    writeScreens();
+    // A relative path: Qt splits platform options at ':' (Windows drive letters).
+    qputenv("QT_QPA_PLATFORM", QByteArray("offscreen:configfile=") + screensFile);
+    QGuiApplication app(argc, argv);
+    TestOutputClarity test;
+    return QTest::qExec(&test, argc, argv);
+}
+
+#include "tst_output_clarity.moc"
