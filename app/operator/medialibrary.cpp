@@ -6,6 +6,8 @@
 
 #include <QCryptographicHash>
 #include <QDir>
+#include <QJsonObject>
+#include <QHash>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
@@ -44,10 +46,80 @@ QString MediaImportReport::summary() const
     return parts.join(QStringLiteral(", "));
 }
 
-MediaLibrary::MediaLibrary(Database &db, QString thumbnailFolder)
-    : m_db(db), m_thumbnails(std::move(thumbnailFolder))
+// The copies go in filesFolder (the app: beside the library); by default in a
+// folder inside the thumbnails' (tests).
+MediaLibrary::MediaLibrary(Database &db, QString thumbnailFolder, QString filesFolder)
+    : m_db(db), m_thumbnails(std::move(thumbnailFolder)),
+      m_files(QDir::cleanPath(filesFolder.isEmpty() ? m_thumbnails + QStringLiteral("/media") : filesFolder))
 {
     QDir().mkpath(m_thumbnails);
+    QDir().mkpath(m_files);
+}
+
+// Each copy keeps its name in a folder named by the file's fingerprint, so two
+// files with one name never meet, and the same file is copied once. On failure
+// (a full disk) the original's path is kept.
+QString MediaLibrary::keepCopy(const QString &path, const QString &hash) const
+{
+    const QFileInfo info(path);
+    if (info.absoluteFilePath().startsWith(m_files + u'/'))
+        return info.absoluteFilePath();
+    // In a folder named by its fingerprint, under its own name (so it is
+    // shown by the name it had).
+    const QString folder = QDir(m_files).filePath(QString(hash).remove(0, 7).left(16));
+    const QString copy = QDir(folder).filePath(info.fileName());
+    if (QFileInfo::exists(copy) || (QDir().mkpath(folder) && QFile::copy(path, copy)))
+        return copy;
+    return info.absoluteFilePath();
+}
+
+int MediaLibrary::keepCopiesOfOlderMedia()
+{
+    auto assets = Repository<MediaAsset>(m_db).list();
+    if (!assets.ok())
+        return 0;
+    QHash<QString, QString> moved; // old path -> copy
+    for (MediaAsset asset : assets.value()) {
+        if (asset.filePath.startsWith(m_files + u'/') || !QFileInfo(asset.filePath).isFile())
+            continue;
+        const QString copy = keepCopy(asset.filePath, asset.hash.isEmpty() ? fingerprint(asset.filePath) : asset.hash);
+        if (copy == QFileInfo(asset.filePath).absoluteFilePath())
+            continue;
+        moved.insert(asset.filePath, copy);
+        asset.filePath = copy;
+        (void)Repository<MediaAsset>(m_db).update(asset);
+    }
+    // Backgrounds name files by path: songs' own, and themes'.
+    const auto repoint = [&moved](QJsonObject bg) {
+        bool changed = false;
+        for (const QString key : {QStringLiteral("image"), QStringLiteral("video")}) {
+            const QString path = bg.value(key).toString();
+            if (moved.contains(path)) {
+                bg.insert(key, moved.value(path));
+                changed = true;
+            }
+        }
+        return std::pair{bg, changed};
+    };
+    if (auto presentations = Repository<Presentation>(m_db).list(); presentations.ok()) {
+        for (Presentation p : presentations.value()) {
+            const auto [bg, changed] = repoint(p.metadata.value(QStringLiteral("background")).toObject());
+            if (changed) {
+                p.metadata.insert(QStringLiteral("background"), bg);
+                (void)Repository<Presentation>(m_db).update(p);
+            }
+        }
+    }
+    if (auto themes = Repository<Theme>(m_db).list(); themes.ok()) {
+        for (Theme t : themes.value()) {
+            const auto [bg, changed] = repoint(t.background);
+            if (changed) {
+                t.background = bg;
+                (void)Repository<Theme>(m_db).update(t);
+            }
+        }
+    }
+    return int(moved.size());
 }
 
 bool MediaLibrary::isVideo(const QString &path)
@@ -203,7 +275,7 @@ MediaImportReport MediaLibrary::importFiles(const QStringList &paths)
 
         const Status stored = m_db.inTransaction([&]() -> Status {
             auto asset = Repository<MediaAsset>(m_db).create({.libraryId = libraryId,
-                                                              .filePath = info.absoluteFilePath(),
+                                                              .filePath = keepCopy(path, hash),
                                                               .hash = hash,
                                                               .durationMs = duration,
                                                               .thumbnailPath = QFileInfo::exists(thumbnail) ? thumbnail : QString(),

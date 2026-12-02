@@ -1116,10 +1116,12 @@ Rectangle {
                         required property string duration
                         required property bool loop
                         required property string kind
+                        required property bool missing
                         objectName: "mediaCard-" + index
                         dragSource: "media"
                         dragRow: index
-                        badge: kind === "audio" ? (loop ? qsTr("Audio · Loop · %1").arg(duration) : qsTr("Audio · %1").arg(duration))
+                        // Its file is gone (deleted or moved before Lumen kept a copy).
+                        badge: missing ? qsTr("File missing") : kind === "audio" ? (loop ? qsTr("Audio · Loop · %1").arg(duration) : qsTr("Audio · %1").arg(duration))
                                : duration === "" ? "" : loop ? qsTr("Loop · %1").arg(duration) : qsTr("Once · %1").arg(duration)
                         selected: index === root.controller.selectedMedia
                         // Click: in Preview. Double-click: on the screen now.

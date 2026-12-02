@@ -5,6 +5,7 @@
 
 #include <QDeadlineTimer>
 #include <QDir>
+#include <QFile>
 #include <QImage>
 #include <QTemporaryDir>
 #include <QTest>
@@ -51,8 +52,12 @@ private slots:
         OutputBridge bridge(ui.show, link);
         QVERIFY(bridge.attach().ok());
 
-        ui.controller->importMedia({QUrl::fromLocalFile(QStringLiteral(LUMEN_MEDIA_DIR "/bars-720p.png"))});
-        const int picture = mediaRow(*ui.controller, QStringLiteral("bars-720p"));
+        // Named as people's pictures are: spaces, a date, brackets, an accent.
+        QTemporaryDir pictures;
+        const QString named = pictures.filePath(QStringLiteral("Screenshot From 2026-11-28 11-35-43 (Ẹ #1).png"));
+        QVERIFY(QFile::copy(QStringLiteral(LUMEN_MEDIA_DIR "/bars-720p.png"), named));
+        ui.controller->importMedia({QUrl::fromLocalFile(named)});
+        const int picture = mediaRow(*ui.controller, QStringLiteral("Screenshot From 2026-11-28 11-35-43 (Ẹ #1)"));
         QVERIFY(picture >= 0);
         QVERIFY(ui.click(QStringLiteral("planItem-2"))); // Amazing Grace
         QTRY_VERIFY(ui.item(QStringLiteral("slide-0")));

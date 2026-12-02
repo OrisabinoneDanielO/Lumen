@@ -440,6 +440,7 @@ void OperatorController::refreshMedia()
                                 {"thumbnail", row.thumbnail.isEmpty() ? QUrl() : QUrl::fromLocalFile(row.thumbnail)},
                                 {"presentationId", row.presentationId},
                                 {"path", row.path},
+                                {"missing", !row.path.isEmpty() && !QFileInfo::exists(row.path)},
                                 // Shown as "Loop" on the card: the operator's choice.
                                 {"loop", loopChosen(row.presentationId)},
                                 // Fit, Fill or Stretch ("": the layer's way).
