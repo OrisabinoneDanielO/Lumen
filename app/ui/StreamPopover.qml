@@ -58,7 +58,7 @@ Rectangle {
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             font.pixelSize: 11
-            color: Theme.live
+            color: Theme.liveText
         }
         RowLayout {
             Layout.fillWidth: true

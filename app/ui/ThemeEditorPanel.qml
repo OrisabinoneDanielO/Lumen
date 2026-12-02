@@ -119,7 +119,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "#99000000"
+        color: Theme.scrimSoft
         MouseArea {
             anchors.fill: parent
             onClicked: root.close()
@@ -427,7 +427,7 @@ Item {
                         objectName: "themePreview"
                         width: parent.width
                         height: Math.round(width * 9 / 16)
-                        color: root.themes.hasBackground ? root.themes.background : "#000000"
+                        color: root.themes.hasBackground ? root.themes.background : Theme.slideBackground
                         border.color: Theme.border
                         clip: true
 
@@ -447,7 +447,7 @@ Item {
                             width: area.w * preview.width
                             height: area.h * preview.height
                             color: "transparent"
-                            border.color: "#55FFFFFF"
+                            border.color: Theme.slideGuideStrong
                             border.width: 1
                         }
                     }

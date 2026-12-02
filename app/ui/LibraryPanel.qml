@@ -103,7 +103,7 @@ Rectangle {
             width: parent.width - 4
             height: Math.round(width * 9 / 16)
             radius: 6
-            color: "#000000"
+            color: Theme.slideBackground
             Image {
                 anchors.fill: parent
                 source: card.thumbnail
@@ -117,9 +117,9 @@ Rectangle {
                 visible: card.badge !== ""
                 text: card.badge
                 font.pixelSize: 10
-                color: "#FFFFFF"
+                color: Theme.slideText
                 style: Text.Outline
-                styleColor: "#000000"
+                styleColor: Theme.slideTextOutline
             }
         }
         LText {

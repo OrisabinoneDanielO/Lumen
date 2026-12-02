@@ -337,3 +337,16 @@ lumen_add_test(tst_window_sizes tst_window_sizes.cpp operatorharness.h)
 target_link_libraries(tst_window_sizes PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_window_sizes PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 set_tests_properties(tst_window_sizes PROPERTIES TIMEOUT 180)
+
+# Appearance (liquid glass Phases 0 and 1): no colour outside Theme.qml;
+# System/Light/Dark remembered, repainting both windows, text contrast AA.
+lumen_add_test(tst_ui_colours tst_ui_colours.cpp)
+target_compile_definitions(tst_ui_colours PRIVATE
+    LUMEN_UI_DIR="${CMAKE_SOURCE_DIR}/app/ui"
+    LUMEN_COLOUR_ALLOWLIST="${CMAKE_CURRENT_SOURCE_DIR}/data/ui-colour-allowlist.txt")
+
+lumen_add_test(tst_appearance tst_appearance.cpp operatorharness.h)
+target_link_libraries(tst_appearance PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_appearance PRIVATE LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}")
+add_dependencies(tst_appearance bibles)
+set_tests_properties(tst_appearance PROPERTIES TIMEOUT 120)

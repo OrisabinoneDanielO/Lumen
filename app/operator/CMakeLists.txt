@@ -17,6 +17,8 @@ add_library(lumen_operator STATIC
     usagelog.cpp
     language.h
     language.cpp
+    appearance.h
+    appearance.cpp
     scripturecontroller.h
     scripturecontroller.cpp
     themes.h

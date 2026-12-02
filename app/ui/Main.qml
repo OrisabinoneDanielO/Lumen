@@ -39,6 +39,15 @@ Window {
     property QtObject updates: null
     // The window's language (Plan > Language), or null.
     property QtObject language: null
+    // System, Light or Dark (Plan > Appearance), saved; or null (Theme.mode
+    // is then left as it is, "system" unless a test sets it).
+    property QtObject appearance: null
+    Binding {
+        target: Theme
+        property: "mode"
+        when: window.appearance !== null
+        value: window.appearance ? window.appearance.mode : "system"
+    }
 
     width: 1440
     height: 900
@@ -208,6 +217,7 @@ Window {
                     updateVersion: window.updates && window.updates.available ? window.updates.latestVersion : ""
                     dragGhost: dragGhost
                     language: window.language
+                    appearance: window.appearance
                     scriptureAvailable: window.scripture !== null
                     onAddRequested: what => {
                         if (what === "scripture")
@@ -417,7 +427,7 @@ Window {
         anchors.fill: parent
         z: 59
         visible: screensPopover.active
-        color: "#A6000000"
+        color: Theme.scrim
         MouseArea {
             anchors.fill: parent
             acceptedButtons: Qt.AllButtons
@@ -468,7 +478,7 @@ Window {
                 LText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: number
-                    color: Theme.live
+                    color: Theme.liveText
                     font.weight: Font.Bold
                     font.pixelSize: Math.max(48, parent.parent.height * 0.4)
                 }

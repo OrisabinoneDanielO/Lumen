@@ -30,6 +30,10 @@ Rectangle {
     function roleColour(role) {
         return role === "main" ? Theme.live : role === "stage" ? Theme.next : role === "operator" ? Theme.ok : Theme.unknown
     }
+    // The same as words (the accent's text shades read on the panels).
+    function roleTextColour(role) {
+        return role === "main" ? Theme.liveText : role === "stage" ? Theme.nextText : roleColour(role)
+    }
 
     ColumnLayout {
         id: column
@@ -138,7 +142,7 @@ Rectangle {
                         text: parent.number
                         font.pixelSize: Math.max(12, parent.height * 0.45)
                         font.weight: Font.Bold
-                        color: root.roleColour(parent.role)
+                        color: root.roleTextColour(parent.role)
                     }
                 }
             }
@@ -170,7 +174,7 @@ Rectangle {
                         text: row.number
                         font.pixelSize: 22
                         font.weight: Font.Bold
-                        color: root.roleColour(row.role)
+                        color: root.roleTextColour(row.role)
                         Layout.preferredWidth: 24
                     }
                     ColumnLayout {

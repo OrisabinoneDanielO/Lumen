@@ -166,7 +166,7 @@ Rectangle {
                     font.pixelSize: 16
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
-                    color: Theme.live
+                    color: Theme.liveText
                 }
                 Item { Layout.fillWidth: true }
                 Small {
@@ -189,7 +189,7 @@ Rectangle {
                 text: root.cues.message
                 wrapMode: Text.WordWrap
                 font.pixelSize: 11
-                color: Theme.live
+                color: Theme.liveText
             }
 
             Repeater {

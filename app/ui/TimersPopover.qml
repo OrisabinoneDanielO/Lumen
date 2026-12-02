@@ -196,7 +196,7 @@ Rectangle {
                 text: root.newMode === "countdown" ? qsTr("Give a name and the number of minutes.")
                                                    : qsTr("Give a name and a time such as 10:30.")
                 font.pixelSize: 11
-                color: Theme.live
+                color: Theme.liveText
             }
 
             // Before the service, in one step: a countdown to the start time
@@ -280,7 +280,7 @@ Rectangle {
                     visible: false
                     text: qsTr("Give the start time, such as 10:00.")
                     font.pixelSize: 11
-                    color: Theme.live
+                    color: Theme.liveText
                 }
                 Item { Layout.fillWidth: !countdownError.visible }
                 Small {

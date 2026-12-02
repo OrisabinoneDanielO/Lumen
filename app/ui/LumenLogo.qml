@@ -6,11 +6,15 @@ Canvas {
     implicitHeight: 22
     Accessible.ignored: true
 
+    // Drawn again when the appearance changes the accent.
+    readonly property color stroke: Theme.live
+    onStrokeChanged: requestPaint()
+
     onPaint: {
         const ctx = getContext("2d");
         ctx.reset();
         ctx.scale(width / 24, height / 24);
-        ctx.strokeStyle = Theme.live.toString();
+        ctx.strokeStyle = stroke.toString();
         ctx.lineWidth = 2;
         ctx.lineCap = "round";
 

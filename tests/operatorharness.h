@@ -171,7 +171,8 @@ public:
              {QStringLiteral("cues"), QVariant::fromValue<QObject *>(cues.get())},
              {QStringLiteral("screenSetup"), QVariant::fromValue<QObject *>(screens.get())},
              {QStringLiteral("updates"), QVariant::fromValue<QObject *>(updates.get())},
-             {QStringLiteral("language"), QVariant::fromValue<QObject *>(language.get())}});
+             {QStringLiteral("language"), QVariant::fromValue<QObject *>(language.get())},
+             {QStringLiteral("appearance"), QVariant::fromValue<QObject *>(appearance)}});
         engine->loadFromModule("Lumen.Ui", "Main");
         if (engine->rootObjects().isEmpty()) {
             *error = QStringLiteral("Main.qml did not load");
@@ -285,6 +286,8 @@ public:
 
     // Set before load() to give the scripture panel Bibles.
     core::scripture::BibleStore *bibles = nullptr;
+    // Set before load() to give the window an app::Appearance (else none).
+    QObject *appearance = nullptr;
 
     core::show::ShowController show;
     std::unique_ptr<core::songs::SongLibrary> songs;

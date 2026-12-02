@@ -453,7 +453,7 @@ Window {
                             text: chip.modelData.abbreviation
                             font.pixelSize: 12
                             font.weight: chip.chosen ? Font.DemiBold : Font.Normal
-                            color: chip.chosen ? "#BFD3FF" : Theme.text
+                            color: chip.chosen ? Theme.chosenText : Theme.text
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -580,7 +580,7 @@ Window {
                             text: secondChip.modelData.abbreviation
                             font.pixelSize: 12
                             font.weight: secondChip.chosen ? Font.DemiBold : Font.Normal
-                            color: secondChip.chosen ? "#BFD3FF" : Theme.text
+                            color: secondChip.chosen ? Theme.chosenText : Theme.text
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -827,7 +827,7 @@ Window {
                                     y: 12
                                     text: verseRow.modelData.number
                                     font.bold: true
-                                    color: "#BFD3FF"
+                                    color: Theme.chosenText
                                 }
                                 LText {
                                     id: verseText
@@ -864,7 +864,7 @@ Window {
                         Layout.maximumHeight: width * 9 / 16
                         Layout.minimumHeight: 90
                         radius: 8
-                        color: "#1B1F2B"
+                        color: Theme.slideBackground
                         // Click: in Preview. Double-click: on the screen now.
                         MouseArea {
                             anchors.fill: parent
@@ -896,7 +896,7 @@ Window {
                             text: root.scripture.error !== "" && root.referenceText !== "" && !root.suggesting
                                   ? root.scripture.error
                                   : qsTr("The slide shows here once a passage is found.")
-                            color: Theme.textMuted
+                            color: Theme.slideCaption
                             font.pixelSize: 12
                             wrapMode: Text.WordWrap
                             horizontalAlignment: Text.AlignHCenter
@@ -1105,7 +1105,7 @@ Window {
                             Layout.preferredWidth: 110
                             text: listRow.modelData.abbreviation
                             font.weight: listRow.chosen ? Font.Bold : Font.DemiBold
-                            color: listRow.chosen ? "#BFD3FF" : Theme.text
+                            color: listRow.chosen ? Theme.chosenText : Theme.text
                         }
                         LText {
                             Layout.fillWidth: true

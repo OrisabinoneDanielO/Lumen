@@ -60,7 +60,7 @@ Rectangle {
             font.pixelSize: 10
             font.bold: true
             font.letterSpacing: 0.6
-            color: root.status === "live" ? Theme.live : Theme.link
+            color: root.status === "live" ? Theme.liveText : Theme.link
         }
     }
 
@@ -105,7 +105,7 @@ Rectangle {
             anchors.margins: 8
             visible: !(root.elements && root.elements.length > 0)
             text: root.slideText
-            color: "#FFFFFF"
+            color: Theme.slideText
             font.pixelSize: 12
             fontSizeMode: Text.Fit
             minimumPixelSize: 6
@@ -121,7 +121,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         radius: root.radius
-        color: thumbArea.pressed ? "#33000000" : thumbArea.containsMouse ? "#14FFFFFF" : "transparent"
+        color: thumbArea.pressed ? Theme.slidePressVeil : thumbArea.containsMouse ? Theme.slideHoverVeil : "transparent"
     }
 
     MouseArea {
@@ -150,12 +150,12 @@ Rectangle {
         width: 26
         height: 26
         radius: 13
-        color: pencilArea.containsMouse ? Theme.next : "#B3000000"
+        color: pencilArea.containsMouse ? Theme.next : Theme.slideButton
         LText {
             anchors.centerIn: parent
             text: "✎"
             font.pixelSize: 14
-            color: "white"
+            color: Theme.onSlideButton
         }
         MouseArea {
             id: pencilArea

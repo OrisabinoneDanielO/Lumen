@@ -119,7 +119,7 @@ Rectangle {
                             text: qsTr("ON AIR")
                             font.pixelSize: 10
                             font.weight: Font.Bold
-                            color: Theme.live
+                            color: Theme.liveText
                         }
                         Small {
                             objectName: "propColours-" + row.index

@@ -22,6 +22,14 @@ Rectangle {
     property Item dragGhost: null
     property bool scriptureAvailable: true
     property QtObject language: null
+    // Plan ▾ → Appearance: saved through this when given, else only Theme.mode.
+    property QtObject appearance: null
+    function chooseAppearance(mode) {
+        if (appearance)
+            appearance.mode = mode
+        else
+            Theme.mode = mode
+    }
     // A newer version found by an update check (shown in the menu).
     property string updateVersion: ""
 
@@ -96,7 +104,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: entry.text
             font.pixelSize: 12
-            color: entry.danger ? Theme.live : Theme.text
+            color: entry.danger ? Theme.liveText : Theme.text
         }
         LText {
             id: entryDetail
@@ -299,7 +307,7 @@ Rectangle {
                                     text: planRow.notes
                                     font.pixelSize: 11
                                     font.italic: true
-                                    color: Theme.next
+                                    color: Theme.nextText
                                 }
                             }
                         }
@@ -629,6 +637,12 @@ Rectangle {
                         onTriggered: root.menuPage = "language"
                     }
                     MenuEntry {
+                        objectName: "planAppearance"
+                        text: qsTr("Appearance…")
+                        detail: Theme.mode === "light" ? qsTr("Light") : Theme.mode === "dark" ? qsTr("Dark") : qsTr("System")
+                        onTriggered: root.menuPage = "appearance"
+                    }
+                    MenuEntry {
                         objectName: "planScreens"
                         text: qsTr("Screens…")
                         onTriggered: {
@@ -731,6 +745,31 @@ Rectangle {
                             onTriggered: {
                                 root.menuPage = ""
                                 root.language.choose(modelData.code)
+                            }
+                        }
+                    }
+                }
+
+                // Appearance: follow the computer, or always light or dark.
+                Column {
+                    width: parent.width
+                    visible: root.menuPage === "appearance"
+                    MenuEntry {
+                        text: qsTr("◂ Back")
+                        onTriggered: root.menuPage = "main"
+                    }
+                    Repeater {
+                        model: [{ mode: "system", label: qsTr("System"), detail: qsTr("As the computer is set") },
+                                { mode: "light", label: qsTr("Light"), detail: "" },
+                                { mode: "dark", label: qsTr("Dark"), detail: "" }]
+                        delegate: MenuEntry {
+                            required property var modelData
+                            objectName: "appearance-" + modelData.mode
+                            text: (Theme.mode === modelData.mode ? "✓ " : "") + modelData.label
+                            detail: modelData.detail
+                            onTriggered: {
+                                root.menuPage = ""
+                                root.chooseAppearance(modelData.mode)
                             }
                         }
                     }

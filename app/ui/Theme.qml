@@ -1,8 +1,18 @@
 pragma Singleton
 import QtQuick
 
-// Operator UI colours, sizes and font, taken from design/mockups/Main.html.
+// Operator UI colours, sizes and font: design/mockups/Main.html (Dark) and
+// design/mockups/Appearance.html (Light, the Coral accent).
+//
+// Every colour the operator UI draws comes from here (tst_ui_colours fails on
+// a colour written anywhere else in app/ui). Two kinds:
+//  - UI tokens follow the appearance (mode: "system", "light" or "dark");
+//    each is a binding to the active palette, so switching repaints at once.
+//  - Slide tokens (slide*, near the end) stand for what the audience sees
+//    (a slide's black, its white words) and never follow the appearance.
 QtObject {
+    id: theme
+
     // Bundled Inter (fonts/, SIL OFL 1.1). Loading any weight registers the
     // family; each loader adds one weight so Font.Medium/DemiBold/Bold are real.
     readonly property FontLoader interRegular: FontLoader { source: "fonts/Inter-Regular.ttf" }
@@ -12,26 +22,116 @@ QtObject {
     readonly property string fontFamily: interRegular.status === FontLoader.Ready ? interRegular.name
                                                                                     : "sans-serif"
 
-    readonly property color window: "#0F1115"
-    readonly property color panel: "#171A20"
-    readonly property color raised: "#1E222A"
-    readonly property color border: "#2B303A"
-    readonly property color selected: "#252B36"
-    readonly property color rowSelected: "#22304A"
-    readonly property color text: "#E9ECF1"
-    readonly property color textMuted: "#A3ACBA"
-    readonly property color link: "#8DB4FF"
+    // ---- Appearance ----
+    // "system" follows the computer's light/dark setting (and its changes);
+    // the window sets this from the saved choice (Plan ▾ → Appearance).
+    property string mode: "system"
+    // The computer's setting: Qt.styleHints.colorScheme (Qt 6.5+; 1 Light,
+    // 2 Dark, 0 Unknown). Without it, or unknown, System means Dark.
+    readonly property bool systemLight: Qt.styleHints !== undefined && Qt.styleHints.colorScheme !== undefined
+                                        && Qt.styleHints.colorScheme === 1
+    readonly property bool dark: mode === "dark" || (mode !== "light" && !systemLight)
 
-    readonly property color live: "#F08A24"
-    readonly property color next: "#4C8DFF"
+    // Dark: today's look (design/mockups/Main.html), with the Coral accent.
+    readonly property var darkPalette: ({
+        window: "#0F1115", panel: "#171A20", raised: "#1E222A", sunken: "#12151A",
+        border: "#2B303A", selected: "#252B36", rowSelected: "#22304A",
+        text: "#E9ECF1", textMuted: "#A3ACBA", textPlaceholder: "#5B6576", link: "#8DB4FF",
+        chosenText: "#BFD3FF",
+        live: "#F2685A", liveText: "#FF9286", onLive: "#200806", liveLine: "#AAF2685A",
+        next: "#4C8DFF", nextText: "#4C8DFF", onNext: "#0F1115", nextTint: "#1A4C8DFF",
+        ok: "#3DCB8A", unknown: "#5A6170",
+        warnBackground: "#3A2629", warnBorder: "#7A3D3A", warnText: "#FFC2BA", warnHint: "#EBA49A",
+        hoverVeil: "#1FFFFFFF", pressVeil: "#40000000",
+        scrim: "#A6000000", scrimSoft: "#99000000", scrimDialog: "#9E050608"
+    })
+    // Light: the warm neutrals of design/mockups/Appearance.html. The Coral
+    // fill is a step darker than the mockup's #E2503F so white words on it
+    // pass WCAG AA (docs/decisions.md, 2026-12-02).
+    readonly property var lightPalette: ({
+        window: "#F3F0EA", panel: "#FFFDF9", raised: "#F4F0E9", sunken: "#ECE7DE",
+        border: "#DDD5C9", selected: "#EFE7DA", rowSelected: "#E4ECFB",
+        text: "#1D1A16", textMuted: "#6A6358", textPlaceholder: "#9A9184", link: "#1D4ED8",
+        chosenText: "#1E40AF",
+        live: "#D43F2E", liveText: "#B23526", onLive: "#FFFFFF", liveLine: "#AAD43F2E",
+        next: "#2563EB", nextText: "#1D4ED8", onNext: "#FFFFFF", nextTint: "#1A2563EB",
+        ok: "#1F8A5B", unknown: "#8A8378",
+        warnBackground: "#FFEDEA", warnBorder: "#F5B3AA", warnText: "#9E2A1D", warnHint: "#A8402F",
+        hoverVeil: "#0D000000", pressVeil: "#1F000000",
+        scrim: "#73000000", scrimSoft: "#66000000", scrimDialog: "#6B1D1A16"
+    })
+    readonly property var active: dark ? darkPalette : lightPalette
+
+    // Surfaces: the window behind everything (and popovers, inputs), panels,
+    // raised controls, sunken wells.
+    readonly property color window: active.window
+    readonly property color panel: active.panel
+    readonly property color raised: active.raised
+    readonly property color sunken: active.sunken
+    readonly property color border: active.border
+    readonly property color selected: active.selected
+    readonly property color rowSelected: active.rowSelected
+    // Words.
+    readonly property color text: active.text
+    readonly property color textMuted: active.textMuted
+    readonly property color textPlaceholder: active.textPlaceholder
+    readonly property color link: active.link
+    readonly property color chosenText: active.chosenText // a chosen chip or row (on rowSelected)
+
+    // Live: the warm accent (Coral). live fills and frames; liveText is the
+    // accent as words; onLive is words on a live fill (the primary button).
+    readonly property color live: active.live
+    readonly property color liveText: active.liveText
+    readonly property color onLive: active.onLive
+    readonly property color liveLine: active.liveLine
+    // Next/Preview: blue.
+    readonly property color next: active.next
+    readonly property color nextText: active.nextText
+    readonly property color onNext: active.onNext
+    readonly property color nextTint: active.nextTint
+    readonly property color ok: active.ok
+    readonly property color unknown: active.unknown
+
+    // Caution (Clear All, warnings), tinted with the accent.
+    readonly property color warnBackground: active.warnBackground
+    readonly property color warnBorder: active.warnBorder
+    readonly property color warnText: active.warnText
+    readonly property color warnHint: active.warnHint
+
+    // Feedback veils over a control, and the dim behind a dialog.
+    readonly property color hoverVeil: active.hoverVeil
+    readonly property color pressVeil: active.pressVeil
+    readonly property color scrim: active.scrim
+    readonly property color scrimSoft: active.scrimSoft
+    readonly property color scrimDialog: active.scrimDialog
+
+    // Banners over the Preview/Live frames (which show the slide's own
+    // colours), so the same in both modes.
+    readonly property color problemBanner: "#8A1C1C"
+    readonly property color remoteBanner: "#CC17325A"
+    readonly property color remoteProblemBanner: "#CCB3261E"
+    readonly property color onBanner: "#FFFFFF"
+
+    // ---- Slides: what the audience sees; never follows the appearance ----
     readonly property color slideBackground: "#000000"
-    readonly property color ok: "#3DCB8A"
-    readonly property color unknown: "#5A6170"
-
-    readonly property color warnBackground: "#3A2A1E"
-    readonly property color warnBorder: "#6B4523"
-    readonly property color warnText: "#FFD8B0"
-    readonly property color warnHint: "#E8B98A"
+    readonly property color slideText: "#FFFFFF"
+    readonly property color slideTextOutline: "#000000"
+    readonly property color slideEmptyText: "#80FFFFFF"
+    readonly property color slideCaption: "#A3ACBA"       // operator words drawn on a slide picture
+    readonly property color slideGuide: "#40FFFFFF"       // the editor's title-safe area
+    readonly property color slideGuideStrong: "#55FFFFFF" // the theme editor's safe area
+    readonly property color slideHandle: "#30FFFFFF"      // an element not chosen in the editor
+    readonly property color slideShapeFill: "#F08A24"     // a new shape's fill (a slide colour)
+    readonly property color slideThemeSwatch: "#14213D"   // "Theme's" background in the song words picker
+    // Feedback drawn over a slide picture.
+    readonly property color slideHoverVeil: "#14FFFFFF"
+    readonly property color slidePressVeil: "#33000000"
+    readonly property color slideButton: "#B3000000"      // the pencil on a slide card
+    readonly property color onSlideButton: "#FFFFFF"
+    // The Black button shows the output's black, in both modes.
+    readonly property color blackButton: "#000000"
+    readonly property color onBlackButton: "#E9ECF1"
+    readonly property color onBlackButtonHint: "#A3ACBA"
 
     readonly property int planWidth: 280
     readonly property int previewWidth: 360

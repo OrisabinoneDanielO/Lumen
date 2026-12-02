@@ -98,7 +98,7 @@ Rectangle {
             visible: root.stage.message !== ""
             text: qsTr("On the stage: %1").arg(root.stage.message)
             font.pixelSize: 11
-            color: Theme.live
+            color: Theme.liveText
         }
         SearchField {
             id: input
