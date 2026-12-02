@@ -742,6 +742,59 @@ private slots:
         QVERIFY(!previewBackground->property("playVideo").toBool());
     }
 
+    // "Video here: off" beside LIVE: a live video shows its poster in the
+    // Live frame instead of playing a second, silent copy on the operator's
+    // computer (for slow computers). On by default, remembered.
+    void liveVideoPreviewCanBeTurnedOff()
+    {
+        QSettings().remove(QStringLiteral("view/liveVideoPreview"));
+        OperatorHarness h;
+        QString error;
+        QVERIFY2(h.load(false, &error), qPrintable(error));
+        QVERIFY(h.controller->liveVideoPreview());
+        h.controller->importMedia({QUrl::fromLocalFile(media("loop-1080p-vp9.webm")),
+                                   QUrl::fromLocalFile(media("clip-360p-h264.mp4"))});
+        const int loop = mediaRow(*h.controller, QStringLiteral("loop-1080p-vp9"));
+        const int clip = mediaRow(*h.controller, QStringLiteral("clip-360p-h264"));
+        QVERIFY(loop >= 0 && clip >= 0);
+        h.settle();
+        QQuickItem *live = h.item(QStringLiteral("liveFrame"));
+        auto inLive = [&](const char *name) -> QQuickItem * {
+            auto *holder = live->findChild<QQuickItem *>(QLatin1String(name));
+            return holder ? holder->findChild<QQuickItem *>(QStringLiteral("slideContent")) : nullptr;
+        };
+        QQuickItem *background = inLive("frameBackground");
+        QQuickItem *mediaVideo = inLive("frameMediaVideo");
+        QVERIFY(background && mediaVideo);
+        QQuickItem *toggle = h.item(QStringLiteral("liveVideoPreviewToggle"));
+        QVERIFY(toggle);
+        QVERIFY(!toggle->isVisible()); // nothing to play yet
+
+        QVERIFY(h.controller->playMedia(clip));
+        QTRY_VERIFY(mediaVideo->isVisible());
+        QTRY_VERIFY(toggle->isVisible());
+        QVERIFY(mediaVideo->property("playVideo").toBool());
+
+        QVERIFY(h.click(QStringLiteral("liveVideoPreviewToggle")));
+        QVERIFY(!h.controller->liveVideoPreview());
+        QCOMPARE(QSettings().value(QStringLiteral("view/liveVideoPreview")).toBool(), false);
+        QTRY_VERIFY(!mediaVideo->isVisible());
+        QVERIFY(!mediaVideo->property("playVideo").toBool());
+        QTRY_VERIFY(!mediaVideo->findChild<QQuickItem *>(QStringLiteral("videoOutput")));
+        QVERIFY(toggle->isVisible()); // so it can be turned on again
+
+        // A background video stays a picture too.
+        h.controller->clearLayer(QStringLiteral("slide"));
+        QVERIFY(h.controller->useAsBackground(loop));
+        QTRY_COMPARE(background->property("kind").toString(), QStringLiteral("video"));
+        QVERIFY(!background->property("playVideo").toBool());
+
+        QVERIFY(h.click(QStringLiteral("liveVideoPreviewToggle")));
+        QVERIFY(h.controller->liveVideoPreview());
+        QTRY_VERIFY(background->property("playVideo").toBool());
+        QCOMPARE(QSettings().value(QStringLiteral("view/liveVideoPreview")).toBool(), true);
+    }
+
     void planUndoAndPlanBackgrounds()
     {
         OperatorHarness h;

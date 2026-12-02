@@ -40,10 +40,26 @@ else()
     set(LUMEN_INSTALL_DATADIR ${CMAKE_INSTALL_DATADIR}/lumen)
 endif()
 
+# Release builds with Visual C++ (the Windows installer) are optimised across
+# files (/GL and /LTCG): smaller, faster code for the modest PCs churches
+# run. Set before any target, so every Lumen target gets it.
+# CMake's Release flags already give /O2 /Ob2 /DNDEBUG.
+option(LUMEN_LTO "Whole-program optimisation for Release builds (MSVC)" ON)
+if(MSVC AND LUMEN_LTO)
+    include(CheckIPOSupported)
+    check_ipo_supported(RESULT lumen_ipo_supported OUTPUT lumen_ipo_output LANGUAGES CXX)
+    if(lumen_ipo_supported)
+        set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
+    else()
+        message(STATUS "Whole-program optimisation not available: ${lumen_ipo_output}")
+    endif()
+endif()
+
 # Shared warning settings for every Lumen target.
 add_library(lumen_warnings INTERFACE)
 if(MSVC)
-    target_compile_options(lumen_warnings INTERFACE /W4 /permissive- /utf-8)
+    # /Zc:__cplusplus: __cplusplus says C++20 (Qt asks for it too).
+    target_compile_options(lumen_warnings INTERFACE /W4 /permissive- /utf-8 /Zc:__cplusplus)
 else()
     target_compile_options(lumen_warnings INTERFACE -Wall -Wextra -Wpedantic)
 endif()

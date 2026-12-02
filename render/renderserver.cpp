@@ -248,6 +248,7 @@ QJsonObject RenderServer::handle(const QJsonObject &request)
                         {QStringLiteral("overscan"), m_output.overscan()},
                         {QStringLiteral("videoErrors"), m_output.videoErrors()},
                         {QStringLiteral("videoPosition"), m_output.videoPosition()},
+                        {QStringLiteral("keepAwake"), m_output.keepingAwake()},
                         {QStringLiteral("server"), m_server.serverName()}});
     }
 

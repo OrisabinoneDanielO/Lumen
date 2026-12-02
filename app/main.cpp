@@ -35,6 +35,9 @@
 
 #include <QCommandLineParser>
 #include <QDeadlineTimer>
+#include <QElapsedTimer>
+#include <QLoggingCategory>
+#include <QQuickWindow>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
@@ -63,6 +66,10 @@ Q_IMPORT_QML_PLUGIN(Lumen_SlidesPlugin)
 
 using namespace lumen;
 using namespace lumen::core;
+
+// How long each step of starting up takes, for finding what makes a start
+// slow on a church's computer: run with QT_LOGGING_RULES="lumen.startup=true".
+Q_LOGGING_CATEGORY(lcStartup, "lumen.startup", QtWarningMsg)
 
 namespace {
 
@@ -254,7 +261,13 @@ int main(int argc, char *argv[])
     // Windows display scaling of 125% or 150% is used as it is, not rounded
     // to 100% or 200% (Qt 6's default; set here so it stays that way).
     QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
+    QElapsedTimer startClock;
+    startClock.start();
+    const auto startupStep = [&startClock](const char *step) {
+        qCInfo(lcStartup, "%6lld ms  %s", static_cast<long long>(startClock.elapsed()), step);
+    };
     QGuiApplication app(argc, argv);
+    startupStep("application created");
     QGuiApplication::setApplicationName(appName());
     QGuiApplication::setApplicationDisplayName(appName());
     QGuiApplication::setOrganizationName(organisationName());
@@ -329,6 +342,7 @@ int main(int argc, char *argv[])
     auto library = openLibrary();
     if (!library)
         return EXIT_FAILURE;
+    startupStep("library opened");
 
     if (auto themed = app::ensureDefaultThemes(*library); !themed.ok())
         qWarning("Default themes not set up: %s", qPrintable(themed.error().message));
@@ -355,7 +369,9 @@ int main(int argc, char *argv[])
         else if (library->path() != data::Database::inMemory())
             QSettings().setValue(QStringLiteral("songs/chorusAfterVerse"), 1);
     }
+    startupStep("song index checked");
     controller.attachLibrary(*library, songLibrary);
+    startupStep("song list loaded");
 
     // Backups (daily, the newest 14) and the session saved every 30 s. An
     // in-memory library (the user's could not be opened) has neither.
@@ -407,6 +423,7 @@ int main(int argc, char *argv[])
         if (auto store = scripture::BibleStore::open(QDir(folder).filePath(QStringLiteral("user-bibles.db")), false); store.ok())
             userBibleStore = std::move(store).value();
     }
+    startupStep("Bibles opened");
     app::ScriptureController scriptureController(controller);
     scriptureController.setStores(bundledBibleStore.get(), userBibleStore.get());
     // The copyright line on scripture slides (public-domain Bibles may leave
@@ -517,6 +534,7 @@ int main(int argc, char *argv[])
         QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(QStringLiteral("slides"));
     app::PresentationLibrary presentationLibrary(*library, slideFolder);
     controller.attachPresentations(presentationLibrary);
+    startupStep("media and presentations listed");
 
     // Which screen shows what (the Screens setup): remembered for each set of
     // screens; a set seen for the first time opens the setup.
@@ -568,6 +586,7 @@ int main(int argc, char *argv[])
                               : settings.value(QLatin1String(outputEnabledKey), true).toBool();
     if (outputWanted)
         turnOutputOn();
+    startupStep(output ? "output started" : "no output");
     // The Main light in the toolbar turns the output off and on (and is
     // remembered for the next start).
     QObject::connect(&controller, &app::OperatorController::outputToggleRequested, &app, [&](bool on) {
@@ -850,7 +869,15 @@ int main(int argc, char *argv[])
                                  {QStringLiteral("screenSetup"), QVariant::fromValue<QObject *>(&screenSetup)},
                                  {QStringLiteral("updates"), QVariant::fromValue<QObject *>(&updates)},
                                  {QStringLiteral("language"), QVariant::fromValue<QObject *>(&language)}});
+    startupStep("starting the window");
     engine.loadFromModule("Lumen.Ui", "Main");
+    startupStep("window loaded");
+    if (lcStartup().isInfoEnabled() && !engine.rootObjects().isEmpty()) {
+        if (auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first())) {
+            QObject::connect(window, &QQuickWindow::frameSwapped, &app, [startupStep] { startupStep("first frame shown"); },
+                             Qt::SingleShotConnection);
+        }
+    }
     // Inside the screen's usable area (not under the taskbar), where it was
     // last time, or maximized on a screen too small for its default size.
     if (!engine.rootObjects().isEmpty())

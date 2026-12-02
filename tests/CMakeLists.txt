@@ -349,3 +349,9 @@ lumen_add_test(tst_window_sizes tst_window_sizes.cpp operatorharness.h)
 target_link_libraries(tst_window_sizes PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_window_sizes PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 set_tests_properties(tst_window_sizes PROPERTIES TIMEOUT 180)
+
+# A church-sized library (1,200 songs): the search keeps up with typing and
+# the song list makes rows only for what is on screen (Windows optimisation).
+lumen_add_test(tst_library_scale tst_library_scale.cpp operatorharness.h)
+target_link_libraries(tst_library_scale PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+set_tests_properties(tst_library_scale PROPERTIES TIMEOUT 180)

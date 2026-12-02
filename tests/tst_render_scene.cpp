@@ -1,5 +1,6 @@
 #include "support/timing.h"
 #include "outputwindow.h"
+#include "keepawake.h"
 #include "rendercheck.h"
 
 #include <QGuiApplication>
@@ -98,6 +99,31 @@ private slots:
         QVERIFY2(output->framesPresented() >= first + 10,
                  qPrintable(QStringLiteral("only %1 frames in 500 ms")
                                 .arg(output->framesPresented() - first)));
+    }
+
+    // While an output is fullscreen the screens stay on (no display sleep or
+    // screen saver in the middle of a sermon); a window lets them sleep.
+    void keepsTheScreensOnWhileFullscreen()
+    {
+        QList<bool> calls;
+        {
+            lumen::render::KeepAwake awake([&calls](bool on) { calls << on; });
+            QVERIFY(!awake.active());
+            awake.setActive(true);
+            awake.setActive(true); // once is enough
+            QVERIFY(awake.active());
+            awake.setActive(false);
+            awake.setActive(true);
+        } // let go when it ends
+        QCOMPARE(calls, (QList<bool>{true, false, true, false}));
+
+        auto output = open(QSize(320, 180));
+        QVERIFY(output);
+        QVERIFY(!output->keepingAwake()); // a window
+        output->place(QGuiApplication::primaryScreen(), true);
+        QVERIFY(output->keepingAwake());
+        output->place(QGuiApplication::primaryScreen(), false, QSize(320, 180));
+        QVERIFY(!output->keepingAwake());
     }
 };
 
