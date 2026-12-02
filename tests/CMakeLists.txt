@@ -83,7 +83,8 @@ lumen_add_test(tst_show_script tst_show_script.cpp rendercheck.h)
 target_link_libraries(tst_show_script PRIVATE Lumen::Show Qt6::Gui)
 target_compile_definitions(tst_show_script PRIVATE
     LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>"
-    LUMEN_SCRIPTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scripts")
+    LUMEN_SCRIPTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/scripts"
+    LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 add_dependencies(tst_show_script lumen-render)
 
 # Operator UI shell (batch 5).
@@ -384,3 +385,11 @@ set_tests_properties(tst_send_live_latency_glass PROPERTIES
 lumen_add_test(tst_library_scale tst_library_scale.cpp operatorharness.h)
 target_link_libraries(tst_library_scale PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 set_tests_properties(tst_library_scale PROPERTIES TIMEOUT 180)
+
+# A picture dragged onto a song, on the real output (real lumen-render).
+lumen_add_test(tst_song_background_output tst_song_background_output.cpp operatorharness.h)
+target_link_libraries(tst_song_background_output PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_song_background_output PRIVATE
+    LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>"
+    LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+add_dependencies(tst_song_background_output lumen-render)
