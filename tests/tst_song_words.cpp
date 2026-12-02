@@ -340,6 +340,32 @@ private slots:
         words->cancel();
     }
 
+    // A chorus written once plays after every verse, as for imported songs.
+    void typedSongPlaysTheChorusAfterEveryVerse()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(true, &error), qPrintable(error));
+        Database &db = *ui.controller->database();
+        auto *words = qobject_cast<SongWordsController *>(ui.controller->songWords());
+        QVERIFY(words->openNew());
+        words->setTitle(QStringLiteral("Chorus Test Hymn"));
+        words->setText(QStringLiteral("Verse 1\nfirst verse line\nfirst verse end\n\nChorus\nthe chorus line\nthe chorus end\n\n"
+                                      "Verse 2\nsecond verse line\nsecond verse end\n\nVerse 3\nthird verse line\nthird verse end"));
+        words->setAddToPlan(false);
+        // The preview already counts the repeats...
+        QTRY_COMPARE(words->slides().size(), 6);
+        QVERIFY(words->save());
+        // ...and the stored song plays them.
+        auto hits = ui.songs->search(QStringLiteral("Chorus Test Hymn"));
+        QCOMPARE(int(hits.value().size()), 1);
+        const auto view = loadPresentationView(db, hits.value().front().presentationId).value();
+        QStringList groups;
+        for (const auto &slide : view.slides)
+            groups << slide.group;
+        QCOMPARE(groups, QStringList({"Verse 1", "Chorus", "Verse 2", "Chorus", "Verse 3", "Chorus"}));
+    }
+
     void editedWordsReachThePlanWhenTicked()
     {
         test::OperatorHarness ui;

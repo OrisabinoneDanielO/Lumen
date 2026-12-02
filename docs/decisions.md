@@ -453,3 +453,7 @@ A song is typed or pasted into a window of its own (design/mockups/SongWords.htm
 - Details typed in the fields win over `Title:`/`©`/`CCLI` lines in the words; those fill the fields left empty.
 - Interface changes: `OperatorController::songWords` (the dialog's controller, made on first use), `SongLibrary::fitCheck()`, `splitLyricLines`, `TextStyle::italic`, `parseTextSong(..., TextSongTrace *)`, `withOwnStyle`, `songCredit`. No existing test changed. `tst_song_words` covers reading the words (labels, blank-line parts, `---`, 2/4/fit, repeats, credits), adding a song (library and plan), editing with and without the plan following, the own look stored and cleared, and the dialog fitting 1024 x 768 and 1280 x 984.
 - Differences from the mockup: the background picker lists the theme's background and the media library's pictures and loops (the mockup's colour swatches were placeholders); the font list is the output's bundled fonts (Noto Sans, Noto Serif); the toolbar wraps onto a second row on narrow windows.
+
+## 2026-12-02: the song words preview plays the chorus after every verse
+
+`readSongWords` built its play order from the parts as written, so the dialog's preview and slide list showed a chorus written once only once, while Save stored the song's order (with the chorus after every verse). The preview now follows `ParsedSong::order`; each played entry is tied to the part that wrote it, and an added chorus to the part that wrote the chorus's words. New test `tst_song_words::typedSongPlaysTheChorusAfterEveryVerse`.
