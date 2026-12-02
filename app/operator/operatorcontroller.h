@@ -94,6 +94,10 @@ class OperatorController : public QObject
     Q_PROPERTY(QString songCollection READ songCollection WRITE setSongCollection NOTIFY stateChanged)
     Q_PROPERTY(int itemTextScale READ itemTextScale NOTIFY stateChanged)
     Q_PROPERTY(int slideTileWidth READ slideTileWidth WRITE setSlideTileWidth NOTIFY slideTileWidthChanged)
+    // Videos play (silent) in the Live frame; off: their posters show, and
+    // the operator's computer decodes nothing (setting view/liveVideoPreview,
+    // on by default).
+    Q_PROPERTY(bool liveVideoPreview READ liveVideoPreview WRITE setLiveVideoPreview NOTIFY liveVideoPreviewChanged)
     // The library's video, picture and presentation cards (S 120 to L 300; remembered).
     Q_PROPERTY(int mediaTileWidth READ mediaTileWidth WRITE setMediaTileWidth NOTIFY mediaTileWidthChanged)
     Q_PROPERTY(QVariantList transitions READ transitions NOTIFY stateChanged) // {key, name}
@@ -314,6 +318,8 @@ public:
     void setSlideTileWidth(int width);
     int mediaTileWidth() const { return m_mediaTileWidth; }
     void setMediaTileWidth(int width);
+    bool liveVideoPreview() const { return m_liveVideoPreview; }
+    void setLiveVideoPreview(bool on);
     void setTransitionMs(int ms);
     QVariantList transitions() const;
     // A library song double-clicked: its first slide live at once.
@@ -524,6 +530,7 @@ public:
 signals:
     void slideTileWidthChanged();
     void mediaTileWidthChanged();
+    void liveVideoPreviewChanged();
     void transitionChanged();
     void stateChanged();
     void scriptureRequested(); // Ctrl+B
@@ -586,6 +593,7 @@ private:
     bool setPresentationBackground(const QJsonObject &background);
     bool setPresentationMeta(const QString &key, const QJsonValue &value); // removed if undefined
     int m_slideTileWidth = 200;
+    bool m_liveVideoPreview = true;
     int m_mediaTileWidth = 168;
     // Plan undo: the plan's items before each change (plan id, items).
     std::vector<std::pair<QString, std::vector<core::data::PlanItem>>> m_planUndo;
