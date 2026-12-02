@@ -334,6 +334,8 @@ Item {
     // ---- props -----------------------------------------------------------------
 
     // Lower third: a dark band with an accent bar, the name above the title.
+    // Each colour can be chosen per prop (boxColour, accentColour,
+    // textColour, titleColour); these are the defaults.
     Rectangle {
         id: lowerThirdBand
         objectName: "lowerThird"
@@ -342,11 +344,12 @@ Item {
         y: Math.round(view.height * 0.74)
         width: Math.min(view.width - 2 * view.margin, lowerThirdColumn.implicitWidth + Math.round(view.height * 0.08))
         height: lowerThirdColumn.implicitHeight + Math.round(view.height * 0.04)
-        color: "#E6171A20"
+        color: view.lowerThird && view.lowerThird.boxColour ? view.lowerThird.boxColour : "#E6171A20"
         Rectangle {
+            objectName: "lowerThirdAccent"
             width: Math.max(2, Math.round(view.height * 0.008))
             height: parent.height
-            color: "#F08A24"
+            color: view.lowerThird && view.lowerThird.accentColour ? view.lowerThird.accentColour : "#F08A24"
         }
         Column {
             id: lowerThirdColumn
@@ -356,7 +359,7 @@ Item {
             Text {
                 objectName: "lowerThirdLine1"
                 text: view.lowerThird ? (view.lowerThird.line1 || "") : ""
-                color: "white"
+                color: view.lowerThird && view.lowerThird.textColour ? view.lowerThird.textColour : "white"
                 font.family: "Noto Sans"
                 font.weight: Font.Bold
                 font.pixelSize: Math.max(10, Math.round(view.height * 0.05))
@@ -365,15 +368,27 @@ Item {
                 objectName: "lowerThirdLine2"
                 visible: text !== ""
                 text: view.lowerThird ? (view.lowerThird.line2 || "") : ""
-                color: "#F2C38B"
+                color: view.lowerThird && view.lowerThird.titleColour ? view.lowerThird.titleColour : "#F2C38B"
                 font.family: "Noto Sans"
                 font.pixelSize: Math.max(8, Math.round(view.height * 0.032))
             }
         }
     }
 
-    // Bug: a logo in a corner.
+    // Bug: a logo in a corner, on a plate of its boxColour if it has one.
+    Rectangle {
+        objectName: "bugBox"
+        visible: view.bug !== null && (view.bug.boxColour || "") !== ""
+        readonly property real pad: Math.round(view.height * 0.012)
+        x: bugImage.x - pad
+        y: bugImage.y - pad
+        width: bugImage.width + 2 * pad
+        height: bugImage.height + 2 * pad
+        radius: pad
+        color: view.bug && view.bug.boxColour ? view.bug.boxColour : "transparent"
+    }
     Image {
+        id: bugImage
         objectName: "bug"
         visible: view.bug !== null
         readonly property real inset: Math.round(view.height * 0.04)

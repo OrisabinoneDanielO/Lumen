@@ -72,6 +72,7 @@ Rectangle {
                     timerText: root.controller.previewTimerText
                     elements: root.controller.previewElements
                     background: root.controller.previewBackground
+                    backgroundContent: root.controller.previewBackgroundContent
                     frameColor: Theme.next
 
                     BackgroundDrop {
@@ -139,6 +140,16 @@ Rectangle {
                     timerText: root.controller.liveTimerText
                     elements: root.controller.liveElements
                     background: root.controller.liveBackground
+                    // As on the output: the background picture or video, a
+                    // full-screen video playing (silent, following the
+                    // output's position) and the props over the slide.
+                    backgroundContent: root.controller.liveBackgroundContent
+                    mediaContent: root.controller.liveMediaContent
+                    props: root.controller.liveProps
+                    playVideos: root.visible
+                    videoSync: root.controller.liveVideo
+                    videoPositionMs: transport.position
+                    videoPlaying: root.controller.liveVideoPlaying
                     frameColor: Theme.live
                     frameWidth: 3
 

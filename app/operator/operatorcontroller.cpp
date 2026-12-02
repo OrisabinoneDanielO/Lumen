@@ -1592,6 +1592,62 @@ QColor OperatorController::liveBackground() const
     return background.kind == Content::Kind::Colour ? background.colour : QColor(0x14, 0x21, 0x3D);
 }
 
+QVariantMap OperatorController::frameContent(const Content &content)
+{
+    QString kind = QStringLiteral("empty");
+    QUrl video;
+    switch (content.kind) {
+    case Content::Kind::Colour: kind = QStringLiteral("colour"); break;
+    case Content::Kind::Image: kind = QStringLiteral("image"); break;
+    case Content::Kind::Video:
+        kind = QStringLiteral("video");
+        // A camera or a network stream stays with the output: opening it a
+        // second time here could take the device away from it. A missing
+        // file is not tried (the output says what is wrong).
+        if (!content.videoPath.startsWith(QLatin1String("camera:")) && !content.videoPath.contains(QLatin1String("://"))
+            && QFileInfo::exists(content.videoPath))
+            video = QUrl::fromLocalFile(content.videoPath);
+        break;
+    default: break;
+    }
+    return {{"kind", kind},
+            {"colour", content.kind == Content::Kind::Colour ? content.colour : QColor(Qt::black)},
+            {"image", content.imagePath.isEmpty() ? QUrl() : QUrl::fromLocalFile(content.imagePath)},
+            {"video", video},
+            {"loop", content.loop},
+            {"trimInMs", double(content.trimInMs)},
+            {"trimOutMs", double(content.trimOutMs)}};
+}
+
+QVariantMap OperatorController::liveBackgroundContent() const
+{
+    return frameContent(m_show.scene().layer(Layer::Background).content);
+}
+
+QVariantMap OperatorController::liveMediaContent() const
+{
+    return frameContent(m_show.scene().layer(Layer::Media).content);
+}
+
+QVariantMap OperatorController::liveProps() const
+{
+    const Content &props = m_show.scene().layer(Layer::Props).content;
+    return props.kind == Content::Kind::Prop ? props.prop.toVariantMap() : QVariantMap();
+}
+
+QVariantMap OperatorController::previewBackgroundContent() const
+{
+    const ItemView *view = selected();
+    if (view) {
+        if (const auto background = backgroundContent(view->background)) {
+            QVariantMap content = frameContent(*background);
+            content.insert(QStringLiteral("video"), QUrl()); // its poster: one decoder (Live's) is enough
+            return content;
+        }
+    }
+    return frameContent(Content::empty());
+}
+
 QString OperatorController::liveLabel() const
 {
     return m_onAir ? m_positionLabel : tr("Clear");

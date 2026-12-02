@@ -2,10 +2,13 @@
 #include "outputwindow.h"
 #include "rendercheck.h"
 
+#include "lumen/core/data/repository.h"
+
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include <QUrl>
 
+#include <algorithm>
 #include <functional>
 
 using namespace lumen;
@@ -140,6 +143,88 @@ private slots:
         // Bottom right and top left stay background.
         QVERIFY(test::near(test::colourAt(frame, 0.97, 0.95), QColor(0x14, 0x21, 0x3D), 3));
         QVERIFY(test::near(test::colourAt(frame, 0.03, 0.05), QColor(0x14, 0x21, 0x3D), 3));
+    }
+
+    // Prop colours: kept with the prop, checked, passed to the output at once
+    // when it is up, and drawn there.
+    void propColoursAreKeptAndShown()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade Johnson"), QStringLiteral("Lead pastor")));
+        QVERIFY(props.addBug(QUrl::fromLocalFile(logo), QStringLiteral("topRight")));
+        int lower = rowOf(props.props(), "Pastor Ade Johnson");
+        int bug = rowOf(props.props(), "bars-720p");
+        QVERIFY(props.show(lower));
+
+        QVERIFY(props.setColour(lower, QStringLiteral("boxColour"), QStringLiteral("#e5484d")));
+        QVERIFY(props.setColour(lower, QStringLiteral("textColour"), QStringLiteral("#000000")));
+        QVERIFY(props.setColour(lower, QStringLiteral("titleColour"), QStringLiteral("#5B8DEF")));
+        QVERIFY(props.setColour(lower, QStringLiteral("accentColour"), QStringLiteral("#70AD47")));
+        QVERIFY(!props.setColour(lower, QStringLiteral("shadowColour"), QStringLiteral("#000000"))); // no such colour
+        QVERIFY(!props.setColour(lower, QStringLiteral("textColour"), QStringLiteral("not a colour")));
+        QVERIFY(!props.setColour(bug, QStringLiteral("textColour"), QStringLiteral("#FFFFFF"))); // a picture has no text
+        QVERIFY(props.setColour(bug, QStringLiteral("boxColour"), QStringLiteral("#FFFFFF")));
+        QVERIFY(!props.setColour(99, QStringLiteral("boxColour"), QStringLiteral("#FFFFFF")));
+        lower = rowOf(props.props(), "Pastor Ade Johnson");
+        bug = rowOf(props.props(), "bars-720p");
+
+        // In the library.
+        const auto stored = core::data::Repository<core::data::Prop>(ui.database()).list().value();
+        const auto it = std::find_if(stored.begin(), stored.end(), [](const auto &p) { return p.kind == core::data::PropKind::LowerThird; });
+        QVERIFY(it != stored.end());
+        QCOMPARE(it->data.value("boxColour").toString(), QStringLiteral("#E5484D"));
+        QCOMPARE(it->data.value("textColour").toString(), QStringLiteral("#000000"));
+        QCOMPARE(it->data.value("titleColour").toString(), QStringLiteral("#5B8DEF"));
+        QCOMPARE(it->data.value("accentColour").toString(), QStringLiteral("#70AD47"));
+        // In the popover's rows.
+        QCOMPARE(qobject_cast<RowModel *>(props.props())->get(lower).value("boxColour").toString(), QStringLiteral("#E5484D"));
+        QCOMPARE(qobject_cast<RowModel *>(props.props())->get(bug).value("boxColour").toString(), QStringLiteral("#FFFFFF"));
+
+        // Up: on the output at once, and in the Live frame's props.
+        const QJsonObject part = ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject();
+        QCOMPARE(part.value("boxColour").toString(), QStringLiteral("#E5484D"));
+        QCOMPARE(part.value("textColour").toString(), QStringLiteral("#000000"));
+        QCOMPARE(ui.controller->liveProps().value("lowerThird").toMap().value("accentColour").toString(), QStringLiteral("#70AD47"));
+        // Not up: kept, not shown.
+        QVERIFY(!ui.show.scene().layer(Layer::Props).content.prop.contains("bug"));
+
+        // Back to the default.
+        QVERIFY(props.setColour(lower, QStringLiteral("boxColour"), QString()));
+        QVERIFY(!ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject().contains("boxColour"));
+
+        // Chosen in the popover: Colours, then a swatch.
+        QVERIFY(ui.click("propsButton"));
+        ui.settle();
+        QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(lower)));
+        ui.settle();
+        QVERIFY(ui.click(QStringLiteral("propColour-%1-boxColour-F08A24").arg(lower)));
+        QTRY_COMPARE(ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject().value("boxColour").toString(),
+                     QStringLiteral("#F08A24"));
+        QVERIFY(ui.click(QStringLiteral("propColourReset-%1-boxColour").arg(lower)));
+        QTRY_VERIFY(!ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject().contains("boxColour"));
+    }
+
+    void rendererDrawsPropColours()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(960, 540));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Background).content = Content::fill(QColor(0x14, 0x21, 0x3D));
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+            {"lowerThird", QJsonObject{{"id", "a"}, {"line1", "Pastor Ade Johnson"}, {"line2", "Lead pastor"},
+                                       {"boxColour", "#E5484D"}, {"accentColour", "#70AD47"}}}});
+        output.setScene(scene);
+        QTRY_VERIFY(output.visibleTexts("lowerThird").value("lowerThirdLine1").toString() == QLatin1String("Pastor Ade Johnson"));
+        QImage frame;
+        // The band (right of the text, inside the box) is the chosen red.
+        QTRY_VERIFY((frame = output.grab(), test::near(test::colourAt(frame, 0.07, 0.755), QColor(0xE5, 0x48, 0x4D), 12)));
     }
 
     void tickerScrolls()

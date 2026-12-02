@@ -581,6 +581,92 @@ private slots:
     // Undo for the plan; a background dropped on a plan item; collections;
     // the search box finding media; a camera as the background.
     // Undo for the plan; a background dropped on a plan item.
+    // The Live frame shows what the output shows: the background picture or
+    // video under the slide, a full-screen video playing (silent), and the
+    // props over it.
+    void liveFrameDrawsLayersAsTheOutput()
+    {
+        OperatorHarness h;
+        QString error;
+        QVERIFY2(h.load(false, &error), qPrintable(error));
+        h.controller->importMedia({QUrl::fromLocalFile(media("loop-1080p-vp9.webm")),
+                                   QUrl::fromLocalFile(media("clip-360p-h264.mp4")),
+                                   QUrl::fromLocalFile(media("bars-720p.png"))});
+        const int picture = mediaRow(*h.controller, QStringLiteral("bars-720p"));
+        const int loop = mediaRow(*h.controller, QStringLiteral("loop-1080p-vp9"));
+        const int clip = mediaRow(*h.controller, QStringLiteral("clip-360p-h264"));
+        QVERIFY(picture >= 0 && loop >= 0 && clip >= 0);
+        h.settle();
+        QQuickItem *live = h.item(QStringLiteral("liveFrame"));
+        QVERIFY(live);
+        // Each layer's SlideContent, inside the item named for it.
+        auto inLive = [&](const char *name) -> QQuickItem * {
+            auto *holder = live->findChild<QQuickItem *>(QLatin1String(name));
+            return holder ? holder->findChild<QQuickItem *>(QStringLiteral("slideContent")) : nullptr;
+        };
+        QQuickItem *background = inLive("frameBackground");
+        QQuickItem *mediaVideo = inLive("frameMediaVideo");
+        QQuickItem *props = inLive("frameProps");
+        QVERIFY(background && mediaVideo && props);
+
+        // A picture as the background: drawn under the song's words.
+        h.controller->selectItem(2);
+        QVERIFY(h.controller->goLive(0));
+        QVERIFY(h.controller->useAsBackground(picture));
+        QTRY_VERIFY(background->isVisible());
+        QCOMPARE(background->property("kind").toString(), QStringLiteral("image"));
+        QVERIFY(background->property("image").toUrl().toLocalFile().endsWith(QLatin1String("bars-720p.png")));
+        QVERIFY(!live->property("text").toString().isEmpty());
+        QCOMPARE(h.controller->liveBackgroundContent().value("kind").toString(), QStringLiteral("image"));
+
+        // A video as the background: it plays here too, silent, looping.
+        QVERIFY(h.controller->useAsBackground(loop));
+        QTRY_COMPARE(background->property("kind").toString(), QStringLiteral("video"));
+        QVERIFY(background->property("video").toUrl().toLocalFile().endsWith(QLatin1String("loop-1080p-vp9.webm")));
+        QVERIFY(background->property("playVideo").toBool());
+        QVERIFY(background->property("loop").toBool());
+        QCOMPARE(background->property("volume").toDouble(), 0.0);
+
+        // Cleared: nothing drawn.
+        h.controller->clearLayer(QStringLiteral("background"));
+        QTRY_VERIFY(!background->isVisible());
+
+        // A full-screen video plays in the frame (silent), not only its poster.
+        QVERIFY(!mediaVideo->isVisible());
+        QVERIFY(h.controller->playMedia(clip));
+        QTRY_VERIFY(mediaVideo->isVisible());
+        QVERIFY(mediaVideo->property("playVideo").toBool());
+        QVERIFY(mediaVideo->property("video").toUrl().toLocalFile().endsWith(QLatin1String("clip-360p-h264.mp4")));
+        QCOMPARE(mediaVideo->property("volume").toDouble(), 0.0);
+        QTRY_VERIFY(mediaVideo->findChild<QQuickItem *>(QStringLiteral("videoOutput")));
+        h.controller->clearLayer(QStringLiteral("slide"));
+        QTRY_VERIFY(!mediaVideo->isVisible());
+
+        // Props: the lower third over the slide.
+        QVERIFY(!props->isVisible());
+        QVERIFY(h.props->addLowerThird(QStringLiteral("Pastor Ade Johnson"), QStringLiteral("Lead pastor")));
+        QVERIFY(h.props->show(0));
+        QTRY_VERIFY(props->isVisible());
+        QQuickItem *line1 = props->findChild<QQuickItem *>(QStringLiteral("lowerThirdLine1"));
+        QVERIFY(line1 && line1->isVisible());
+        QCOMPARE(line1->property("text").toString(), QStringLiteral("Pastor Ade Johnson"));
+        QVERIFY(h.props->hide(0));
+        QTRY_VERIFY(!props->isVisible());
+
+        // Preview: the next item's own background picture (never a second
+        // video decoder: a video shows its poster).
+        h.controller->selectItem(2);
+        QVERIFY(h.controller->setItemBackground(picture));
+        QQuickItem *previewBackground = h.item(QStringLiteral("previewFrame"))->findChild<QQuickItem *>(QStringLiteral("frameBackground"))
+                                            ->findChild<QQuickItem *>(QStringLiteral("slideContent"));
+        QVERIFY(previewBackground);
+        QTRY_VERIFY(previewBackground->isVisible());
+        QCOMPARE(previewBackground->property("kind").toString(), QStringLiteral("image"));
+        QVERIFY(h.controller->setItemBackground(loop));
+        QTRY_COMPARE(previewBackground->property("kind").toString(), QStringLiteral("video"));
+        QVERIFY(!previewBackground->property("playVideo").toBool());
+    }
+
     void planUndoAndPlanBackgrounds()
     {
         OperatorHarness h;

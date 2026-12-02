@@ -37,6 +37,7 @@ qt_add_qml_module(lumen_ui
         MessagePopover.qml
         StagePopover.qml
         PropsPopover.qml
+        ColourSwatches.qml
         StreamPopover.qml
         SharePopover.qml
         RemotePopover.qml
