@@ -492,3 +492,7 @@ Checked and left as they are:
 ## 2026-12-02: the scripture slide as the mockups draw it
 
 The Scripture window's slide preview stretched its box to the full width while its height shrank on short windows, so the slide inside became a tiny strip with slate on both sides. The box now keeps the screen's 16:9 shape and gets smaller (centred) when space is short; its surround is black like the slides. The built-in scripture theme now matches the mockups: the default semibold sans, centred, with the reference in light grey (#C9CED6) under the words, instead of a regular serif, left aligned, with a gold reference. Existing libraries take the new look once (settings key `themes/scriptureSans`) only for a scripture theme whose style is still exactly the old built-in one. `tst_themes::defaultThemesAreCreatedOnce` now expects Noto Sans, centred; new `oldSerifScriptureStyleUpdatedOnce`.
+
+## 2026-12-02: the scripture preview at full width
+
+Keeping the scripture slide preview 16:9 but smaller on short windows still left its words unreadable (a 165 px wide slide). The preview now always takes the column's full width at 16:9, and the options under it (verses per slide, reference, copyright line) scroll when the window is short. The test harness's `click` now scrolls any Flickable around the item into view first, as a person would, so tests reach buttons in scrolling areas.

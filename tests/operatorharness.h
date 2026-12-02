@@ -217,9 +217,34 @@ public:
         QQuickItem *target = item(name);
         if (!target)
             return false;
+        scrollIntoView(target);
         const QPointF centre = target->mapToScene(QPointF(target->width() / 2, target->height() / 2));
         QTest::mouseClick(target->window(), Qt::LeftButton, {}, centre.toPoint());
         return true;
+    }
+
+    // As a person would: scroll each Flickable around the item until it shows.
+    static void scrollIntoView(QQuickItem *target)
+    {
+        for (QQuickItem *p = target->parentItem(); p; p = p->parentItem()) {
+            if (!p->inherits("QQuickFlickable"))
+                continue;
+            QQuickItem *content = p->property("contentItem").value<QQuickItem *>();
+            if (!content)
+                continue;
+            const QRectF r = target->mapRectToItem(content, QRectF(0, 0, target->width(), target->height()));
+            const qreal y = p->property("contentY").toReal();
+            const qreal h = p->height();
+            const qreal maxY = qMax<qreal>(0, p->property("contentHeight").toReal() - h);
+            qreal to = y;
+            if (r.top() < y)
+                to = r.top();
+            else if (r.bottom() > y + h)
+                to = r.bottom() - h;
+            to = qBound<qreal>(0, to, maxY);
+            if (!qFuzzyCompare(to + 1, y + 1))
+                p->setProperty("contentY", to);
+        }
     }
 
     bool doubleClick(const QString &name) const
