@@ -3,6 +3,7 @@
 #include "lumen/core/data/repository.h"
 #include "lumen/core/show/showcontroller.h"
 
+#include <QColor>
 #include <QFileInfo>
 #include <QUuid>
 #include <QFile>
@@ -61,7 +62,11 @@ void PropsController::refresh()
         const QString summary = p.kind == PropKind::Bug
                                     ? tr("Corner picture · %1").arg(QFileInfo(p.data.value("image").toString()).fileName())
                                     : p.data.value("line2").toString();
-        rows << QVariantMap{{"name", p.name}, {"kind", partName(p.kind)}, {"summary", summary}, {"shown", shown}};
+        rows << QVariantMap{{"name", p.name}, {"kind", partName(p.kind)}, {"summary", summary}, {"shown", shown},
+                            {"textColour", p.data.value("textColour").toString()},
+                            {"titleColour", p.data.value("titleColour").toString()},
+                            {"boxColour", p.data.value("boxColour").toString()},
+                            {"accentColour", p.data.value("accentColour").toString()}};
     }
     m_model.updateRows(rows);
 }
@@ -140,6 +145,44 @@ bool PropsController::addBug(const QUrl &image, const QString &corner)
     if (!created.ok())
         return false;
     load();
+    return true;
+}
+
+QStringList PropsController::colourKeys(PropKind kind)
+{
+    if (kind == PropKind::Bug)
+        return {QStringLiteral("boxColour")};
+    return {QStringLiteral("boxColour"), QStringLiteral("accentColour"), QStringLiteral("textColour"), QStringLiteral("titleColour")};
+}
+
+bool PropsController::setColour(int row, const QString &key, const QString &colour)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (!colourKeys(prop.kind).contains(key))
+        return false;
+    const QString value = colour.trimmed();
+    if (value.isEmpty()) {
+        prop.data.remove(key);
+    } else {
+        const QColor parsed = QColor::fromString(value);
+        if (!parsed.isValid())
+            return false;
+        prop.data.insert(key, parsed.alpha() == 255 ? parsed.name(QColor::HexRgb).toUpper()
+                                                    : parsed.name(QColor::HexArgb).toUpper());
+    }
+    if (!Repository<Prop>(*m_db).update(prop).ok())
+        return false;
+    const Content &layer = m_show.scene().layer(Layer::Props).content;
+    const bool shown = layer.kind == Content::Kind::Prop
+                       && layer.prop.value(partName(prop.kind)).toObject().value("id").toString() == prop.id;
+    load();
+    if (shown) { // up now: the output changes at once
+        for (size_t i = 0; i < m_props.size(); ++i)
+            if (m_props[i].id == prop.id)
+                show(int(i));
+    }
     return true;
 }
 

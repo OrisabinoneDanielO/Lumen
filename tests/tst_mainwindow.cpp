@@ -318,6 +318,12 @@ private slots:
         }
         for (const QString &name : {QStringLiteral("planMenuButton"), QStringLiteral("libraryTab-0"), QStringLiteral("library")})
             QVERIFY2(window.contains(rectOf(name)), qPrintable(name));
+        // "Previous (←)" is not cut short (it was "Previous …" at 1024).
+        if (language == QLatin1String("en")) {
+            QQuickItem *previous = findItem(m_window->contentItem(), QStringLiteral("previousSlide"));
+            QVERIFY2(previous->width() >= previous->implicitWidth(),
+                     qPrintable(QStringLiteral("%1 < %2").arg(previous->width()).arg(previous->implicitWidth())));
+        }
     }
 
     // Dragging the border between two panels resizes them; a double-click

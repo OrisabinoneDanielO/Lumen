@@ -134,6 +134,16 @@ class OperatorController : public QObject
     Q_PROPERTY(QVariantMap liveStyle READ liveStyle NOTIFY stateChanged)
     Q_PROPERTY(QString liveFooter READ liveFooter NOTIFY stateChanged)
     Q_PROPERTY(QColor liveBackground READ liveBackground NOTIFY stateChanged)
+    // What the Live frame draws under and over the slide, as on the output:
+    // the Background and Media layers ({kind: empty | colour | image | video,
+    // colour, image (a picture, or a video's poster), video (a file URL, or
+    // empty when the frame must not open it: cameras, network streams),
+    // loop, trimInMs, trimOutMs, fit}) and the Props layer (its prop JSON, or
+    // empty). The Preview frame gets the next item's own background.
+    Q_PROPERTY(QVariantMap liveBackgroundContent READ liveBackgroundContent NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap liveMediaContent READ liveMediaContent NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap liveProps READ liveProps NOTIFY stateChanged)
+    Q_PROPERTY(QVariantMap previewBackgroundContent READ previewBackgroundContent NOTIFY stateChanged)
     Q_PROPERTY(QVariantList layers READ layers NOTIFY stateChanged)
     Q_PROPERTY(bool logoOn READ logoOn NOTIFY stateChanged)
     Q_PROPERTY(bool blackOn READ blackOn NOTIFY stateChanged)
@@ -435,6 +445,12 @@ public:
     QVariantMap liveStyle() const;
     QString liveFooter() const;
     QColor liveBackground() const;
+    QVariantMap liveBackgroundContent() const;
+    QVariantMap liveMediaContent() const;
+    QVariantMap liveProps() const;
+    QVariantMap previewBackgroundContent() const;
+    // A layer's content as the operator's frames draw it (see above).
+    static QVariantMap frameContent(const core::show::Content &content);
     QVariantList layers() const;
     bool logoOn() const { return m_show.scene().logo; }
     bool blackOn() const { return m_show.scene().black; }

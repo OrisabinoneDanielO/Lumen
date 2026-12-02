@@ -49,6 +49,13 @@ public:
     // corner: topLeft, topRight, bottomLeft, bottomRight.
     Q_INVOKABLE bool addBug(const QUrl &image, const QString &corner);
     Q_INVOKABLE bool remove(int row);
+    // A prop's colour, kept with it and shown at once if it is up. A lower
+    // third has boxColour (the band), accentColour (the bar), textColour
+    // (the name) and titleColour (the title); a corner picture has
+    // boxColour (a plate behind it, none by default). colour: a colour name
+    // or #RRGGBB / #AARRGGBB; empty goes back to the default.
+    Q_INVOKABLE bool setColour(int row, const QString &key, const QString &colour);
+    static QStringList colourKeys(core::data::PropKind kind);
 
 signals:
     void messageChanged();
@@ -63,7 +70,7 @@ private:
     core::data::Database *m_db = nullptr;
     QString m_pictureFolder;
     std::vector<core::data::Prop> m_props;
-    RowModel m_model{{"name", "kind", "summary", "shown"}};
+    RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour"}};
     QString m_message;
 };
 
