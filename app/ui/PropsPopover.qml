@@ -26,7 +26,7 @@ Rectangle {
             for (let i = 0; i < root.media.count; ++i) {
                 const row = root.media.get(i)
                 if (row.kind === "image")
-                    list.push({ title: row.title, path: row.path })
+                    list.push({ title: row.title, path: row.path, thumbnail: row.thumbnail || "" })
             }
         }
         pictures = list
@@ -59,15 +59,18 @@ Rectangle {
     }
 
     Flickable {
+        id: flick
         anchors.fill: parent
         anchors.margins: 12
+        contentWidth: width // never wider than the popover (long names were cut off)
         contentHeight: column.implicitHeight
         clip: true
+        flickableDirection: Flickable.VerticalFlick
         boundsBehavior: Flickable.StopAtBounds
 
         ColumnLayout {
             id: column
-            width: parent.width
+            width: flick.width
             spacing: 8
 
             RowLayout {
@@ -343,15 +346,41 @@ Rectangle {
                     variant: root.countdownPicture === "" ? "primary" : "default"
                     onClicked: root.countdownPicture = ""
                 }
+                // The library's pictures as small thumbnails (their names
+                // made a long list of buttons); the chosen one's name shows below.
                 Repeater {
                     model: root.pictures
-                    delegate: Small {
+                    delegate: Rectangle {
+                        id: thumb
                         required property var modelData
                         required property int index
                         objectName: "countdownPicture-" + index
-                        text: modelData.title
-                        variant: root.countdownPicture === modelData.path ? "primary" : "default"
-                        onClicked: root.countdownPicture = modelData.path
+                        readonly property bool chosen: root.countdownPicture === modelData.path
+                        width: 56
+                        height: 32
+                        radius: 4
+                        color: Theme.sunken
+                        border.width: chosen ? 2 : 1
+                        border.color: chosen ? Theme.live : Theme.border
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.title
+                        Image {
+                            anchors.fill: parent
+                            anchors.margins: thumb.border.width
+                            source: String(thumb.modelData.thumbnail) !== "" ? thumb.modelData.thumbnail
+                                                                      : (thumb.modelData.path ? "file:" + thumb.modelData.path : "")
+                            sourceSize: Qt.size(112, 64)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            clip: true
+                        }
+                        MouseArea {
+                            id: thumbMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.countdownPicture = thumb.modelData.path
+                        }
                     }
                 }
                 Small {
@@ -362,6 +391,20 @@ Rectangle {
                     variant: fromFile ? "primary" : "default"
                     onClicked: countdownDialog.active = true
                 }
+            }
+            LText {
+                objectName: "countdownPictureName"
+                Layout.fillWidth: true
+                visible: text !== ""
+                text: {
+                    for (const p of root.pictures)
+                        if (p.path === root.countdownPicture)
+                            return p.title
+                    return ""
+                }
+                elide: Text.ElideRight
+                font.pixelSize: 11
+                color: Theme.textMuted
             }
             RowLayout {
                 Layout.fillWidth: true
