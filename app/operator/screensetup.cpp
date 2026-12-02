@@ -7,12 +7,19 @@
 #include <QSettings>
 
 #include <algorithm>
+#include <cmath>
 
 namespace lumen::app {
 
 namespace {
 
 constexpr auto setupsKey = "screens/setups";
+constexpr auto overscanKey = "screens/overscan";
+
+QJsonObject savedOverscan()
+{
+    return QJsonDocument::fromJson(QSettings().value(QLatin1String(overscanKey)).toByteArray()).object();
+}
 
 QString screenName(const QScreen *screen)
 {
@@ -158,6 +165,30 @@ void ScreenSetup::setRole(int index, const QString &role)
     emit rolesChanged();
 }
 
+double ScreenSetup::overscan(int index) const
+{
+    if (index < 0 || index >= m_keys.size())
+        return 0;
+    return std::clamp(savedOverscan().value(m_keys.at(index)).toDouble(0), 0.0, 5.0);
+}
+
+void ScreenSetup::setOverscan(int index, double percent)
+{
+    if (index < 0 || index >= m_keys.size())
+        return;
+    percent = std::clamp(std::round(percent * 2) / 2, 0.0, 5.0);
+    if (percent == overscan(index))
+        return;
+    QJsonObject all = savedOverscan();
+    if (percent > 0)
+        all.insert(m_keys.at(index), percent);
+    else
+        all.remove(m_keys.at(index));
+    QSettings().setValue(QLatin1String(overscanKey), QJsonDocument(all).toJson(QJsonDocument::Compact));
+    publish();
+    emit overscanChanged(index);
+}
+
 void ScreenSetup::openSetup()
 {
     if (m_open)
@@ -271,6 +302,7 @@ void ScreenSetup::publish()
                             {"name", screenName(screen)},
                             {"size", QStringLiteral("%1 × %2").arg(screen->size().width()).arg(screen->size().height())},
                             {"role", role},
+                            {"overscan", overscan(i)},
                             {"operator", role == QLatin1String("operator")},
                             {"labelHere", m_open && !rendered && role != QLatin1String("operator")},
                             {"areaX", (g.x() - all.x()) / scale},

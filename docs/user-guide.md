@@ -39,6 +39,15 @@ The first time Lumen starts with more than one screen connected (and whenever a 
 
 Open it again any time with **Plan ▾ → Screens…**.
 
+### Large TVs
+
+Lumen draws each output at the screen's own pixels, also on a 4K TV that Windows scales by 150% or 200%, so text stays sharp at any size. For the clearest picture on a TV:
+
+- **Turn off overscan on the TV.** Many TVs enlarge an HDMI picture slightly and cut off its edges, which also softens it. In the TV's picture settings choose **Just Scan** (LG), **Screen Fit** or **Fit to Screen** (Samsung), **Full Pixel** or **Full** (Sony), **Dot by Dot** (Sharp), or set **Picture size**/**Aspect ratio** to **Original**/**1:1**. Setting the TV's input to **PC** or **Game** mode often does the same and turns off sharpening.
+- **Use the TV's own resolution** (Windows: Settings → System → Display → Display resolution: the one marked *Recommended*, usually 3840 × 2160 or 1920 × 1080).
+- If the TV cannot turn overscan off, use **Overscan margin** in the Screens panel (under each screen, − and +, 0 to 5% of each side). The whole slide moves in by that much and is laid out again in the smaller area, so it stays sharp; the border is black. It is remembered for that screen and is 0 by default.
+- Viewing distance: a 55" TV shows song lyrics at the default sizes comfortably to about 8–10 m. Further back, use a larger screen or a projector, or make the text bigger (**Text size** in Preview, or the theme's **Largest size**). Text never shrinks below about 2% of the screen's height to fit.
+
 Lumen checks where each output really is. Some desktops (Linux on Wayland, such as GNOME and KDE) decide for themselves where a window goes; if an output is not on the screen it was given, the Live frame and the Screens panel say so, and on Wayland the Screens panel offers **Place outputs through XWayland**, which lets Lumen put each output on its screen (the outputs restart once to take it).
 
 ## Updates

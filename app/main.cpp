@@ -528,6 +528,11 @@ int main(int argc, char *argv[])
             return {QStringLiteral("--screen=%1").arg(index)};
         return screenSetup.count() > 1 ? QStringList{QStringLiteral("--windowed")} : QStringList{};
     };
+    // The overscan margin of the screen an output is on (0 when windowed).
+    const auto overscanCommand = [&screenSetup](int index) {
+        return QJsonObject{{QStringLiteral("cmd"), QStringLiteral("overscan")},
+                           {QStringLiteral("percent"), screenSetup.overscan(index)}};
+    };
     const auto screenCommand = [&screenSetup](int index) {
         return index >= 0 ? QJsonObject{{QStringLiteral("cmd"), QStringLiteral("screen")}, {QStringLiteral("index"), index}}
                           : QJsonObject{{QStringLiteral("cmd"), QStringLiteral("screen")}, {QStringLiteral("windowed"), true}};
@@ -545,6 +550,8 @@ int main(int argc, char *argv[])
         // A renderer that kept running from before may be on another screen.
         if (output && !parser.isSet(renderOption) && (screenSetup.mainScreen() >= 0 || screenSetup.count() > 1))
             (void)output->link->send(screenCommand(screenSetup.mainScreen()));
+        if (output)
+            (void)output->link->send(overscanCommand(screenSetup.mainScreen()));
         controller.setOutputConnected(output != nullptr);
         // The video Space would send next is opened ahead of time, so it
         // starts at once when it goes live.
@@ -589,6 +596,7 @@ int main(int argc, char *argv[])
                            screenSetup.rendererArguments());
         if (stage) {
             (void)stage->send(screenCommand(screenSetup.stageScreen()));
+            (void)stage->send(overscanCommand(screenSetup.stageScreen()));
             render::RenderLink *link = stage.get();
             stageController.setSender([link](const QJsonObject &state) {
                 (void)link->send({{QStringLiteral("cmd"), QStringLiteral("stage")}, {QStringLiteral("stage"), state}});
@@ -696,8 +704,10 @@ int main(int argc, char *argv[])
     };
     int stageScreenBefore = screenSetup.stageScreen();
     QObject::connect(&screenSetup, &app::ScreenSetup::rolesChanged, &app, [&] {
-        if (output)
+        if (output) {
             (void)output->link->send(screenCommand(screenSetup.mainScreen()));
+            (void)output->link->send(overscanCommand(screenSetup.mainScreen()));
+        }
         const int stageScreen = screenSetup.stageScreen();
         if (stageScreen >= 0 && !stage) {
             // Giving a screen the stage role turns the stage display on.
@@ -705,6 +715,7 @@ int main(int argc, char *argv[])
             QSettings().setValue(QLatin1String(stageEnabledKey), true);
         } else if (stageScreen >= 0 && stage) {
             (void)stage->send(screenCommand(stageScreen));
+            (void)stage->send(overscanCommand(stageScreen));
         } else if (stageScreen < 0 && stageScreenBefore >= 0 && stage) {
             // Its screen was given to something else: the stage display goes off.
             stageController.setConnected(false);
@@ -717,6 +728,13 @@ int main(int argc, char *argv[])
         showLabels();
     });
     QObject::connect(&screenSetup, &app::ScreenSetup::openChanged, &app, showLabels);
+    // A new overscan margin: the output on that screen takes it at once.
+    QObject::connect(&screenSetup, &app::ScreenSetup::overscanChanged, &app, [&](int index) {
+        if (output && index == screenSetup.mainScreen())
+            (void)output->link->send(overscanCommand(index));
+        if (stage && index == screenSetup.stageScreen())
+            (void)stage->send(overscanCommand(index));
+    });
     QObject::connect(&controller, &app::OperatorController::stateChanged, &app, [&] {
         screenSetup.setRunning(output != nullptr, stage != nullptr);
     });

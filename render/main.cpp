@@ -21,6 +21,11 @@
 // the last frame stays on screen.
 int main(int argc, char *argv[])
 {
+    // Draw at the screen's own pixels: a 4K TV that Windows scales by 150%
+    // gets a device pixel ratio of exactly 1.5 (not rounded to 2 and scaled
+    // down, or to 1 and scaled up). This is Qt 6's default; it is set here so
+    // that nothing (an environment variable, a later default) changes it.
+    QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("lumen-render"));
     QGuiApplication::setOrganizationName(lumen::core::organisationName());

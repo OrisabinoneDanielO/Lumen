@@ -27,6 +27,11 @@ Window {
     title: "Lumen Stage"
     color: "#000000"
 
+    // Overscan margin (0 to 0.05 of each side; see Output.qml).
+    property real overscan: 0
+    readonly property int insetX: Math.round(width * Math.max(0, Math.min(0.05, overscan)))
+    readonly property int insetY: Math.round(height * Math.max(0, Math.min(0.05, overscan)))
+
     function px(value) { return Math.max(1, Math.round(value * unit)) }
     function clockText(wallMs) {
         const now = new Date(wallMs)
@@ -35,10 +40,10 @@ Window {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.leftMargin: px(36)
-        anchors.rightMargin: px(36)
-        anchors.topMargin: px(28)
-        anchors.bottomMargin: px(28)
+        anchors.leftMargin: px(36) + stageWindow.insetX
+        anchors.rightMargin: px(36) + stageWindow.insetX
+        anchors.topMargin: px(28) + stageWindow.insetY
+        anchors.bottomMargin: px(28) + stageWindow.insetY
         spacing: px(20)
 
         // ---- top: group, item, timer and clock ----
@@ -58,6 +63,7 @@ Window {
                     radius: px(6)
                     color: "#1C3A37"
                     Text {
+                        renderTypeQuality: Text.VeryHighRenderTypeQuality // crisp at large sizes (docs/decisions.md, 2026-12-02)
                         id: groupText
                         objectName: "stageGroup"
                         anchors.centerIn: parent
@@ -69,6 +75,7 @@ Window {
                     }
                 }
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     objectName: "stageItem"
                     Layout.fillWidth: true
                     text: [stageWindow.stage.item || "", stageWindow.stage.detail || ""].filter(s => s !== "").join(" · ")
@@ -84,6 +91,7 @@ Window {
                 visible: stageWindow.timer !== null
                 spacing: 0
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     Layout.alignment: Qt.AlignRight
                     text: stageWindow.timer ? stageWindow.timer.label.toUpperCase() : ""
                     color: "#A3ACBA"
@@ -92,6 +100,7 @@ Window {
                     font.letterSpacing: px(1)
                 }
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     objectName: "stageTimer"
                     Layout.alignment: Qt.AlignRight
                     text: stageWindow.timer ? stageWindow.scene.timerText(stageWindow.timer.spec, stageWindow.scene.wallMs) : ""
@@ -105,6 +114,7 @@ Window {
             ColumnLayout {
                 spacing: 0
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     Layout.alignment: Qt.AlignRight
                     text: qsTr("TIME")
                     color: "#A3ACBA"
@@ -113,6 +123,7 @@ Window {
                     font.letterSpacing: px(1)
                 }
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     objectName: "stageClock"
                     Layout.alignment: Qt.AlignRight
                     text: stageWindow.clockText(stageWindow.scene.wallMs)
@@ -137,6 +148,7 @@ Window {
                 Layout.preferredWidth: 3
                 spacing: px(10)
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     text: qsTr("NOW")
                     color: "#F08A24"
                     font.family: "Inter"
@@ -145,6 +157,7 @@ Window {
                     font.letterSpacing: px(1.4)
                 }
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     objectName: "stageNowTimer"
                     visible: !!stageWindow.stage.nowTimer
                     text: stageWindow.stage.nowTimer ? stageWindow.scene.timerText(stageWindow.stage.nowTimer, stageWindow.scene.wallMs) : ""
@@ -156,6 +169,7 @@ Window {
                     Layout.preferredHeight: visible ? implicitHeight : 0
                 }
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     objectName: "stageNow"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -190,6 +204,7 @@ Window {
                 Layout.preferredWidth: 2
                 spacing: px(10)
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     text: (stageWindow.stage.nextGroup || "") !== "" ? qsTr("NEXT · %1").arg(stageWindow.stage.nextGroup.toUpperCase())
                                                                      : qsTr("NEXT")
                     color: "#8DB4FF"
@@ -199,6 +214,7 @@ Window {
                     font.letterSpacing: px(1.4)
                 }
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     objectName: "stageNext"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -216,6 +232,7 @@ Window {
                     lineHeight: 1.3
                 }
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     visible: stageWindow.layout === "default" && arrangementRow.count > 0
                     text: qsTr("ARRANGEMENT")
                     color: "#A3ACBA"
@@ -236,6 +253,7 @@ Window {
                             required property int index
                             spacing: px(8)
                             Text {
+                                renderTypeQuality: Text.VeryHighRenderTypeQuality
                                 visible: chip.index > 0
                                 text: "·"
                                 color: "#C3CAD6"
@@ -243,6 +261,7 @@ Window {
                                 font.pixelSize: px(22)
                             }
                             Text {
+                                renderTypeQuality: Text.VeryHighRenderTypeQuality
                                 objectName: "stageChip-" + chip.index
                                 text: chip.modelData.label
                                 color: chip.modelData.current ? "#FFFFFF" : "#C3CAD6"
@@ -270,6 +289,7 @@ Window {
                 anchors.rightMargin: px(20)
                 spacing: px(16)
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     text: qsTr("MESSAGE")
                     color: "#F2C38B"
                     font.family: "Inter"
@@ -278,6 +298,7 @@ Window {
                     font.letterSpacing: px(1.4)
                 }
                 Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
                     objectName: "stageMessage"
                     Layout.fillWidth: true
                     text: stageWindow.stage.message || ""

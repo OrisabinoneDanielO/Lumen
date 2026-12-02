@@ -43,6 +43,7 @@ void writeScreens()
 void forgetSetups()
 {
     QSettings().remove(QStringLiteral("screens/setups"));
+    QSettings().remove(QStringLiteral("screens/overscan"));
 }
 
 } // namespace
@@ -276,9 +277,60 @@ private slots:
         QVERIFY(link->request({{"cmd", "identify"}, {"identify", QJsonObject()}}).ok());
         QTRY_VERIFY(link->request({{"cmd", "texts"}, {"prefix", "identify"}}).value().value("texts").toObject().isEmpty());
 
+        // Overscan margin (protocol v14): 0 to 5 per cent, in the status.
+        QCOMPARE(status(*link).value("overscan").toDouble(-1), 0.0);
+        QVERIFY(link->request({{"cmd", "overscan"}, {"percent", 2.5}}).ok());
+        QCOMPARE(status(*link).value("overscan").toDouble(), 2.5);
+        QVERIFY(!link->request({{"cmd", "overscan"}, {"percent", 6}}).ok());
+        QVERIFY(!link->request({{"cmd", "overscan"}, {"percent", -1}}).ok());
+        QVERIFY(!link->request({{"cmd", "overscan"}}).ok());
+        QCOMPARE(status(*link).value("overscan").toDouble(), 2.5);
+
         QVERIFY(link->request({{"cmd", "screen"}, {"windowed", true}}).ok());
         QTRY_COMPARE(status(*link).value("screen").toString(), QStringLiteral("Laptop"));
         (void)link->quit();
+    }
+
+    // Each screen has an overscan margin (for TVs that crop HDMI): 0 by
+    // default, 0 to 5 per cent in half steps, remembered for that screen;
+    // the Screens panel's − and + change it.
+    void overscanPerScreen()
+    {
+        {
+            ScreenSetup setup;
+            QCOMPARE(setup.overscan(1), 0.0);
+            QSignalSpy changed(&setup, &ScreenSetup::overscanChanged);
+            setup.setOverscan(1, 2.3);
+            QCOMPARE(setup.overscan(1), 2.5);
+            QCOMPARE(changed.size(), 1);
+            QCOMPARE(changed.at(0).at(0).toInt(), 1);
+            setup.setOverscan(2, 9);
+            QCOMPARE(setup.overscan(2), 5.0);
+            setup.setOverscan(2, 5); // the same: no signal
+            QCOMPARE(changed.size(), 2);
+            QCOMPARE(setup.overscan(0), 0.0);
+            QCOMPARE(setup.overscan(7), 0.0);
+        }
+        ScreenSetup again;
+        QCOMPARE(again.overscan(1), 2.5);
+        QCOMPARE(again.overscan(2), 5.0);
+        again.setOverscan(2, 0);
+        QCOMPARE(ScreenSetup().overscan(2), 0.0);
+
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(true, &error), qPrintable(error));
+        ui.screens->setOverscan(1, 0);
+        ui.screens->openSetup();
+        QTRY_VERIFY(ui.item("screenOverscanMore-2"));
+        QVERIFY(!ui.item("screenOverscanLess-1")->isVisible()); // not for the operator's screen
+        QVERIFY(ui.click("screenOverscanMore-2"));
+        QVERIFY(ui.click("screenOverscanMore-2"));
+        QCOMPARE(ui.screens->overscan(1), 1.0);
+        QTRY_COMPARE(ui.item("screenOverscan-2")->property("text").toString(), QStringLiteral("1%"));
+        QVERIFY(ui.click("screenOverscanLess-2"));
+        QCOMPARE(ui.screens->overscan(1), 0.5);
+        QVERIFY(ui.click("screensDone"));
     }
 
     // The app itself: with a remembered setup, the main output and the stage
