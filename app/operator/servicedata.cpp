@@ -198,14 +198,13 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
     // Footers: songs credit the song; scripture names the passage and the
     // translation's copyright line.
     if (p.kind == PresentationKind::Song) {
-        QStringList credit{p.title};
-        for (const char *field : {"author", "copyright"}) {
-            const QString value = meta.value(QLatin1String(field)).toString();
-            if (!value.isEmpty())
-                credit << value;
-        }
-        for (SlideView &slide : view.slides)
-            slide.footer = credit.join(QStringLiteral(" · "));
+        const QString credit = songCredit(p.title, meta);
+        // "firstLast" (songs typed in the song words dialog): on the first
+        // and last slide as played only.
+        const bool firstLast = meta.value(QStringLiteral("creditSlides")).toString() == QLatin1String("firstLast");
+        for (std::size_t i = 0; i < view.slides.size(); ++i)
+            if (!firstLast || i == 0 || i + 1 == view.slides.size())
+                view.slides[i].footer = credit;
     } else if (p.kind == PresentationKind::Scripture) {
         static const QRegularExpression part(QStringLiteral(R"(\s*\(\d+/\d+\)$)"));
         const QString abbreviation = meta.value(QStringLiteral("abbreviation")).toString();
@@ -248,7 +247,9 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
         // Scripture keeps the reference where it was put.
         const QString position = meta.value(QStringLiteral("referencePosition")).toString();
         const core::show::TextStyle style =
-            p.kind == PresentationKind::Scripture ? scriptureStyle(theme->style, position) : theme->style;
+            p.kind == PresentationKind::Scripture ? scriptureStyle(theme->style, position)
+            : p.kind == PresentationKind::Song    ? withOwnStyle(theme->style, meta.value(QStringLiteral("style")).toObject())
+                                                  : theme->style;
         applyTheme(view, style, theme->background);
         if (!pairGroups.empty()) {
             // Group order of this song, for matching by place.
@@ -307,6 +308,36 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
         view.ownBackground = true;
     }
     return view;
+}
+
+core::show::TextStyle withOwnStyle(core::show::TextStyle style, const QJsonObject &own)
+{
+    if (own.isEmpty())
+        return style;
+    if (own.contains(QStringLiteral("font")))
+        style.font = own.value(QStringLiteral("font")).toString(style.font);
+    if (own.contains(QStringLiteral("weight")))
+        style.weight = std::clamp(own.value(QStringLiteral("weight")).toInt(style.weight), 100, 900);
+    if (own.contains(QStringLiteral("italic")))
+        style.italic = own.value(QStringLiteral("italic")).toBool();
+    if (own.contains(QStringLiteral("align")))
+        style.align = own.value(QStringLiteral("align")).toString(style.align);
+    if (own.contains(QStringLiteral("maxSize"))) {
+        style.maxSize = std::clamp(own.value(QStringLiteral("maxSize")).toInt(style.maxSize), 24, 200);
+        style.minSize = std::min(style.minSize, style.maxSize);
+    }
+    return style;
+}
+
+QString songCredit(const QString &title, const QJsonObject &metadata)
+{
+    QStringList credit{title};
+    for (const char *field : {"author", "copyright"}) {
+        const QString value = metadata.value(QLatin1String(field)).toString();
+        if (!value.isEmpty())
+            credit << value;
+    }
+    return credit.join(QStringLiteral(" · "));
 }
 
 void applyTheme(ItemView &item, const core::show::TextStyle &style, const QJsonObject &background)

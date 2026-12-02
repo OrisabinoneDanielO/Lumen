@@ -105,6 +105,8 @@ add_library(lumen_songs STATIC
     src/songs/chords.cpp
     src/songs/songlibrary.cpp
     src/songs/foreignimport.cpp
+    include/lumen/core/songs/songwords.h
+    src/songs/songwords.cpp
 )
 add_library(Lumen::Songs ALIAS lumen_songs)
 target_link_libraries(lumen_songs
