@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(LumenPresenter
-    VERSION 0.2.5
+    VERSION 0.3.0
     DESCRIPTION "Free, offline, cross-platform worship presentation software"
     LANGUAGES CXX)
 
