@@ -120,6 +120,13 @@ public:
     // Adds search entries for songs that have none (e.g. after upgrading).
     Status indexMissing();
 
+    // Once, for libraries from before the rule (main.cpp keeps the
+    // "songs/chorusAfterVerse" setting): every song whose default play order
+    // is still its groups as written, each once, plays the chorus after every
+    // verse (chorusAfterEveryVerse). Orders set by hand are left alone.
+    // Returns how many songs changed.
+    Result<int> chorusAfterEveryVerseInDefaultOrders();
+
     // The library new songs go into: the first one, or a new "Main library".
     Result<QString> defaultLibraryId();
 

@@ -65,6 +65,14 @@ QString titleFromFileName(const QString &fileName);
 // "Ending". Returns an empty string if the line is not a header.
 QString sectionLabelFromHeader(const QString &line);
 
+// The play order with the chorus sung after every verse: a verse (or the
+// pre-chorus right after it) not followed by a chorus gets one inserted,
+// the latest chorus before it in the order (the song's first chorus for
+// verses before any). Parts of one verse ("Verse 1a", "Verse 1b") count as
+// one verse. Unchanged for songs without a chorus; running it again changes
+// nothing. V1 C V2 V3 -> V1 C V2 C V3 C.
+QStringList chorusAfterEveryVerse(const QStringList &order);
+
 // Lyrics where a blank line inside a section starts a new slide (the slide
 // editor's rule, and EasyWorship's): turns those blank lines into the
 // explicit slide breaks ("---") plain-text import understands. A blank line

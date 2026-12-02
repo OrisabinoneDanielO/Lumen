@@ -368,6 +368,135 @@ private slots:
         QCOMPARE(labels(different), (QStringList{"Chorus", "Chorus 2"}));
     }
 
+    // The chorus after every verse (docs/decisions.md, 2026-12-02).
+    void chorusAfterEveryVerse_data()
+    {
+        QTest::addColumn<QStringList>("order");
+        QTest::addColumn<QStringList>("expected");
+        const auto row = [](const char *name, const QStringList &order, const QStringList &expected) {
+            QTest::newRow(name) << order << expected;
+        };
+        row("hymn", {"Verse 1", "Chorus", "Verse 2", "Verse 3", "Verse 4"},
+            {"Verse 1", "Chorus", "Verse 2", "Chorus", "Verse 3", "Chorus", "Verse 4", "Chorus"});
+        row("pre-chorus", {"Verse 1", "Pre-chorus", "Chorus", "Verse 2", "Pre-chorus"},
+            {"Verse 1", "Pre-chorus", "Chorus", "Verse 2", "Pre-chorus", "Chorus"});
+        row("pre-chorus then something else", {"Verse 1", "Pre-chorus", "Chorus", "Verse 2", "Pre-chorus", "Bridge"},
+            {"Verse 1", "Pre-chorus", "Chorus", "Verse 2", "Pre-chorus", "Chorus", "Bridge"});
+        row("already there", {"Verse 1", "Chorus", "Verse 2", "Chorus"}, {"Verse 1", "Chorus", "Verse 2", "Chorus"});
+        row("several choruses", {"Verse 1", "Chorus", "Verse 2", "Chorus 2", "Verse 3", "Verse 4"},
+            {"Verse 1", "Chorus", "Verse 2", "Chorus 2", "Verse 3", "Chorus 2", "Verse 4", "Chorus 2"});
+        row("verses before the first chorus", {"Verse 1", "Verse 2", "Chorus", "Verse 3"},
+            {"Verse 1", "Chorus", "Verse 2", "Chorus", "Verse 3", "Chorus"});
+        row("chorus first", {"Chorus", "Verse 1", "Verse 2"}, {"Chorus", "Verse 1", "Chorus", "Verse 2", "Chorus"});
+        row("no chorus", {"Verse 1", "Verse 2", "Bridge", "Verse 3"}, {"Verse 1", "Verse 2", "Bridge", "Verse 3"});
+        row("bridge, tag and ending stay", {"Verse 1", "Chorus", "Verse 2", "Bridge", "Chorus", "Tag", "Verse 3", "Ending"},
+            {"Verse 1", "Chorus", "Verse 2", "Chorus", "Bridge", "Chorus", "Tag", "Verse 3", "Chorus", "Ending"});
+        row("parts of one verse", {"Verse 1a", "Verse 1b", "Chorus", "Verse 2a", "Verse 2b"},
+            {"Verse 1a", "Verse 1b", "Chorus", "Verse 2a", "Verse 2b", "Chorus"});
+        row("unnumbered verse and refrain", {"Verse", "Refrain", "Verse"}, {"Verse", "Refrain", "Verse", "Refrain"});
+        row("empty", {}, {});
+    }
+
+    void chorusAfterEveryVerse()
+    {
+        QFETCH(QStringList, order);
+        QFETCH(QStringList, expected);
+        const QStringList once = songs::chorusAfterEveryVerse(order);
+        QCOMPARE(once, expected);
+        QCOMPARE(songs::chorusAfterEveryVerse(once), once); // idempotent
+    }
+
+    void textHymnPlaysTheChorusAfterEveryVerse()
+    {
+        const ParsedSong song = parse(QStringLiteral("Verse 1\nfirst\n\nChorus\npraise him\n\nVerse 2\nsecond\n\n"
+                                                     "Verse 3\nthird\n\nVerse 4\nfourth\n"));
+        QCOMPARE(labels(song), (QStringList{"Verse 1", "Chorus", "Verse 2", "Verse 3", "Verse 4"}));
+        QCOMPARE(song.order, (QStringList{"Verse 1", "Chorus", "Verse 2", "Chorus", "Verse 3", "Chorus", "Verse 4",
+                                          "Chorus"}));
+        // OpenLyrics without a verseOrder plays as written, with the rule;
+        // with one, exactly as it says.
+        const QByteArray body = R"(<lyrics>
+    <verse name="v1"><lines>a</lines></verse>
+    <verse name="c"><lines>b</lines></verse>
+    <verse name="v2"><lines>c</lines></verse>
+  </lyrics>
+</song>)";
+        auto written = parseOpenLyrics(
+            R"(<song xmlns="http://openlyrics.info/namespace/2009/song"><properties><titles><title>T</title></titles></properties>)"
+            + body);
+        QVERIFY(written.ok());
+        QCOMPARE(written.value().order, (QStringList{"Verse 1", "Chorus", "Verse 2", "Chorus"}));
+        auto explicitOrder = parseOpenLyrics(
+            R"(<song xmlns="http://openlyrics.info/namespace/2009/song"><properties><titles><title>T</title></titles><verseOrder>v1 c v2</verseOrder></properties>)"
+            + body);
+        QVERIFY(explicitOrder.ok());
+        QCOMPARE(explicitOrder.value().order, (QStringList{"Verse 1", "Chorus", "Verse 2"}));
+    }
+
+    // Libraries from before the rule: the default order as written gets the
+    // chorus after every verse; an order set by hand is left alone.
+    void chorusAfterEveryVerseInLibrary()
+    {
+        auto db = std::move(Database::open(Database::inMemory())).value();
+        SongLibrary library(*db);
+        const auto addAsWritten = [&](const QString &title) {
+            ParsedSong song = parse(QStringLiteral("Title: %1\n\nVerse 1\nfirst %1\n\nChorus\npraise\n\n"
+                                                   "Verse 2\nsecond\n\nVerse 3\nthird\n")
+                                        .arg(title));
+            // As stored before the rule: the groups as written.
+            song.order = labels(song);
+            auto added = library.add(song);
+            if (!added.ok())
+                qFatal("add failed");
+            return added.value().presentationId;
+        };
+        const QString plain = addAsWritten(QStringLiteral("Plain"));
+        const QString custom = addAsWritten(QStringLiteral("Custom"));
+        const QString noChorus = library.add(parse(QStringLiteral("Title: None\n\nVerse 1\nfirst line\n\nVerse 2\nsecond line\n")))
+                                     .value()
+                                     .presentationId;
+
+        const auto groupIds = [&](const QString &id) {
+            QHash<QString, QString> out;
+            for (const Group &g : std::vector<Group>(Repository<Group>(*db).listChildren(id).value()))
+                out.insert(g.label, g.id);
+            return out;
+        };
+        const auto defaultOrder = [&](const QString &id) {
+            QHash<QString, QString> labelOf;
+            for (const Group &g : std::vector<Group>(Repository<Group>(*db).listChildren(id).value()))
+                labelOf.insert(g.id, g.label);
+            QStringList out;
+            for (const Arrangement &a : std::vector<Arrangement>(Repository<Arrangement>(*db).listChildren(id).value()))
+                if (a.isDefault)
+                    for (const QString &g : a.groupIds)
+                        out << labelOf.value(g);
+            return out;
+        };
+        // Set by hand: the chorus only at the end.
+        {
+            const auto ids = groupIds(custom);
+            for (Arrangement a : std::vector<Arrangement>(Repository<Arrangement>(*db).listChildren(custom).value())) {
+                a.groupIds = {ids["Verse 1"], ids["Verse 2"], ids["Verse 3"], ids["Chorus"]};
+                QVERIFY(Repository<Arrangement>(*db).update(a).ok());
+            }
+        }
+        const QString arrangementId = Repository<Arrangement>(*db).listChildren(plain).value().front().id;
+
+        auto changed = library.chorusAfterEveryVerseInDefaultOrders();
+        QVERIFY2(changed.ok(), changed.ok() ? "" : qPrintable(changed.error().message));
+        QCOMPARE(changed.value(), 1);
+        QCOMPARE(defaultOrder(plain),
+                 (QStringList{"Verse 1", "Chorus", "Verse 2", "Chorus", "Verse 3", "Chorus"}));
+        // The same arrangement (plans may name it), updated in place.
+        QCOMPARE(Repository<Arrangement>(*db).listChildren(plain).value().front().id, arrangementId);
+        QCOMPARE(defaultOrder(custom), (QStringList{"Verse 1", "Verse 2", "Verse 3", "Chorus"}));
+        QCOMPARE(defaultOrder(noChorus), (QStringList{"Verse 1", "Verse 2"}));
+
+        // Again: nothing more to do.
+        QCOMPARE(library.chorusAfterEveryVerseInDefaultOrders().value(), 0);
+    }
+
     void textForcedSlideBreaks()
     {
         const ParsedSong song = parse(QStringLiteral("Verse 1\none\ntwo\nthree\n---\nfour\n"));

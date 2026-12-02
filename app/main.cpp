@@ -347,6 +347,14 @@ int main(int argc, char *argv[])
     });
     if (auto indexed = songLibrary.indexMissing(); !indexed.ok())
         qWarning("Song search index not updated: %s", qPrintable(indexed.error().message));
+    // Once: songs from before the rule play the chorus after every verse
+    // (unless their order was set by hand).
+    if (settings.value(QStringLiteral("songs/chorusAfterVerse"), 0).toInt() < 1) {
+        if (auto expanded = songLibrary.chorusAfterEveryVerseInDefaultOrders(); !expanded.ok())
+            qWarning("Play orders not updated: %s", qPrintable(expanded.error().message));
+        else if (library->path() != data::Database::inMemory())
+            QSettings().setValue(QStringLiteral("songs/chorusAfterVerse"), 1);
+    }
     controller.attachLibrary(*library, songLibrary);
 
     // Backups (daily, the newest 14) and the session saved every 30 s. An

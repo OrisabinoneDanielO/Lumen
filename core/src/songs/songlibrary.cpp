@@ -267,6 +267,63 @@ std::vector<std::vector<LyricLine>> SongLibrary::split(const std::vector<LyricLi
     return even;
 }
 
+Result<int> SongLibrary::chorusAfterEveryVerseInDefaultOrders()
+{
+    QStringList songIds;
+    {
+        QSqlQuery query(m_db.connection());
+        if (!query.exec(QStringLiteral("SELECT id FROM presentations WHERE kind = 'song'")))
+            return sqlFailure(query, QStringLiteral("Listing songs"));
+        while (query.next())
+            songIds << query.value(0).toString();
+    }
+    int changed = 0;
+    const Status stored = m_db.inTransaction([&]() -> Status {
+        for (const QString &id : songIds) {
+            auto groups = Repository<Group>(m_db).listChildren(id);
+            if (!groups.ok())
+                return groups.error();
+            QStringList written; // group ids, as written
+            QStringList labels;
+            QHash<QString, QString> idOf; // label -> its first group
+            for (const Group &g : groups.value()) {
+                written << g.id;
+                labels << g.label;
+                if (!idOf.contains(g.label))
+                    idOf.insert(g.label, g.id);
+            }
+            auto arrangements = Repository<Arrangement>(m_db).listChildren(id);
+            if (!arrangements.ok())
+                return arrangements.error();
+            for (Arrangement a : arrangements.value()) {
+                if (!a.isDefault || a.groupIds != written)
+                    continue;
+                const QStringList expanded = chorusAfterEveryVerse(labels);
+                if (expanded == labels)
+                    break;
+                // Each original group keeps its place; added choruses by label.
+                QStringList order;
+                qsizetype next = 0;
+                for (const QString &label : expanded) {
+                    if (next < labels.size() && labels[next] == label)
+                        order << written[next++];
+                    else
+                        order << idOf.value(label);
+                }
+                a.groupIds = order;
+                if (auto updated = Repository<Arrangement>(m_db).update(a); !updated.ok())
+                    return updated;
+                ++changed;
+                break;
+            }
+        }
+        return success();
+    });
+    if (!stored.ok())
+        return stored.error();
+    return changed;
+}
+
 Result<QString> SongLibrary::find(const ParsedSong &song) const
 {
     QSqlQuery query(m_db.connection());
