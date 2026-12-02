@@ -40,6 +40,15 @@ struct SongHit
     QString key;
 };
 
+// Whether these lines fit one slide (see SongLibrary::setFitCheck).
+using LinesFit = std::function<bool(const QStringList &lines)>;
+
+// A block of lines into slides: at most linesPerSlide each, shared evenly;
+// 0: as many as fit (by fits; without one, 4), shared evenly when the even
+// split fits too. SongLibrary::split with its own settings.
+std::vector<std::vector<LyricLine>> splitLyricLines(const std::vector<LyricLine> &lines, int linesPerSlide,
+                                                    const LinesFit &fits);
+
 // The songs in the library: importing, the search index and searching.
 class SongLibrary
 {
@@ -54,7 +63,8 @@ public:
     void setLinesPerSlide(int lines) { m_linesPerSlide = qMax(0, lines); }
     // Whether these lines fit one slide (the song theme's text at a size the
     // back of the room can read); without one, "fit" means 4 lines.
-    using FitCheck = std::function<bool(const QStringList &lines)>;
+    using FitCheck = LinesFit;
+    const FitCheck &fitCheck() const { return m_fits; }
     void setFitCheck(FitCheck check) { m_fits = std::move(check); }
     // A block of lines into slides, by the setting above.
     std::vector<std::vector<LyricLine>> split(const std::vector<LyricLine> &lines) const;

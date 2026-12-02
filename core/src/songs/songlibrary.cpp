@@ -233,8 +233,14 @@ Status SongLibrary::storeSections(const QString &presentationId, const ParsedSon
 
 std::vector<std::vector<LyricLine>> SongLibrary::split(const std::vector<LyricLine> &lines) const
 {
-    if (m_linesPerSlide > 0 || !m_fits)
-        return splitIntoSlides(lines, m_linesPerSlide > 0 ? m_linesPerSlide : 4);
+    return splitLyricLines(lines, m_linesPerSlide, m_fits);
+}
+
+std::vector<std::vector<LyricLine>> splitLyricLines(const std::vector<LyricLine> &lines, int linesPerSlide,
+                                                    const LinesFit &fits)
+{
+    if (linesPerSlide > 0 || !fits)
+        return splitIntoSlides(lines, linesPerSlide > 0 ? linesPerSlide : 4);
     const auto texts = [&](std::size_t from, std::size_t to) {
         QStringList out;
         for (std::size_t i = from; i < to; ++i)
@@ -245,7 +251,7 @@ std::vector<std::vector<LyricLine>> SongLibrary::split(const std::vector<LyricLi
     std::vector<std::vector<LyricLine>> greedy;
     for (std::size_t i = 0; i < lines.size();) {
         std::size_t j = i + 1;
-        while (j < lines.size() && m_fits(texts(i, j + 1)))
+        while (j < lines.size() && fits(texts(i, j + 1)))
             ++j;
         greedy.emplace_back(lines.begin() + qsizetype(i), lines.begin() + qsizetype(j));
         i = j;
@@ -260,7 +266,7 @@ std::vector<std::vector<LyricLine>> SongLibrary::split(const std::vector<LyricLi
         return greedy;
     std::size_t at = 0;
     for (const auto &slide : even) {
-        if (!m_fits(texts(at, at + slide.size())))
+        if (!fits(texts(at, at + slide.size())))
             return greedy;
         at += slide.size();
     }
@@ -606,8 +612,11 @@ Status SongLibrary::indexMissing()
     QStringList missing;
     {
         QSqlQuery query(m_db.connection());
+        // Plan copies (words kept for a plan when the library's changed) are
+        // not library songs: never searched or found as duplicates.
         if (!query.exec(QStringLiteral("SELECT id FROM presentations WHERE kind = 'song' AND id NOT IN "
-                                       "(SELECT presentation_id FROM song_index)")))
+                                       "(SELECT presentation_id FROM song_index) "
+                                       "AND metadata NOT LIKE '%\"planCopyOf\"%'")))
             return sqlFailure(query, QStringLiteral("Finding unindexed songs"));
         while (query.next())
             missing << query.value(0).toString();
@@ -630,7 +639,8 @@ Result<std::vector<SongHit>> SongLibrary::search(const QString &query, int limit
     };
 
     QString sql = QStringLiteral("SELECT p.id, p.title, p.metadata FROM presentations p "
-                                 "LEFT JOIN song_index s ON s.presentation_id = p.id WHERE p.kind = 'song'");
+                                 "LEFT JOIN song_index s ON s.presentation_id = p.id WHERE p.kind = 'song' "
+                                 "AND p.metadata NOT LIKE '%\"planCopyOf\"%'");
     for (qsizetype i = 0; i < words.size(); ++i) {
         sql += QStringLiteral(" AND (' ' || s.title || ' ' || s.author || ' ' || s.ccli || ' ' || s.lyrics) "
                               "LIKE ? ESCAPE '\\'");

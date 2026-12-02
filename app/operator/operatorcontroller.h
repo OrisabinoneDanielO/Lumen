@@ -36,6 +36,9 @@ class OperatorController : public QObject
     Q_PROPERTY(QObject *plan READ plan CONSTANT)
     Q_PROPERTY(QObject *slides READ slides CONSTANT)
     Q_PROPERTY(QObject *songs READ songs CONSTANT)
+    // The song words dialog (songwords.h): typing in a new song, or a
+    // song's words.
+    Q_PROPERTY(QObject *songWords READ songWords CONSTANT)
     Q_PROPERTY(QObject *media READ media CONSTANT)
     Q_PROPERTY(int selectedMedia READ selectedMedia NOTIFY stateChanged)
     Q_PROPERTY(QString mediaSummary READ mediaSummary NOTIFY stateChanged)
@@ -164,6 +167,7 @@ public:
     QObject *plan() { return &m_planModel; }
     QObject *slides() { return &m_slideModel; }
     QObject *songs() { return &m_songModel; }
+    QObject *songWords(); // made on first use (songwords.cpp)
     QObject *media() { return &m_mediaModel; }
     int selectedMedia() const { return m_selectedMedia; }
     QString mediaSummary() const { return m_mediaSummary; }

@@ -684,6 +684,23 @@ Rectangle {
                 onClicked: pairEditor.toggle()
             }
             LButton {
+                objectName: "newSongButton"
+                text: qsTr("New song…")
+                implicitHeight: 26
+                radius: 13
+                fontSize: 11
+                onClicked: root.controller.songWords.openNew()
+            }
+            LButton {
+                objectName: "editWordsButton"
+                text: qsTr("Edit words…")
+                enabled: root.controller.selectedSong >= 0
+                implicitHeight: 26
+                radius: 13
+                fontSize: 11
+                onClicked: root.controller.songWords.openSong(root.controller.selectedSong)
+            }
+            LButton {
                 objectName: "songCollectionsButton"
                 text: qsTr("Collections for this song…")
                 variant: collectionEditor.visible ? "primary" : "ghost"

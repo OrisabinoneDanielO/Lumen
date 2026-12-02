@@ -6,6 +6,7 @@
 #include "lumen/core/result.h"
 
 #include <QByteArray>
+#include <QList>
 #include <QString>
 #include <QStringList>
 
@@ -78,8 +79,42 @@ Result<QString> textFromDocument(const QByteArray &bytes);
 // paragraph per line.
 Result<QString> textFromRtf(const QByteArray &bytes);
 
-// Plain-text lyrics. See songimport.cpp for the accepted layouts.
-Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTitle);
+// Where each part of plain-text lyrics came from, for an editor that shows
+// the parts beside the words as they are typed (the song words dialog).
+// Line numbers count from 0 in the text as given (after \r\n -> \n).
+struct TextPart
+{
+    enum class Kind {
+        Section, // words of a section (the first time they are written)
+        Repeat,  // plays a section again: its name alone, or its words again
+        Missing, // a name alone with no section of that name above it
+    };
+    Kind kind = Kind::Section;
+    QString label;         // the section's final label ("Verse 2", "Chorus")
+    int section = -1;      // index in ParsedSong::sections; -1 if Missing
+    int headerLine = -1;   // the line naming it ("Chorus", "[V2]"), or -1
+    int firstLine = 0;     // first and last line of the part (header included)
+    int lastLine = 0;
+    bool sameWords = false;     // Repeat: written out again rather than named
+    bool namedByLumen = false;  // the label was made up (no name, or plain "Verse")
+    bool chords = false;        // has chord lines or inline chords
+    // Section: the line each lyric line came from, per block (as in
+    // ParsedSection::blocks).
+    std::vector<std::vector<int>> lineNumbers;
+};
+
+struct TextSongTrace
+{
+    int titleLine = -1;      // a lone first line read as the title
+    QList<int> detailLines;  // "Title:", "Author:"... at the top
+    QList<int> creditLines;  // "©...", "CCLI Song #..." at the bottom
+    std::vector<TextPart> parts; // in play order
+};
+
+// Plain-text lyrics. See songimport.cpp for the accepted layouts. With a
+// trace, also says which lines made which part (filled in even when the
+// text has no lyrics yet and an error is returned).
+Result<ParsedSong> parseTextSong(const QString &text, const QString &fallbackTitle, TextSongTrace *trace = nullptr);
 
 // OpenLyrics 0.8/0.9 XML (http://openlyrics.info).
 Result<ParsedSong> parseOpenLyrics(const QByteArray &xml);

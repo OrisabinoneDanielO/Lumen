@@ -494,6 +494,7 @@ Item {
             color: themedText.s.colour || "white"
             font.family: themedText.s.font || "Noto Sans"
             font.weight: themedText.s.weight || 600
+            font.italic: themedText.s.italic === true
             font.pixelSize: Math.max(1, Math.round((themedText.s.size || 72) * view.unit))
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             horizontalAlignment: view.hAlign(themedText.s.align)

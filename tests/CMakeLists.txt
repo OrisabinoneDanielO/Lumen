@@ -222,6 +222,11 @@ lumen_add_test(tst_editor tst_editor.cpp operatorharness.h rendercheck.h)
 target_link_libraries(tst_editor PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_editor PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 
+# The song words dialog: reading typed words into parts and slides, adding
+# and editing songs (library and plan), the song's own look, small screens.
+lumen_add_test(tst_song_words tst_song_words.cpp operatorharness.h)
+target_link_libraries(tst_song_words PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+
 # Importing from EasyWorship, ProPresenter and OpenLP (batch 17). Done when:
 # libraries from each import without errors.
 lumen_add_test(tst_foreign_import tst_foreign_import.cpp)

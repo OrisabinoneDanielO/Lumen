@@ -315,6 +315,12 @@ Window {
         }
     }
 
+    // The song words dialog: Library > New song, Edit words (song or plan item).
+    SongWordsDialog {
+        controller: window.controller
+        onClosed: keyRoot.forceActiveFocus()
+    }
+
     Connections {
         target: window.controller
         function onScriptureRequested() {
