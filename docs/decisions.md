@@ -492,3 +492,7 @@ Checked and left as they are:
 ## 2026-12-02: the scripture slide as the mockups draw it
 
 The Scripture window's slide preview stretched its box to the full width while its height shrank on short windows, so the slide inside became a tiny strip with slate on both sides. The box now keeps the screen's 16:9 shape and gets smaller (centred) when space is short; its surround is black like the slides. The built-in scripture theme now matches the mockups: the default semibold sans, centred, with the reference in light grey (#C9CED6) under the words, instead of a regular serif, left aligned, with a gold reference. Existing libraries take the new look once (settings key `themes/scriptureSans`) only for a scripture theme whose style is still exactly the old built-in one. `tst_themes::defaultThemesAreCreatedOnce` now expects Noto Sans, centred; new `oldSerifScriptureStyleUpdatedOnce`.
+
+## 2026-12-02: the Preview/Live column shows whole
+
+The right column reserved a fixed 210 px for everything but the two frames, though the buttons, Transition row and layers take about twice that, so it scrolled. It now measures what is below and around the frames (`otherHeight`, updated when the column's height changes) and sizes Preview and Live to the room left, so the whole column, layers included, shows without scrolling; it only scrolls when even 160 px frames don't fit (very short windows). `tst_window_sizes` checks the column needs no scrolling at every size where the frames stay above 160 px.
