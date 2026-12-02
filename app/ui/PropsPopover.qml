@@ -85,6 +85,11 @@ GlassPopup {
             }
             LText {
                 visible: root.props.props.count === 0
+                // Wraps within the popover (unwrapped, its width made every
+                // row wider than the popover, cutting off the Add buttons).
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
                 text: qsTr("No props yet. Add a lower third, a corner picture or a corner countdown below.")
                 font.pixelSize: 11
                 color: Theme.textMuted

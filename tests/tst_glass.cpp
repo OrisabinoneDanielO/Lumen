@@ -519,6 +519,23 @@ private slots:
                                                             .arg(QLatin1String(c.name)).arg(r.x()).arg(r.y())
                                                             .arg(r.width()).arg(r.height())
                                                             .arg(windowRect.width()).arg(windowRect.height())));
+            // Its content fits across it too (nothing runs off its right
+            // edge; the Props popover's rows once did).
+            {
+                QStringList over;
+                std::function<void(QQuickItem *)> walk = [&](QQuickItem *item) {
+                    if (!item->isVisible() || item->objectName() == QLatin1String("glassPopup"))
+                        return;
+                    if (item != popup && item->width() > 0 && sceneRect(item).right() > r.right() + 1)
+                        over << QStringLiteral("%1 '%2' to %3").arg(QString::fromLatin1(item->metaObject()->className()),
+                                                                    item->objectName()).arg(sceneRect(item).right());
+                    for (QQuickItem *child : item->childItems())
+                        walk(child);
+                };
+                walk(popup);
+                QVERIFY2(over.isEmpty(), qPrintable(QLatin1String(c.name) + QStringLiteral(" (right %1): ").arg(r.right())
+                                                    + over.mid(0, 6).join(QStringLiteral("; "))));
+            }
             // Glass, the popup kind, behind its content; its own fill clear.
             const QList<QQuickItem *> glass = popup->findChildren<QQuickItem *>(QStringLiteral("glassPopup"));
             QVERIFY2(glass.size() == 1, c.name);
