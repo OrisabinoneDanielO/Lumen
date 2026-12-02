@@ -237,6 +237,7 @@ QJsonObject RenderServer::handle(const QJsonObject &request)
                         {QStringLiteral("identify"), m_output.identify()},
                         {QStringLiteral("videoErrors"), m_output.videoErrors()},
                         {QStringLiteral("videoPosition"), m_output.videoPosition()},
+                        {QStringLiteral("keepAwake"), m_output.keepingAwake()},
                         {QStringLiteral("server"), m_server.serverName()}});
     }
 

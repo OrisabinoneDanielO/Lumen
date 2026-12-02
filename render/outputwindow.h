@@ -1,5 +1,6 @@
 #pragma once
 
+#include "keepawake.h"
 #include "renderclock.h"
 #include "scenemodel.h"
 #include "videomonitor.h"
@@ -113,6 +114,10 @@ public:
     QImage grab();
     QQuickWindow *window() const { return m_window; }
 
+    // The screens are kept on (no display sleep or screen saver) while this
+    // output is fullscreen on a screen, or always for a stream (keepawake.h).
+    bool keepingAwake() const { return m_keepAwake.active(); }
+
 signals:
     // Stream outputs: a new frame (premultiplied ARGB, transparent where
     // nothing is drawn), sent when the picture changes.
@@ -126,6 +131,7 @@ private:
     void watchVideos();
 
     Kind m_kind;
+    KeepAwake m_keepAwake;
     std::unique_ptr<QQuickRenderControl> m_control;
     std::unique_ptr<QQuickWindow> m_offscreen;
     QImage m_frame;

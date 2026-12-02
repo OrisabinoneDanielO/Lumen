@@ -85,6 +85,8 @@ bool OutputWindow::createStream()
     connect(m_control.get(), &QQuickRenderControl::renderRequested, this, [this] { m_dirty = true; });
     connect(m_control.get(), &QQuickRenderControl::sceneChanged, this, [this] { m_dirty = true; });
     m_window = m_offscreen.get();
+    // Key and fill or NDI feed a switcher for the whole service.
+    m_keepAwake.setActive(true);
     m_tick.setInterval(1000 / m_streamFps);
     m_tick.start();
     return true;
@@ -274,6 +276,9 @@ void OutputWindow::place(QScreen *screen, bool fullscreen, QSize windowedSize)
         m_window->setGeometry(screen->geometry());
     }
 
+    // A fullscreen output is what the audience sees: the screens stay on.
+    // A window (setting up, testing on one screen) lets them sleep as usual.
+    m_keepAwake.setActive(fullscreen);
     if (fullscreen) {
         m_window->setFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
         m_window->setCursor(Qt::BlankCursor);
