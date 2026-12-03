@@ -1,10 +1,17 @@
 #include "operatorharness.h"
 
+#include "rendercheck.h"
 #include "rowmodel.h"
+
+#include "lumen/core/render/renderlink.h"
+#include "lumen/core/show/outputbridge.h"
 
 #include "lumen/core/data/database.h"
 
+#include <QDeadlineTimer>
 #include <QDir>
+#include <QImage>
+#include <QUuid>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QTest>
@@ -13,6 +20,8 @@
 
 using namespace lumen;
 using lumen::test::OperatorHarness;
+using lumen::core::render::RenderLink;
+using lumen::core::show::OutputBridge;
 
 // An operator's whole set-up survives closing Lumen and opening it again
 // (2026-12-03 feature audit): the plan, a song's key, a video's fit and
@@ -208,6 +217,100 @@ private slots:
         QCOMPARE(ui.controller->messageOptions().value("boxOpacity").toInt(), 25);
 
         QDir(files).removeRecursively();
+    }
+
+    // A service on a real lumen-render, driven from the operator window: a
+    // song's slides with the keyboard, a lower third, a message, then the
+    // F-keys (Clear Props, Clear Msg, Black, Logo, Clear All), each looked at
+    // on the output's own picture.
+    void serviceOnTheRealOutput()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        RenderLink::Options options;
+        options.serverName = QStringLiteral("lumen-test-") + QUuid::createUuid().toString(QUuid::Id128).left(12);
+        options.executable = QStringLiteral(LUMEN_RENDER_PATH);
+        options.arguments = {QStringLiteral("--windowed"), QStringLiteral("--test-mode")};
+        RenderLink link(options);
+        auto started = link.start();
+        QVERIFY2(started.ok(), started.ok() ? "" : qPrintable(started.error().message));
+        OutputBridge bridge(ui.show, link);
+        QVERIFY(bridge.attach().ok());
+        QTemporaryDir dir;
+        const auto frame = [&]() -> QImage {
+            const quint64 sequence = ui.show.scene().sequence;
+            QDeadlineTimer deadline(5000);
+            while (!deadline.hasExpired()) {
+                auto status = link.request({{"cmd", "status"}}, 1000);
+                if (status.ok() && quint64(status.value().value(QStringLiteral("presentedSequence")).toInteger()) >= sequence)
+                    break;
+                QTest::qWait(30);
+            }
+            QTest::qWait(150); // fades of props and messages, pictures loading
+            const QString path = dir.filePath(QStringLiteral("frame.png"));
+            auto grabbed = link.request({{"cmd", "grab"}, {"path", path}}, 3000);
+            return grabbed.ok() ? QImage(path) : QImage();
+        };
+        const auto band = [](const QImage &image, double top, double bottom) {
+            return test::pixelsBrighterThan(image.copy(0, int(top * image.height()), image.width(),
+                                                       int((bottom - top) * image.height())), 120);
+        };
+
+        QImage empty = frame();
+        QVERIFY(!empty.isNull());
+        QCOMPARE(test::pixelsBrighterThan(empty, 40), 0);
+
+        auto *plan = qobject_cast<app::RowModel *>(ui.controller->plan());
+        QVERIFY(ui.click(QStringLiteral("planItem-%1").arg(rowNamed(plan, QStringLiteral("title"), QStringLiteral("Amazing Grace")))));
+        QVERIFY(ui.click(QStringLiteral("slide-0")));
+        QImage first = frame();
+        QVERIFY2(test::textPixels(first) > 500, "the first slide's words are not on the output");
+        ui.key(Qt::Key_Space);
+        QCOMPARE(ui.controller->liveSlide(), 1);
+        QImage second = frame();
+        QVERIFY2(test::textPixels(second) > 500 && second != first, "Space did not change the output");
+
+        // A lower third: something new in the bottom fifth.
+        QVERIFY(ui.props->addLowerThird(QStringLiteral("Pastor Ade"), QStringLiteral("Lead pastor"), "m", "left"));
+        const int bottomBefore = band(second, 0.8, 1.0);
+        QVERIFY(ui.props->show(0));
+        QImage withProp = frame();
+        QVERIFY2(band(withProp, 0.8, 1.0) > bottomBefore + 200,
+                 qPrintable(QStringLiteral("bottom %1, was %2").arg(band(withProp, 0.8, 1.0)).arg(bottomBefore)));
+        // A message at the top.
+        QVERIFY(ui.controller->setMessageOption(QStringLiteral("place"), QStringLiteral("top")));
+        const int topBefore = band(withProp, 0.0, 0.12);
+        QVERIFY(ui.controller->showMessage(QStringLiteral("Car 42 please move")));
+        QImage withMessage = frame();
+        QVERIFY2(band(withMessage, 0.0, 0.12) > topBefore + 200,
+                 qPrintable(QStringLiteral("top %1, was %2").arg(band(withMessage, 0.0, 0.12)).arg(topBefore)));
+
+        // F3: the lower third goes, the message and words stay.
+        ui.key(Qt::Key_F3);
+        QImage noProps = frame();
+        QVERIFY(band(noProps, 0.8, 1.0) < band(withProp, 0.8, 1.0) - 200);
+        QVERIFY(band(noProps, 0.0, 0.12) > topBefore + 200);
+        // F4: the message goes.
+        ui.key(Qt::Key_F4);
+        QImage noMessage = frame();
+        QVERIFY(band(noMessage, 0.0, 0.12) <= topBefore + 50);
+        QVERIFY(test::textPixels(noMessage) > 500);
+        // F7: black, everything hidden; again: back (Black and Logo fade).
+        ui.key(Qt::Key_F7);
+        QTRY_COMPARE_WITH_TIMEOUT(test::pixelsBrighterThan(frame(), 20), 0, 3000);
+        ui.key(Qt::Key_F7);
+        QTRY_VERIFY_WITH_TIMEOUT(test::textPixels(frame()) > 500, 3000);
+        // F6: the logo over the slide; again: the slide.
+        ui.key(Qt::Key_F6);
+        // (The logo alone: its name in the middle, no song credit at the bottom.)
+        QTRY_VERIFY_WITH_TIMEOUT(band(frame(), 0.85, 1.0) == 0 && test::textPixels(frame()) > 200, 3000);
+        ui.key(Qt::Key_F6);
+        QTRY_VERIFY_WITH_TIMEOUT(test::textPixels(frame()) > 500, 3000);
+        // F5: everything clear.
+        ui.key(Qt::Key_F5);
+        QTRY_COMPARE_WITH_TIMEOUT(test::pixelsBrighterThan(frame(), 40), 0, 3000);
+        (void)link.quit();
     }
 
     // Space is Next again after the operator has typed somewhere: a message

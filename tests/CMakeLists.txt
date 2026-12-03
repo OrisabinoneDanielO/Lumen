@@ -414,6 +414,10 @@ target_compile_definitions(tst_song_background_output PRIVATE
 add_dependencies(tst_song_background_output lumen-render)
 
 # The feature audit (2026-12-03): an operator's set-up survives a restart.
-lumen_add_test(tst_feature_audit tst_feature_audit.cpp operatorharness.h)
+lumen_add_test(tst_feature_audit tst_feature_audit.cpp operatorharness.h rendercheck.h)
 target_link_libraries(tst_feature_audit PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
-target_compile_definitions(tst_feature_audit PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+target_compile_definitions(tst_feature_audit PRIVATE
+    LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>"
+    LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+add_dependencies(tst_feature_audit lumen-render)
+set_tests_properties(tst_feature_audit PROPERTIES TIMEOUT 120)
