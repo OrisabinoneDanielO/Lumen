@@ -689,3 +689,14 @@ Tests: `tst_themes::newTextOptionsRoundTrip`, `uppercaseIsFitted`, `backgroundKi
 ## 2026-12-03: a message's place and speed in view
 
 The user did not find where a message shows or how fast it scrolls: both were behind the Message popover's "Look" button. "Where: Top / Bottom" now sits in the popover above Still / Scroll, and "Scroll speed: Slow / Normal / Fast" under it (greyed while Still); size, colours and see-through stay behind the button, now called "Colours & size…". New `tst_props::messageWhereAndSpeedInView`.
+
+## 2026-12-03: feature audit
+
+A check of every feature in the user guide as an operator uses it, in the real operator window (and a real `lumen-render` where the output matters). Found and fixed:
+- **The plan bar at 1024 wide:** once the plan was changed, Undo appeared and pushed Plan ▾ past the plan panel, over the slides. Short of room, Undo shows just ↶, + Add just +, the PLAN label steps back, and the buttons may narrow; their accessible names keep the words.
+- **Timers popover in French, Spanish, Portuguese:** the four kinds in one row made the column wider than the popover (close button, explanation and timers cut at the right). The kinds wrap; the column is the popover's width.
+- **Message popover in Spanish:** Show was pushed past the popover's side; Colours & size… may narrow.
+- **The translation chosen last** is chosen again at the next start (settings `scripture/translation`). The most used came first among the buttons, but WEB was chosen after every restart.
+- Spanish: *el* monitor de escenario.
+
+New `tst_feature_audit`: the set-up survives a restart (plan, a song's key, a video's fit and play-once, props with size/side/place/see-through, a corner countdown to a date, timers, a new theme, the message look); every popover, menu, window region, Props Edit panel and + New prop form, the theme editor, the song words window and the scripture window fit at 1024x697 in English, French, Spanish and Portuguese; Space is Next again after typing in a popover or closing a window; a service on a real output (keyboard, lower third, message, F3–F7). `tst_scripture_bundled::chosenTranslationKeptForNextStart`.
