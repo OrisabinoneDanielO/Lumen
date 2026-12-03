@@ -13,6 +13,15 @@ Item {
     // Where the words on the Slide layer are: props that would cover them
     // step aside until the words move (a real request).
     property var wordsAreas: []
+    // A full-screen card on the Props layer hides the slide's words (the
+    // background picture or video still shows under its scrim).
+    readonly property bool cardUp: {
+        const layers = stack.scene.layers
+        for (let i = 0; i < layers.length; ++i)
+            if (layers[i].name === "props")
+                return layers[i].current.kind === "prop" && !!layers[i].current.prop && !!layers[i].current.prop.fullScreen
+        return false
+    }
     // Where a message's banner is: props under it step aside too.
     property var messageAreas: []
 
@@ -25,7 +34,8 @@ Item {
             required property QtObject modelData
 
             anchors.fill: parent
-            visible: stack.include.length === 0 || stack.include.indexOf(modelData.name) >= 0
+            visible: (stack.include.length === 0 || stack.include.indexOf(modelData.name) >= 0)
+                     && !(stack.cardUp && modelData.name === "slide")
             z: modelData.index
 
             // The transition in progress (scene.h): Fade crossfades; Push

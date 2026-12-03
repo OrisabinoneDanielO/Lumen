@@ -153,7 +153,7 @@ Item {
         implicitHeight: 32
         radius: 6
         fontSize: 12
-        border.color: on ? Theme.next : Theme.border
+        border.color: on ? Theme.live : Theme.border
         color: on ? Theme.border : Theme.raised
         Rectangle {
             visible: parent.own
@@ -183,7 +183,7 @@ Item {
             implicitHeight: parent.fontSize > 14 ? 38 : 34
             radius: 6
             color: Theme.raised
-            border.color: input.activeFocus ? Theme.next : Theme.border
+            border.color: input.activeFocus ? Theme.live : Theme.border
             TextInput {
                 id: input
                 anchors.fill: parent
@@ -191,7 +191,7 @@ Item {
                 anchors.rightMargin: 10
                 verticalAlignment: TextInput.AlignVCenter
                 color: Theme.text
-                selectionColor: Theme.next
+                selectionColor: Theme.live
                 selectByMouse: true
                 clip: true
                 font.family: Theme.fontFamily
@@ -658,7 +658,7 @@ Item {
                                     radius: 6
                                     color: Theme.slideThemeSwatch
                                     border.width: root.words && root.words.background < 0 && !root.look.backgroundOwn ? 2 : 1
-                                    border.color: border.width > 1 ? Theme.next : Theme.border
+                                    border.color: border.width > 1 ? Theme.live : Theme.border
                                     LText {
                                         anchors.fill: parent
                                         anchors.margins: 4
@@ -685,7 +685,7 @@ Item {
                                         color: Theme.slideBackground
                                         clip: true
                                         border.width: root.words.background === index ? 2 : 1
-                                        border.color: border.width > 1 ? Theme.next : Theme.border
+                                        border.color: border.width > 1 ? Theme.live : Theme.border
                                         Image {
                                             anchors.fill: parent
                                             anchors.margins: 1
@@ -896,15 +896,15 @@ Item {
                                             width: Math.max(18, pillText.implicitWidth + 8)
                                             height: 18
                                             radius: 9
-                                            color: on ? Theme.next : Theme.raised
-                                            border.color: on ? Theme.next : Theme.border
+                                            color: on ? Theme.live : Theme.raised
+                                            border.color: on ? Theme.live : Theme.border
                                             LText {
                                                 id: pillText
                                                 anchors.centerIn: parent
                                                 text: parent.modelData.number
                                                 font.pixelSize: 10
                                                 font.weight: Font.DemiBold
-                                                color: parent.on ? Theme.textOnNext : Theme.textMuted
+                                                color: parent.on ? Theme.textOnLive : Theme.textMuted
                                             }
                                         }
                                     }
@@ -916,8 +916,8 @@ Item {
                                         width: Math.max(18, repeatText.implicitWidth + 8)
                                         height: 18
                                         radius: 9
-                                        color: on ? Theme.next : Theme.raised
-                                        border.color: on ? Theme.next : Theme.border
+                                        color: on ? Theme.live : Theme.raised
+                                        border.color: on ? Theme.live : Theme.border
                                         LText {
                                             id: repeatText
                                             anchors.centerIn: parent
@@ -926,7 +926,7 @@ Item {
                                                   : (entry.modelData.firstSlide + 1)
                                             font.pixelSize: 10
                                             font.weight: Font.DemiBold
-                                            color: parent.on ? Theme.textOnNext : Theme.textMuted
+                                            color: parent.on ? Theme.textOnLive : Theme.textMuted
                                         }
                                     }
                                     MouseArea {
@@ -982,8 +982,8 @@ Item {
                                         width: parent.width
                                         y: root.lineTop(band.modelData.firstLine)
                                         height: root.lineBottom(band.modelData.lastLine) - y
-                                        color: Theme.nextTint
-                                        Rectangle { width: 2; height: parent.height; color: Theme.next }
+                                        color: Theme.selected
+                                        Rectangle { width: 2; height: parent.height; color: Theme.live }
                                     }
                                 }
                             }
@@ -1010,8 +1010,8 @@ Item {
                                         width: parent.width
                                         y: root.lineTop(cut.startLine)
                                         height: Math.max(24, root.lineBottom(cut.endLine) - y)
-                                        color: Theme.nextTint
-                                        Rectangle { width: 2; height: parent.height; color: Theme.next }
+                                        color: Theme.selected
+                                        Rectangle { width: 2; height: parent.height; color: Theme.live }
                                     }
                                     Rectangle {
                                         visible: cut.modelData.index > 0
@@ -1054,7 +1054,7 @@ Item {
                             wrapMode: TextEdit.Wrap
                             textFormat: TextEdit.PlainText
                             color: Theme.text
-                            selectionColor: Theme.next
+                            selectionColor: Theme.live
                             selectByMouse: true
                             persistentSelection: true
                             font.family: Theme.fontFamily
@@ -1155,7 +1155,7 @@ Item {
                                         radius: 8
                                         color: Theme.panelFill
                                         border.width: 2
-                                        border.color: root.words.slide === index ? Theme.next : Theme.border
+                                        border.color: root.words.slide === index ? Theme.live : Theme.border
                                         Column {
                                             id: thumbColumn
                                             x: 6
@@ -1319,7 +1319,7 @@ Item {
                                         height: 24
                                         radius: 6
                                         color: Theme.raised
-                                        border.color: root.current !== null && root.current.part === index ? Theme.next : Theme.border
+                                        border.color: root.current !== null && root.current.part === index ? Theme.live : Theme.border
                                         Row {
                                             id: chipRow
                                             anchors.centerIn: parent
@@ -1395,9 +1395,9 @@ Item {
                             width: 18
                             height: 18
                             radius: 4
-                            color: planCheck.checked ? Theme.next : Theme.raised
-                            border.color: planCheck.checked ? Theme.next : Theme.border
-                            LText { anchors.centerIn: parent; text: "✓"; visible: planCheck.checked; color: Theme.textOnNext; font.pixelSize: 12; font.weight: Font.Bold }
+                            color: planCheck.checked ? Theme.live : Theme.raised
+                            border.color: planCheck.checked ? Theme.live : Theme.border
+                            LText { anchors.centerIn: parent; text: "✓"; visible: planCheck.checked; color: Theme.textOnLive; font.pixelSize: 12; font.weight: Font.Bold }
                         }
                         LText {
                             anchors.verticalCenter: parent.verticalCenter
@@ -1437,8 +1437,8 @@ Item {
                     LButton {
                         objectName: "songWordsSave"
                         variant: "primary"
-                        color: Theme.next
-                        labelColor: Theme.textOnNext
+                        color: Theme.live
+                        labelColor: Theme.textOnLive
                         text: root.words && root.words.editing ? qsTr("Save") : qsTr("Add song")
                         enabled: root.words !== null && root.words.canSave
                         onClicked: root.save()

@@ -577,6 +577,73 @@ private slots:
         QVERIFY(!onLayer(output, "props", "lowerThirdLine2")->property("truncated").toBool());
     }
 
+    // The user's checks: a full-screen card hides the slide's words (they come
+    // back after it) and shows no logo; a lower third has its bar only
+    // without a logo; a bottom corner countdown stands on the lower third's line.
+    void fullScreenHidesWordsBarAndBottomLine()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(1920, 1080));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        std::function<QQuickItem *(QQuickItem *, const QString &)> find = [&](QQuickItem *at, const QString &name) -> QQuickItem * {
+            if (at->objectName() == name)
+                return at;
+            for (QQuickItem *child : at->childItems())
+                if (QQuickItem *found = find(child, name))
+                    return found;
+            return nullptr;
+        };
+        const auto slideLayerShown = [&] {
+            QQuickItem *current = find(output.window()->contentItem(), QStringLiteral("layerCurrent-slide"));
+            for (QQuickItem *p = current; p; p = p->parentItem())
+                if (!p->isVisible())
+                    return false;
+            return current != nullptr;
+        };
+        Scene scene;
+        scene.sequence = 1;
+        Content words = Content::textContent(QStringLiteral("Jesus, Jesus, how I trust him"));
+        words.style = QJsonObject{{"size", 72}, {"minSize", 36}, {"maxSize", 72}, {"align", "center"}, {"valign", "middle"}};
+        scene.layer(Layer::Slide).content = words;
+        const QJsonObject lower{{"id", "a"}, {"line1", "Pastor Ade Johnson"}, {"line2", "Lead pastor"}};
+        const QJsonObject countdown{{"id", "c"}, {"heading", "Countdown"}, {"corner", "bottomRight"}, {"size", "s"},
+                                    {"timer", QJsonObject{{"mode", "countdown"}, {"durationMs", 60000}}}};
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{{"lowerThird", lower}, {"countdown", countdown}});
+        output.setScene(scene);
+        QTRY_VERIFY(onLayer(output, "props", "lowerThird"));
+        QTest::qWait(300);
+        QVERIFY(slideLayerShown());
+        // No logo: the bar shows; same bottom line for the countdown.
+        QVERIFY(onLayer(output, "props", "lowerThirdAccent"));
+        const QRectF band = sceneRect(onLayer(output, "props", "lowerThird"));
+        const QRectF corner = sceneRect(onLayer(output, "props", "countdownBox"));
+        QVERIFY2(qAbs(band.bottom() - corner.bottom()) <= 1, qPrintable(rectText(band) + " " + rectText(corner)));
+        // With a logo, no bar.
+        QJsonObject withLogo = lower;
+        withLogo.insert("logo", QUrl::fromLocalFile(logo).toString());
+        scene.sequence = 2;
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{{"lowerThird", withLogo}});
+        output.setScene(scene);
+        QTRY_VERIFY(onLayer(output, "props", "lowerThirdLogo"));
+        QVERIFY(!onLayer(output, "props", "lowerThirdAccent"));
+        // The full-screen card: the words are hidden, no logo on it.
+        scene.sequence = 3;
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{{"fullScreen", QJsonObject{
+            {"id", "f"}, {"heading", "Sermon: Walking in faith"}, {"text", "Hebrews 1:5"}, {"line1", "Pst. S. D Orisabinone"},
+            {"line2", "Senior pastor"}, {"logo", QUrl::fromLocalFile(logo).toString()}}}});
+        output.setScene(scene);
+        QTRY_VERIFY(onLayer(output, "props", "fullScreenCard"));
+        QTRY_VERIFY(!slideLayerShown());
+        QVERIFY(!onLayer(output, "props", "fullScreenLogo"));
+        // Back to the props: the words come back.
+        scene.sequence = 4;
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{{"lowerThird", lower}});
+        output.setScene(scene);
+        QTRY_VERIFY(slideLayerShown());
+    }
+
     void rendererDrawsPropColours()
     {
         render::OutputWindow output;

@@ -52,6 +52,8 @@ Rectangle {
     clip: true
 
     readonly property bool themed: slideStyle !== null && slideStyle !== undefined && slideStyle.size !== undefined
+    // As on the output: a full-screen card from Props hides the slide's words.
+    readonly property bool cardUp: hasProps && props !== null && props !== undefined && props.fullScreen !== undefined
 
     // The Background layer: a colour, a picture or a looping video, cropped
     // to fill as on the output.
@@ -136,7 +138,7 @@ Rectangle {
         id: composedView
         anchors.fill: parent
         anchors.margins: root.frameWidth
-        visible: root.composed
+        visible: root.composed && !root.cardUp
         kind: root.composed ? "composed" : "empty"
         elements: root.composed ? root.elements : []
         playVideo: false
@@ -153,7 +155,7 @@ Rectangle {
         id: themedView
         anchors.fill: parent
         anchors.margins: root.frameWidth
-        visible: root.themed && !root.composed
+        visible: root.themed && !root.composed && !root.cardUp
         kind: root.text !== "" ? "text" : "empty"
         text: root.text
         style: root.slideStyle

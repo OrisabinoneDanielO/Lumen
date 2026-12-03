@@ -1,3 +1,4 @@
+#include "appearance.h"
 #include "operatorharness.h"
 #include "servicedata.h"
 #include "songwords.h"
@@ -384,6 +385,33 @@ private slots:
         QVERIFY(ui.controller->goLive(0));
         const auto &bg = ui.show.scene().layer(core::show::Layer::Background).content;
         QCOMPARE(bg.kind, kind == QLatin1String("video") ? core::show::Content::Kind::Video : core::show::Content::Kind::Image);
+    }
+
+    // The song window in Light (and Dark): drawn in that look's colours.
+    void songWindowInLight()
+    {
+        app::Appearance appearance;
+        appearance.setMode(QStringLiteral("light"));
+        appearance.setGlass(false);
+        test::OperatorHarness ui;
+        ui.appearance = &appearance;
+        QString error;
+        QVERIFY2(ui.load(true, &error), qPrintable(error));
+        ui.window->resize(1280, 953);
+        auto *words = qobject_cast<SongWordsController *>(ui.controller->songWords());
+        QVERIFY(words->openPlanItem(2));
+        ui.settle();
+        QTest::qWait(200);
+        const QImage shot = ui.window->grabWindow();
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            QVERIFY(shot.save(dir + QStringLiteral("/song-words-light.png")));
+        QQuickItem *box = ui.item(QStringLiteral("songWordsBox"));
+        QVERIFY(box);
+        // Its panels are light, not dark: the dialog's own background is.
+        const QColor fill = box->property("color").value<QColor>();
+        QVERIFY2(fill.lightnessF() > 0.8, qPrintable(fill.name()));
+        words->cancel();
+        appearance.setMode(QStringLiteral("system"));
     }
 
     void editedWordsReachThePlanWhenTicked()

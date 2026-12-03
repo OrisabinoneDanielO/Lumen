@@ -81,6 +81,9 @@ GlassPopup {
     property string pictureTitle: ""
     property var pictureChosen: null
     function choosePicture(title, done) {
+        // Nobody can use a file window without a screen (tests, CI).
+        if (Qt.platform.pluginName === "offscreen")
+            return
         pictureTitle = title
         pictureChosen = done
         pictureDialog.active = true

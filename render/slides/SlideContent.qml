@@ -104,6 +104,12 @@ Item {
         }
         return 0
     }
+    // The bottom row's line: a lower third's bottom edge (where a centre text
+    // at the bottom lines up too); bottom corner props sit on it when one of
+    // those is up, so all of them stand on one line.
+    readonly property bool bottomRowUsed: lowerThird !== null || (centre !== null && (centre.place || "bottom") === "bottom")
+    readonly property real bottomRowLine: Math.round(height * 0.895)
+
     function originOf(corner) {
         return corner === "topLeft" ? Item.TopLeft : corner === "topRight" ? Item.TopRight
              : corner === "bottomRight" ? Item.BottomRight : corner === "topCentre" ? Item.Top
@@ -539,6 +545,16 @@ Item {
         height: centreBox.pairedWithLower ? Math.max(naturalHeight, centreBox.naturalHeight) : naturalHeight
         color: view.boxFill(view.lowerThird, "#E6171A20")
         radius: centreBox.pairedWithLower ? centreBox.radius : 0 // matched corners beside a centre text
+        // Without a logo, a bar on its outer edge (with a logo, the logo takes
+        // that place). Its colour: accentColour.
+        Rectangle {
+            objectName: "lowerThirdAccent"
+            visible: !lowerThirdLogo.visible
+            width: Math.max(2, Math.round(lowerThirdBand.u * 0.008))
+            height: parent.height
+            x: lowerThirdBand.atRight ? parent.width - width : 0
+            color: view.lowerThird && view.lowerThird.accentColour ? view.lowerThird.accentColour : "#F08A24"
+        }
         // A logo beside the words (data "logo"), as tall as the words: it
         // follows the lower third's size. At the outer side.
         Image {
@@ -629,7 +645,7 @@ Item {
         height: Math.round(view.height * share)
         width: height * Math.max(0.2, sourceSize.width > 0 ? sourceSize.width / Math.max(1, sourceSize.height) : 1)
         x: corner.endsWith("Left") ? inset : view.width - width - inset
-        y: corner.startsWith("top") ? inset : view.height - height - inset
+        y: corner.startsWith("top") ? inset : (view.bottomRowUsed ? Math.min(view.height - inset, view.bottomRowLine) : view.height - inset) - height
         source: view.bug && view.bug.image ? view.bug.image : "" // a file:// URL
         fillMode: Image.PreserveAspectFit
         smooth: true
@@ -665,7 +681,7 @@ Item {
         width: Math.min(view.width - 2 * inset, countdownRow.implicitWidth + 2 * pad)
         height: countdownRow.implicitHeight + 2 * pad
         x: corner.endsWith("Left") ? inset : view.width - width - inset
-        y: corner.startsWith("top") ? inset : view.height - height - inset
+        y: corner.startsWith("top") ? inset : (view.bottomRowUsed ? Math.min(view.height - inset, view.bottomRowLine) : view.height - inset) - height
         radius: pad
         color: view.boxFill(view.countdown, "#D9171A20")
         Row {
@@ -1107,7 +1123,7 @@ Item {
         Image {
             objectName: "fullScreenLogo"
             anchors.horizontalCenter: parent.horizontalCenter
-            visible: source.toString() !== ""
+            visible: false // no logo on the full-screen card (the user's choice)
             source: view.fullScreen && view.fullScreen.logo ? view.fullScreen.logo : ""
             height: visible ? Math.round(fullScreenCard.u * 0.11) : 0
             width: height * Math.min(3, Math.max(0.2, sourceSize.width > 0 ? sourceSize.width / Math.max(1, sourceSize.height) : 1))
