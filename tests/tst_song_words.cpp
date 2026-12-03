@@ -533,7 +533,10 @@ private slots:
         QVERIFY(ui.item(QStringLiteral("songWordsWordsPane"))->height() >= 200);
         QVERIFY(ui.item(QStringLiteral("songWordsPreview"))->width() >= 280);
         // LUMEN_SONG_WORDS_DUMP=<folder> keeps a picture of the dialog.
-        if (const QString dump = qEnvironmentVariable("LUMEN_SONG_WORDS_DUMP"); !dump.isEmpty()) {
+        // (LUMEN_SCREENSHOT_DIR, which CI's Windows screenshots use, too.)
+        const QString dump = qEnvironmentVariable("LUMEN_SONG_WORDS_DUMP").isEmpty() ? qEnvironmentVariable("LUMEN_SCREENSHOT_DIR")
+                                                                                     : qEnvironmentVariable("LUMEN_SONG_WORDS_DUMP");
+        if (!dump.isEmpty()) {
             words->setSlide(3);
             ui.settle();
             ui.window->grabWindow().save(QStringLiteral("%1/song-words-%2x%3.png").arg(dump).arg(size.width()).arg(size.height()));

@@ -77,7 +77,7 @@ jobs:
         run: |
           mkdir -p shots
           cd build/release
-          for t in tst_window_sizes tst_mainwindow tst_scripture_bundled tst_appearance tst_glass; do
+          for t in tst_window_sizes tst_mainwindow tst_scripture_bundled tst_appearance tst_glass tst_props tst_timers tst_song_words tst_output_clarity; do
             LUMEN_SCREENSHOT_DIR="$GITHUB_WORKSPACE/shots" QT_QPA_FONTDIR="${WINDIR}/Fonts" QT_QPA_PLATFORM=offscreen ./bin/$t > /dev/null 2>&1 || echo "$t: exit $?"
           done
           ls ../../shots | head -50
