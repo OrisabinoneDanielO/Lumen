@@ -174,6 +174,19 @@ private slots:
         QCOMPARE(app::defaultTheme(*db2, ThemeTarget::Song)->background.value("colour").toString(), QStringLiteral("#14213D"));
     }
 
+    // Whatever the scripture theme (one changed by hand included), the
+    // reference sits directly under the verse, or over it for Above.
+    void scriptureReferenceAlwaysByTheWords()
+    {
+        TextStyle mine = app::builtInTheme(ThemeTarget::Scripture).style;
+        mine.footerFollowsText = false; // a theme from before, changed by hand
+        mine.maxSize = 80;
+        mine.outline = 2;
+        QVERIFY(app::scriptureStyle(mine, QStringLiteral("below")).footerFollowsText);
+        QVERIFY(app::scriptureStyle(mine, QStringLiteral("above")).footerFollowsText);
+        QVERIFY(app::scriptureStyle(mine, QString()).footerFollowsText);
+    }
+
     void oldSerifScriptureStyleUpdatedOnce()
     {
         QSettings().remove(QStringLiteral("themes/scriptureSans2"));

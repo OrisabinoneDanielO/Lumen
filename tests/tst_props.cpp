@@ -310,11 +310,24 @@ private slots:
         output.setScene(scene);
         QTRY_COMPARE(lower->opacity(), 0.0);
         QTRY_COMPARE(corner->opacity(), 0.0);
+        // Words that only touch the top of the lower third: it gets smaller
+        // (kept at its corner) instead of going.
+        Content touching = Content::textContent(QStringLiteral("Amazing grace"));
+        touching.style = QJsonObject{{"size", 60}, {"minSize", 60}, {"maxSize", 60}, {"align", "left"}, {"valign", "bottom"},
+                                     {"footerPosition", "none"},
+                                     {"safeArea", QJsonObject{{"x", 0.03}, {"y", 0.55}, {"w", 0.5}, {"h", 0.205}}}};
+        scene.sequence = 4;
+        scene.layer(Layer::Slide).content = touching;
+        output.setScene(scene);
+        QTRY_VERIFY2(lower->scale() < 0.99 && lower->scale() >= 0.69,
+                     qPrintable(QStringLiteral("scale %1, opacity %2").arg(lower->scale()).arg(lower->opacity())));
+        QTRY_COMPARE(lower->opacity(), 1.0); // shown (it fades back in from stepping aside)
         // Back to short words: they come back.
         scene.sequence = 3;
         scene.layer(Layer::Slide).content = shortWords;
         output.setScene(scene);
         QTRY_COMPARE(lower->opacity(), 1.0);
+        QTRY_COMPARE(lower->scale(), 1.0);
         QTRY_COMPARE(corner->opacity(), 1.0);
     }
 

@@ -79,6 +79,33 @@ Item {
         }
         return false
     }
+    // A prop that would cover the words first gets smaller (85%, then 70%,
+    // kept at its corner); only if even that still covers them does it step
+    // aside (0), coming back when the words leave room. 1: as designed.
+    function fitScale(item, corner) {
+        if (!item || !avoid || avoid.length === 0)
+            return 1
+        const w = item.width, h = item.height
+        for (const s of [1, 0.85, 0.7]) {
+            const sw = w * s, sh = h * s
+            const x = corner.endsWith("Left") ? item.x : item.x + w - sw
+            const y = corner.startsWith("top") ? item.y : item.y + h - sh
+            let clear = true
+            for (const a of avoid)
+                if (x < a.x + a.width && a.x < x + sw && y < a.y + a.height && a.y < y + sh) {
+                    clear = false
+                    break
+                }
+            if (clear)
+                return s
+        }
+        return 0
+    }
+    function originOf(corner) {
+        return corner === "topLeft" ? Item.TopLeft : corner === "topRight" ? Item.TopRight
+             : corner === "bottomRight" ? Item.BottomRight : Item.BottomLeft
+    }
+
     // The painted part of a Text, in this item.
     function paintedRect(t) {
         const cw = Math.min(t.width, t.contentWidth)
@@ -428,7 +455,11 @@ Item {
         id: lowerThirdBand
         objectName: "lowerThird"
         visible: view.lowerThird !== null
-        opacity: view.overlapsWords(lowerThirdBand) ? 0 : 1
+        readonly property real fit: view.fitScale(lowerThirdBand, "bottomLeft")
+        transformOrigin: Item.BottomLeft
+        scale: fit > 0 ? fit : 1
+        opacity: fit > 0 ? 1 : 0
+        Behavior on scale { NumberAnimation { duration: 200 } }
         Behavior on opacity { NumberAnimation { duration: 200 } }
         x: view.margin
         y: Math.round(view.height * 0.74)
@@ -484,7 +515,11 @@ Item {
         id: bugImage
         objectName: "bug"
         visible: view.bug !== null
-        opacity: view.overlapsWords(bugImage) ? 0 : 1
+        readonly property real fit: view.fitScale(bugImage, corner)
+        transformOrigin: view.originOf(corner)
+        scale: fit > 0 ? fit : 1
+        opacity: fit > 0 ? 1 : 0
+        Behavior on scale { NumberAnimation { duration: 200 } }
         Behavior on opacity { NumberAnimation { duration: 200 } }
         readonly property real inset: Math.round(view.height * 0.04)
         readonly property string corner: view.bug ? (view.bug.corner || "topRight") : "topRight"
@@ -509,7 +544,11 @@ Item {
         id: countdownBox
         objectName: "countdownBox"
         visible: view.countdown !== null
-        opacity: view.overlapsWords(countdownBox) ? 0 : 1
+        readonly property real fit: view.fitScale(countdownBox, corner)
+        transformOrigin: view.originOf(corner)
+        scale: fit > 0 ? fit : 1
+        opacity: fit > 0 ? 1 : 0
+        Behavior on scale { NumberAnimation { duration: 200 } }
         Behavior on opacity { NumberAnimation { duration: 200 } }
         // Sized as on a 16:9 screen of this width or height, whichever is
         // smaller: on a 5:4 projector it takes the same share of the width.

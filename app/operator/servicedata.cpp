@@ -362,6 +362,9 @@ core::show::TextStyle scriptureStyle(core::show::TextStyle style, const QString 
     } else if (position == QLatin1String("below")) {
         style.footerPosition = QStringLiteral("below");
     }
+    // The reference sits directly under (or over) the verse, never down at
+    // the bottom of the screen, whatever the theme (the user's request).
+    style.footerFollowsText = true;
     return style;
 }
 
