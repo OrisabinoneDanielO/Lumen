@@ -11,6 +11,8 @@
 
 #include <QDeadlineTimer>
 #include <QDir>
+#include <QFileInfo>
+#include <QJsonObject>
 #include <QImage>
 #include <QUuid>
 #include <QSettings>
@@ -167,6 +169,15 @@ private slots:
             QVERIFY(ui.timers->add(QStringLiteral("Offering"), QStringLiteral("countdown"), QStringLiteral("5")));
             const int centre = rowNamed(ui.props->props(), QStringLiteral("name"), QStringLiteral("Sermon"));
             QVERIFY(ui.props->setBoxOpacity(centre, 50));
+            // A corner countdown to the New Year, with a picture.
+            QVERIFY(ui.timers->addDateTime(QStringLiteral("New Year"), QStringLiteral("newYear"), QString(),
+                                           QStringLiteral("Happy New Year!")));
+            QString newYear;
+            for (const QVariant &choice : ui.props->timerChoices())
+                if (choice.toMap().value("name") == QLatin1String("New Year"))
+                    newYear = choice.toMap().value("id").toString();
+            QVERIFY(ui.props->addCountdown(QStringLiteral("Countdown to the New Year"), media("bars-720p.png"), newYear,
+                                           QStringLiteral("bottomLeft"), QStringLiteral("l")));
 
             // A new theme and the message look.
             QVERIFY(ui.themes->newTheme(QStringLiteral("scripture")));
@@ -209,6 +220,18 @@ private slots:
         QCOMPARE(props->get(centre).value("size").toString(), QStringLiteral("s"));
         QCOMPARE(props->get(centre).value("boxOpacity").toInt(), 50);
         QVERIFY(rowNamed(ui.timers->timers(), QStringLiteral("name"), QStringLiteral("Offering")) >= 0);
+        const int countdown = rowNamed(props, QStringLiteral("name"), QStringLiteral("Countdown to the New Year"));
+        QVERIFY(countdown >= 0);
+        QCOMPARE(props->get(countdown).value("summary").toString(), QStringLiteral("Corner countdown · New Year"));
+        QCOMPARE(props->get(countdown).value("corner").toString(), QStringLiteral("bottomLeft"));
+        QCOMPARE(props->get(countdown).value("size").toString(), QStringLiteral("l"));
+        QVERIFY(!props->get(countdown).value("picture").toString().isEmpty());
+        // Shown after the restart: the output gets the timer to count.
+        QVERIFY(ui.props->show(countdown));
+        const auto &layer = ui.show.scene().layer(core::show::Layer::Props).content;
+        const QJsonObject part = layer.prop.value("countdown").toObject();
+        QVERIFY2(!part.value("timer").toObject().isEmpty(), "the countdown lost its timer");
+        QVERIFY(QFileInfo::exists(QUrl(part.value("image").toString()).toLocalFile()));
 
         bool theme = false;
         for (const QVariant &t : ui.themes->themes())
