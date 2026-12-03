@@ -157,6 +157,7 @@ set_tests_properties(tst_theme_fit PROPERTIES TIMEOUT 180)
 
 lumen_add_test(tst_themes tst_themes.cpp operatorharness.h)
 target_link_libraries(tst_themes PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_themes PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 
 # Media (batch 9).
 lumen_add_test(tst_video_playback tst_video_playback.cpp)

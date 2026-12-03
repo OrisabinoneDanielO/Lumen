@@ -2918,7 +2918,39 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Smaller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bigger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete the theme &quot;%1&quot;? Songs and items that use it go back to the default theme.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another theme for %1 becomes the default.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source> · default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New theme</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2926,7 +2958,27 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Delete theme…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The only theme for %1 can&apos;t be deleted.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The default theme for %1. Make another theme the default to use this one for something else.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>WORDS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2934,7 +2986,19 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Bold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Italic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ALL CAPS</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2946,7 +3010,91 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Text colour</source>
+        <source>BACKGROUND</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture or video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motion video: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From a file…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None: black, or the background already on screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>REFERENCE / CREDITS LINE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Below the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Above the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Placed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right by the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At the edge of the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scripture: the reference is always right by the verse.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>▶ Motion video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Words to try it with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The default theme for %1. Saving updates every item that uses it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make default for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a picture or video for the background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pictures and videos (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3006,15 +3154,19 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Background</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>None</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Margins</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colour</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3030,35 +3182,11 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Footer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Below</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Above</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Footer size</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>PREVIEW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Default theme for its kind. Saving updates every item that uses it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Saving updates every item that uses this theme.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Make default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4266,6 +4394,22 @@ Title or role</source>
     </message>
     <message>
         <source> (copy)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New scripture theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New lower third theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New song theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sample</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

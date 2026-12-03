@@ -1,10 +1,12 @@
 import QtQuick
+import QtQuick.Dialogs
 import QtQuick.Layouts
 import Lumen.Slides
 
-// The basic theme editor (Library > Themes). Changes show at once in the
-// preview, drawn exactly as the audience output draws it; Save applies them
-// to every item using the theme.
+// The theme editor (Library > Themes). Changes show at once in the preview,
+// drawn exactly as the audience output draws it, over the theme's background
+// (a colour, a picture, or a motion video's first picture) and with words
+// the operator picks; Save applies them to every item using the theme.
 Item {
     id: root
 
@@ -16,12 +18,14 @@ Item {
     z: 50
 
     function show() {
+        root.themes.refresh() // another part of the window may have changed a theme
         visible = true
         dialog.forceActiveFocus()
     }
     function close() {
         leaveThen(function() {
             root.visible = false
+            root.confirmingDelete = false
             root.closed()
         })
     }
@@ -47,7 +51,24 @@ Item {
             action()
     }
 
+    // Delete theme asks first.
+    property bool confirmingDelete: false
+
+    function kindName(kind) {
+        return kind === "song" ? qsTr("Songs")
+             : kind === "scripture" ? qsTr("Scripture")
+             : kind === "lower_third" ? qsTr("Lower thirds") : kind
+    }
+
+    function chooseBackgroundFile() {
+        // Nobody can use a file window without a screen (tests, CI).
+        if (Qt.platform.pluginName === "offscreen")
+            return
+        backgroundDialog.active = true
+    }
+
     readonly property var s: themes.style
+    readonly property bool scripture: themes.appliesTo === "scripture"
 
     // A row of mutually exclusive choices.
     component Choice: LButton {
@@ -58,6 +79,14 @@ Item {
         fontSize: 12
         variant: value === selected ? "primary" : "default"
     }
+    // An on/off choice (Bold, Italic, ALL CAPS).
+    component Toggle: LButton {
+        property bool on: false
+        implicitHeight: 30
+        radius: 6
+        fontSize: 12
+        variant: on ? "primary" : "default"
+    }
     component Swatch: Rectangle {
         property color swatch
         property bool chosen: false
@@ -67,54 +96,78 @@ Item {
         radius: 13
         color: swatch
         border.width: chosen ? 2 : 1
-        border.color: chosen ? Theme.next : Theme.border
+        border.color: chosen ? Theme.live : Theme.border
+        Accessible.role: Accessible.Button
+        Accessible.name: String(swatch)
         MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: parent.picked()
         }
     }
-    component Field: RowLayout {
+    // A labelled line of choices; they wrap within the form's width.
+    component Field: Item {
         property string label
         default property alias content: holder.data
-        spacing: 10
+        width: form.width
+        height: Math.max(fieldLabel.implicitHeight + 7, holder.height)
         LText {
-            Layout.preferredWidth: 96
+            id: fieldLabel
+            y: 7
+            width: 104
             text: parent.label
             font.pixelSize: 12
             color: Theme.textMuted
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
         }
-        Row {
+        Flow {
             id: holder
+            x: 112
+            width: parent.width - 112
             spacing: 6
         }
     }
+    component Heading: SectionLabel {
+        topPadding: 8
+    }
     component Stepper: Row {
         property string key
-        property int value
-        property int step: 4
+        property real value
+        property real step: 4
+        property int decimals: 0
+        property string suffix: " px"
         spacing: 6
         LButton {
             implicitHeight: 30
             implicitWidth: 30
             radius: 6
             text: "−"
+            Accessible.name: qsTr("Smaller")
             onClicked: root.themes.setStyleValue(parent.key, parent.value - parent.step)
         }
         LText {
-            width: 44
+            width: 52
             height: 30
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
-            text: parent.value + " px"
+            text: Number(parent.value).toFixed(parent.decimals) + parent.suffix
         }
         LButton {
             implicitHeight: 30
             implicitWidth: 30
             radius: 6
             text: "+"
+            Accessible.name: qsTr("Bigger")
             onClicked: root.themes.setStyleValue(parent.key, parent.value + parent.step)
         }
+    }
+    // A small muted note under a row's choices.
+    component Note: LText {
+        font.pixelSize: 11
+        color: Theme.textMuted
+        wrapMode: Text.WordWrap
+        elide: Text.ElideNone
     }
 
     Rectangle {
@@ -130,8 +183,8 @@ Item {
         id: dialog
         objectName: "themeDialog"
         anchors.centerIn: parent
-        width: Math.min(1100, parent.width - 48)
-        height: Math.min(680, parent.height - 48)
+        width: Math.min(1180, parent.width - 48)
+        height: Math.min(720, parent.height - 48)
         radius: Theme.glass ? Theme.glassPopupRadius : 12
         // With glass, a glass dialog (more opaque than the panels); the
         // preview keeps the slide's real colours.
@@ -145,7 +198,20 @@ Item {
         }
         Accessible.role: Accessible.Dialog
         Accessible.name: qsTr("Themes")
-        Keys.onEscapePressed: root.pendingLeave !== null ? root.pendingLeave = null : root.close()
+        Keys.onEscapePressed: {
+            if (root.confirmingDelete)
+                root.confirmingDelete = false
+            else if (root.pendingLeave !== null)
+                root.pendingLeave = null
+            else
+                root.close()
+        }
+
+        // Narrow windows (1024 wide): a narrower list and form, so the
+        // preview keeps a useful size.
+        readonly property bool narrow: width < 1100
+        readonly property int listWidth: narrow ? 184 : 220
+        readonly property int formWidth: narrow ? 384 : 440
 
         MouseArea { anchors.fill: parent }
 
@@ -195,13 +261,65 @@ Item {
             }
         }
 
+        // Delete theme: ask first.
+        GlassPopup {
+            objectName: "themeDeleteConfirm"
+            visible: root.confirmingDelete
+            z: 30
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 20
+            width: Math.min(parent.width - 40, 560)
+            height: deleteColumn.implicitHeight + 24
+            growFrom: Item.Bottom
+            border.color: Theme.warnBorder
+            ColumnLayout {
+                id: deleteColumn
+                anchors.centerIn: parent
+                width: parent.width - 32
+                spacing: 8
+                LText {
+                    Layout.fillWidth: true
+                    text: qsTr("Delete the theme \"%1\"? Songs and items that use it go back to the default theme.")
+                          .arg(root.themes.name)
+                          + (root.themes.isDefault ? " " + qsTr("Another theme for %1 becomes the default.")
+                                                         .arg(root.kindName(root.themes.appliesTo).toLowerCase()) : "")
+                    font.pixelSize: 13
+                    wrapMode: Text.WordWrap
+                    elide: Text.ElideNone
+                }
+                RowLayout {
+                    Layout.alignment: Qt.AlignRight
+                    spacing: 8
+                    LButton {
+                        objectName: "themeDeleteYes"
+                        text: qsTr("Delete")
+                        variant: "warn"
+                        implicitHeight: 30
+                        radius: 6
+                        onClicked: {
+                            root.confirmingDelete = false
+                            root.themes.deleteTheme()
+                        }
+                    }
+                    LButton {
+                        objectName: "themeDeleteNo"
+                        text: qsTr("Keep it")
+                        implicitHeight: 30
+                        radius: 6
+                        onClicked: root.confirmingDelete = false
+                    }
+                }
+            }
+        }
+
         ColumnLayout {
             anchors.fill: parent
             spacing: 0
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.margins: 16
+                Layout.margins: 12
                 Layout.leftMargin: 20
                 Layout.rightMargin: 20
                 LText {
@@ -222,69 +340,123 @@ Item {
             Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
 
             Item {
+                id: body
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
 
-                // Theme list.
-                Column {
-                    id: list
+                // Theme list, and New / Duplicate / Delete under it.
+                Item {
+                    id: listColumn
                     x: 12
                     y: 12
-                    width: 220
-                    spacing: 2
-                    Repeater {
-                        model: root.themes.themes
-                        delegate: Rectangle {
-                            id: entry
-                            required property var modelData
-                            required property int index
-                            objectName: "theme-" + index
-                            width: list.width
-                            height: 46
-                            radius: 8
-                            color: index === root.themes.current ? Theme.selected : "transparent"
-                            Column {
-                                x: 10
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: 2
-                                LText {
-                                    width: entry.width - 20
-                                    text: entry.modelData.name
-                                    font.weight: Font.Medium
+                    width: dialog.listWidth
+                    height: parent.height - 24
+
+                    Flickable {
+                        width: parent.width
+                        height: parent.height - listButtons.height - 8
+                        clip: true
+                        contentHeight: list.height
+                        boundsBehavior: Flickable.StopAtBounds
+                        Column {
+                            id: list
+                            width: parent.width
+                            spacing: 2
+                            Repeater {
+                                model: root.themes.themes
+                                delegate: Rectangle {
+                                    id: entry
+                                    required property var modelData
+                                    required property int index
+                                    objectName: "theme-" + index
+                                    width: list.width
+                                    height: 46
+                                    radius: 8
+                                    color: index === root.themes.current ? Theme.selected : Theme.clear
+                                    Accessible.role: Accessible.ListItem
+                                    Accessible.name: modelData.name
+                                    Column {
+                                        x: 10
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 2
+                                        LText {
+                                            width: entry.width - 20
+                                            text: entry.modelData.name
+                                            font.weight: Font.Medium
+                                        }
+                                        LText {
+                                            width: entry.width - 20
+                                            text: qsTr("For %1").arg(root.kindName(entry.modelData.appliesTo).toLowerCase())
+                                                  + (entry.modelData.isDefault ? qsTr(" · default") : "")
+                                            font.pixelSize: 11
+                                            color: Theme.textMuted
+                                        }
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: root.leaveThen(function() { root.themes.select(entry.index) })
+                                    }
                                 }
-                                LText {
-                                    text: (entry.modelData.appliesTo === "song" ? qsTr("Songs")
-                                           : entry.modelData.appliesTo === "scripture" ? qsTr("Scripture")
-                                           : entry.modelData.appliesTo === "lower_third" ? qsTr("Lower thirds")
-                                           : entry.modelData.appliesTo)
-                                          + (entry.modelData.isDefault ? qsTr(" · default") : "")
-                                    font.pixelSize: 11
-                                    color: Theme.textMuted
-                                }
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.leaveThen(function() { root.themes.select(entry.index) })
                             }
                         }
                     }
-                    Item { width: 1; height: 8 }
-                    LButton {
-                        objectName: "duplicateTheme"
-                        text: qsTr("Duplicate theme")
-                        radius: 6
-                        onClicked: root.leaveThen(function() { root.themes.duplicate() })
+
+                    Column {
+                        id: listButtons
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        spacing: 6
+                        LButton {
+                            objectName: "newTheme"
+                            width: parent.width
+                            implicitHeight: 32
+                            radius: 6
+                            text: qsTr("New theme")
+                            onClicked: root.leaveThen(function() { root.themes.newTheme("") })
+                        }
+                        LButton {
+                            objectName: "duplicateTheme"
+                            width: parent.width
+                            implicitHeight: 32
+                            radius: 6
+                            text: qsTr("Duplicate theme")
+                            onClicked: root.leaveThen(function() { root.themes.duplicate() })
+                        }
+                        LButton {
+                            objectName: "deleteTheme"
+                            width: parent.width
+                            implicitHeight: 32
+                            radius: 6
+                            text: qsTr("Delete theme…")
+                            variant: root.themes.canDelete ? "warn" : "default"
+                            opacity: root.themes.canDelete ? 1 : 0.5
+                            Accessible.description: root.themes.canDelete ? "" : deleteNote.text
+                            onClicked: {
+                                if (root.themes.canDelete)
+                                    root.confirmingDelete = true
+                            }
+                        }
+                        Note {
+                            id: deleteNote
+                            objectName: "deleteThemeNote"
+                            width: parent.width
+                            visible: !root.themes.canDelete && root.themes.current >= 0
+                            text: qsTr("The only theme for %1 can't be deleted.")
+                                  .arg(root.kindName(root.themes.appliesTo).toLowerCase())
+                        }
                     }
                 }
-                Rectangle { x: 244; width: 1; height: parent.height; color: Theme.border }
+                Rectangle { x: listColumn.x + listColumn.width + 12; width: 1; height: parent.height; color: Theme.border }
 
                 // Settings.
                 Flickable {
-                    x: 265
+                    id: formFlick
+                    objectName: "themeForm"
+                    x: listColumn.x + listColumn.width + 32
                     y: 0
-                    width: 420
+                    width: dialog.formWidth
                     height: parent.height
                     clip: true
                     contentHeight: form.height + 32
@@ -292,24 +464,26 @@ Item {
 
                     Column {
                         id: form
-                        y: 16
+                        y: 14
                         width: parent.width
-                        spacing: 12
+                        spacing: 10
 
                         Field {
                             label: qsTr("Name")
                             Rectangle {
-                                width: 280
+                                width: Math.min(280, form.width - 112)
                                 height: 32
                                 radius: 6
                                 color: Theme.window
-                                border.color: nameInput.activeFocus ? Theme.next : Theme.border
+                                border.color: nameInput.activeFocus ? Theme.live : Theme.border
                                 TextInput {
                                     id: nameInput
                                     objectName: "themeName"
                                     anchors.fill: parent
                                     anchors.leftMargin: 10
+                                    anchors.rightMargin: 10
                                     verticalAlignment: TextInput.AlignVCenter
+                                    clip: true
                                     color: Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 13
@@ -318,6 +492,32 @@ Item {
                                 }
                             }
                         }
+                        Field {
+                            objectName: "themeForRow"
+                            label: qsTr("For")
+                            Repeater {
+                                model: ["song", "scripture", "lower_third"]
+                                delegate: Choice {
+                                    required property string modelData
+                                    objectName: "themeFor-" + modelData
+                                    text: root.kindName(modelData)
+                                    value: modelData
+                                    selected: root.themes.appliesTo
+                                    // A default theme stays with its kind.
+                                    opacity: root.themes.isDefault && modelData !== root.themes.appliesTo ? 0.5 : 1
+                                    onClicked: root.themes.setAppliesTo(modelData)
+                                }
+                            }
+                            Note {
+                                objectName: "themeForNote"
+                                width: parent.width
+                                visible: root.themes.isDefault
+                                text: qsTr("The default theme for %1. Make another theme the default to use this one for something else.")
+                                      .arg(root.kindName(root.themes.appliesTo).toLowerCase())
+                            }
+                        }
+
+                        Heading { text: qsTr("WORDS") }
                         Field {
                             label: qsTr("Font")
                             Repeater {
@@ -330,12 +530,26 @@ Item {
                                     onClicked: root.themes.setStyleValue("font", modelData)
                                 }
                             }
-                            Choice {
+                        }
+                        Field {
+                            label: qsTr("Style")
+                            Toggle {
                                 objectName: "themeBold"
                                 text: qsTr("Bold")
-                                value: true
-                                selected: root.s.weight >= 600
+                                on: root.s.weight >= 600
                                 onClicked: root.themes.setStyleValue("bold", !(root.s.weight >= 600))
+                            }
+                            Toggle {
+                                objectName: "themeItalic"
+                                text: qsTr("Italic")
+                                on: root.s.italic === true
+                                onClicked: root.themes.setStyleValue("italic", !(root.s.italic === true))
+                            }
+                            Toggle {
+                                objectName: "themeUppercase"
+                                text: qsTr("ALL CAPS")
+                                on: root.s.uppercase === true
+                                onClicked: root.themes.setStyleValue("uppercase", !(root.s.uppercase === true))
                             }
                         }
                         Field {
@@ -347,7 +561,18 @@ Item {
                             Stepper { key: "minSize"; value: root.s.minSize || 40 }
                         }
                         Field {
-                            label: qsTr("Text colour")
+                            label: qsTr("Line spacing")
+                            Stepper {
+                                objectName: "themeLineHeight"
+                                key: "lineHeight"
+                                value: root.s.lineHeight || 1.2
+                                step: 0.1
+                                decimals: 1
+                                suffix: "×"
+                            }
+                        }
+                        Field {
+                            label: qsTr("Colour")
                             Repeater {
                                 model: ["#FFFFFF", "#FFE7A3", "#BFD3FF", "#000000"]
                                 delegate: Swatch {
@@ -382,97 +607,280 @@ Item {
                             Choice { text: qsTr("Off"); value: false; selected: root.s.shadow; onClicked: root.themes.setStyleValue("shadow", false) }
                         }
                         Field {
-                            label: qsTr("Background")
+                            label: qsTr("Margins")
+                            Choice { text: qsTr("Narrow"); value: 0.03; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.03) }
+                            Choice { text: qsTr("Normal"); value: 0.05; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.05) }
+                            Choice { text: qsTr("Wide"); value: 0.1; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.1) }
+                        }
+
+                        Heading { text: qsTr("BACKGROUND") }
+                        Field {
+                            label: qsTr("Colour")
+                            Choice {
+                                objectName: "themeBackgroundNone"
+                                text: qsTr("None")
+                                value: "none"
+                                selected: root.themes.backgroundKind
+                                onClicked: root.themes.clearBackground()
+                            }
                             Repeater {
                                 model: ["#000000", "#14213D", "#1B1F2B", "#23262D", "#2E1F3A"]
                                 delegate: Swatch {
                                     required property string modelData
                                     objectName: "themeBackground-" + modelData.substring(1)
                                     swatch: modelData
-                                    chosen: root.themes.hasBackground
+                                    chosen: root.themes.backgroundKind === "colour"
                                             && String(root.themes.background).toUpperCase() === modelData.toUpperCase()
-                                    onPicked: root.themes.setBackground(modelData)
+                                    onPicked: root.themes.setBackgroundColour(modelData)
                                 }
                             }
+                        }
+                        Field {
+                            label: qsTr("Picture or video")
+                            Repeater {
+                                model: root.themes.mediaChoices
+                                delegate: Rectangle {
+                                    id: thumb
+                                    required property var modelData
+                                    required property int index
+                                    objectName: "themeBackgroundMedia-" + index
+                                    readonly property bool chosen: root.themes.backgroundPath === modelData.path
+                                    width: 60
+                                    height: 34
+                                    radius: 4
+                                    color: Theme.sunken
+                                    border.width: chosen ? 2 : 1
+                                    border.color: chosen ? Theme.live : Theme.border
+                                    Accessible.role: Accessible.Button
+                                    Accessible.name: (modelData.kind === "video" ? qsTr("Motion video: %1") : qsTr("Picture: %1"))
+                                                     .arg(modelData.title)
+                                    Image {
+                                        anchors.fill: parent
+                                        anchors.margins: thumb.border.width
+                                        source: String(thumb.modelData.thumbnail) !== "" ? thumb.modelData.thumbnail
+                                              : thumb.modelData.kind === "image" ? "file:" + thumb.modelData.path : ""
+                                        sourceSize: Qt.size(120, 68)
+                                        fillMode: Image.PreserveAspectCrop
+                                        asynchronous: true
+                                        clip: true
+                                    }
+                                    // A video: a small play mark.
+                                    Rectangle {
+                                        visible: thumb.modelData.kind === "video"
+                                        anchors.right: parent.right
+                                        anchors.bottom: parent.bottom
+                                        anchors.margins: 3
+                                        width: 14
+                                        height: 12
+                                        radius: 3
+                                        color: Theme.slideButton
+                                        LText {
+                                            anchors.centerIn: parent
+                                            text: "▶"
+                                            font.pixelSize: 7
+                                            color: Theme.textOnSlideButton
+                                        }
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: root.themes.setBackgroundMedia(thumb.modelData.row)
+                                    }
+                                }
+                            }
+                            LButton {
+                                objectName: "themeBackgroundFile"
+                                implicitHeight: 30
+                                radius: 6
+                                fontSize: 12
+                                text: qsTr("From a file…")
+                                onClicked: root.chooseBackgroundFile()
+                            }
+                            Note {
+                                objectName: "themeBackgroundName"
+                                width: parent.width
+                                text: root.themes.backgroundKind === "video" ? qsTr("Motion video: %1").arg(root.themes.backgroundName)
+                                    : root.themes.backgroundKind === "image" ? qsTr("Picture: %1").arg(root.themes.backgroundName)
+                                    : root.themes.backgroundKind === "colour" ? qsTr("A colour")
+                                    : qsTr("None: black, or the background already on screen")
+                            }
+                        }
+
+                        Heading { text: qsTr("REFERENCE / CREDITS LINE") }
+                        Field {
+                            label: qsTr("Where")
+                            Choice { objectName: "themeFooter-below"; text: qsTr("Below the words"); value: "below"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "below") }
+                            Choice { objectName: "themeFooter-above"; text: qsTr("Above the words"); value: "above"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "above") }
+                            Choice { objectName: "themeFooter-none"; text: qsTr("Off"); value: "none"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "none") }
+                        }
+                        Field {
+                            label: qsTr("Placed")
                             Choice {
-                                text: qsTr("None")
+                                objectName: "themeFollows-on"
+                                text: qsTr("Right by the words")
+                                value: true
+                                selected: root.scripture || root.s.footerFollowsText === true
+                                onClicked: root.themes.setStyleValue("footerFollowsText", true)
+                            }
+                            Choice {
+                                objectName: "themeFollows-off"
+                                text: qsTr("At the edge of the screen")
                                 value: false
-                                selected: root.themes.hasBackground
-                                onClicked: root.themes.setBackground("transparent")
+                                selected: root.scripture || root.s.footerFollowsText === true
+                                opacity: root.scripture ? 0.5 : 1
+                                onClicked: {
+                                    if (!root.scripture)
+                                        root.themes.setStyleValue("footerFollowsText", false)
+                                }
+                            }
+                            Note {
+                                width: parent.width
+                                visible: root.scripture
+                                text: qsTr("Scripture: the reference is always right by the verse.")
                             }
                         }
                         Field {
-                            label: qsTr("Margins")
-                            Choice { text: qsTr("Narrow"); value: 0.03; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.03) }
-                            Choice { text: qsTr("Normal"); value: 0.05; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.05) }
-                            Choice { text: qsTr("Wide"); value: 0.1; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.1) }
+                            label: qsTr("Size")
+                            Stepper { objectName: "themeFooterSize"; key: "footerSize"; value: root.s.footerSize || 28; step: 2 }
                         }
                         Field {
-                            label: qsTr("Footer")
-                            Choice { text: qsTr("Below"); value: "below"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "below") }
-                            Choice { text: qsTr("Above"); value: "above"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "above") }
-                            Choice { text: qsTr("Off"); value: "none"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "none") }
-                        }
-                        Field {
-                            label: qsTr("Footer size")
-                            Stepper { key: "footerSize"; value: root.s.footerSize || 28; step: 2 }
+                            label: qsTr("Colour")
+                            Repeater {
+                                model: ["#C9CED6", "#F2C38B", "#FFFFFF", "#FFE7A3"]
+                                delegate: Swatch {
+                                    required property string modelData
+                                    objectName: "themeFooterColour-" + modelData.substring(1)
+                                    swatch: modelData
+                                    chosen: String(root.s.footerColour).toUpperCase().endsWith(modelData.substring(1))
+                                    onPicked: root.themes.setStyleValue("footerColour", modelData)
+                                }
+                            }
                         }
                     }
                 }
-                Rectangle { x: 705; width: 1; height: parent.height; color: Theme.border }
+                Rectangle { id: previewLine; x: formFlick.x + formFlick.width + 16; width: 1; height: parent.height; color: Theme.border }
 
                 // Preview.
-                Column {
-                    x: 726
-                    y: 16
-                    width: parent.width - 746
-                    spacing: 10
-
-                    SectionLabel { text: qsTr("PREVIEW") }
-                    Rectangle {
-                        id: preview
-                        objectName: "themePreview"
+                Flickable {
+                    id: previewFlick
+                    objectName: "themePreviewColumn"
+                    x: previewLine.x + 17
+                    y: 0
+                    width: parent.width - x - 16
+                    height: parent.height
+                    clip: true
+                    contentHeight: previewColumn.height + 28
+                    boundsBehavior: Flickable.StopAtBounds
+                    Column {
+                        id: previewColumn
+                        y: 14
                         width: parent.width
-                        height: Math.round(width * 9 / 16)
-                        color: root.themes.hasBackground ? root.themes.background : Theme.slideBackground
-                        border.color: Theme.border
-                        clip: true
+                        spacing: 10
 
-                        SlideContent {
-                            anchors.fill: parent
-                            kind: "text"
-                            text: root.themes.previewText
-                            style: root.themes.previewStyle
-                            footer: root.themes.previewFooter
-                            layerName: "slide"
-                        }
-                        // Safe area guide.
+                        SectionLabel { text: qsTr("PREVIEW") }
                         Rectangle {
-                            readonly property var area: root.s.safeArea || ({ x: 0.05, y: 0.05, w: 0.9, h: 0.9 })
-                            x: area.x * preview.width
-                            y: area.y * preview.height
-                            width: area.w * preview.width
-                            height: area.h * preview.height
-                            color: "transparent"
-                            border.color: Theme.slideGuideStrong
-                            border.width: 1
+                            id: preview
+                            objectName: "themePreview"
+                            width: parent.width
+                            height: Math.round(width * 9 / 16)
+                            color: root.themes.backgroundKind === "colour" ? root.themes.background : Theme.slideBackground
+                            border.color: Theme.border
+                            clip: true
+
+                            // A picture, or a motion video's first picture.
+                            Image {
+                                objectName: "themePreviewPicture"
+                                anchors.fill: parent
+                                visible: root.themes.backgroundKind === "image" || root.themes.backgroundKind === "video"
+                                source: visible ? root.themes.backgroundPicture : ""
+                                sourceSize: Qt.size(640, 360)
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                            }
+                            SlideContent {
+                                anchors.fill: parent
+                                kind: "text"
+                                text: root.themes.previewText
+                                style: root.themes.previewStyle
+                                footer: root.themes.previewFooter
+                                layerName: "slide"
+                            }
+                            // Safe area guide.
+                            Rectangle {
+                                readonly property var area: root.s.safeArea || ({ x: 0.05, y: 0.05, w: 0.9, h: 0.9 })
+                                x: area.x * preview.width
+                                y: area.y * preview.height
+                                width: area.w * preview.width
+                                height: area.h * preview.height
+                                color: Theme.clear
+                                border.color: Theme.slideGuideStrong
+                                border.width: 1
+                            }
+                            // Says a motion video plays here (operator only).
+                            Rectangle {
+                                visible: root.themes.backgroundKind === "video"
+                                anchors.left: parent.left
+                                anchors.top: parent.top
+                                anchors.margins: 6
+                                width: videoNote.implicitWidth + 12
+                                height: 18
+                                radius: 4
+                                color: Theme.slideButton
+                                LText {
+                                    id: videoNote
+                                    anchors.centerIn: parent
+                                    text: qsTr("▶ Motion video")
+                                    font.pixelSize: 10
+                                    color: Theme.textOnSlideButton
+                                }
+                            }
                         }
-                    }
-                    LText {
-                        width: parent.width
-                        wrapMode: Text.WordWrap
-                        font.pixelSize: 12
-                        color: Theme.textMuted
-                        text: root.themes.isDefault
-                              ? qsTr("Default theme for its kind. Saving updates every item that uses it.")
-                              : qsTr("Saving updates every item that uses this theme.")
-                    }
-                    LButton {
-                        objectName: "makeDefaultTheme"
-                        visible: !root.themes.isDefault
-                        radius: 6
-                        text: qsTr("Make default")
-                        onClicked: root.themes.makeDefault()
+
+                        LText {
+                            text: qsTr("Words to try it with")
+                            font.pixelSize: 12
+                            color: Theme.textMuted
+                        }
+                        Flow {
+                            width: parent.width
+                            spacing: 6
+                            Repeater {
+                                model: root.themes.sampleChoices
+                                delegate: Choice {
+                                    required property string modelData
+                                    required property int index
+                                    objectName: "themeSample-" + index
+                                    implicitHeight: 28
+                                    fontSize: 11
+                                    width: Math.min(implicitWidth, previewColumn.width)
+                                    text: modelData
+                                    value: index
+                                    selected: root.themes.sample
+                                    onClicked: root.themes.sample = index
+                                }
+                            }
+                        }
+
+                        LText {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            elide: Text.ElideNone
+                            font.pixelSize: 12
+                            color: Theme.textMuted
+                            text: root.themes.isDefault
+                                  ? qsTr("The default theme for %1. Saving updates every item that uses it.")
+                                    .arg(root.kindName(root.themes.appliesTo).toLowerCase())
+                                  : qsTr("Saving updates every item that uses this theme.")
+                        }
+                        LButton {
+                            objectName: "makeDefaultTheme"
+                            visible: !root.themes.isDefault
+                            radius: 6
+                            implicitHeight: 32
+                            text: qsTr("Make default for %1").arg(root.kindName(root.themes.appliesTo).toLowerCase())
+                            width: Math.min(implicitWidth, previewColumn.width)
+                            onClicked: root.themes.makeDefault()
+                        }
                     }
                 }
             }
@@ -480,7 +888,7 @@ Item {
             Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
             RowLayout {
                 Layout.fillWidth: true
-                Layout.margins: 14
+                Layout.margins: 12
                 Layout.leftMargin: 20
                 Layout.rightMargin: 20
                 spacing: 8
@@ -506,6 +914,22 @@ Item {
                     onClicked: root.themes.save()
                 }
             }
+        }
+    }
+
+    Loader {
+        id: backgroundDialog
+        active: false
+        sourceComponent: FileDialog {
+            title: qsTr("Choose a picture or video for the background")
+            nameFilters: [qsTr("Pictures and videos (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv)")]
+            Component.onCompleted: open()
+            onAccepted: {
+                const file = selectedFile
+                backgroundDialog.active = false
+                root.themes.setBackgroundFile(file)
+            }
+            onRejected: backgroundDialog.active = false
         }
     }
 }

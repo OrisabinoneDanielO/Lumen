@@ -223,6 +223,43 @@ private slots:
                      {"timerMode-countdown", "timerMode-countdownToTime", "timerMode-countdownToDateTime", "timerMode-elapsed"},
                      {"timerName", "timerValue", "timerAdd"}, {"countdownAdd", "countdownShow"}});
 
+        // The theme editor (2026-12-03): inside the window; the list's buttons,
+        // the form, the preview and Save apart inside it; each form row's
+        // choices inside the form's sides (it scrolls up and down) and apart.
+        QVERIFY(ui.click(QStringLiteral("libraryTab-4")));
+        QQuickItem *themeDialog = ui.item(QStringLiteral("themeDialog"));
+        QTRY_VERIFY(themeDialog->isVisible());
+        ui.settle();
+        const QRectF dialogArea = rectOf(themeDialog);
+        QVERIFY(window.contains(dialogArea));
+        QVERIFY2(checkBar(ui, {"newTheme", "duplicateTheme", "deleteTheme", "themeForm", "themePreview", "revertTheme",
+                               "saveTheme"},
+                          dialogArea, true, &problem),
+                 qPrintable(QStringLiteral("Theme editor: ") + problem));
+        QVERIFY2(rectOf(ui.item(QStringLiteral("themePreview"))).width() >= 240,
+                 qPrintable(QString::number(rectOf(ui.item(QStringLiteral("themePreview"))).width())));
+        const QRectF formEdge = rectOf(ui.item(QStringLiteral("themeForm")));
+        const QRectF formSides(formEdge.left(), -1e6, formEdge.width(), 2e6);
+        for (const QStringList &row : QList<QStringList>{
+                 {"themeFor-song", "themeFor-scripture", "themeFor-lower_third"},
+                 {"themeBold", "themeItalic", "themeUppercase"},
+                 {"themeLineHeight"},
+                 {"themeBackgroundNone", "themeBackground-000000", "themeBackground-2E1F3A"},
+                 {"themeBackgroundMedia-0", "themeBackgroundMedia-1", "themeBackgroundFile", "themeBackgroundName"},
+                 {"themeFooter-below", "themeFooter-above", "themeFooter-none"},
+                 {"themeFollows-on", "themeFollows-off"},
+                 {"themeFooterSize"},
+                 {"themeFooterColour-C9CED6", "themeFooterColour-FFE7A3"}})
+            QVERIFY2(checkBar(ui, row, formSides, true, &problem), qPrintable(QStringLiteral("Theme form: ") + problem));
+        const QRectF previewEdge = rectOf(ui.item(QStringLiteral("themePreviewColumn")));
+        QVERIFY2(checkBar(ui, {"themeSample-0", "themeSample-1", "themeSample-2"},
+                          QRectF(previewEdge.left(), -1e6, previewEdge.width(), 2e6), true, &problem),
+                 qPrintable(QStringLiteral("Theme preview: ") + problem));
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            ui.window->grabWindow().save(QStringLiteral("%1/theme-editor-%2x%3.png").arg(dir).arg(size.width()).arg(size.height()));
+        QTest::keyClick(ui.window, Qt::Key_Escape);
+        QTRY_VERIFY(!themeDialog->isVisible());
+
         if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty()) {
             library->setProperty("page", 2);
             ui.settle();

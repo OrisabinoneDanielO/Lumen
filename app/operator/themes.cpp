@@ -3,6 +3,7 @@
 #include "lumen/core/data/repository.h"
 
 #include <QSettings>
+#include <QUrl>
 #include <algorithm>
 
 namespace lumen::app {
@@ -262,6 +263,78 @@ Result<ThemeView> saveTheme(Database &db, ThemeView view)
     if (!status.ok())
         return status.error();
     return view;
+}
+
+namespace {
+
+bool hasDefault(ThemeTarget target)
+{
+    return target == ThemeTarget::Song || target == ThemeTarget::Scripture || target == ThemeTarget::LowerThird;
+}
+
+} // namespace
+
+bool canDeleteTheme(Database &db, const QString &id)
+{
+    auto theme = Repository<Theme>(db).get(id);
+    if (!theme.ok())
+        return false;
+    if (!hasDefault(theme.value().appliesTo))
+        return true;
+    auto all = Repository<Theme>(db).list();
+    if (!all.ok())
+        return false;
+    return std::any_of(all.value().begin(), all.value().end(), [&](const Theme &other) {
+        return other.id != id && other.appliesTo == theme.value().appliesTo;
+    });
+}
+
+Status deleteTheme(Database &db, const QString &id)
+{
+    return db.inTransaction([&]() -> Status {
+        Repository<Theme> themes(db);
+        auto theme = themes.get(id);
+        if (!theme.ok())
+            return theme.error();
+        if (!canDeleteTheme(db, id))
+            return Error{Error::Code::Invalid, QStringLiteral("The only theme for its kind cannot be deleted.")};
+        if (theme.value().isDefault) {
+            // Another theme of the same kind becomes the default first.
+            auto all = themes.list();
+            if (!all.ok())
+                return all.error();
+            Theme next;
+            for (const Theme &other : all.value()) {
+                if (other.id != id && other.appliesTo == theme.value().appliesTo) {
+                    next = other;
+                    break;
+                }
+            }
+            Theme old = theme.value();
+            old.isDefault = false;
+            if (auto s = themes.update(old); !s.ok())
+                return s;
+            if (!next.id.isEmpty()) {
+                next.isDefault = true;
+                if (auto s = themes.update(next); !s.ok())
+                    return s;
+            }
+        }
+        // Its template elements go with it; presentations lose the link
+        // (ON DELETE CASCADE / SET NULL).
+        return themes.remove(id);
+    });
+}
+
+QJsonObject backgroundOfMedia(const QVariantMap &media)
+{
+    const QString kind = media.value(QStringLiteral("kind")).toString();
+    if (media.isEmpty() || (kind != QLatin1String("video") && kind != QLatin1String("image")))
+        return {};
+    QJsonObject background{{kind, media.value(QStringLiteral("path")).toString()}};
+    if (kind == QLatin1String("video"))
+        background.insert(QStringLiteral("poster"), media.value(QStringLiteral("thumbnail")).toUrl().toLocalFile());
+    return background;
 }
 
 std::optional<show::Content> backgroundContent(const QJsonObject &background)

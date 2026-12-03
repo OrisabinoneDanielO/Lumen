@@ -32,6 +32,8 @@ QJsonObject TextStyle::toJson() const
         json.insert("italic", true);
     if (footerFollowsText)
         json.insert("footerFollowsText", true);
+    if (uppercase)
+        json.insert("uppercase", true);
     return json;
 }
 
@@ -65,6 +67,7 @@ TextStyle TextStyle::fromJson(const QJsonObject &json)
     s.footerColour = colour("footerColour", s.footerColour);
     s.italic = json.value("italic").toBool(false);
     s.footerFollowsText = json.value("footerFollowsText").toBool(false);
+    s.uppercase = json.value("uppercase").toBool(false);
     return s;
 }
 
@@ -136,6 +139,7 @@ QFont styleFont(const TextStyle &style, int pixelSize)
     font.setPixelSize(pixelSize);
     font.setWeight(QFont::Weight(qBound(100, style.weight, 900)));
     font.setItalic(style.italic);
+    font.setCapitalization(style.uppercase ? QFont::AllUppercase : QFont::MixedCase);
     return font;
 }
 

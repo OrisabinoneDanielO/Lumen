@@ -1,4 +1,5 @@
 #include "operatorharness.h"
+#include "rowmodel.h"
 #include "servicedata.h"
 #include "themecontroller.h"
 #include "themes.h"
@@ -37,6 +38,21 @@ private:
                 ++n;
         }
         return n;
+    }
+
+    static QString media(const char *name) { return QStringLiteral(LUMEN_MEDIA_DIR "/") + QLatin1String(name); }
+
+    // The editor's index of a theme for a kind (the default, or one by id).
+    static int themeIndex(app::ThemeController &themes, const char *kind, const QString &id = {})
+    {
+        const QVariantList list = themes.themes();
+        for (int i = 0; i < list.size(); ++i) {
+            const QVariantMap t = list[i].toMap();
+            if (!id.isEmpty() ? t.value("id").toString() == id
+                              : (t.value("appliesTo").toString() == QLatin1String(kind) && t.value("isDefault").toBool()))
+                return i;
+        }
+        return -1;
     }
 
 private slots:
@@ -311,6 +327,361 @@ private slots:
         QVERIFY(!themes.isDefault());
     }
 
+    // ---- more text options (2026-12-03) -----------------------------------------
+
+    void newTextOptionsRoundTrip()
+    {
+        TextStyle style;
+        style.footerColour = QColor(0xFF, 0xE7, 0xA3);
+        style.lineHeight = 1.45;
+        style.italic = true;
+        style.uppercase = true;
+        style.footerFollowsText = true;
+        const QJsonObject json = style.toJson();
+        QCOMPARE(json.value("uppercase").toBool(), true);
+        QCOMPARE(TextStyle::fromJson(json), style);
+        // Written only when on, so older files and older Lumens read the same.
+        const QJsonObject plain = TextStyle{}.toJson();
+        QVERIFY(!plain.contains("uppercase"));
+        QVERIFY(!plain.contains("italic"));
+        QVERIFY(!plain.contains("footerFollowsText"));
+        QJsonObject old = plain;
+        old.remove("footerColour");
+        old.remove("lineHeight");
+        QCOMPARE(TextStyle::fromJson(old), TextStyle{});
+    }
+
+    // ALL CAPS is fitted as it is drawn: capitals are wider, so long words
+    // come out no bigger (and here smaller) than in mixed case.
+    void uppercaseIsFitted()
+    {
+        TextStyle mixed;
+        TextStyle caps = mixed;
+        caps.uppercase = true;
+        const QString text = QString(QStringLiteral("amazing grace how sweet the sound that saved a wretch like me ")).repeated(8);
+        const Fit a = fitText(text, mixed, true);
+        const Fit b = fitText(text, caps, true);
+        QVERIFY(b.pixelSize <= a.pixelSize);
+        QVERIFY2(b.pixelSize < a.pixelSize, qPrintable(QStringLiteral("%1 vs %2").arg(b.pixelSize).arg(a.pixelSize)));
+        QVERIFY(textHeight(text, caps, 60, 1600) > textHeight(text, mixed, 60, 1600));
+    }
+
+    // The editor's background: none, a colour, a picture or a motion video,
+    // shown as it is and never lost by changing something else.
+    void backgroundKindsInTheEditor()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.controller->importMedia({QUrl::fromLocalFile(media("bars-720p.png")),
+                                    QUrl::fromLocalFile(media("loop-1080p-vp9.webm"))});
+        app::ThemeController &themes = *ui.themes;
+        themes.select(themeIndex(themes, "song"));
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("none"));
+        QVERIFY(!themes.hasBackground());
+
+        int pictureRow = -1, videoRow = -1;
+        for (const QVariant &v : themes.mediaChoices()) {
+            const QVariantMap m = v.toMap();
+            if (m.value("title") == QLatin1String("bars-720p"))
+                pictureRow = m.value("row").toInt();
+            if (m.value("title") == QLatin1String("loop-1080p-vp9"))
+                videoRow = m.value("row").toInt();
+        }
+        QVERIFY(pictureRow >= 0 && videoRow >= 0);
+
+        QVERIFY(themes.setBackgroundMedia(pictureRow));
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("image"));
+        QVERIFY(themes.hasBackground());
+        QVERIFY(!themes.background().isValid());
+        QCOMPARE(themes.backgroundName(), QStringLiteral("bars-720p"));
+        QCOMPARE(themes.backgroundPicture(), QUrl::fromLocalFile(themes.backgroundPath()));
+
+        themes.setBackgroundColour(QColor(0x2E, 0x1F, 0x3A));
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("colour"));
+        QCOMPARE(themes.background(), QColor(0x2E, 0x1F, 0x3A));
+        QVERIFY(themes.backgroundPath().isEmpty());
+
+        QVERIFY(themes.setBackgroundMedia(videoRow));
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("video"));
+        QCOMPARE(themes.backgroundName(), QStringLiteral("loop-1080p-vp9"));
+        QVERIFY(themes.save());
+        QCOMPARE(app::defaultTheme(ui.database(), ThemeTarget::Song)->background.value("video").toString(),
+                 themes.backgroundPath());
+
+        // Changing the font (and other words settings) keeps the video.
+        themes.setStyleValue("font", QStringLiteral("Noto Serif"));
+        themes.setStyleValue("uppercase", true);
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("video"));
+        QVERIFY(themes.save());
+        const auto saved = app::defaultTheme(ui.database(), ThemeTarget::Song);
+        QCOMPARE(saved->style.font, QStringLiteral("Noto Serif"));
+        QVERIFY(!saved->background.value("video").toString().isEmpty());
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("video"));
+
+        themes.clearBackground();
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("none"));
+        themes.revert();
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("video")); // not saved: still there
+        // A file not yet in the media library is imported first.
+        QVERIFY(themes.setBackgroundFile(QUrl::fromLocalFile(media("clip-360p-h264.mp4"))));
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("video"));
+        QCOMPARE(themes.backgroundName(), QStringLiteral("clip-360p-h264"));
+    }
+
+    // For all songs (the Media tab) sets the song theme's video; the editor
+    // shows it, and saving another change keeps it.
+    void forAllSongsShownInTheEditor()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.controller->importMedia({QUrl::fromLocalFile(media("loop-1080p-vp9.webm"))});
+        int video = -1;
+        auto *rows = qobject_cast<app::RowModel *>(ui.controller->media());
+        for (int r = 0; r < rows->count(); ++r)
+            if (rows->get(r).value("title") == QLatin1String("loop-1080p-vp9"))
+                video = r;
+        QVERIFY(ui.controller->useForAllSongs(video));
+        app::ThemeController &themes = *ui.themes;
+        themes.refresh();
+        themes.select(themeIndex(themes, "song"));
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("video"));
+        QCOMPARE(themes.backgroundName(), QStringLiteral("loop-1080p-vp9"));
+        themes.setStyleValue("maxSize", 64);
+        QVERIFY(themes.save());
+        QCOMPARE(ui.controller->backgroundForAll(QStringLiteral("song")), QStringLiteral("loop-1080p-vp9"));
+    }
+
+    void newAndDeleteThemes()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        app::ThemeController &themes = *ui.themes;
+        const int before = int(themes.themes().size());
+
+        QVERIFY(themes.newTheme(QStringLiteral("scripture")));
+        QCOMPARE(int(themes.themes().size()), before + 1);
+        QCOMPARE(themes.name(), QStringLiteral("New scripture theme"));
+        QCOMPARE(themes.appliesTo(), QStringLiteral("scripture"));
+        QVERIFY(!themes.isDefault());
+        QCOMPARE(themes.editing().style, app::builtInTheme(ThemeTarget::Scripture).style);
+        QVERIFY(themes.canDelete());
+        QVERIFY(themes.newTheme(QStringLiteral("scripture")));
+        QCOMPARE(themes.name(), QStringLiteral("New scripture theme 2"));
+        QVERIFY(themes.deleteTheme());
+        QCOMPARE(int(themes.themes().size()), before + 1);
+        QCOMPARE(themes.appliesTo(), QStringLiteral("scripture")); // the kind's default is chosen next
+        QVERIFY(themes.isDefault());
+
+        // The only theme for lower thirds cannot go.
+        themes.select(themeIndex(themes, "lower_third"));
+        QVERIFY(!themes.canDelete());
+        QVERIFY(!themes.deleteTheme());
+
+        // Deleting the song default: another song theme takes its place, and
+        // a song that used the deleted theme falls back to the default.
+        themes.select(themeIndex(themes, "song"));
+        const QString oldDefault = themes.editing().id;
+        QVERIFY(themes.isDefault());
+        QVERIFY(!themes.canDelete()); // the only song theme
+        QVERIFY(themes.newTheme(QStringLiteral("song")));
+        const QString second = themes.editing().id;
+        themes.select(themeIndex(themes, "song", oldDefault));
+        QVERIFY(themes.canDelete());
+        // A song using the old default by name.
+        const std::vector<Presentation> all = Repository<Presentation>(ui.database()).list().value(); // a copy: the result is a temporary
+        Presentation song;
+        for (const Presentation &p : all)
+            if (p.kind == PresentationKind::Song)
+                song = p;
+        QVERIFY(!song.id.isEmpty());
+        song.themeId = oldDefault;
+        QVERIFY(Repository<Presentation>(ui.database()).update(song).ok());
+        QVERIFY(themes.deleteTheme());
+        QCOMPARE(app::defaultTheme(ui.database(), ThemeTarget::Song)->id, second);
+        QVERIFY(Repository<Presentation>(ui.database()).get(song.id).value().themeId.isEmpty());
+        QCOMPARE(app::themeFor(ui.database(), Repository<Presentation>(ui.database()).get(song.id).value())->id, second);
+        QCOMPARE(themes.editing().id, second); // the new default is chosen
+        QCOMPARE(countThemes(ui.database(), ThemeTarget::Song, true), 1);
+    }
+
+    void whatAThemeIsFor()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        app::ThemeController &themes = *ui.themes;
+        QStringList kinds;
+        for (const QVariant &t : themes.themes())
+            kinds << t.toMap().value("appliesTo").toString();
+        kinds.sort();
+        QCOMPARE(kinds, QStringList({"lower_third", "scripture", "song"}));
+
+        // A default theme stays with its kind.
+        themes.select(themeIndex(themes, "song"));
+        themes.setAppliesTo(QStringLiteral("scripture"));
+        QCOMPARE(themes.appliesTo(), QStringLiteral("song"));
+        QVERIFY(!themes.dirty());
+
+        // A new theme can be for something else; still in the built-in look,
+        // it takes that kind's look.
+        QVERIFY(themes.newTheme(QStringLiteral("song")));
+        themes.setAppliesTo(QStringLiteral("lower_third"));
+        QCOMPARE(themes.appliesTo(), QStringLiteral("lower_third"));
+        QCOMPARE(themes.editing().style, app::builtInTheme(ThemeTarget::LowerThird).style);
+        QVERIFY(themes.save());
+        QCOMPARE(themes.appliesTo(), QStringLiteral("lower_third"));
+        // A look someone changed is kept.
+        themes.setStyleValue("maxSize", 40);
+        themes.setAppliesTo(QStringLiteral("scripture"));
+        QCOMPARE(themes.editing().style.maxSize, 40);
+
+        // Shown in the editor.
+        QVERIFY(themes.save());
+        QVERIFY(ui.click("libraryTab-4"));
+        QTRY_VERIFY(ui.item("themeDialog")->isVisible());
+        QVERIFY(ui.item("themeFor-scripture"));
+        QCOMPARE(ui.item("themeFor-scripture")->property("variant").toString(), QStringLiteral("primary"));
+        QCOMPARE(ui.item("themeFor-song")->property("variant").toString(), QStringLiteral("default"));
+        QVERIFY(!ui.item("themeForNote")->isVisible());
+        QVERIFY(ui.click("themeFor-song"));
+        QCOMPARE(themes.appliesTo(), QStringLiteral("song"));
+    }
+
+    // Line spacing, italic, ALL CAPS and the reference / credits line's colour
+    // and place: set in the editor, drawn in its preview, used on the output.
+    void textOptionsDrawnAndUsed()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.click("libraryTab-4"));
+        QTRY_VERIFY(ui.item("themeDialog")->isVisible());
+        app::ThemeController &themes = *ui.themes;
+        themes.select(themeIndex(themes, "song"));
+        ui.settle();
+        QVERIFY(ui.click("themeItalic"));
+        QVERIFY(ui.click("themeUppercase"));
+        themes.setStyleValue("lineHeight", 1.43); // to the nearest 0.05
+        QCOMPARE(themes.editing().style.lineHeight, 1.45);
+        QVERIFY(ui.click("themeFooterColour-FFE7A3"));
+        QVERIFY(ui.click("themeFollows-on"));
+        QVERIFY(themes.editing().style.italic);
+        QVERIFY(themes.editing().style.uppercase);
+        QCOMPARE(themes.editing().style.footerColour, QColor(0xFF, 0xE7, 0xA3));
+        QVERIFY(themes.editing().style.footerFollowsText);
+        ui.settle();
+
+        QQuickItem *preview = ui.item("themePreview");
+        QQuickItem *body = nullptr;
+        QQuickItem *footer = nullptr;
+        for (QQuickItem *child : preview->findChildren<QQuickItem *>()) {
+            if (child->objectName() == QLatin1String("bodyText"))
+                body = child;
+            if (child->objectName() == QLatin1String("footerText"))
+                footer = child;
+        }
+        QVERIFY(body && footer);
+        const QFont font = body->property("font").value<QFont>();
+        QVERIFY(font.italic());
+        QCOMPARE(font.capitalization(), QFont::AllUppercase);
+        QCOMPARE(body->property("lineHeight").toReal(), 1.45);
+        QCOMPARE(footer->property("color").value<QColor>(), QColor(0xFF, 0xE7, 0xA3));
+        // Right by the words: the line sits just under the words, not at the
+        // bottom of the safe area.
+        QVERIFY(footer->y() + footer->height() < preview->height() * 0.9);
+
+        // Saved: a song in the plan uses them.
+        QVERIFY(ui.click("saveTheme"));
+        ui.controller->selectItem(2);
+        const QVariantMap style = ui.controller->previewStyle();
+        QCOMPARE(style.value("uppercase").toBool(), true);
+        QCOMPARE(style.value("italic").toBool(), true);
+        QCOMPARE(style.value("footerFollowsText").toBool(), true);
+        QCOMPARE(style.value("lineHeight").toDouble(), 1.45);
+        QCOMPARE(QColor::fromString(style.value("footerColour").toString()), QColor(0xFF, 0xE7, 0xA3));
+
+        // Scripture always has the reference by the words.
+        themes.select(themeIndex(themes, "scripture"));
+        themes.setStyleValue("footerFollowsText", false);
+        QVERIFY(themes.previewStyle().value("footerFollowsText").toBool());
+    }
+
+    // The preview draws the theme's background and words the operator picks.
+    void previewShowsBackgroundAndWords()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.controller->importMedia({QUrl::fromLocalFile(media("bars-720p.png"))});
+        QVERIFY(ui.click("libraryTab-4"));
+        QTRY_VERIFY(ui.item("themeDialog")->isVisible());
+        app::ThemeController &themes = *ui.themes;
+        themes.select(themeIndex(themes, "song"));
+        ui.settle();
+        QQuickItem *preview = ui.item("themePreview");
+        QQuickItem *picture = ui.item("themePreviewPicture");
+        QVERIFY(preview && picture);
+        QVERIFY(!picture->isVisible());
+        QCOMPARE(preview->property("color").value<QColor>(), QColor(Qt::black));
+
+        QVERIFY(ui.click("themeBackground-2E1F3A"));
+        QCOMPARE(preview->property("color").value<QColor>(), QColor(0x2E, 0x1F, 0x3A));
+        QVERIFY(ui.click("themeBackgroundMedia-0"));
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("image"));
+        QVERIFY(picture->isVisible());
+        QCOMPARE(picture->property("source").toUrl(), themes.backgroundPicture());
+        QTRY_COMPARE(picture->property("status").toInt(), 1); // Image.Ready
+        QVERIFY(ui.item("themeBackgroundName")->property("text").toString().contains("bars-720p"));
+        QVERIFY(ui.click("themeBackgroundNone"));
+        QCOMPARE(themes.backgroundKind(), QStringLiteral("none"));
+        QVERIFY(!picture->isVisible());
+
+        // Words: the sample, songs in the plan, verses.
+        const QStringList samples = [&] {
+            QStringList out;
+            for (const QVariant &v : themes.sampleChoices())
+                out << v.toString();
+            return out;
+        }();
+        QVERIFY(samples.contains(QStringLiteral("Amazing Grace")));
+        QVERIFY(samples.contains(QStringLiteral("John 3:16")));
+        QVERIFY(ui.click(QStringLiteral("themeSample-%1").arg(samples.indexOf(QStringLiteral("John 3:16")))));
+        QVERIFY(themes.previewText().startsWith(QLatin1String("For God so loved")));
+        QVERIFY(themes.previewFooter().startsWith(QLatin1String("John 3:16")));
+        QVERIFY(ui.click("themeSample-0"));
+        QVERIFY(themes.previewText().startsWith(QLatin1String("Amazing grace")));
+    }
+
+    // New theme and Delete theme from the editor's buttons; Delete asks.
+    void newAndDeleteInTheWindow()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.click("libraryTab-4"));
+        QTRY_VERIFY(ui.item("themeDialog")->isVisible());
+        const int before = int(ui.themes->themes().size());
+        QVERIFY(ui.click("newTheme"));
+        QCOMPARE(int(ui.themes->themes().size()), before + 1);
+        QVERIFY(!ui.item("deleteThemeNote")->isVisible());
+        QVERIFY(ui.click("deleteTheme"));
+        QTRY_VERIFY(ui.item("themeDeleteConfirm")->isVisible());
+        QVERIFY(ui.click("themeDeleteNo"));
+        QTRY_VERIFY(!ui.item("themeDeleteConfirm")->isVisible());
+        QCOMPARE(int(ui.themes->themes().size()), before + 1);
+        QVERIFY(ui.click("deleteTheme"));
+        QTRY_VERIFY(ui.item("themeDeleteConfirm")->isVisible());
+        QVERIFY(ui.click("themeDeleteYes"));
+        QCOMPARE(int(ui.themes->themes().size()), before);
+        // Now on a kind's only theme: Delete does nothing and says why.
+        QVERIFY(ui.item("deleteThemeNote")->isVisible());
+        QVERIFY(ui.click("deleteTheme"));
+        QVERIFY(!ui.item("themeDeleteConfirm")->isVisible());
+    }
+
     // Set LUMEN_SCREENSHOT_DIR to save the window with a themed slide live and
     // the theme editor open.
     void screenshots()
@@ -332,6 +703,22 @@ private slots:
         ui.settle();
         QTest::qWait(100);
         QVERIFY(ui.window->grabWindow().save(dir + QStringLiteral("/theme-editor.png")));
+
+        // A song theme with a picture behind it, in ALL CAPS, at 1024x768
+        // (less the taskbar and title bar), scrolled to the background and
+        // the reference / credits line.
+        ui.window->resize(1024, 697);
+        ui.controller->importMedia({QUrl::fromLocalFile(media("bars-720p.png")),
+                                    QUrl::fromLocalFile(media("loop-1080p-vp9.webm"))});
+        ui.themes->select(themeIndex(*ui.themes, "song"));
+        ui.themes->setStyleValue("uppercase", true);
+        ui.themes->setBackgroundMedia(ui.themes->mediaChoices().value(0).toMap().value("row").toInt());
+        ui.settle();
+        OperatorHarness::scrollIntoView(ui.item("themeFooterColour-FFE7A3"));
+        ui.settle();
+        QTest::qWait(300);
+        QVERIFY(ui.window->grabWindow().save(dir + QStringLiteral("/theme-editor-background.png")));
+        ui.themes->revert();
     }
 
     void editorInTheWindow()

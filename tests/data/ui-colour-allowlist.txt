@@ -20,3 +20,5 @@ ThemeEditorPanel.qml #14213D theme background colour offered to pick
 ThemeEditorPanel.qml #1B1F2B theme background colour offered to pick
 ThemeEditorPanel.qml #23262D theme background colour offered to pick
 ThemeEditorPanel.qml #2E1F3A theme background colour offered to pick
+ThemeEditorPanel.qml #C9CED6 theme reference / credits line colour offered to pick
+ThemeEditorPanel.qml #F2C38B theme reference / credits line colour offered to pick
