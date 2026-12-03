@@ -129,6 +129,10 @@ private:
 private slots:
     void initTestCase()
     {
+        // Its own settings name: on Windows QSettings keeps nothing without
+        // one, and a real Lumen's settings are never touched.
+        QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
+        QCoreApplication::setApplicationName(QStringLiteral("tst_scripture_bundled"));
         QFile manifest(QStringLiteral(LUMEN_BIBLES_MANIFEST));
         QVERIFY(manifest.open(QIODevice::ReadOnly));
         m_manifest = QJsonDocument::fromJson(manifest.readAll()).object().value("translations").toArray();
