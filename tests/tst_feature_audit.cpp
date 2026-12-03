@@ -7,6 +7,7 @@
 #include "lumen/core/show/outputbridge.h"
 
 #include "lumen/core/data/database.h"
+#include "lumen/core/scripture/biblestore.h"
 
 #include <QDeadlineTimer>
 #include <QDir>
@@ -399,7 +400,10 @@ private slots:
     void windowFitsInEveryLanguage()
     {
         QFETCH(QString, language);
+        auto bibles = core::scripture::BibleStore::open(QStringLiteral(LUMEN_BIBLES_DB), true);
+        QVERIFY(bibles.ok());
         OperatorHarness ui;
+        ui.bibles = bibles.value().get();
         QString error;
         QVERIFY2(ui.load(false, &error), qPrintable(error));
         QVERIFY(ui.language->choose(language));
@@ -487,6 +491,24 @@ private slots:
         QTRY_VERIFY(words->isVisible());
         ui.settle();
         check(QStringLiteral("song words"), words);
+        QTest::keyClick(words->window(), Qt::Key_Escape);
+        QTRY_VERIFY(!words->isVisible());
+
+        // The scripture window (Ctrl+B) at its smallest, with a passage and a
+        // second translation side by side.
+        ui.window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(ui.window));
+        QTest::keyClick(ui.window, Qt::Key_B, Qt::ControlModifier);
+        QTRY_VERIFY(ui.item(QStringLiteral("scriptureDialog")));
+        QQuickItem *scripture = ui.item(QStringLiteral("scriptureDialog"));
+        QQuickWindow *scriptureWindow = scripture->window();
+        scriptureWindow->resize(scriptureWindow->minimumSize().isValid() && !scriptureWindow->minimumSize().isEmpty()
+                                    ? scriptureWindow->minimumSize() : QSize(640, 420));
+        ui.scripture->lookup(QStringLiteral("John 3:16-18"));
+        ui.scripture->setSecondTranslation(1);
+        ui.settle();
+        QTest::qWait(100);
+        check(QStringLiteral("scripture window"), scripture);
     }
 
     // Every popover and menu, in each language the window speaks, on the
