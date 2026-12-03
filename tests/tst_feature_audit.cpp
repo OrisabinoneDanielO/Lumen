@@ -44,6 +44,41 @@ class TestFeatureAudit : public QObject
 
     static QString media(const char *name) { return QStringLiteral(LUMEN_MEDIA_DIR "/") + QLatin1String(name); }
 
+    static QRectF sceneRectOf(QQuickItem *item)
+    {
+        return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+    }
+
+    // What shows past the right side of `area`: visible items, and words
+    // wider than their box that are neither elided nor wrapped. Inside a
+    // clipped item (a list that scrolls) only that item is looked at.
+    static QStringList spills(QQuickItem *item, const QRectF &area, bool top = true)
+    {
+        QStringList over;
+        if (!item->isVisible() || item->opacity() == 0 || item->width() <= 0)
+            return over;
+        if (!top) {
+            qreal right = sceneRectOf(item).right();
+            if (item->inherits("QQuickText") && item->property("elide").toInt() == 0
+                && item->property("wrapMode").toInt() == 0
+                && item->property("horizontalAlignment").toInt() == Qt::AlignLeft) {
+                const qreal spill = item->property("contentWidth").toReal() - item->width();
+                if (spill > 1)
+                    right += spill;
+            }
+            if (right > area.right() + 1)
+                over << QStringLiteral("%1 '%2' \"%3\" to %4")
+                            .arg(QString::fromLatin1(item->metaObject()->className()), item->objectName(),
+                                 item->property("text").toString().left(40))
+                            .arg(right);
+            if (item->clip())
+                return over;
+        }
+        for (QQuickItem *child : item->childItems())
+            over << spills(child, area, false);
+        return over;
+    }
+
 private slots:
     void initTestCase()
     {
@@ -173,6 +208,103 @@ private slots:
         QCOMPARE(ui.controller->messageOptions().value("boxOpacity").toInt(), 25);
 
         QDir(files).removeRecursively();
+    }
+
+    // The main window's regions, the Props popover's Edit panels and + New
+    // prop forms, the Timers form for a date, the theme editor and the song
+    // words window, in each language, on the smallest supported window.
+    void windowFitsInEveryLanguage_data() { popoversFitInEveryLanguage_data(); }
+    void windowFitsInEveryLanguage()
+    {
+        QFETCH(QString, language);
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.language->choose(language));
+        ui.window->resize(1024, 697);
+        QTRY_COMPARE(ui.window->size(), QSize(1024, 697));
+        ui.controller->importMedia({QUrl::fromLocalFile(media("clip-360p-h264.mp4")),
+                                    QUrl::fromLocalFile(media("bars-720p.png"))});
+        ui.controller->setLogoMedia(media("bars-720p.png"));
+        QVERIFY(ui.props->addLowerThird(QStringLiteral("Pastor Ade"), QStringLiteral("Lead pastor")));
+        QVERIFY(ui.props->addCentre(QStringLiteral("Sermon"), QStringLiteral("Walking in faith"), "bottom", "m"));
+        QVERIFY(ui.props->addBug(QUrl::fromLocalFile(media("bars-720p.png")), QStringLiteral("topRight")));
+        QVERIFY(ui.timers->addDateTime(QStringLiteral("New Year"), QStringLiteral("newYear"), QString()));
+        QString timer;
+        for (const QVariant &choice : ui.props->timerChoices())
+            if (choice.toMap().value("name") == QLatin1String("New Year"))
+                timer = choice.toMap().value("id").toString();
+        QVERIFY(ui.props->addCountdown(QStringLiteral("New Year"), QString(), timer, "bottomRight", "m"));
+        QVERIFY(ui.click(QStringLiteral("planItem-2")));
+        ui.settle();
+
+        const auto check = [&](const QString &what, QQuickItem *container) {
+            QVERIFY2(container && container->isVisible(), qPrintable(what));
+            const QRectF area = sceneRectOf(container);
+            QVERIFY2(QRectF(0, 0, ui.window->width(), ui.window->height()).adjusted(-0.5, -0.5, 0.5, 0.5).contains(area)
+                         || container->window() != ui.window,
+                     qPrintable(what + QStringLiteral(" outside the window")));
+            const QStringList over = spills(container, area);
+            QVERIFY2(over.isEmpty(), qPrintable(QStringLiteral("%1 (right %2): ").arg(what).arg(area.right())
+                                                + over.mid(0, 6).join(QStringLiteral("; "))));
+        };
+
+        check(QStringLiteral("toolbar"), ui.item(QStringLiteral("toolbar")));
+        check(QStringLiteral("service plan"), ui.item(QStringLiteral("servicePlan")));
+        // With Undo showing (after a change to the plan) too.
+        QVERIFY(ui.controller->moveItem(3, 4));
+        ui.settle();
+        QVERIFY(ui.item(QStringLiteral("planUndo"))->isVisible());
+        check(QStringLiteral("service plan with Undo"), ui.item(QStringLiteral("servicePlan")));
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            ui.window->grabWindow().save(QStringLiteral("%1/audit-window-%2.png").arg(dir, language));
+        check(QStringLiteral("preview and live"), ui.item(QStringLiteral("previewLive")));
+        QQuickItem *library = ui.item(QStringLiteral("library"));
+        for (int page : {0, 1, 2, 3}) {
+            library->setProperty("page", page);
+            if (page == 2)
+                QVERIFY(ui.controller->showMedia(mediaRow(*ui.controller, QStringLiteral("clip-360p-h264"))));
+            ui.settle();
+            check(QStringLiteral("library page %1").arg(page), library);
+        }
+
+        // Props: every Edit panel open, then each + New prop form.
+        QVERIFY(ui.click(QStringLiteral("propsButton")));
+        ui.settle();
+        for (int row = 0; row < 4; ++row)
+            QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(row)));
+        for (const char *tab : {"newPropTab-lowerThird", "newPropTab-centre", "newPropTab-bug", "newPropTab-countdown"}) {
+            QVERIFY(ui.click(QLatin1String(tab)));
+            ui.settle();
+            check(QStringLiteral("props: ") + QLatin1String(tab), ui.item(QStringLiteral("propsPopover")));
+        }
+        QVERIFY(QMetaObject::invokeMethod(ui.window, "closePopovers"));
+
+        // Timers: the form for a date.
+        QVERIFY(ui.click(QStringLiteral("timersButton")));
+        QVERIFY(ui.click(QStringLiteral("timerMode-countdownToDateTime")));
+        ui.settle();
+        check(QStringLiteral("timers, until a date"), ui.item(QStringLiteral("timersPopover")));
+        QVERIFY(QMetaObject::invokeMethod(ui.window, "closePopovers"));
+
+        // The theme editor.
+        QVERIFY(ui.click(QStringLiteral("libraryTab-4")));
+        QQuickItem *themeDialog = ui.item(QStringLiteral("themeDialog"));
+        QTRY_VERIFY(themeDialog->isVisible());
+        ui.settle();
+        check(QStringLiteral("theme editor"), themeDialog);
+        QTest::keyClick(ui.window, Qt::Key_Escape);
+        QTRY_VERIFY(!themeDialog->isVisible());
+
+        // The song words window (New song…).
+        library->setProperty("page", 0);
+        ui.settle();
+        QVERIFY(ui.click(QStringLiteral("newSongButton")));
+        QTRY_VERIFY(ui.item(QStringLiteral("songWordsDialog")));
+        QQuickItem *words = ui.item(QStringLiteral("songWordsDialog"));
+        QTRY_VERIFY(words->isVisible());
+        ui.settle();
+        check(QStringLiteral("song words"), words);
     }
 
     // Every popover and menu, in each language the window speaks, on the
