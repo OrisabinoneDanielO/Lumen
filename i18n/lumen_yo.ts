@@ -823,15 +823,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Where</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Still</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Scroll</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Look</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -843,15 +843,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Place</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Top</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colours &amp; size…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

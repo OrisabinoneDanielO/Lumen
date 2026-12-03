@@ -644,6 +644,26 @@ private slots:
         QTRY_VERIFY(slideLayerShown());
     }
 
+    // Where a message shows (Top / Bottom) and its scroll speed are in the
+    // Message popover itself, without opening Colours & size (the user did
+    // not find them behind it).
+    void messageWhereAndSpeedInView()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.click("messageButton"));
+        ui.settle();
+        for (const char *name : {"messagePlace-top", "messagePlace-bottom", "messageSpeed-slow", "messageSpeed-normal", "messageSpeed-fast"})
+            QVERIFY2(ui.item(QString::fromLatin1(name)) && ui.item(QString::fromLatin1(name))->isVisible(), name);
+        QVERIFY(!ui.item("messageLookOptions")->isVisible()); // the rest stays folded away
+        QVERIFY(ui.click("messagePlace-top"));
+        QCOMPARE(ui.controller->messageOptions().value("place").toString(), QStringLiteral("top"));
+        QVERIFY(ui.click("messageTicker"));
+        QVERIFY(ui.click("messageSpeed-fast"));
+        QCOMPARE(ui.controller->messageOptions().value("speed").toString(), QStringLiteral("fast"));
+    }
+
     void rendererDrawsPropColours()
     {
         render::OutputWindow output;

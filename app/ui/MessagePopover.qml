@@ -138,6 +138,21 @@ GlassPopup {
             onAccepted: showButton.clicked()
             onEscaped: root.closeRequested()
         }
+        // Where it shows, always in view (kept for next time).
+        RowLayout {
+            spacing: 4
+            RowLabel { text: qsTr("Where") }
+            Repeater {
+                model: [{ value: "top", label: qsTr("Top") }, { value: "bottom", label: qsTr("Bottom") }]
+                delegate: Small {
+                    required property var modelData
+                    objectName: "messagePlace-" + modelData.value
+                    text: modelData.label
+                    variant: root.options.place === modelData.value ? "primary" : "default"
+                    onClicked: root.controller.setMessageOption("place", modelData.value)
+                }
+            }
+        }
         RowLayout {
             Layout.fillWidth: true
             spacing: 4
@@ -160,7 +175,7 @@ GlassPopup {
             }
             LButton {
                 objectName: "messageLook"
-                text: qsTr("Look")
+                text: qsTr("Colours & size…")
                 variant: root.styling ? "primary" : "default"
                 implicitHeight: 30
                 radius: 6
@@ -189,26 +204,30 @@ GlassPopup {
                 }
             }
         }
+        // How fast a scrolling message moves (kept for next time).
+        RowLayout {
+            spacing: 4
+            enabled: root.ticker
+            opacity: enabled ? 1 : 0.5
+            RowLabel { text: qsTr("Scroll speed") }
+            Repeater {
+                model: [{ value: "slow", label: qsTr("Slow") }, { value: "normal", label: qsTr("Normal") },
+                        { value: "fast", label: qsTr("Fast") }]
+                delegate: Small {
+                    required property var modelData
+                    objectName: "messageSpeed-" + modelData.value
+                    text: modelData.label
+                    variant: root.options.speed === modelData.value ? "primary" : "default"
+                    onClicked: root.controller.setMessageOption("speed", modelData.value)
+                }
+            }
+        }
         // How messages look: kept for next time.
         ColumnLayout {
             objectName: "messageLookOptions"
             Layout.fillWidth: true
             visible: root.styling
             spacing: 6
-            RowLayout {
-                spacing: 4
-                RowLabel { text: qsTr("Place") }
-                Repeater {
-                    model: [{ value: "top", label: qsTr("Top") }, { value: "bottom", label: qsTr("Bottom") }]
-                    delegate: Small {
-                        required property var modelData
-                        objectName: "messagePlace-" + modelData.value
-                        text: modelData.label
-                        variant: root.options.place === modelData.value ? "primary" : "default"
-                        onClicked: root.controller.setMessageOption("place", modelData.value)
-                    }
-                }
-            }
             RowLayout {
                 spacing: 4
                 RowLabel { text: qsTr("Size") }
@@ -255,23 +274,6 @@ GlassPopup {
                         text: modelData === 100 ? qsTr("Solid") : modelData === 0 ? qsTr("None") : modelData + "%"
                         variant: root.options.boxOpacity === modelData ? "primary" : "default"
                         onClicked: root.controller.setMessageOption("boxOpacity", String(modelData))
-                    }
-                }
-            }
-            RowLayout {
-                spacing: 4
-                enabled: root.ticker
-                opacity: enabled ? 1 : 0.5
-                RowLabel { text: qsTr("Scroll speed") }
-                Repeater {
-                    model: [{ value: "slow", label: qsTr("Slow") }, { value: "normal", label: qsTr("Normal") },
-                            { value: "fast", label: qsTr("Fast") }]
-                    delegate: Small {
-                        required property var modelData
-                        objectName: "messageSpeed-" + modelData.value
-                        text: modelData.label
-                        variant: root.options.speed === modelData.value ? "primary" : "default"
-                        onClicked: root.controller.setMessageOption("speed", modelData.value)
                     }
                 }
             }
