@@ -34,6 +34,11 @@ class PropsController : public QObject
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
     // The timers a corner countdown can show: [{"id", "name", "mode"}].
     Q_PROPERTY(QVariantList timerChoices READ timerChoices NOTIFY timerChoicesChanged)
+    // Full screen (2026-12-03): a centre text and a lower third together as
+    // one card over the whole picture. canFullScreen: there is one of each;
+    // fullScreenShown: the card is up.
+    Q_PROPERTY(bool canFullScreen READ canFullScreen NOTIFY fullScreenChanged)
+    Q_PROPERTY(bool fullScreenShown READ fullScreenShown NOTIFY fullScreenChanged)
 
 public:
     explicit PropsController(core::show::ShowController &show, QObject *parent = nullptr);
@@ -107,9 +112,22 @@ public:
     Q_INVOKABLE bool setSize(int row, const QString &size);
     static QStringList colourKeys(core::data::PropKind kind);
 
+    // Full screen: the sermon (a centre text's topic and text) first, then
+    // the minister (a lower third's name, title and logo), centred and bold
+    // over a darkening scrim, the background still showing through. It uses
+    // the centre text and lower third that are up, else the first of each in
+    // the list, and replaces the props that were up; hiding it puts those
+    // back. Clear Props takes it down; showing any prop ends it.
+    bool canFullScreen() const;
+    bool fullScreenShown() const;
+    Q_INVOKABLE bool showFullScreen();
+    Q_INVOKABLE bool hideFullScreen();
+    Q_INVOKABLE bool toggleFullScreen() { return fullScreenShown() ? hideFullScreen() : showFullScreen(); }
+
 signals:
     void messageChanged();
     void timerChoicesChanged();
+    void fullScreenChanged();
 
 private:
     bool store(const core::data::Prop &prop);
@@ -133,6 +151,9 @@ private:
     RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour", "boxOpacity", "size", "side", "logo", "timerId",
                             "line1", "line2", "heading", "text", "corner", "place", "picture", "propId"}};
     QString m_message;
+    QJsonObject m_beforeFullScreen; // the props up before the card, put back after it
+    QJsonObject fullScreenPart(const QString &centreId, const QString &lowerId) const;
+    int pick(core::data::PropKind kind) const;
 };
 
 } // namespace lumen::app

@@ -80,6 +80,10 @@ namespace lumen::core::render {
 //     and, for a ticker, "speed" ("slow" | "normal" | "fast").
 // v17: a corner picture ("bug") may give its "size" as "s" | "m" | "l"
 //     (8, 12 or 18% of the height) as well as a fraction of the height.
+//     Props may carry a "fullScreen" card instead of the other parts: a
+//     centre text's "heading" and "text" over a lower third's "line1",
+//     "line2" and "logo", centred over a scrim ("boxColour", "boxOpacity";
+//     colours "titleColour", "textColour", "nameColour", "roleColour").
 inline constexpr int protocolVersion = 17;
 
 // Longest line either side accepts, to bound memory use.

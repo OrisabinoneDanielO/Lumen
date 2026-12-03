@@ -1252,10 +1252,6 @@
         <translation>Aún no hay props. Crea uno en + Nuevo prop abajo: queda en pantalla sobre las diapositivas hasta que lo ocultes.</translation>
     </message>
     <message>
-        <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows.</source>
-        <translation>Quedan en pantalla sobre las diapositivas. Muestra u oculta cada uno; Editar lo cambia, incluso mientras se ve.</translation>
-    </message>
-    <message>
         <source>CORNER PICTURE</source>
         <translation>IMAGEN DE ESQUINA</translation>
     </message>
@@ -1298,6 +1294,22 @@
     <message>
         <source>Choose a logo for the lower third</source>
         <translation>Elegir un logotipo para el rótulo</translation>
+    </message>
+    <message>
+        <source>Back to props</source>
+        <translation>Volver a los props</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Pantalla completa</translation>
+    </message>
+    <message>
+        <source>Full screen needs a centre text and a lower third</source>
+        <translation>La pantalla completa necesita un texto central y un tercio inferior</translation>
+    </message>
+    <message>
+        <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows. Full screen shows a centre text (the sermon) and a lower third (the minister) together across the screen.</source>
+        <translation>Quedan en pantalla sobre las diapositivas. Muestra u oculta cada uno; Editar lo cambia, incluso mientras se ve. Pantalla completa muestra juntos un texto central (el sermón) y un tercio inferior (quien predica) en toda la pantalla.</translation>
     </message>
     <message>
         <source>Choose a corner picture</source>
@@ -3723,6 +3735,10 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>Logo</translation>
     </message>
     <message>
+        <source>Full screen: %1</source>
+        <translation>Pantalla completa: %1</translation>
+    </message>
+    <message>
         <source>Centre text: %1</source>
         <translation>Texto central: %1</translation>
     </message>
@@ -3913,6 +3929,10 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>Choose the timer the countdown shows</source>
         <translation>Elija el temporizador que muestra la cuenta atrás</translation>
+    </message>
+    <message>
+        <source>Full screen needs a centre text (the sermon) and a lower third (the minister)</source>
+        <translation>La pantalla completa necesita un texto central (el sermón) y un tercio inferior (quien predica)</translation>
     </message>
     <message>
         <source>The picture could not be found</source>

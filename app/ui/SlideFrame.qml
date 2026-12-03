@@ -37,7 +37,8 @@ Rectangle {
                                           && backgroundContent.kind !== undefined && backgroundContent.kind !== "empty"
     readonly property bool hasProps: props !== null && props !== undefined
                                      && (props.lowerThird !== undefined || props.bug !== undefined
-                                         || props.countdown !== undefined || props.centre !== undefined)
+                                         || props.countdown !== undefined || props.centre !== undefined
+                                         || props.fullScreen !== undefined)
     readonly property bool mediaVideo: playVideos && mediaContent !== null && mediaContent !== undefined
                                        && mediaContent.kind === "video" && mediaContent.video !== undefined
                                        && mediaContent.video.toString() !== ""

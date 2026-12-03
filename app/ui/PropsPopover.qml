@@ -342,6 +342,17 @@ GlassPopup {
                     Layout.fillWidth: true
                     text: qsTr("PROPS")
                 }
+                // The sermon (a centre text) and the minister (a lower
+                // third) as one card over the whole screen; again: back.
+                Small {
+                    objectName: "propFullScreen"
+                    enabled: root.props.canFullScreen
+                    text: root.props.fullScreenShown ? qsTr("Back to props") : qsTr("Full screen")
+                    variant: root.props.fullScreenShown ? "primary" : "default"
+                    Accessible.name: root.props.canFullScreen ? text
+                                     : qsTr("Full screen needs a centre text and a lower third")
+                    onClicked: root.props.toggleFullScreen()
+                }
                 Small {
                     text: "✕"
                     variant: "ghost"
@@ -354,7 +365,7 @@ GlassPopup {
                 elide: Text.ElideNone
                 text: root.props.props.count === 0
                       ? qsTr("No props yet. Make one under + New prop below: it stays on the screen over the slides until you hide it.")
-                      : qsTr("Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows.")
+                      : qsTr("Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows. Full screen shows a centre text (the sermon) and a lower third (the minister) together across the screen.")
                 font.pixelSize: 11
                 color: Theme.textMuted
             }

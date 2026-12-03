@@ -194,7 +194,7 @@ private slots:
         // The Props popover's + New prop forms, one tab at a time (2026-12-03).
         const QStringList propTabs{"newPropTab-lowerThird", "newPropTab-centre", "newPropTab-bug", "newPropTab-countdown"};
         popoverRows(QStringLiteral("propsButton"), QStringLiteral("propsPopover"), {QStringLiteral("newPropTab-lowerThird")},
-                    {propTabs, {"propLine1"}, {"propLine2"}, {"lowerLogo"}, {"lowerSide-left", "lowerSide-right"},
+                    {{"propFullScreen"}, propTabs, {"propLine1"}, {"propLine2"}, {"lowerLogo"}, {"lowerSide-left", "lowerSide-right"},
                      {"lowerSize-s", "lowerSize-m", "lowerSize-l"}, {"propAddLowerThird"}});
         popoverRows(QStringLiteral("propsButton"), QStringLiteral("propsPopover"), {QStringLiteral("newPropTab-centre")},
                     {propTabs, {"centreHeadingField"}, {"centreTextField"},

@@ -140,7 +140,11 @@ A message already on the screen keeps its look until you show it again. Props un
 
 **+ New prop**, under the list, has a tab for each kind (**Lower third**, **Centre text**, **Corner picture**, **Corner countdown**) and shows one form at a time, always in the same order: the words, then the picture, timer or logo, then where it sits, then the size, then **Add**. A lower third's logo sits beside the words, as tall as them, so it follows the size; a centre text at the bottom shares the lower third's row. A corner picture is chosen from the media library or **From a file…**, and nothing is added until **Add**.
 
-A lower third, a centre text, a corner picture and a corner countdown a lower third, a centre text, a corner picture and a corner countdown (below) can be up together, and they stay up while the slides change until you take them down or press Clear Props (F3). A corner picture is copied into Lumen's data folder when added, so moving the original does not break it. **Remove** asks once more (**Sure?**) before deleting a prop, timer or cue.
+A lower third, a centre text, a corner picture and a corner countdown can be up together, and they stay up while the slides change until you take them down or press Clear Props (F3). A corner picture is copied into Lumen's data folder when added, so moving the original does not break it. **Remove** asks once more (**Sure?**) before deleting a prop, timer or cue.
+
+### Full screen
+
+**Full screen**, at the top of the Props popover, shows the sermon and the minister together across the whole screen: the centre text's topic first (very bold and largest) and its text, then the lower third's name (bold), title and logo, all centred. It uses the centre text and lower third that are up, or else the first of each in the list, so it needs one of each. The picture or video behind keeps showing, darkened so the words read: the centre text's box colour (black unless you chose one) at its see-through (55% unless you chose one). The other props go while it is up; **Back to props** puts back the ones that were up before. Clear Props (F3) takes it down, and showing any prop ends it. It stays up when a song or verse goes live (props are above the slides), and it never steps aside for the slide's words: take it down first if the words should show. Editing the centre text or lower third while it is up changes it at once.
 
 ### Centre text
 

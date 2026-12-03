@@ -1252,10 +1252,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>CORNER PICTURE</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1297,6 +1293,22 @@
     </message>
     <message>
         <source>Choose a logo for the lower third</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to props</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full screen needs a centre text and a lower third</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows. Full screen shows a centre text (the sermon) and a lower third (the minister) together across the screen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3720,6 +3732,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Full screen: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Centre text: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3909,6 +3925,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Choose the timer the countdown shows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full screen needs a centre text (the sermon) and a lower third (the minister)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

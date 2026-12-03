@@ -151,6 +151,7 @@ Item {
     readonly property var bug: kind === "prop" && prop && prop.bug ? prop.bug : null
     readonly property var countdown: kind === "prop" && prop && prop.countdown ? prop.countdown : null
     readonly property var centre: kind === "prop" && prop && prop.centre ? prop.centre : null
+    readonly property var fullScreen: kind === "prop" && prop && prop.fullScreen ? prop.fullScreen : null
     readonly property bool ticker: kind === "text" && isMessage && style !== null && style !== undefined && style.ticker === true
 
     // ---- messages ------------------------------------------------------------
@@ -1040,6 +1041,108 @@ Item {
             minimumPixelSize: view.shrinkLimit(font.pixelSize, Math.max((themedText.s.footerSize || 28) * 0.6, view.textFloor))
             style: body.style
             styleColor: body.styleColor
+        }
+    }
+
+    // Full screen (props, v17): the sermon (topic, very bold and largest,
+    // then its text) and then the minister (logo, name in bold, title),
+    // centred over the whole picture. A scrim darkens what is behind (the
+    // centre text's box colour, black by default, at its see-through or 55%,
+    // never above 85%) so the words read over a busy video, which still
+    // shows through. Sizes are shares of a 16:9 height (min(h, w x 9/16)),
+    // as for the other props; long words wrap, and the whole card shrinks to
+    // stay on the screen. It never steps aside: it is deliberately full screen.
+    Rectangle {
+        id: fullScreenScrim
+        objectName: "fullScreenScrim"
+        visible: view.fullScreen !== null
+        anchors.fill: parent
+        readonly property color base: Qt.color(view.fullScreen && view.fullScreen.boxColour ? view.fullScreen.boxColour : "black")
+        readonly property real amount: view.fullScreen && view.fullScreen.boxOpacity
+                                       ? Math.min(85, view.fullScreen.boxOpacity) / 100 : 0.55
+        color: Qt.rgba(base.r, base.g, base.b, amount)
+    }
+    Column {
+        id: fullScreenCard
+        objectName: "fullScreenCard"
+        visible: view.fullScreen !== null
+        readonly property real u: Math.min(view.height, view.width * 9 / 16)
+        anchors.centerIn: parent
+        width: Math.round(view.width * 0.84)
+        spacing: Math.round(u * 0.012)
+        // Never off the screen: the whole card shrinks to fit its height.
+        scale: Math.min(1, view.height * 0.9 / Math.max(1, implicitHeight))
+        Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality
+            objectName: "fullScreenHeading"
+            width: parent.width
+            visible: text !== ""
+            text: view.fullScreen ? (view.fullScreen.heading || "") : ""
+            color: view.fullScreen && view.fullScreen.titleColour ? view.fullScreen.titleColour : "white"
+            font.family: "Noto Sans"
+            font.weight: Font.Black
+            font.pixelSize: Math.max(1, Math.round(fullScreenCard.u * 0.095))
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            maximumLineCount: 3
+            elide: Text.ElideRight
+        }
+        Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality
+            objectName: "fullScreenText"
+            width: parent.width
+            visible: text !== ""
+            text: view.fullScreen ? (view.fullScreen.text || "") : ""
+            color: view.fullScreen && view.fullScreen.textColour ? view.fullScreen.textColour : "#F2C38B"
+            font.family: "Noto Sans"
+            font.weight: Font.DemiBold
+            font.pixelSize: Math.max(1, Math.round(fullScreenCard.u * 0.055))
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            maximumLineCount: 4
+            elide: Text.ElideRight
+        }
+        // Room between the sermon and the minister (no rule).
+        Item { width: 1; height: Math.round(fullScreenCard.u * 0.07) }
+        Image {
+            objectName: "fullScreenLogo"
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: source.toString() !== ""
+            source: view.fullScreen && view.fullScreen.logo ? view.fullScreen.logo : ""
+            height: visible ? Math.round(fullScreenCard.u * 0.11) : 0
+            width: height * Math.min(3, Math.max(0.2, sourceSize.width > 0 ? sourceSize.width / Math.max(1, sourceSize.height) : 1))
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+            mipmap: true
+        }
+        Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality
+            objectName: "fullScreenName"
+            width: parent.width
+            visible: text !== ""
+            text: view.fullScreen ? (view.fullScreen.line1 || "") : ""
+            color: view.fullScreen && view.fullScreen.nameColour ? view.fullScreen.nameColour : "white"
+            font.family: "Noto Sans"
+            font.weight: Font.Bold
+            font.pixelSize: Math.max(1, Math.round(fullScreenCard.u * 0.065))
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
+        }
+        Text {
+            renderTypeQuality: Text.VeryHighRenderTypeQuality
+            objectName: "fullScreenTitle"
+            width: parent.width
+            visible: text !== ""
+            text: view.fullScreen ? (view.fullScreen.line2 || "") : ""
+            color: view.fullScreen && view.fullScreen.roleColour ? view.fullScreen.roleColour : "#F2C38B"
+            font.family: "Noto Sans"
+            font.pixelSize: Math.max(1, Math.round(fullScreenCard.u * 0.045))
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
+            elide: Text.ElideRight
         }
     }
 }

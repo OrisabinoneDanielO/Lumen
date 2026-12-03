@@ -2010,6 +2010,158 @@ private slots:
         QVERIFY(added != stored.value().end());
         QCOMPARE(added->data.value("size").toString(), QStringLiteral("l"));
     }
+
+    // Full screen (2026-12-03): the sermon (a centre text) and the minister
+    // (a lower third) as one card over the whole picture; again puts back the
+    // props that were up; Clear Props takes it down; showing a prop ends it.
+    void fullScreenCard()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        const auto layer = [&] { return ui.show.scene().layer(Layer::Props).content.prop; };
+        QVERIFY(!props.canFullScreen());
+        QVERIFY(!props.showFullScreen()); // nothing to show yet: says why
+        QVERIFY(!props.message().isEmpty());
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade Johnson"), QStringLiteral("Lead pastor")));
+        QVERIFY(!props.canFullScreen());
+        QVERIFY(props.addCentre(QStringLiteral("Walking in faith"), QStringLiteral("Hebrews 11:1-6"), "bottom", "m"));
+        QVERIFY(props.canFullScreen());
+        QVERIFY(props.addBug(QUrl::fromLocalFile(logo), QStringLiteral("topRight")));
+        const int lower = rowOf(props.props(), "Pastor Ade Johnson");
+        const int centre = rowOf(props.props(), "Walking in faith");
+        const int bug = rowOf(props.props(), "bars-720p");
+        QVERIFY(props.setColour(centre, QStringLiteral("boxColour"), QStringLiteral("#14213D")));
+        QVERIFY(props.setBoxOpacity(centre, 75));
+        QVERIFY(props.show(lower));
+        QVERIFY(props.show(bug));
+        const QJsonObject before = layer();
+
+        QVERIFY(props.showFullScreen());
+        QVERIFY(props.fullScreenShown());
+        QCOMPARE(layer().keys(), QStringList{QStringLiteral("fullScreen")}); // alone: the others are hidden
+        const QJsonObject card = layer().value("fullScreen").toObject();
+        QCOMPARE(card.value("heading").toString(), QStringLiteral("Walking in faith"));
+        QCOMPARE(card.value("text").toString(), QStringLiteral("Hebrews 11:1-6"));
+        QCOMPARE(card.value("line1").toString(), QStringLiteral("Pastor Ade Johnson"));
+        QCOMPARE(card.value("line2").toString(), QStringLiteral("Lead pastor"));
+        QCOMPARE(card.value("boxColour").toString(), QStringLiteral("#14213D"));
+        QCOMPARE(card.value("boxOpacity").toInt(), 75);
+        QVERIFY(ui.controller->liveProps().contains("fullScreen")); // the Live frame draws it
+        // Editing the sermon while it is up shows at once.
+        QVERIFY(props.setText(centre, QStringLiteral("text"), QStringLiteral("Hebrews 11:1-16")));
+        QCOMPARE(layer().value("fullScreen").toObject().value("text").toString(), QStringLiteral("Hebrews 11:1-16"));
+
+        // Again: the props from before come back.
+        QVERIFY(props.toggleFullScreen());
+        QVERIFY(!props.fullScreenShown());
+        QCOMPARE(layer(), before);
+
+        // Clear Props takes it down, and nothing comes back after.
+        QVERIFY(props.showFullScreen());
+        ui.show.setContent(Layer::Props, Content::empty());
+        QVERIFY(!props.fullScreenShown());
+        QVERIFY(!props.hideFullScreen());
+        QVERIFY(layer().isEmpty());
+
+        // Showing a prop over the card ends it (the props before come back with it).
+        QVERIFY(props.show(bug));
+        QVERIFY(props.showFullScreen());
+        QVERIFY(props.show(lower));
+        QVERIFY(!props.fullScreenShown());
+        QVERIFY(layer().contains("bug") && layer().contains("lowerThird"));
+    }
+
+    // The popover's Full screen button: off without a centre text and a
+    // lower third; then puts the card up and reads "Back to props".
+    void fullScreenButton()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade Johnson"), QStringLiteral("Lead pastor")));
+        QVERIFY(ui.click("propsButton"));
+        ui.settle();
+        QQuickItem *button = ui.item("propFullScreen");
+        QVERIFY(button && button->isVisible());
+        QVERIFY(!button->isEnabled());
+        QVERIFY(ui.click("propFullScreen"));
+        QVERIFY(!props.fullScreenShown());
+        QVERIFY(props.addCentre(QStringLiteral("Walking in faith"), QStringLiteral("Hebrews 11:1-6"), "bottom", "m"));
+        QTRY_VERIFY(button->isEnabled());
+        QCOMPARE(button->property("text").toString(), QStringLiteral("Full screen"));
+        QVERIFY(ui.click("propFullScreen"));
+        QVERIFY(props.fullScreenShown());
+        QCOMPARE(button->property("text").toString(), QStringLiteral("Back to props"));
+        QVERIFY(ui.click("propFullScreen"));
+        QVERIFY(!props.fullScreenShown());
+    }
+
+    void rendererDrawsFullScreen_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::addColumn<double>("overscan");
+        QTest::newRow("1920x1080") << QSize(1920, 1080) << 0.0;
+        QTest::newRow("1280x1024") << QSize(1280, 1024) << 0.0;
+        QTest::newRow("1920x1080 overscan") << QSize(1920, 1080) << 5.0;
+    }
+
+    // On the output: sermon topic over its text over the minister's name over
+    // the title, each centred, the topic and name bold, all inside the
+    // picture; the scrim darkens the background by 55% and it still shows.
+    void rendererDrawsFullScreen()
+    {
+        QFETCH(QSize, size);
+        QFETCH(double, overscan);
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, size);
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        output.setOverscan(overscan);
+        const QColor background(0x40, 0xA0, 0xE0);
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Background).content = Content::fill(background);
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+            {"fullScreen", QJsonObject{{"id", "f"}, {"heading", "Walking in faith: the substance of things hoped for"},
+                                       {"text", "Hebrews 11:1-6"}, {"line1", "Pastor Ade Johnson"}, {"line2", "Lead pastor"}}}});
+        output.setScene(scene);
+        QTRY_COMPARE(output.visibleTexts("fullScreen").value("fullScreenName").toString(), QStringLiteral("Pastor Ade Johnson"));
+        QImage frame = output.grab();
+        QTest::qWait(100);
+        frame = output.grab();
+        QStringList order{"fullScreenHeading", "fullScreenText", "fullScreenName", "fullScreenTitle"};
+        const double insetX = size.width() * overscan / 100.0, insetY = size.height() * overscan / 100.0;
+        qreal lastBottom = -1;
+        for (const QString &name : order) {
+            QQuickItem *item = onLayer(output, "props", name);
+            QVERIFY2(item, qPrintable(name));
+            const QRectF r = sceneRect(item);
+            QVERIFY2(r.top() >= lastBottom - 0.5, qPrintable(name + QStringLiteral(" not below the one before: ") + rectText(r)));
+            lastBottom = r.bottom();
+            QVERIFY2(qAbs(r.center().x() - size.width() / 2.0) <= 2, qPrintable(name + QStringLiteral(" not centred: ") + rectText(r)));
+            QCOMPARE(item->property("horizontalAlignment").toInt(), int(Qt::AlignHCenter));
+            QVERIFY2(r.left() >= insetX && r.right() <= size.width() - insetX && r.top() >= insetY && r.bottom() <= size.height() - insetY,
+                     qPrintable(name + QStringLiteral(" outside the picture: ") + rectText(r)));
+        }
+        const auto weight = [&](const char *name) { return onLayer(output, "props", name)->property("font").value<QFont>().weight(); };
+        QVERIFY(weight("fullScreenHeading") >= QFont::Black);
+        QVERIFY(weight("fullScreenName") >= QFont::Bold);
+        const auto pixelSize = [&](const char *name) { return onLayer(output, "props", name)->property("font").value<QFont>().pixelSize(); };
+        QVERIFY(pixelSize("fullScreenHeading") > pixelSize("fullScreenName"));
+        QVERIFY(pixelSize("fullScreenName") > pixelSize("fullScreenTitle"));
+        // The scrim: 55% black over the background, which still shows.
+        const QColor expected(qRound(background.red() * 0.45), qRound(background.green() * 0.45), qRound(background.blue() * 0.45));
+        const QColor seen = test::colourAt(frame, 0.12, 0.12);
+        QVERIFY2(test::near(seen, expected, 6), qPrintable(seen.name() + QStringLiteral(" expected ") + expected.name()));
+        QVERIFY(!test::near(seen, Qt::black, 20));
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            frame.save(QStringLiteral("%1/full-screen-%2x%3%4.png").arg(dir).arg(size.width()).arg(size.height())
+                           .arg(overscan > 0 ? QStringLiteral("-overscan") : QString()));
+    }
 };
 
 QTEST_MAIN(TestProps)

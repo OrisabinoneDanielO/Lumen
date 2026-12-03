@@ -1252,10 +1252,6 @@
         <translation>Aucun habillage pour l&apos;instant. Créez-en un sous + Nouvel habillage ci-dessous : il reste à l&apos;écran par-dessus les diapositives jusqu&apos;à ce que vous le masquiez.</translation>
     </message>
     <message>
-        <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows.</source>
-        <translation>Restent à l&apos;écran par-dessus les diapositives. Affichez ou masquez chacun ; Modifier le change, même affiché.</translation>
-    </message>
-    <message>
         <source>CORNER PICTURE</source>
         <translation>IMAGE DE COIN</translation>
     </message>
@@ -1298,6 +1294,22 @@
     <message>
         <source>Choose a logo for the lower third</source>
         <translation>Choisir un logo pour le bandeau</translation>
+    </message>
+    <message>
+        <source>Back to props</source>
+        <translation>Retour à l&apos;habillage</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Plein écran</translation>
+    </message>
+    <message>
+        <source>Full screen needs a centre text and a lower third</source>
+        <translation>Le plein écran demande un texte central et un bandeau</translation>
+    </message>
+    <message>
+        <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows. Full screen shows a centre text (the sermon) and a lower third (the minister) together across the screen.</source>
+        <translation>Restent à l&apos;écran par-dessus les diapositives. Affichez ou masquez chacun ; Modifier le change, même affiché. Plein écran montre ensemble un texte central (la prédication) et un bandeau (le prédicateur) sur tout l&apos;écran.</translation>
     </message>
     <message>
         <source>Choose a corner picture</source>
@@ -3723,6 +3735,10 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Logo</translation>
     </message>
     <message>
+        <source>Full screen: %1</source>
+        <translation>Plein écran : %1</translation>
+    </message>
+    <message>
         <source>Centre text: %1</source>
         <translation>Texte central : %1</translation>
     </message>
@@ -3913,6 +3929,10 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
     <message>
         <source>Choose the timer the countdown shows</source>
         <translation>Choisissez le minuteur affiché par le compte à rebours</translation>
+    </message>
+    <message>
+        <source>Full screen needs a centre text (the sermon) and a lower third (the minister)</source>
+        <translation>Le plein écran demande un texte central (la prédication) et un bandeau (le prédicateur)</translation>
     </message>
     <message>
         <source>The picture could not be found</source>

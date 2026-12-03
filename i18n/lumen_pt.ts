@@ -1252,10 +1252,6 @@
         <translation>Ainda não há extras. Crie um em + Novo extra abaixo: fica na tela sobre os slides até você ocultá-lo.</translation>
     </message>
     <message>
-        <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows.</source>
-        <translation>Ficam na tela sobre os slides. Mostre ou oculte cada um; Editar o altera, mesmo enquanto aparece.</translation>
-    </message>
-    <message>
         <source>CORNER PICTURE</source>
         <translation>IMAGEM DE CANTO</translation>
     </message>
@@ -1298,6 +1294,22 @@
     <message>
         <source>Choose a logo for the lower third</source>
         <translation>Escolher um logótipo para a legenda</translation>
+    </message>
+    <message>
+        <source>Back to props</source>
+        <translation>Voltar aos extras</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Tela cheia</translation>
+    </message>
+    <message>
+        <source>Full screen needs a centre text and a lower third</source>
+        <translation>A tela cheia precisa de um texto central e uma tarja</translation>
+    </message>
+    <message>
+        <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows. Full screen shows a centre text (the sermon) and a lower third (the minister) together across the screen.</source>
+        <translation>Ficam na tela sobre os slides. Mostre ou oculte cada um; Editar o altera, mesmo enquanto aparece. Tela cheia mostra juntos um texto central (o sermão) e uma tarja (o pregador) na tela inteira.</translation>
     </message>
     <message>
         <source>Choose a corner picture</source>
@@ -3723,6 +3735,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Logo</translation>
     </message>
     <message>
+        <source>Full screen: %1</source>
+        <translation>Tela cheia: %1</translation>
+    </message>
+    <message>
         <source>Centre text: %1</source>
         <translation>Texto central: %1</translation>
     </message>
@@ -3913,6 +3929,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Choose the timer the countdown shows</source>
         <translation>Escolha o temporizador que a contagem regressiva mostra</translation>
+    </message>
+    <message>
+        <source>Full screen needs a centre text (the sermon) and a lower third (the minister)</source>
+        <translation>A tela cheia precisa de um texto central (o sermão) e uma tarja (o pregador)</translation>
     </message>
     <message>
         <source>The picture could not be found</source>
