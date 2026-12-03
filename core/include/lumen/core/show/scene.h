@@ -178,6 +178,9 @@ struct Content
     // letterboxed), "fill" (covers the screen, cropped) or "stretch"; empty:
     // the layer's own way (Background fills, every other layer fits).
     QString fit{};
+    // Text (v19): emphasis on some of the words (scripture), as spans over
+    // `text` (see emphasis.h); empty: none.
+    QJsonArray emphasis{};
 
     bool isEmpty() const { return kind == Kind::Empty; }
     bool operator==(const Content &) const = default;

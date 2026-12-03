@@ -1,5 +1,7 @@
 #include "lumen/core/show/scene.h"
 
+#include "lumen/core/show/emphasis.h"
+
 #include <QJsonArray>
 
 #include <algorithm>
@@ -61,6 +63,8 @@ QJsonObject contentJson(const Content &content)
             json.insert(QStringLiteral("style"), content.style);
         if (!content.footer.isEmpty())
             json.insert(QStringLiteral("footer"), content.footer);
+        if (!content.emphasis.isEmpty())
+            json.insert(QStringLiteral("emphasis"), content.emphasis);
     }
     if (content.kind == Content::Kind::Image)
         json.insert(QStringLiteral("image"), content.imagePath);
@@ -110,6 +114,7 @@ std::optional<Content> contentFrom(const QJsonValue &value)
         content.text = json.value(QStringLiteral("text")).toString();
         content.style = json.value(QStringLiteral("style")).toObject();
         content.footer = json.value(QStringLiteral("footer")).toString();
+        content.emphasis = normalisedEmphasis(json.value(QStringLiteral("emphasis")).toArray(), int(content.text.size()));
     }
     if (*kind == Content::Kind::Image)
         content.imagePath = json.value(QStringLiteral("image")).toString();

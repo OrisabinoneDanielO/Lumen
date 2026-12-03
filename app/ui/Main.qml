@@ -417,6 +417,7 @@ Window {
         active: window.scripture !== null
         sourceComponent: ScripturePanel {
             scripture: window.scripture
+            controller: window.controller
             onClosed: keyRoot.forceActiveFocus()
         }
     }

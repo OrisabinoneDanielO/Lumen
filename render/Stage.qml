@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
+import Lumen.Slides
 
 // The stage display (batch 13), laid out as design/mockups/Stage.html: the
 // group and item on top with the service timer and the time of day, the
@@ -176,8 +177,14 @@ Window {
                     // The Chords layout: the lines with their chords (styled
                     // text from the operator window, already escaped).
                     readonly property bool chorded: stageWindow.layout === "chords" && (stageWindow.stage.nowChords || "") !== ""
-                    textFormat: chorded ? Text.StyledText : Text.PlainText
-                    text: chorded ? stageWindow.stage.nowChords : (stageWindow.stage.now || "")
+                    // Words emphasised on the output (scripture): the same
+                    // emphasis, built here from spans with the words escaped.
+                    readonly property var emphasis: stageWindow.stage.nowEmphasis || []
+                    readonly property bool emphasised: !chorded && emphasis.length > 0
+                    textFormat: chorded || emphasised ? Text.StyledText : Text.PlainText
+                    text: chorded ? stageWindow.stage.nowChords
+                                  : emphasised ? SlideLayout.emphasised(stageWindow.stage.now || "", emphasis)
+                                               : (stageWindow.stage.now || "")
                     color: "#FFFFFF"
                     wrapMode: Text.WordWrap
                     verticalAlignment: Text.AlignTop

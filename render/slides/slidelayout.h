@@ -22,6 +22,9 @@ public:
     // if the elements say how they were made and the output is not 16:9;
     // otherwise an empty map (draw them as they are).
     Q_INVOKABLE QVariantMap reflow(const QVariantList &elements, double width, double height) const;
+    // A slide's words with their emphasis (spans) as escaped styled text
+    // (lumen/core/show/emphasis.h); without colours for a shadow.
+    Q_INVOKABLE QString emphasised(const QString &text, const QVariantList &spans, bool colours = true) const;
 };
 
 } // namespace lumen::slides

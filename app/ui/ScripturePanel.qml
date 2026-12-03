@@ -13,6 +13,31 @@ Window {
     id: root
 
     required property QtObject scripture
+    // The operator window's controller (Auto-advance); may be null.
+    property QtObject controller: null
+    property string readingStatusText: ""
+    Connections {
+        target: root.controller
+        ignoreUnknownSignals: true
+        function onReadingChanged() { root.readingStatusText = root.controller.readingStatus }
+    }
+
+    // Emphasis on the selected words, or the word the cursor is in.
+    function emphasise(how, colour) {
+        const text = emphasisEdit.text
+        let start = emphasisEdit.selectionStart
+        let end = emphasisEdit.selectionEnd
+        if (start === end && how !== "clear") {
+            const isWord = c => c !== undefined && !/\s/.test(c)
+            start = emphasisEdit.cursorPosition
+            end = start
+            while (start > 0 && isWord(text[start - 1]))
+                --start
+            while (end < text.length && isWord(text[end]))
+                ++end
+        }
+        root.scripture.emphasise(start, end - start, how, colour)
+    }
     signal closed()
 
     title: qsTr("Scripture · Lumen Presenter")
@@ -1017,6 +1042,7 @@ Window {
                             text: root.scripture.previewSlide.text || ""
                             slideStyle: root.scripture.previewSlide.style || ({})
                             footer: root.scripture.previewSlide.footer || ""
+                            emphasis: root.scripture.previewSlide.emphasis || []
                             elements: root.scripture.previewSlide.elements || []
                             frameWidth: 0
                         }
@@ -1053,6 +1079,203 @@ Window {
                         wrapMode: Text.WordWrap
                         font.pixelSize: 11
                         color: Theme.textMuted
+                    }
+
+                    // Emphasis: select words below (or put the cursor in a
+                    // word) and make them bold, underlined or coloured. It
+                    // goes to the slide on the screen while a passage shows,
+                    // else to this preview's first slide.
+                    SectionLabel { text: qsTr("EMPHASIS"); Layout.topMargin: 6 }
+                    LText {
+                        objectName: "emphasisLabel"
+                        Layout.fillWidth: true
+                        text: root.scripture.emphasisLabel
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 11
+                        color: root.scripture.emphasisWhere === "live" ? Theme.liveText : Theme.textMuted
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Math.min(120, emphasisEdit.contentHeight + 16)
+                        visible: root.scripture.emphasisWhere !== ""
+                        radius: 6
+                        color: Theme.sunken
+                        border.color: emphasisEdit.activeFocus ? Theme.live : Theme.border
+                        Flickable {
+                            anchors.fill: parent
+                            anchors.margins: 8
+                            clip: true
+                            contentHeight: emphasisEdit.contentHeight
+                            boundsBehavior: Flickable.StopAtBounds
+                            TextEdit {
+                                id: emphasisEdit
+                                objectName: "emphasisText"
+                                width: parent.width
+                                text: root.scripture.emphasisText
+                                textFormat: TextEdit.PlainText
+                                readOnly: true
+                                selectByMouse: true
+                                persistentSelection: true
+                                wrapMode: TextEdit.Wrap
+                                color: Theme.text
+                                selectionColor: Theme.live
+                                selectedTextColor: Theme.textOnLive
+                                font.pixelSize: 13
+                            }
+                        }
+                    }
+                    Flow {
+                        objectName: "emphasisRow"
+                        Layout.fillWidth: true
+                        visible: root.scripture.emphasisWhere !== ""
+                        spacing: 6
+                        LButton {
+                            objectName: "emphasisBold"
+                            implicitHeight: 28
+                            text: qsTr("Bold")
+                            onClicked: root.emphasise("bold", "")
+                        }
+                        LButton {
+                            objectName: "emphasisUnderline"
+                            implicitHeight: 28
+                            text: qsTr("Underline")
+                            onClicked: root.emphasise("underline", "")
+                        }
+                        Item {
+                            width: emphasisSwatches.width
+                            height: 28
+                            ColourSwatches {
+                                id: emphasisSwatches
+                                name: "emphasisColour"
+                                anchors.verticalCenter: parent.verticalCenter
+                                colours: ["#FFD24A", "#F2C38B", "#F08A24", "#7CC4FF", "#8FD694"]
+                                onPicked: colour => root.emphasise("colour", colour)
+                            }
+                        }
+                        LButton {
+                            objectName: "emphasisClear"
+                            implicitHeight: 28
+                            text: qsTr("Clear emphasis")
+                            enabled: root.scripture.emphasisSpans.length > 0
+                            onClicked: root.emphasise("clear", "")
+                        }
+                    }
+                    LText {
+                        Layout.fillWidth: true
+                        visible: root.scripture.emphasisWhere !== ""
+                        text: qsTr("Select words above, or click in a word, then choose. Clear emphasis with nothing selected clears the whole slide.")
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                    }
+
+                    // Reading verse by verse: the passage on the screen moves on
+                    // by itself. Only the operator sees this; the output does not.
+                    SectionLabel { text: qsTr("AUTO-ADVANCE"); Layout.topMargin: 6 }
+                    Flow {
+                        objectName: "readingRow"
+                        Layout.fillWidth: true
+                        spacing: 6
+                        LButton {
+                            objectName: "readingToggle"
+                            implicitHeight: 28
+                            text: root.controller && root.controller.readingOn ? qsTr("Stop auto-advance") : qsTr("Auto-advance")
+                            variant: root.controller && root.controller.readingOn ? "primary" : "default"
+                            enabled: root.controller !== null && (root.controller.readingOn || root.controller.readingCanStart)
+                            onClicked: root.controller.readingOn ? root.controller.stopReading() : root.controller.startReading()
+                        }
+                        LButton {
+                            objectName: "readingPause"
+                            implicitHeight: 28
+                            visible: root.controller !== null && root.controller.readingOn
+                            text: root.controller && root.controller.readingPaused ? qsTr("Resume") : qsTr("Pause")
+                            onClicked: root.controller.readingPaused ? root.controller.resumeReading() : root.controller.pauseReading()
+                        }
+                    }
+                    Flow {
+                        objectName: "readingPaceRow"
+                        Layout.fillWidth: true
+                        spacing: 6
+                        LText {
+                            text: qsTr("Pace")
+                            font.pixelSize: 12
+                            color: Theme.textMuted
+                            height: 28
+                            rightPadding: 4
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        LButton {
+                            objectName: "readingPaceAuto"
+                            implicitHeight: 28
+                            text: qsTr("By length")
+                            variant: root.controller && root.controller.readingPace === 0 ? "primary" : "default"
+                            onClicked: root.controller.readingPace = 0
+                        }
+                        LButton {
+                            objectName: "readingPaceDown"
+                            implicitHeight: 28
+                            text: "−"
+                            Accessible.name: qsTr("Slower: fewer seconds")
+                            enabled: root.controller !== null && root.controller.readingSlideSeconds > 5
+                            onClicked: root.controller.readingPace = Math.max(5, root.controller.readingSlideSeconds - 5)
+                        }
+                        LText {
+                            objectName: "readingPaceValue"
+                            height: 28
+                            verticalAlignment: Text.AlignVCenter
+                            font.pixelSize: 12
+                            color: Theme.text
+                            text: root.controller ? qsTr("%1 s a slide").arg(root.controller.readingSlideSeconds) : ""
+                        }
+                        LButton {
+                            objectName: "readingPaceUp"
+                            implicitHeight: 28
+                            text: "+"
+                            Accessible.name: qsTr("More seconds a slide")
+                            enabled: root.controller !== null && root.controller.readingSlideSeconds < 60
+                            onClicked: root.controller.readingPace = Math.min(60, root.controller.readingSlideSeconds + 5)
+                        }
+                    }
+                    // How far through this slide's time (operator only).
+                    Rectangle {
+                        objectName: "readingProgress"
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 4
+                        radius: 2
+                        color: Theme.border
+                        visible: root.controller !== null && root.controller.readingOn
+                        Rectangle {
+                            id: readingBar
+                            height: parent.height
+                            radius: 2
+                            color: Theme.live
+                            property real progress: 0
+                            width: parent.width * progress
+                        }
+                        Timer {
+                            interval: 100
+                            repeat: true
+                            running: parent.visible && root.visible
+                            triggeredOnStart: true
+                            onTriggered: readingBar.progress = root.controller.readingProgress()
+                        }
+                    }
+                    LText {
+                        objectName: "readingStatus"
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                        text: root.controller === null ? ""
+                              : root.controller.readingOn ? root.readingStatusText
+                              : root.controller.readingCanStart ? qsTr("Moves the passage on the screen to its next slide by itself and stops at the last. Next, Previous, Black or another item stops it.")
+                              : qsTr("Show a passage of more than one slide to use it.")
+                        Timer {
+                            interval: 500
+                            repeat: true
+                            running: root.controller !== null && root.controller.readingOn && root.visible
+                            onTriggered: root.readingStatusText = root.controller.readingStatus
+                        }
                     }
                 }
                 }

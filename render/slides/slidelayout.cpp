@@ -1,5 +1,6 @@
 #include "slidelayout.h"
 
+#include "lumen/core/show/emphasis.h"
 #include "lumen/core/show/layouts.h"
 
 #include <QJsonArray>
@@ -24,6 +25,11 @@ QVariantMap SlideLayout::reflow(const QVariantList &elements, double width, doub
         return {};
     return {{QStringLiteral("canvas"), QVariantList{canvas.width(), canvas.height()}},
             {QStringLiteral("elements"), laidOut->toVariantList()}};
+}
+
+QString SlideLayout::emphasised(const QString &text, const QVariantList &spans, bool colours) const
+{
+    return lumen::core::show::emphasisMarkup(text, QJsonArray::fromVariantList(spans), colours);
 }
 
 } // namespace lumen::slides
