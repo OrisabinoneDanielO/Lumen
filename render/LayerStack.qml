@@ -13,6 +13,8 @@ Item {
     // Where the words on the Slide layer are: props that would cover them
     // step aside until the words move (a real request).
     property var wordsAreas: []
+    // Where a message's banner is: props under it step aside too.
+    property var messageAreas: []
 
     Repeater {
         model: stack.scene.layers
@@ -61,7 +63,9 @@ Item {
                 elements: content.elements
                 wallMs: stack.scene.wallMs
                 layerName: layer.modelData.name
-                avoid: layer.modelData.name === "props" ? stack.wordsAreas : []
+                avoid: layer.modelData.name === "props" ? stack.wordsAreas.concat(stack.messageAreas) : []
+                clockMs: layer.modelData.name === "messages" ? stack.scene.frameMs : -1
+                shownMs: content.shownMs
                 onVideoFailed: (path, message) => stack.scene.reportVideoError(path, message)
                 opacity: layer.kind === "push" || layer.kind === "pushUp" || layer.kind === "wipe" ? 1.0
                          : layer.kind === "fade" && layer.modelData.current.opaque ? 1.0
@@ -102,8 +106,15 @@ Item {
                 elements: content.elements
                 wallMs: stack.scene.wallMs
                 layerName: layer.modelData.name
-                avoid: layer.modelData.name === "props" ? stack.wordsAreas : []
-                onWordsAreasChanged: if (layer.modelData.name === "slide") stack.wordsAreas = wordsAreas
+                avoid: layer.modelData.name === "props" ? stack.wordsAreas.concat(stack.messageAreas) : []
+                clockMs: layer.modelData.name === "messages" ? stack.scene.frameMs : -1
+                shownMs: content.shownMs
+                onWordsAreasChanged: {
+                    if (layer.modelData.name === "slide")
+                        stack.wordsAreas = wordsAreas
+                    else if (layer.modelData.name === "messages")
+                        stack.messageAreas = wordsAreas
+                }
                 onVideoFailed: (path, message) => stack.scene.reportVideoError(path, message)
                 onVideoPosition: (path, positionMs, durationMs, playing) => stack.scene.reportVideoPosition(path, positionMs, durationMs, playing)
                 Connections {

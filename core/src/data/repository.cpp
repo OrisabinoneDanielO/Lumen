@@ -169,10 +169,11 @@ struct EnumNames<TimerMode>
 template <>
 struct EnumNames<PropKind>
 {
-    static constexpr std::array<std::pair<PropKind, const char *>, 3> items{{
+    static constexpr std::array<std::pair<PropKind, const char *>, 4> items{{
         {PropKind::LowerThird, "lower_third"},
         {PropKind::Bug, "bug"},
         {PropKind::Countdown, "countdown"},
+        {PropKind::Centre, "centre"},
     }};
 };
 

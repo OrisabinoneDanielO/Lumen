@@ -64,13 +64,21 @@ public:
     // message) if there is no timer.
     Q_INVOKABLE bool addCountdown(const QString &heading, const QString &picture, const QString &timerId,
                                   const QString &corner, const QString &size);
+    // A centre text: a topic (heading) over some text, in a box centred
+    // across the screen; place "top", "middle" or "bottom", size "s", "m"
+    // or "l". It can be up with a lower third (bottom left: a centre text at
+    // the bottom sits above it), a corner picture and a corner countdown.
+    // Returns false (and says why in message) if both are empty.
+    Q_INVOKABLE bool addCentre(const QString &heading, const QString &text, const QString &place, const QString &size);
     Q_INVOKABLE bool remove(int row);
     // A prop's colour, kept with it and shown at once if it is up. A lower
     // third has boxColour (the band), accentColour (the bar), textColour
     // (the name) and titleColour (the title); a corner picture has
     // boxColour (a plate behind it, none by default); a corner countdown has
     // boxColour (its plate), titleColour (the heading) and textColour (the
-    // time). colour: a colour name
+    // time); a centre text has all four (boxColour, accentColour, the
+    // bar over it, titleColour, the topic, and textColour, the text).
+    // colour: a colour name
     // or #RRGGBB / #AARRGGBB; empty goes back to the default.
     Q_INVOKABLE bool setColour(int row, const QString &key, const QString &colour);
     // How solid a prop's box is: 100 (solid), 75, 50 or 25 percent.

@@ -73,7 +73,12 @@ namespace lumen::core::render {
 //     "countdownToDateTime", days shown in front, optional "finishText");
 //     props may carry a "countdown" (a corner countdown: picture, heading
 //     and a live timer).
-inline constexpr int protocolVersion = 15;
+// v16: props may carry a "centre" (a centre text: a heading and some text
+//     in a box centred across the screen); a text on the Messages layer may
+//     carry its look in "style": "place" ("top" | "bottom"), "textSize"
+//     ("s" | "m" | "l"), "textColour", "boxColour", "boxOpacity" (0 to 100)
+//     and, for a ticker, "speed" ("slow" | "normal" | "fast").
+inline constexpr int protocolVersion = 16;
 
 // Longest line either side accepts, to bound memory use.
 inline constexpr qsizetype maxLineBytes = 1024 * 1024;

@@ -66,6 +66,12 @@ class OperatorController : public QObject
     // Messages (batch 12): the banner on the Messages layer.
     Q_PROPERTY(QString messageShown READ messageShown NOTIFY stateChanged)
     Q_PROPERTY(QStringList recentMessages READ recentMessages NOTIFY stateChanged)
+    // How messages look, remembered for next time (settings messages/...):
+    // {"place": "top" | "bottom", "size": "s" | "m" | "l", "textColour",
+    // "boxColour" ("" for the default), "boxOpacity": 100, 75, 50, 25 or 0
+    // (none), "ticker": scroll instead of standing still, "speed": "slow" |
+    // "normal" | "fast" (a ticker)}.
+    Q_PROPERTY(QVariantMap messageOptions READ messageOptions NOTIFY messageOptionsChanged)
     // Pictures for the Preview and Live frames when they show media.
     Q_PROPERTY(QUrl previewPoster READ previewPoster NOTIFY stateChanged)
     Q_PROPERTY(QUrl livePoster READ livePoster NOTIFY stateChanged)
@@ -234,8 +240,16 @@ public:
 
     // Messages: a line of text in the banner, without touching the slide.
     // ticker: scroll across the banner (batch 14) instead of standing still.
+    // The rest of its look comes from messageOptions.
     Q_INVOKABLE bool showMessage(const QString &text, bool ticker = false);
     Q_INVOKABLE void hideMessage();
+    QVariantMap messageOptions() const;
+    // Sets one of messageOptions (kept for next time); false if the key or
+    // value is not one of the choices. A message on the screen keeps its look
+    // until shown again.
+    Q_INVOKABLE bool setMessageOption(const QString &key, const QVariant &value);
+    // The style a message carries to the output (see scene.h).
+    static QJsonObject messageStyle(const QVariantMap &options, bool ticker);
     // The Main output light in the toolbar turns the output on and off.
     Q_INVOKABLE void toggleOutput() { emit outputToggleRequested(!m_outputConnected); }
     QUrl previewPoster() const;
@@ -541,6 +555,7 @@ signals:
     void liveVideoPreviewChanged();
     void transitionChanged();
     void stateChanged();
+    void messageOptionsChanged();
     void scriptureRequested(); // Ctrl+B
     void previewVideoChanged(const QString &path);
     void videoPositionChanged();
@@ -636,6 +651,9 @@ private:
     TimerSource m_timerSource;
     QTimer m_timerTick;
     QStringList m_recentMessages;
+    // messageOptions, read from the settings once and written through (kept
+    // for the session even where settings cannot be saved).
+    mutable QVariantMap m_messageOptions;
     Backups *m_backups = nullptr;
     QString m_libraryPath;
     QString m_importFolder;

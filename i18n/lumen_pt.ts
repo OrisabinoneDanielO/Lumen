@@ -90,8 +90,8 @@
 <context>
     <name>EditorPanel</name>
     <message>
-        <source>Unsaved changes to "%1".</source>
-        <translation>Alterações não salvas em "%1".</translation>
+        <source>Unsaved changes to &quot;%1&quot;.</source>
+        <translation>Alterações não salvas em &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Save, then edit the new item</source>
@@ -645,8 +645,8 @@
         <translation>Exibida sozinha. Escolha a mesma música em outro idioma para mostrá-la abaixo de cada slide.</translation>
     </message>
     <message>
-        <source>Shown with "%1" under it.</source>
-        <translation>Exibida com "%1" embaixo.</translation>
+        <source>Shown with &quot;%1&quot; under it.</source>
+        <translation>Exibida com &quot;%1&quot; embaixo.</translation>
     </message>
     <message>
         <source>On its own</source>
@@ -713,8 +713,8 @@
         <translation>Nenhuma mídia ainda. Importe vídeos e imagens para usá-los nos cultos.</translation>
     </message>
     <message>
-        <source>No songs match "%1".</source>
-        <translation>Nenhuma música corresponde a "%1".</translation>
+        <source>No songs match &quot;%1&quot;.</source>
+        <translation>Nenhuma música corresponde a &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No songs yet. Import songs to build your library.</source>
@@ -780,7 +780,7 @@
         <translation>Lumen Presenter</translation>
     </message>
     <message>
-        <source>Turn the audience output off? The screen goes to the computer's desktop until you turn it on again.</source>
+        <source>Turn the audience output off? The screen goes to the computer&apos;s desktop until you turn it on again.</source>
         <translation>Desligar a tela do público? A tela mostra a área de trabalho do computador até você ligá-la de novo.</translation>
     </message>
     <message>
@@ -823,12 +823,16 @@
         <translation>Mensagem para mostrar sobre os slides</translation>
     </message>
     <message>
-        <source>Ticker ✓</source>
-        <translation>Letreiro ✓</translation>
+        <source>Still</source>
+        <translation>Fixo</translation>
     </message>
     <message>
-        <source>Ticker</source>
-        <translation>Letreiro</translation>
+        <source>Scroll</source>
+        <translation>Rolar</translation>
+    </message>
+    <message>
+        <source>Look</source>
+        <translation>Aparência</translation>
     </message>
     <message>
         <source>Hide</source>
@@ -837,6 +841,74 @@
     <message>
         <source>Show</source>
         <translation>Mostrar</translation>
+    </message>
+    <message>
+        <source>Place</source>
+        <translation>Posição</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Topo</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Base</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamanho</translation>
+    </message>
+    <message>
+        <source>S</source>
+        <translation>P</translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation>M</translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation>G</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Texto</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Fundo</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Padrão</translation>
+    </message>
+    <message>
+        <source>See-through</source>
+        <translation>Transparência</translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation>Opaco</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Nenhum</translation>
+    </message>
+    <message>
+        <source>Scroll speed</source>
+        <translation>Velocidade de rolagem</translation>
+    </message>
+    <message>
+        <source>Slow</source>
+        <translation>Lenta</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Fast</source>
+        <translation>Rápida</translation>
     </message>
     <message>
         <source>RECENT</source>
@@ -893,7 +965,7 @@
         <translation>PRÉVIA (PRÓXIMO)</translation>
     </message>
     <message>
-        <source>Drop to use as this item's background</source>
+        <source>Drop to use as this item&apos;s background</source>
         <translation>Solte para usar como fundo deste item</translation>
     </message>
     <message>
@@ -925,11 +997,11 @@
         <translation>Veja Roteiro ▾ → Telas…</translation>
     </message>
     <message>
-        <source>Not reaching %1's screen: %2</source>
+        <source>Not reaching %1&apos;s screen: %2</source>
         <translation>Não chega à tela de %1: %2</translation>
     </message>
     <message>
-        <source>On %1's screen</source>
+        <source>On %1&apos;s screen</source>
         <translation>Na tela de %1</translation>
     </message>
     <message>
@@ -1020,10 +1092,6 @@
         <translation>EXTRAS</translation>
     </message>
     <message>
-        <source>No props yet. Add a lower third, a corner picture or a corner countdown below.</source>
-        <translation>Ainda não há elementos. Adicione um terço inferior, uma imagem de canto ou uma contagem regressiva de canto abaixo.</translation>
-    </message>
-    <message>
         <source>CORNER</source>
         <translation>CANTO</translation>
     </message>
@@ -1068,6 +1136,22 @@
         <translation>Barra</translation>
     </message>
     <message>
+        <source>No props yet. Add a lower third, a centre text, a corner picture or a corner countdown below.</source>
+        <translation>Ainda não há elementos. Adicione abaixo um terço inferior, um texto central, uma imagem de canto ou uma contagem regressiva de canto.</translation>
+    </message>
+    <message>
+        <source>CENTRE</source>
+        <translation>CENTRO</translation>
+    </message>
+    <message>
+        <source>Topic</source>
+        <translation>Tema</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>Texto</translation>
+    </message>
+    <message>
         <source>Default</source>
         <translation>Padrão</translation>
     </message>
@@ -1094,6 +1178,30 @@
     <message>
         <source>Add</source>
         <translation>Adicionar</translation>
+    </message>
+    <message>
+        <source>ADD CENTRE TEXT</source>
+        <translation>ADICIONAR TEXTO CENTRAL</translation>
+    </message>
+    <message>
+        <source>Topic, e.g. Sermon: Walking in faith</source>
+        <translation>Tema, p. ex. Sermão: Andando pela fé</translation>
+    </message>
+    <message>
+        <source>Text, e.g. Hebrews 11:1-6</source>
+        <translation>Texto, p. ex. Hebreus 11:1-6</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Topo</translation>
+    </message>
+    <message>
+        <source>Middle</source>
+        <translation>Meio</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Base</translation>
     </message>
     <message>
         <source>ADD A CORNER PICTURE</source>
@@ -1830,8 +1938,8 @@
         <translation>Restaurar substitui a biblioteca pelo backup e reinicia o Lumen. A biblioteca atual é guardada ao lado.</translation>
     </message>
     <message>
-        <source>Delete the plan "%1"? This cannot be undone. Its songs, media and presentations stay in the library.</source>
-        <translation>Excluir o roteiro "%1"? Isso não pode ser desfeito. Suas músicas, mídias e apresentações continuam na biblioteca.</translation>
+        <source>Delete the plan &quot;%1&quot;? This cannot be undone. Its songs, media and presentations stay in the library.</source>
+        <translation>Excluir o roteiro &quot;%1&quot;? Isso não pode ser desfeito. Suas músicas, mídias e apresentações continuam na biblioteca.</translation>
     </message>
     <message>
         <source>Delete plan</source>
@@ -1917,8 +2025,8 @@
         <translation>COMPARTILHAR COM OUTROS COMPUTADORES</translation>
     </message>
     <message>
-        <source>This computer, "%1", is shared.</source>
-        <translation>Este computador, "%1", está compartilhado.</translation>
+        <source>This computer, &quot;%1&quot;, is shared.</source>
+        <translation>Este computador, &quot;%1&quot;, está compartilhado.</translation>
     </message>
     <message>
         <source>This computer is not shared.</source>
@@ -1989,12 +2097,12 @@
         <translation>Processando…</translation>
     </message>
     <message>
-        <source>"%1" lets you put your slides on its screen.</source>
-        <translation>"%1" permite que você coloque seus slides na tela dele.</translation>
+        <source>&quot;%1&quot; lets you put your slides on its screen.</source>
+        <translation>&quot;%1&quot; permite que você coloque seus slides na tela dele.</translation>
     </message>
     <message>
-        <source>To put your slides on "%1"'s screen, click Allow in its Share panel; this updates by itself.</source>
-        <translation>Para pôr seus slides na tela de "%1", clique em Permitir no painel Compartilhar dele; isto se atualiza sozinho.</translation>
+        <source>To put your slides on &quot;%1&quot;&apos;s screen, click Allow in its Share panel; this updates by itself.</source>
+        <translation>Para pôr seus slides na tela de &quot;%1&quot;, clique em Permitir no painel Compartilhar dele; isto se atualiza sozinho.</translation>
     </message>
     <message>
         <source>Stop sending</source>
@@ -2148,7 +2256,7 @@
         <translation>Arranjo</translation>
     </message>
     <message>
-        <source>Drop to use as this item's background</source>
+        <source>Drop to use as this item&apos;s background</source>
         <translation>Solte para usar como fundo deste item</translation>
     </message>
     <message>
@@ -2338,7 +2446,7 @@
         <translation>FUNDO</translation>
     </message>
     <message>
-        <source>Theme's</source>
+        <source>Theme&apos;s</source>
         <translation>Do tema</translation>
     </message>
     <message>
@@ -2536,8 +2644,8 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>(%1 lugares no roteiro aberto)</translation>
     </message>
     <message>
-        <source>(after "%1")</source>
-        <translation>(depois de "%1")</translation>
+        <source>(after &quot;%1&quot;)</source>
+        <translation>(depois de &quot;%1&quot;)</translation>
     </message>
     <message>
         <source>(at the end)</source>
@@ -2653,8 +2761,8 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Temas</translation>
     </message>
     <message>
-        <source>Save the changes to "%1"?</source>
-        <translation>Salvar as alterações em "%1"?</translation>
+        <source>Save the changes to &quot;%1&quot;?</source>
+        <translation>Salvar as alterações em &quot;%1&quot;?</translation>
     </message>
     <message>
         <source>Save</source>
@@ -3051,7 +3159,7 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Conduzir o culto: enviar os diapositivos para os ecrãs.</translation>
     </message>
     <message>
-        <source>Design slides (text, pictures, shapes, clocks), arrange a song's parts, set a slide's background. Nothing here reaches the screen. To type a song's words, use New song… or Edit words….</source>
+        <source>Design slides (text, pictures, shapes, clocks), arrange a song&apos;s parts, set a slide&apos;s background. Nothing here reaches the screen. To type a song&apos;s words, use New song… or Edit words….</source>
         <translation>Criar diapositivos (texto, imagens, formas, relógios), ordenar as partes de um cântico, escolher o fundo de um diapositivo. Nada aqui chega ao ecrã. Para escrever a letra de um cântico, use Novo cântico… ou Editar letra….</translation>
     </message>
     <message>
@@ -3218,16 +3326,16 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Não há item %1 no roteiro</translation>
     </message>
     <message>
-        <source>Unknown layer "%1"</source>
-        <translation>Camada desconhecida "%1"</translation>
+        <source>Unknown layer &quot;%1&quot;</source>
+        <translation>Camada desconhecida &quot;%1&quot;</translation>
     </message>
     <message>
         <source>No Bibles are installed</source>
         <translation>Nenhuma Bíblia instalada</translation>
     </message>
     <message>
-        <source>Unknown command "%1"</source>
-        <translation>Comando desconhecido "%1"</translation>
+        <source>Unknown command &quot;%1&quot;</source>
+        <translation>Comando desconhecido &quot;%1&quot;</translation>
     </message>
     <message>
         <source>Nothing to do</source>
@@ -3261,8 +3369,8 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Bem-vindo(a), {name}!</translation>
     </message>
     <message>
-        <source>Fill in "%1" first</source>
-        <translation>Preencha "%1" primeiro</translation>
+        <source>Fill in &quot;%1&quot; first</source>
+        <translation>Preencha &quot;%1&quot; primeiro</translation>
     </message>
 </context>
 <context>
@@ -3367,7 +3475,7 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Não mantido: %1</translation>
     </message>
     <message>
-        <source>Give the camera's address, e.g. rtsp://192.168.1.50/stream</source>
+        <source>Give the camera&apos;s address, e.g. rtsp://192.168.1.50/stream</source>
         <translation>Informe o endereço da câmera, ex.: rtsp://192.168.1.50/stream</translation>
     </message>
     <message>
@@ -3379,20 +3487,20 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Não removido: %1</translation>
     </message>
     <message>
-        <source>Removed "%1" from the library and %2 plan item(s)</source>
-        <translation>"%1" removido da biblioteca e de %2 item(ns) do roteiro</translation>
+        <source>Removed &quot;%1&quot; from the library and %2 plan item(s)</source>
+        <translation>&quot;%1&quot; removido da biblioteca e de %2 item(ns) do roteiro</translation>
     </message>
     <message>
-        <source>Removed "%1" from the library (the file is still on disk)</source>
-        <translation>"%1" removido da biblioteca (o arquivo continua no disco)</translation>
+        <source>Removed &quot;%1&quot; from the library (the file is still on disk)</source>
+        <translation>&quot;%1&quot; removido da biblioteca (o arquivo continua no disco)</translation>
     </message>
     <message>
         <source>Importing…</source>
         <translation>Importando…</translation>
     </message>
     <message>
-        <source>"%1" cannot be played: %2</source>
-        <translation>"%1" não pode ser reproduzido: %2</translation>
+        <source>&quot;%1&quot; cannot be played: %2</source>
+        <translation>&quot;%1&quot; não pode ser reproduzido: %2</translation>
     </message>
     <message>
         <source>Not added to the plan: %1</source>
@@ -3469,6 +3577,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Logo</source>
         <translation>Logo</translation>
+    </message>
+    <message>
+        <source>Centre text: %1</source>
+        <translation>Texto central: %1</translation>
     </message>
     <message>
         <source>Audio</source>
@@ -3662,6 +3774,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <source>The picture could not be found</source>
         <translation>A imagem não foi encontrada</translation>
     </message>
+    <message>
+        <source>Type a topic or some text for the centre text</source>
+        <translation>Digite um tema ou um texto para o texto central</translation>
+    </message>
 </context>
 <context>
     <name>lumen::app::RemoteServer</name>
@@ -3689,11 +3805,11 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Conecte-se primeiro a um computador que permita enviar para a tela dele</translation>
     </message>
     <message>
-        <source>Joining %1's screen…</source>
+        <source>Joining %1&apos;s screen…</source>
         <translation>Conectando à tela de %1…</translation>
     </message>
     <message>
-        <source>Live goes to %1's screen</source>
+        <source>Live goes to %1&apos;s screen</source>
         <translation>Ao vivo vai para a tela de %1</translation>
     </message>
     <message>
@@ -3806,8 +3922,8 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Não foi possível iniciar o compartilhamento: %1</translation>
     </message>
     <message>
-        <source>Sharing as "%1"</source>
-        <translation>Compartilhando como "%1"</translation>
+        <source>Sharing as &quot;%1&quot;</source>
+        <translation>Compartilhando como &quot;%1&quot;</translation>
     </message>
     <message>
         <source>Other computers cannot be found automatically here; type their address</source>
@@ -3830,7 +3946,7 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Não foi possível alcançar o outro computador: %1</translation>
     </message>
     <message>
-        <source>That is not the other computer's code</source>
+        <source>That is not the other computer&apos;s code</source>
         <translation>Esse não é o código do outro computador</translation>
     </message>
     <message>
@@ -3846,8 +3962,8 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Informe o endereço como aparece no outro computador, ex.: 192.168.1.20:45460</translation>
     </message>
     <message>
-        <source>Connected to "%1": %2 plans, %3 songs</source>
-        <translation>Conectado a "%1": %2 roteiros, %3 músicas</translation>
+        <source>Connected to &quot;%1&quot;: %2 plans, %3 songs</source>
+        <translation>Conectado a &quot;%1&quot;: %2 roteiros, %3 músicas</translation>
     </message>
     <message>
         <source>Choose a plan</source>
@@ -3877,7 +3993,7 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
 <context>
     <name>lumen::app::SongWordsController</name>
     <message>
-        <source>The song's own</source>
+        <source>The song&apos;s own</source>
         <translation>O da música</translation>
     </message>
     <message>
@@ -3901,8 +4017,8 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Créditos</translation>
     </message>
     <message>
-        <source>"%1" has no words and there is no %1 above it to repeat.</source>
-        <translation>"%1" não tem letra e não há %1 acima para repetir.</translation>
+        <source>&quot;%1&quot; has no words and there is no %1 above it to repeat.</source>
+        <translation>&quot;%1&quot; não tem letra e não há %1 acima para repetir.</translation>
     </message>
     <message>
         <source>The song needs a title before it can be saved.</source>
@@ -3929,8 +4045,8 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Digite a letra primeiro.</translation>
     </message>
     <message>
-        <source>"%1" with these words is already in the library</source>
-        <translation>"%1" com esta letra já está na biblioteca</translation>
+        <source>&quot;%1&quot; with these words is already in the library</source>
+        <translation>&quot;%1&quot; com esta letra já está na biblioteca</translation>
     </message>
     <message>
         <source>Not saved: %1</source>
@@ -3975,7 +4091,7 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
 <context>
     <name>lumen::app::ThemeController</name>
     <message>
-        <source>Speaker's name
+        <source>Speaker&apos;s name
 Title or role</source>
         <translation>Nome do orador
 Título ou função</translation>
@@ -4066,12 +4182,12 @@ Título ou função</translation>
         <translation>Comece com um livro, ex.: João 3:16</translation>
     </message>
     <message>
-        <source>Which book is "%1"?</source>
-        <translation>Qual livro é "%1"?</translation>
+        <source>Which book is &quot;%1&quot;?</source>
+        <translation>Qual livro é &quot;%1&quot;?</translation>
     </message>
     <message>
-        <source>"%1" is not a chapter or verse number</source>
-        <translation>"%1" não é um número de capítulo ou versículo</translation>
+        <source>&quot;%1&quot; is not a chapter or verse number</source>
+        <translation>&quot;%1&quot; não é um número de capítulo ou versículo</translation>
     </message>
     <message>
         <source>Add a chapter, e.g. %1 1</source>

@@ -239,6 +239,7 @@ add_dependencies(tst_stage lumen-render)
 lumen_add_test(tst_props tst_props.cpp operatorharness.h rendercheck.h)
 target_link_libraries(tst_props PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_props PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+set_tests_properties(tst_props PROPERTIES TIMEOUT 180)
 
 # Stream output with alpha, key and fill, NDI plugin (batch 15). Done when:
 # the stream output shows only Slide and Props on transparency.

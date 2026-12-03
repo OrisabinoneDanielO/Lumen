@@ -88,8 +88,10 @@ Item {
         const w = item.width, h = item.height
         for (const s of [1, 0.85, 0.7]) {
             const sw = w * s, sh = h * s
-            const x = corner.endsWith("Left") ? item.x : item.x + w - sw
-            const y = corner.startsWith("top") ? item.y : item.y + h - sh
+            // corner: topLeft ... bottomRight, or topCentre, middleCentre,
+            // bottomCentre (the centre text: kept centred across).
+            const x = corner.endsWith("Left") ? item.x : corner.endsWith("Right") ? item.x + w - sw : item.x + (w - sw) / 2
+            const y = corner.startsWith("top") ? item.y : corner.startsWith("bottom") ? item.y + h - sh : item.y + (h - sh) / 2
             let clear = true
             for (const a of avoid)
                 if (x < a.x + a.width && a.x < x + sw && y < a.y + a.height && a.y < y + sh) {
@@ -103,7 +105,8 @@ Item {
     }
     function originOf(corner) {
         return corner === "topLeft" ? Item.TopLeft : corner === "topRight" ? Item.TopRight
-             : corner === "bottomRight" ? Item.BottomRight : Item.BottomLeft
+             : corner === "bottomRight" ? Item.BottomRight : corner === "topCentre" ? Item.Top
+             : corner === "bottomCentre" ? Item.Bottom : corner === "middleCentre" ? Item.Center : Item.BottomLeft
     }
 
     // The painted part of a Text, in this item.
@@ -128,11 +131,17 @@ Item {
         } else if (layerName === "slide" && kind === "composed") {
             for (const r of composedSlide.wordsRects())
                 list.push(Qt.rect(composedSlide.x + r.x, composedSlide.y + r.y, r.width, r.height))
+        } else if (isMessage && kind === "text" && !themed) {
+            // A message's banner: props under it step aside too.
+            list.push(Qt.rect(0, bannerY, width, bannerHeight))
+        } else if (isMessage && kind === "timer") {
+            list.push(Qt.rect(0, 0, width, Math.round(height * 0.12)))
         }
         wordsAreas = list
     }
     onKindChanged: Qt.callLater(measureWords)
     onTextChanged: Qt.callLater(measureWords)
+    onStyleChanged: Qt.callLater(measureWords)
     onElementsChanged: Qt.callLater(measureWords)
     onWidthChanged: Qt.callLater(measureWords)
     onHeightChanged: Qt.callLater(measureWords)
@@ -140,7 +149,45 @@ Item {
     readonly property var lowerThird: kind === "prop" && prop && prop.lowerThird ? prop.lowerThird : null
     readonly property var bug: kind === "prop" && prop && prop.bug ? prop.bug : null
     readonly property var countdown: kind === "prop" && prop && prop.countdown ? prop.countdown : null
+    readonly property var centre: kind === "prop" && prop && prop.centre ? prop.centre : null
     readonly property bool ticker: kind === "text" && isMessage && style !== null && style !== undefined && style.ticker === true
+
+    // ---- messages ------------------------------------------------------------
+    // A message's look comes in its style (all optional): "place" (top or
+    // bottom), "textSize" (s, m, l), "textColour", "boxColour", "boxOpacity"
+    // (percent; 0 is no box) and a ticker's "speed" (slow, normal, fast).
+    // Sizes are shares of a 16:9 height, so a 5:4 projector shows the same
+    // share of its width.
+    readonly property var messageStyle: isMessage && style !== null && style !== undefined ? style : ({})
+    readonly property real messageUnit: Math.min(height, width * 9 / 16)
+    readonly property real messageScale: messageStyle.textSize === "s" ? 0.75 : messageStyle.textSize === "l" ? 1.4 : 1.0
+    readonly property real bannerHeight: Math.round(messageUnit * 0.12 * messageScale)
+    readonly property real bannerY: messageStyle.place === "bottom" ? height - bannerHeight : 0
+    readonly property real messagePixelSize: Math.max(12, Math.round(messageUnit * 0.05 * messageScale))
+    readonly property color messageTextColour: messageStyle.textColour ? messageStyle.textColour : colour
+    // The banner: black at 70% unless chosen (then that colour, as solid as
+    // boxOpacity).
+    readonly property color messageBoxFill: {
+        if (messageStyle.boxColour === undefined && messageStyle.boxOpacity === undefined)
+            return "#B3000000"
+        const c = Qt.color(messageStyle.boxColour || "#000000")
+        const o = messageStyle.boxOpacity !== undefined ? Math.max(0, Math.min(100, messageStyle.boxOpacity)) / 100 : 1
+        return Qt.rgba(c.r, c.g, c.b, c.a * o)
+    }
+    // A ticker's speed: a share of the screen's width each second.
+    readonly property real tickerPxPerSecond: width * (messageStyle.speed === "slow" ? 0.08 : messageStyle.speed === "fast" ? 0.25 : 0.15)
+    // The render clock (ms; the output's frame time) and when this content
+    // went up on it: a ticker's place is worked out from them, so it moves
+    // at its speed on any machine. -1: no render clock here (its own).
+    property real clockMs: -1
+    property real shownMs: 0
+    property real ownClockMs: 0
+    NumberAnimation on ownClockMs {
+        running: view.ticker && view.clockMs < 0
+        from: 0
+        to: 86400000
+        duration: 86400000
+    }
 
     readonly property bool themed: kind === "text" && style !== null && style !== undefined
                                    && style.size !== undefined
@@ -376,19 +423,22 @@ Item {
     // ---- unthemed text (batch 4 placement) --------------------------------
 
     Rectangle {
+        objectName: view.isMessage ? "messageBanner" : ""
         visible: !view.themed && view.kind === "text" && (view.isProps || view.isMessage)
         x: 0
-        y: view.isMessage ? 0 : Math.round(view.height * 0.75)
+        y: view.isMessage ? view.bannerY : Math.round(view.height * 0.75)
         width: view.width
-        height: Math.round(view.height * (view.isMessage ? 0.12 : 0.2))
-        color: "#B3000000"
+        height: view.isMessage ? view.bannerHeight : Math.round(view.height * 0.2)
+        color: view.isMessage ? view.messageBoxFill : "#B3000000"
     }
 
-    // A ticker: the message scrolls across the banner, again and again.
+    // A ticker: the message scrolls across the banner, again and again,
+    // entering at the right edge when it goes up.
     Item {
         visible: view.ticker
+        y: view.bannerY
         width: view.width
-        height: Math.round(view.height * 0.12)
+        height: view.bannerHeight
         clip: true
         Text {
             renderTypeQuality: Text.VeryHighRenderTypeQuality // crisp at large sizes (docs/decisions.md, 2026-12-02)
@@ -396,39 +446,39 @@ Item {
             objectName: "tickerText"
             anchors.verticalCenter: parent.verticalCenter
             text: view.ticker ? view.text : ""
-            color: view.colour
+            color: view.messageTextColour
             font.family: "Noto Sans"
-            font.pixelSize: Math.max(12, Math.round(view.height * 0.05))
+            font.pixelSize: view.messagePixelSize
             font.weight: Font.DemiBold
-            NumberAnimation on x {
-                running: view.ticker && tickerText.implicitWidth > 0
-                loops: Animation.Infinite
-                from: view.width
-                to: -tickerText.implicitWidth
-                // About a fifth of the screen width per second.
-                duration: Math.max(1000, Math.round((view.width + tickerText.implicitWidth) / Math.max(1, view.width * 0.2) * 1000))
+            x: {
+                if (!view.ticker || implicitWidth <= 0)
+                    return view.width
+                const elapsed = view.clockMs >= 0 ? Math.max(0, view.clockMs - view.shownMs) : view.ownClockMs
+                const run = view.width + implicitWidth
+                return view.width - (elapsed * Math.max(1, view.tickerPxPerSecond) / 1000) % run
             }
         }
     }
 
     Text {
         renderTypeQuality: Text.VeryHighRenderTypeQuality
+        objectName: view.isMessage ? "messageText" : ""
         visible: !view.themed && view.kind === "text" && !view.ticker
         x: view.margin
-        y: view.isMessage ? 0 : view.isProps ? Math.round(view.height * 0.75) : view.margin
+        y: view.isMessage ? view.bannerY : view.isProps ? Math.round(view.height * 0.75) : view.margin
         width: view.width - 2 * view.margin
-        height: view.isMessage ? Math.round(view.height * 0.12)
+        height: view.isMessage ? view.bannerHeight
               : view.isProps ? Math.round(view.height * 0.2)
               : view.height - 2 * view.margin
         text: view.kind === "text" ? view.text : ""
-        color: view.kind === "text" ? view.colour : "white"
+        color: view.kind !== "text" ? "white" : view.isMessage ? view.messageTextColour : view.colour
         wrapMode: Text.WordWrap
         horizontalAlignment: view.isProps ? Text.AlignLeft : Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         fontSizeMode: Text.Fit
         minimumPixelSize: view.shrinkLimit(font.pixelSize, view.textFloor)
         font.family: "Noto Sans" // bundled, so every OS draws the same
-        font.pixelSize: Math.max(12, Math.round(view.height * (view.isMessage ? 0.05 : view.isProps ? 0.06 : 0.07)))
+        font.pixelSize: view.isMessage ? view.messagePixelSize : Math.max(12, Math.round(view.height * (view.isProps ? 0.06 : 0.07)))
         font.weight: Font.DemiBold
         lineHeight: 1.2
     }
@@ -610,6 +660,112 @@ Item {
                     font.pixelSize: Math.max(10, Math.round(countdownBox.unit * 0.07 * countdownBox.k))
                     font.features: { "tnum": 1 } // digits of equal width: the time does not jitter
                 }
+            }
+        }
+    }
+
+    // Centre text: a topic (heading) over some text, in a box centred across
+    // the screen, at the top, in the middle or at the bottom. At the bottom
+    // it sits above a lower third, corner picture or corner countdown that
+    // would be under it (at the top, below a corner one), so they can be up
+    // together without covering each other. Colours: boxColour,
+    // accentColour (the bar along its top), titleColour (the topic),
+    // textColour (the text); boxOpacity as for the others. Sizes are shares
+    // of a 16:9 height, as for the corner countdown.
+    Rectangle {
+        id: centreBox
+        objectName: "centreBox"
+        visible: view.centre !== null
+        // Gets smaller first, kept centred at its edge, then steps aside.
+        readonly property string anchor: place + "Centre"
+        readonly property real fit: view.fitScale(centreBox, anchor)
+        transformOrigin: view.originOf(anchor)
+        scale: fit > 0 ? fit : 1
+        opacity: fit > 0 ? 1 : 0
+        Behavior on scale { NumberAnimation { duration: 200 } }
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+        readonly property real unit: Math.min(view.height, view.width * 9 / 16)
+        readonly property real k: view.centre && view.centre.size === "s" ? 0.8
+                                  : view.centre && view.centre.size === "l" ? 1.3 : 1.0
+        readonly property real inset: Math.round(unit * 0.04)
+        readonly property real gap: Math.round(unit * 0.02)
+        readonly property real pad: Math.round(unit * 0.024 * k)
+        readonly property real bar: Math.max(2, Math.round(unit * 0.006))
+        readonly property string place: view.centre ? (view.centre.place || "bottom") : "bottom"
+        // At most about 62% of a 16:9 screen's width, never past the sides.
+        readonly property real maxWidth: Math.min(view.width - 2 * inset, unit * 16 / 9 * 0.62)
+        readonly property real textRoom: Math.max(1, maxWidth - 2 * pad)
+        width: Math.min(maxWidth, Math.max(centreHeading.width, centreText.width) + 2 * pad)
+        height: centreColumn.implicitHeight + 2 * pad + bar
+        x: Math.round((view.width - width) / 2)
+        // Whether another prop shows across the same columns as this box.
+        function across(item) {
+            return item.visible && item.x < x + width && x < item.x + item.width
+        }
+        y: {
+            if (place === "middle")
+                return Math.round((view.height - height) / 2)
+            if (place === "top") {
+                let top = inset
+                for (const item of [countdownBox, bugImage])
+                    if (across(item) && item.y < view.height / 2)
+                        top = Math.max(top, item.y + item.height + gap)
+                return top
+            }
+            let bottom = view.height - inset
+            for (const item of [lowerThirdBand, countdownBox, bugImage])
+                if (across(item) && item.y > view.height / 2)
+                    bottom = Math.min(bottom, item.y - gap)
+            return bottom - height
+        }
+        radius: Math.round(pad / 2)
+        color: view.boxFill(view.centre, "#E6171A20")
+        clip: true
+        Rectangle {
+            objectName: "centreAccent"
+            width: parent.width
+            height: centreBox.bar
+            color: view.centre && view.centre.accentColour ? view.centre.accentColour : "#F08A24"
+        }
+        Column {
+            id: centreColumn
+            x: centreBox.pad
+            y: centreBox.pad + centreBox.bar
+            width: centreBox.width - 2 * centreBox.pad
+            spacing: Math.round(centreBox.unit * 0.008 * centreBox.k)
+            Text {
+                renderTypeQuality: Text.VeryHighRenderTypeQuality
+                id: centreHeading
+                objectName: "centreHeading"
+                visible: text !== ""
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(implicitWidth, centreBox.textRoom)
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
+                text: view.centre ? (view.centre.heading || "") : ""
+                color: view.centre && view.centre.titleColour ? view.centre.titleColour : "#F2C38B"
+                font.family: "Noto Sans"
+                font.weight: Font.Bold
+                font.pixelSize: Math.max(10, Math.round(centreBox.unit * 0.045 * centreBox.k))
+            }
+            Text {
+                renderTypeQuality: Text.VeryHighRenderTypeQuality
+                id: centreText
+                objectName: "centreText"
+                visible: text !== ""
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.min(implicitWidth, centreBox.textRoom)
+                wrapMode: Text.WordWrap
+                maximumLineCount: 6
+                elide: Text.ElideRight
+                horizontalAlignment: Text.AlignHCenter
+                lineHeight: 1.15
+                text: view.centre ? (view.centre.text || "") : ""
+                color: view.centre && view.centre.textColour ? view.centre.textColour : "white"
+                font.family: "Noto Sans"
+                font.pixelSize: Math.max(8, Math.round(centreBox.unit * 0.034 * centreBox.k))
             }
         }
     }

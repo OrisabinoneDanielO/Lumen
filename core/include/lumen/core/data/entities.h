@@ -195,8 +195,10 @@ struct Message
 
 // An overlay that stays up across slides (batch 14): a lower third (data
 // {"line1", "line2"}) or a bug, a logo in a corner (data {"image", "corner",
-// "size"}).
-enum class PropKind { LowerThird, Bug, Countdown };
+// "size"}), a corner countdown, or a centre text: a heading (a topic) over
+// some text in a box centred across the screen (data {"heading", "text",
+// "place": "top" | "middle" | "bottom", "size": "s" | "m" | "l"}).
+enum class PropKind { LowerThird, Bug, Countdown, Centre };
 
 struct Prop
 {

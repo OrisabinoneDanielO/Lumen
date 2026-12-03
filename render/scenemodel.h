@@ -43,11 +43,15 @@ class ContentModel : public QObject
     Q_PROPERTY(QVariantMap timer READ timer NOTIFY changed)
     Q_PROPERTY(QVariantMap prop READ prop NOTIFY changed)
     Q_PROPERTY(QVariantList elements READ elements NOTIFY changed)
+    // When it was put up, on the render clock (a ticker scrolls from then).
+    Q_PROPERTY(qint64 shownMs READ shownMs NOTIFY changed)
 
 public:
     using QObject::QObject;
 
     void set(const Content &content);
+    void set(const Content &content, qint64 shownMs);
+    qint64 shownMs() const { return m_shownMs; }
     const Content &content() const { return m_content; }
 
     QString kind() const;
@@ -72,6 +76,7 @@ signals:
 
 private:
     Content m_content;
+    qint64 m_shownMs = 0;
 };
 
 // One layer: what it showed before, what it shows now, and how far the
@@ -149,6 +154,10 @@ class SceneModel : public QObject
     // Wall-clock time for timers (ms since 1970 UTC), from this process's own
     // clock; changes every 100 ms.
     Q_PROPERTY(qint64 wallMs READ wallMs NOTIFY wallChanged)
+    // The render clock now (ms), every frame: a ticker's place is worked out
+    // from it, so it moves at its speed on any machine (and on the tests'
+    // manual clock).
+    Q_PROPERTY(qint64 frameMs READ frameMs NOTIFY frameChanged)
     // The stage display's state (stage windows, batch 13).
     Q_PROPERTY(QVariantMap stage READ stage NOTIFY stageChanged)
     // While the operator sets up the screens: a large label naming this
@@ -184,6 +193,7 @@ public:
     void preload(const QString &path);
 
     qint64 wallMs() const { return m_wallShownMs; }
+    qint64 frameMs() const { return m_frameMs; }
     // Tests: makes the wall clock read wallMs at clock time nowMs.
     void setWallClock(qint64 wallMs, qint64 nowMs);
     Q_INVOKABLE QString timerText(const QVariantMap &timer, qint64 wallMs) const;
@@ -220,6 +230,7 @@ signals:
     void levelsChanged();
     void preloadsChanged();
     void wallChanged();
+    void frameChanged();
     void stageChanged();
 
 private:
@@ -232,6 +243,7 @@ private:
     QList<QUrl> m_preloads;
     qint64 m_wallBaseMs = -1; // wall clock minus render clock
     qint64 m_wallShownMs = 0;
+    qint64 m_frameMs = 0;
     QJsonObject m_identify;
     QHash<QString, QString> m_videoErrors; // local path -> message
     QJsonObject m_videoPosition;

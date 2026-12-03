@@ -6,6 +6,11 @@ import QtQuick.Layouts
 // slides without touching them. Recent messages can be shown again with a
 // click. Templates with fields (batch 14): pick one, fill in its fields and
 // show it; any message can scroll as a ticker instead.
+//
+// How it looks (top or bottom, size, text and banner colours, how
+// see-through the banner is, still or scrolling and how fast) is chosen
+// under Look and kept for next time (OperatorController.messageOptions);
+// a message on the screen takes a new look when it is shown again.
 GlassPopup {
     id: root
 
@@ -14,20 +19,45 @@ GlassPopup {
     signal closeRequested()
     growFrom: Item.TopRight
 
-    property bool ticker: false
+    readonly property var options: controller.messageOptions
+    readonly property bool ticker: options.ticker === true
     property int templateRow: -1
     property var fieldValues: ({})
     readonly property var templateFields: templates && templateRow >= 0 ? templates.fields(templateRow) : []
+    // The Look choices, opened from the Look button.
+    property bool styling: false
 
     function focusInput() { input.focusInput() }
 
     width: 420
-    height: column.implicitHeight + 24
+    height: Math.min(column.implicitHeight + 24, roomBelow)
+
+    component Small: LButton {
+        implicitHeight: 28
+        radius: 6
+        fontSize: 11
+    }
+    // A label at the start of a Look row.
+    component RowLabel: LText {
+        Layout.preferredWidth: 72
+        font.pixelSize: 11
+        color: Theme.textMuted
+        elide: Text.ElideRight
+    }
+
+    Flickable {
+        id: flick
+        anchors.fill: parent
+        anchors.margins: 12
+        contentWidth: width
+        contentHeight: column.implicitHeight
+        clip: true
+        flickableDirection: Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds
 
     ColumnLayout {
         id: column
-        anchors.fill: parent
-        anchors.margins: 12
+        width: flick.width
         spacing: 8
 
         RowLayout {
@@ -110,13 +140,31 @@ GlassPopup {
         }
         RowLayout {
             Layout.fillWidth: true
+            spacing: 4
+            // Still or scrolling (a ticker); kept for next time.
+            LButton {
+                objectName: "messageStill"
+                text: qsTr("Still")
+                variant: !root.ticker ? "primary" : "default"
+                implicitHeight: 30
+                radius: 6
+                onClicked: root.controller.setMessageOption("ticker", false)
+            }
             LButton {
                 objectName: "messageTicker"
-                text: root.ticker ? qsTr("Ticker ✓") : qsTr("Ticker")
+                text: qsTr("Scroll")
                 variant: root.ticker ? "primary" : "default"
                 implicitHeight: 30
                 radius: 6
-                onClicked: root.ticker = !root.ticker
+                onClicked: root.controller.setMessageOption("ticker", true)
+            }
+            LButton {
+                objectName: "messageLook"
+                text: qsTr("Look")
+                variant: root.styling ? "primary" : "default"
+                implicitHeight: 30
+                radius: 6
+                onClicked: root.styling = !root.styling
             }
             Item { Layout.fillWidth: true }
             LButton {
@@ -138,6 +186,93 @@ GlassPopup {
                         root.templates.show(root.templateRow, root.fieldValues, root.ticker)
                     else if (root.controller.showMessage(input.text, root.ticker))
                         input.text = ""
+                }
+            }
+        }
+        // How messages look: kept for next time.
+        ColumnLayout {
+            objectName: "messageLookOptions"
+            Layout.fillWidth: true
+            visible: root.styling
+            spacing: 6
+            RowLayout {
+                spacing: 4
+                RowLabel { text: qsTr("Place") }
+                Repeater {
+                    model: [{ value: "top", label: qsTr("Top") }, { value: "bottom", label: qsTr("Bottom") }]
+                    delegate: Small {
+                        required property var modelData
+                        objectName: "messagePlace-" + modelData.value
+                        text: modelData.label
+                        variant: root.options.place === modelData.value ? "primary" : "default"
+                        onClicked: root.controller.setMessageOption("place", modelData.value)
+                    }
+                }
+            }
+            RowLayout {
+                spacing: 4
+                RowLabel { text: qsTr("Size") }
+                Repeater {
+                    model: [{ value: "s", label: qsTr("S") }, { value: "m", label: qsTr("M") }, { value: "l", label: qsTr("L") }]
+                    delegate: Small {
+                        required property var modelData
+                        objectName: "messageSize-" + modelData.value
+                        text: modelData.label
+                        variant: root.options.size === modelData.value ? "primary" : "default"
+                        onClicked: root.controller.setMessageOption("size", modelData.value)
+                    }
+                }
+            }
+            Repeater {
+                model: [{ key: "textColour", label: qsTr("Text") }, { key: "boxColour", label: qsTr("Background") }]
+                delegate: RowLayout {
+                    required property var modelData
+                    spacing: 8
+                    RowLabel { text: modelData.label }
+                    ColourSwatches {
+                        name: "messageColour-" + modelData.key
+                        current: root.options[modelData.key] || ""
+                        onPicked: colour => root.controller.setMessageOption(modelData.key, colour)
+                    }
+                    Small {
+                        objectName: "messageColourReset-" + modelData.key
+                        visible: (root.options[modelData.key] || "") !== ""
+                        text: qsTr("Default")
+                        variant: "ghost"
+                        onClicked: root.controller.setMessageOption(modelData.key, "")
+                    }
+                }
+            }
+            // How solid the banner is: see-through over a picture or video.
+            RowLayout {
+                spacing: 4
+                RowLabel { text: qsTr("See-through") }
+                Repeater {
+                    model: [100, 75, 50, 25, 0]
+                    delegate: Small {
+                        required property int modelData
+                        objectName: "messageBoxOpacity-" + modelData
+                        text: modelData === 100 ? qsTr("Solid") : modelData === 0 ? qsTr("None") : modelData + "%"
+                        variant: root.options.boxOpacity === modelData ? "primary" : "default"
+                        onClicked: root.controller.setMessageOption("boxOpacity", String(modelData))
+                    }
+                }
+            }
+            RowLayout {
+                spacing: 4
+                enabled: root.ticker
+                opacity: enabled ? 1 : 0.5
+                RowLabel { text: qsTr("Scroll speed") }
+                Repeater {
+                    model: [{ value: "slow", label: qsTr("Slow") }, { value: "normal", label: qsTr("Normal") },
+                            { value: "fast", label: qsTr("Fast") }]
+                    delegate: Small {
+                        required property var modelData
+                        objectName: "messageSpeed-" + modelData.value
+                        text: modelData.label
+                        variant: root.options.speed === modelData.value ? "primary" : "default"
+                        onClicked: root.controller.setMessageOption("speed", modelData.value)
+                    }
                 }
             }
         }
@@ -183,5 +318,6 @@ GlassPopup {
                 }
             }
         }
+    }
     }
 }

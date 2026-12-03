@@ -382,6 +382,14 @@ private slots:
                   [](Prop &e) { e.data.insert("corner", "topLeft"); });
     }
 
+    // Schema version 7: the centre text prop.
+    void crudCentreProp()
+    {
+        checkCrud(Prop{.name = "Sermon", .kind = PropKind::Centre,
+                       .data = {{"heading", "Sermon"}, {"text", "Walking in faith"}, {"place", "bottom"}, {"size", "m"}}},
+                  [](Prop &e) { e.data.insert("place", "top"); });
+    }
+
     // Batch 14.
     void crudProp()
     {

@@ -161,6 +161,41 @@ private slots:
                           &problem),
                  qPrintable(QStringLiteral("Presentations: ") + problem));
 
+        // The Message popover's Look choices and the Props popover's centre
+        // text row: inside the popover's sides (it scrolls up and down) and
+        // apart, the popover inside the window.
+        const auto popoverRows = [&](const QString &button, const QString &popoverName, const QStringList &opens,
+                                     const QList<QStringList> &rows) {
+            QVERIFY(ui.click(button));
+            ui.settle();
+            for (const QString &name : opens) {
+                QVERIFY(ui.click(name));
+                ui.settle();
+            }
+            QQuickItem *popover = ui.item(popoverName);
+            QVERIFY(popover && popover->isVisible());
+            const QRectF edge = rectOf(popover);
+            QVERIFY2(window.adjusted(-0.5, -0.5, 0.5, 0.5).contains(edge), qPrintable(popoverName + QStringLiteral(" outside the window")));
+            const QRectF sides(edge.left(), -1e6, edge.width(), 2e6);
+            for (const QStringList &row : rows)
+                QVERIFY2(checkBar(ui, row, sides, true, &problem), qPrintable(popoverName + QStringLiteral(": ") + problem));
+            QTest::keyClick(ui.window, Qt::Key_Escape);
+            ui.settle();
+        };
+        popoverRows(QStringLiteral("messageButton"), QStringLiteral("messagePopover"), {QStringLiteral("messageLook")},
+                    {{"messageStill", "messageTicker", "messageLook", "messageHide", "messageShow"},
+                     {"messagePlace-top", "messagePlace-bottom"},
+                     {"messageSize-s", "messageSize-m", "messageSize-l"},
+                     {"messageColour-textColour-FFFFFF", "messageColour-textColour-000000"},
+                     {"messageColour-boxColour-FFFFFF", "messageColour-boxColour-000000"},
+                     {"messageBoxOpacity-100", "messageBoxOpacity-75", "messageBoxOpacity-50", "messageBoxOpacity-25",
+                      "messageBoxOpacity-0"},
+                     {"messageSpeed-slow", "messageSpeed-normal", "messageSpeed-fast"}});
+        popoverRows(QStringLiteral("propsButton"), QStringLiteral("propsPopover"), {},
+                    {{"centreHeadingField"}, {"centreTextField"},
+                     {"centrePlace-top", "centrePlace-middle", "centrePlace-bottom", "centreSize-s", "centreSize-m",
+                      "centreSize-l", "propAddCentre"}});
+
         if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty()) {
             library->setProperty("page", 2);
             ui.settle();
