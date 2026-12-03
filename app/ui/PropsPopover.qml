@@ -452,7 +452,7 @@ GlassPopup {
                         Small {
                             objectName: "propShow-" + row.index
                             text: row.shown ? qsTr("Hide") : qsTr("Show")
-                            variant: row.shown ? "default" : "primary"
+                            // (Plain: ON AIR and the row's border say it is up.)
                             onClicked: row.shown ? root.props.hide(row.index) : root.props.show(row.index)
                         }
                         Small {

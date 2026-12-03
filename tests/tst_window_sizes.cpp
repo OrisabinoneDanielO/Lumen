@@ -218,7 +218,8 @@ private slots:
         QVERIFY(sermon >= 0);
         const auto at = [sermon](const char *name) { return QStringLiteral("%1-%2").arg(QLatin1String(name)).arg(sermon); };
         popoverRows(QStringLiteral("timersButton"), QStringLiteral("timersPopover"), {},
-                    {{"timerHide"}, {at("timerStart"), at("timerReset"), at("timerShow"), at("timerCorner"), at("timerRemove")},
+                    {{"timerHide"}, {at("timerDisplay"), at("timerRemove")},
+                     {at("timerStart"), at("timerReset"), at("timerShow"), at("timerCorner")},
                      {"timerMode-countdown", "timerMode-countdownToTime", "timerMode-countdownToDateTime", "timerMode-elapsed"},
                      {"timerName", "timerValue", "timerAdd"}, {"countdownAdd", "countdownShow"}});
 

@@ -119,7 +119,7 @@ Every song shown live is counted, once a day, on this computer only (songs shown
 
 ## Timers and messages
 
-**Timers** in the toolbar starts, pauses and resets countdowns (for a set time, to a time of day, or to a date and time) and count-up clocks. **On stage** shows one on the stage display for the speaker and band; timers never appear on the audience screen. Countdown slides, such as a pre-service loop, show the time to the audience. The output counts on its own clock, so a timer keeps time even if the operator window stops. **Message** puts a line of text in the banner over the slides and keeps recent ones a click away; pick a template ("Parent of {number}, please come to the nursery"), fill in its fields and show it, standing still (**Still**) or scrolling across (**Scroll**). Clear Msg (F4) takes it down.
+**Timers** in the toolbar starts, pauses and resets countdowns (for a set time, to a time of day, or to a date and time) and count-up clocks. Only countdowns for a set time and count-up clocks have **Start**, **Pause** and **Reset**; a countdown to a time of day or a date always counts. **On stage display** shows one on the stage display, the screen facing the pastor and band (**Off the stage display** takes it off); that never reaches the audience screen. For the audience, **Show in a corner…** opens Props on the **Corner countdown** form with that timer chosen (see Corner countdown below), and **Countdown slide before the service** makes a full-screen countdown slide. When adding a timer, the line under the mode buttons says what each one does, and the box asks for minutes, a time of day or (Until a date) a date. The output counts on its own clock, so a timer keeps time even if the operator window stops. **Message** puts a line of text in the banner over the slides and keeps recent ones a click away; pick a template ("Parent of {number}, please come to the nursery"), fill in its fields and show it, standing still (**Still**) or scrolling across (**Scroll**). Clear Msg (F4) takes it down.
 
 **Look** in the Message popover chooses how messages look, and Lumen keeps the choice for next time:
 
@@ -134,15 +134,20 @@ A message already on the screen keeps its look until you show it again. Props un
 ## Props
 
 
-**Lower thirds:** choose **S, M or L**, **Left or Right**, and a **Logo…** (your church logo) when you add one; the logo sits beside the words, as tall as them, so it follows the size. A lower third's row in the list (**Colours**) changes its size, side and logo later. A centre text at the bottom shares the lower third's row. Corner countdowns and centre texts can change size there too.
-**Props** in the toolbar keeps lower thirds (a name and a title), centre texts (below) and corner pictures (a church logo in a corner; not the full-screen **Logo**, F6). Click one to put it up or take it down; a lower third, a centre text, a corner picture and a corner countdown (below) can be up together, and they stay up while the slides change until you take them down or press Clear Props (F3). A corner picture is copied into Lumen's data folder when added, so moving the original does not break it. **Remove** asks once more (**Sure?**) before deleting a prop, timer or cue.
+**Props** in the toolbar keeps lower thirds (a name and a title), centre texts (below), corner pictures (a church logo in a corner; not the full-screen **Logo**, F6) and corner countdowns (below). Each one in the list has **Show** / **Hide** (a click on the row does the same), **Edit** and **Remove**; **ON AIR** marks those up now.
+
+**Edit** opens everything about a prop, in this order, and a change shows at once if it is up: its **words** (a lower third's name and title, a centre text's topic and text, a corner countdown's heading; Enter or clicking elsewhere keeps them), where it sits (**Side** for a lower third, **Corner** for a corner picture or countdown, **Place** for a centre text), **Size** (**S**, **M**, **L**, for every prop, corner pictures too), then a corner countdown's **Timer**, a lower third's **Logo** or a corner picture's or countdown's **Picture**, then its colours and **See-through**.
+
+**+ New prop**, under the list, has a tab for each kind (**Lower third**, **Centre text**, **Corner picture**, **Corner countdown**) and shows one form at a time, always in the same order: the words, then the picture, timer or logo, then where it sits, then the size, then **Add**. A lower third's logo sits beside the words, as tall as them, so it follows the size; a centre text at the bottom shares the lower third's row. A corner picture is chosen from the media library or **From a file…**, and nothing is added until **Add**.
+
+A lower third, a centre text, a corner picture and a corner countdown a lower third, a centre text, a corner picture and a corner countdown (below) can be up together, and they stay up while the slides change until you take them down or press Clear Props (F3). A corner picture is copied into Lumen's data folder when added, so moving the original does not break it. **Remove** asks once more (**Sure?**) before deleting a prop, timer or cue.
 
 ### Centre text
 
 A topic and some text in a box centred across the screen ("Sermon: Walking in faith" over "Hebrews 11:1-6"), for announcements, sermon points or topics, while a speaker's lower third shows at the bottom left.
 
-1. **Props → Add centre text**: type the topic, then the text (either may be left empty, not both), choose where it goes (**Top**, **Middle** or **Bottom**) and its size (**S**, **M**, **L**), then **Add**.
-2. Click it in Props to put it up or take it down. **Colours** sets the topic, text, box and bar colours and how see-through the box is.
+1. **Props → + New prop → Centre text**: type the topic, then the text (either may be left empty, not both), choose where it goes (**Top**, **Middle** or **Bottom**) and its size (**S**, **M**, **L**), then **Add centre text**.
+2. **Show** / **Hide** it in Props. **Edit** changes its words, place and size, the topic, text and box colours, and how see-through the box is.
 
 At the bottom it sits just above a lower third or corner countdown that is up, and at the top just below a corner one, so they never cover each other. Like the other props it gets smaller, then steps aside, while a slide's words would run into it.
 
@@ -151,8 +156,8 @@ At the bottom it sits just above a lower third or corner countdown that is up, a
 A small countdown in a corner of the screen, over the slides, such as "Countdown to the New Year" with a picture beside it.
 
 1. **Timers → Until a date**: give it a name, pick **New Year (1 Jan 00:00)** or **Christmas (25 Dec 00:00)**, or type a date (`31/12/2026`) and a time (`11:59 pm`; empty means midnight). Optionally type what to show at zero (`Happy New Year!`), then **Add**. It always counts; there is nothing to start. More than a day away it shows days in front (`12d 04:31:09`), then `4:31:09`, then `4:59`, and `0:00` (or your text) once it is over.
-2. **Props → Add a corner countdown**: type a heading, choose the timer (any timer works; a countdown to a date is chosen first), a picture from the media library or **From a file…** (or **No picture**), the corner and the size (S, M, L), then **Add**.
-3. Click it in Props to put it up or take it down. **Colours** sets the box, heading and time colours. It stays up while the slides change, shows in the Live frame, and comes down with Clear Props (F3) or Clear All.
+2. **Props → + New prop → Corner countdown** (or **Show in a corner…** beside the timer in Timers): type a heading, choose the timer (any timer works; a countdown to a date is chosen first), a picture from the media library or **From a file…** (or **No picture**), the corner and the size (S, M, L), then **Add corner countdown**.
+3. **Show** / **Hide** it in Props. **Edit** changes its heading, corner, size, timer and picture, and the box, heading and time colours. It stays up while the slides change, shows in the Live frame, and comes down with Clear Props (F3) or Clear All.
 
 The output counts the time on its own clock, so it keeps counting even if the operator window stops. It keeps inside the screen's overscan margin and takes the same share of a 4:3 or 5:4 screen as of a 16:9 one.
 
@@ -172,7 +177,7 @@ No internet needed: **Plan ▾ → Share with other computers…**. On the compu
 
 **Two operators, one screen.** A second computer (a laptop running scripture, say) can put its slides on the screen of the computer driving the projector. On the projector computer, share it and press **Allow** next to "Let another computer put slides on this screen". On the laptop, connect to it with its code as above and press **Send my live output there** (if Allow was pressed after connecting, the button turns on by itself within a few seconds): from then on, whatever the laptop sends live (slides, scripture, videos, Clear, Logo, Black) appears on that screen, and its Live column says "On … 's screen" (in red, with the reason, while sends are not getting there: Wi-Fi gone, Allow turned off). Both operators see the same Live view: what either one does, or the phone remote, shows on both within a second. Videos and pictures from the laptop are copied across the first time they are used. **Stop sending** keeps the laptop's slides on the laptop again.
 
-**Before the service.** **Timers → Before the service** sets up the countdown in one step: the start time (`10:30`), a video from the library to loop behind it and music to play, then **Add to plan** (it goes first in the plan) or **Show now**. The slide counts down to the start time on the screen; the music starts whenever it goes live and plays until stopped (**Stop** beside Audio in Layers, or Clear All).
+**Before the service.** **Timers → Countdown slide before the service** sets up the countdown in one step: the start time (`10:30`), a video from the library to loop behind it and music to play, then **Add to plan** (it goes first in the plan) or **Show now**. The slide counts down to the start time on the screen; the music starts whenever it goes live and plays until stopped (**Stop** beside Audio in Layers, or Clear All).
 
 **Cameras.** **Media → Camera ▾** shows a camera behind the slides: a webcam, a USB camera, or a camcorder through an HDMI capture card (anything the computer sees as a camera), or a **network camera** on the church network by its address (`rtsp://192.168.1.50/stream`, `http://…/video`, `srt://…`; only addresses on this network are accepted, never the internet). Addresses used before are offered again. **Stop camera** (in Layers or the Camera list) or F1 takes it off; an unplugged camera shows black, never another one.
 

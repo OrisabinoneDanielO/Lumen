@@ -1092,35 +1092,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>CORNER</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>LOWER</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>COUNT</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>ON AIR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Colours</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Box</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Heading</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Time</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1132,14 +1108,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No props yet. Add a lower third, a centre text, a corner picture or a corner countdown below.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>CENTRE</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Topic</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1148,11 +1116,67 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Plate colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heading colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Box colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Topic colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1168,10 +1192,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Logo…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>No logo</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1184,34 +1204,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>ADD A LOWER THIRD</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Name, e.g. Pastor Ade Johnson</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Title, e.g. Lead pastor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Add</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>ADD CENTRE TEXT</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Topic, e.g. Sermon: Walking in faith</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Text, e.g. Hebrews 11:1-6</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Top</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1221,22 +1213,6 @@
     </message>
     <message>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>ADD A CORNER PICTURE</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Choose picture…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>ADD A CORNER COUNTDOWN</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Heading, e.g. Countdown to the New Year</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1272,6 +1248,50 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No props yet. Make one under + New prop below: it stays on the screen over the slides until you hide it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CORNER PICTURE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CORNER COUNTDOWN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CENTRE TEXT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>LOWER THIRD</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose logo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Choose a picture for the countdown</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1281,6 +1301,78 @@
     </message>
     <message>
         <source>Choose a corner picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ NEW PROP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lower third</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner countdown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A name and title across the bottom, e.g. for the speaker.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A topic and some text in a box across the screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A small picture or logo in a corner (not the full-screen Logo, F6).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A heading and a live timer in a corner, e.g. Countdown to the New Year. Timers are made in Timers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. Pastor Ade Johnson</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. Lead pastor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add lower third</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. Sermon: Walking in faith</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. Hebrews 11:1-6</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add centre text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add corner picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. Countdown to the New Year</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add corner countdown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2973,6 +3065,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Off the stage display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The stage display is the screen facing the pastor and band. The audience sees a timer through Props → Corner countdown (Show in a corner…) or a countdown slide (below).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Pause</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2982,14 +3082,6 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Off the stage</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>On stage</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3017,11 +3109,35 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Minutes</source>
+        <source>On stage display</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>e.g. 10:30</source>
+        <source>Show in a corner…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Counts down a number of minutes from when you start it (a sermon, an offering).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Counts down to a time of day (the service start); it always counts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Counts down to a date and time, days first (New Year); it always counts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Counts up from when you start it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Minutes, e.g. 5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time of day, e.g. 10:30</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3061,7 +3177,11 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>BEFORE THE SERVICE</source>
+        <source>COUNTDOWN SLIDE BEFORE THE SERVICE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A full-screen countdown to the start time over a video, with music: added first in the plan, or shown now.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3781,10 +3901,6 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This countdown&apos;s timer was removed: choose one under Colours → Timer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Type a name for the lower third</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3794,6 +3910,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>The picture could not be found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This countdown&apos;s timer was removed: choose one under Edit → Timer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a picture for the corner</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -122,6 +122,10 @@ GlassPopup {
                                 font.features: { "tnum": 1 }
                                 color: row.running || !row.startable ? Theme.text : Theme.textMuted
                             }
+                            RemoveButton {
+                                objectName: "timerRemove-" + row.index
+                                onConfirmed: root.timers.remove(row.index)
+                            }
                         }
                         Flow {
                             Layout.fillWidth: true
@@ -153,10 +157,6 @@ GlassPopup {
                                 // For the audience: a corner countdown prop with this timer.
                                 text: qsTr("Show in a corner…")
                                 onClicked: root.cornerRequested(root.timers.timerId(row.index))
-                            }
-                            RemoveButton {
-                                objectName: "timerRemove-" + row.index
-                                onConfirmed: root.timers.remove(row.index)
                             }
                         }
                     }
