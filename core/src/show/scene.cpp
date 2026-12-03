@@ -195,14 +195,22 @@ QString transitionKindName(TransitionKind kind)
     case TransitionKind::PushUp: return QStringLiteral("pushUp");
     case TransitionKind::Wipe: return QStringLiteral("wipe");
     case TransitionKind::Zoom: return QStringLiteral("zoom");
+    case TransitionKind::PushLeft: return QStringLiteral("pushLeft");
+    case TransitionKind::PushDown: return QStringLiteral("pushDown");
+    case TransitionKind::WipeLeft: return QStringLiteral("wipeLeft");
+    case TransitionKind::WipeUp: return QStringLiteral("wipeUp");
+    case TransitionKind::WipeDown: return QStringLiteral("wipeDown");
+    case TransitionKind::DipBlack: return QStringLiteral("dipBlack");
+    case TransitionKind::DipWhite: return QStringLiteral("dipWhite");
+    case TransitionKind::ZoomOut: return QStringLiteral("zoomOut");
+    case TransitionKind::SlideOver: return QStringLiteral("slideOver");
     }
     return QStringLiteral("cut");
 }
 
 std::optional<TransitionKind> transitionKindFromName(const QString &name)
 {
-    for (const TransitionKind kind : {TransitionKind::Cut, TransitionKind::Fade, TransitionKind::Push,
-                                      TransitionKind::PushUp, TransitionKind::Wipe, TransitionKind::Zoom}) {
+    for (const TransitionKind kind : allTransitionKinds) {
         if (name == transitionKindName(kind))
             return kind;
     }

@@ -145,6 +145,187 @@ private slots:
         QVERIFY(near(end.pixelColor(end.width() / 2, end.height() / 2), gold));
     }
 
+    // The kinds added with protocol v18, at the start, halfway and the end:
+    // where the old and new content are, how see-through, what the clip
+    // shows, and the picture itself (navy going to gold, both opaque). With
+    // overscan too: everything happens inside the inset picture.
+    void moreTransitions_data()
+    {
+        QTest::addColumn<QString>("kind");
+        QTest::addColumn<double>("overscan");
+        for (const char *kind : {"pushLeft", "pushDown", "wipeLeft", "wipeUp", "wipeDown", "dipBlack", "dipWhite",
+                                 "zoomOut", "slideOver"}) {
+            QTest::newRow(kind) << QString::fromLatin1(kind) << 0.0;
+            QTest::newRow(qPrintable(QStringLiteral("%1 overscan").arg(QLatin1String(kind)))) << QString::fromLatin1(kind) << 5.0;
+        }
+    }
+    void moreTransitions()
+    {
+        QFETCH(QString, kind);
+        QFETCH(double, overscan);
+        const auto find = [this](const QString &name) {
+            QQuickItem *found = nullptr;
+            std::function<void(QQuickItem *)> walk = [&](QQuickItem *item) {
+                if (!item || found)
+                    return;
+                if (item->objectName() == name)
+                    found = item;
+                for (QQuickItem *child : item->childItems())
+                    walk(child);
+            };
+            walk(m_output->window()->contentItem());
+            return found;
+        };
+        m_output->setOverscan(overscan);
+        m_scene.layer(Layer::Slide).content = Content::fill(navy);
+        show();
+        m_scene.layer(Layer::Slide).content = Content::fill(gold);
+        m_scene.layer(Layer::Slide).transition = Transition::of(*transitionKindFromName(kind), 1000);
+        show();
+        QQuickItem *incoming = find(QStringLiteral("layerCurrent-slide"));
+        QQuickItem *outgoing = find(QStringLiteral("layerPrevious-slide"));
+        QQuickItem *clip = find(QStringLiteral("layerClip-slide"));
+        QQuickItem *dip = find(QStringLiteral("layerDip-slide"));
+        QQuickItem *picture = find(QStringLiteral("outputPicture"));
+        QVERIFY(incoming && outgoing && clip && dip && picture);
+        const qreal w = picture->width(), h = picture->height();
+        QVERIFY(overscan == 0 || w < m_output->window()->width());
+        // A point of the picture (fractions of the inset picture) in the frame.
+        const auto at = [&](const QImage &frame, double fx, double fy) {
+            const QPointF p = picture->mapToScene(QPointF(fx * w, fy * h));
+            const qreal sx = frame.width() / qreal(m_output->window()->width());
+            return frame.pixelColor(qBound(0, int(p.x() * sx), frame.width() - 1),
+                                    qBound(0, int(p.y() * sx), frame.height() - 1));
+        };
+        // Where the incoming content's top left is in the picture.
+        const auto incomingPos = [&] { return incoming->mapToItem(picture, QPointF(0, 0)); };
+        const auto outgoingPos = [&] { return outgoing->mapToItem(picture, QPointF(0, 0)); };
+
+        // Start: only the old content, in place.
+        QImage frame = m_output->grab();
+        QVERIFY2(near(at(frame, 0.5, 0.5), navy), qPrintable(at(frame, 0.5, 0.5).name()));
+        QVERIFY2(near(at(frame, 0.1, 0.1), navy), qPrintable(at(frame, 0.1, 0.1).name()));
+        QVERIFY2(near(at(frame, 0.9, 0.9), navy), qPrintable(at(frame, 0.9, 0.9).name()));
+        QCOMPARE(outgoingPos(), QPointF(0, 0));
+
+        // Halfway.
+        frame = after(500);
+        const auto expect = [&](double fx, double fy, const QColor &colour) {
+            const QColor got = at(frame, fx, fy);
+            QVERIFY2(near(got, colour, 4), qPrintable(QStringLiteral("%1 at %2,%3: %4, expected %5")
+                                                          .arg(kind).arg(fx).arg(fy).arg(got.name(), colour.name())));
+        };
+        if (kind == QLatin1String("pushLeft")) {
+            QVERIFY(std::abs(incomingPos().x() + w / 2) < 1);
+            QVERIFY(std::abs(outgoingPos().x() - w / 2) < 1);
+            QCOMPARE(incoming->opacity(), 1.0);
+            QCOMPARE(outgoing->opacity(), 1.0);
+            expect(0.25, 0.5, gold);
+            expect(0.75, 0.5, navy);
+        } else if (kind == QLatin1String("pushDown")) {
+            QVERIFY(std::abs(incomingPos().y() + h / 2) < 1);
+            QVERIFY(std::abs(outgoingPos().y() - h / 2) < 1);
+            expect(0.5, 0.25, gold);
+            expect(0.5, 0.75, navy);
+        } else if (kind == QLatin1String("wipeLeft")) {
+            QVERIFY(clip->clip());
+            QVERIFY(std::abs(clip->x() - w / 2) < 1);
+            QVERIFY(std::abs(clip->width() - w / 2) < 1);
+            QVERIFY(std::abs(incomingPos().x()) < 1); // in place, only partly shown
+            QCOMPARE(outgoing->opacity(), 1.0);
+            expect(0.25, 0.5, navy);
+            expect(0.75, 0.5, gold);
+        } else if (kind == QLatin1String("wipeUp")) {
+            QVERIFY(clip->clip());
+            QVERIFY(std::abs(clip->y() - h / 2) < 1);
+            QVERIFY(std::abs(clip->height() - h / 2) < 1);
+            QVERIFY(std::abs(incomingPos().y()) < 1);
+            expect(0.5, 0.25, navy);
+            expect(0.5, 0.75, gold);
+        } else if (kind == QLatin1String("wipeDown")) {
+            QVERIFY(clip->clip());
+            QCOMPARE(clip->y(), 0.0);
+            QVERIFY(std::abs(clip->height() - h / 2) < 1);
+            expect(0.5, 0.25, gold);
+            expect(0.5, 0.75, navy);
+        } else if (kind == QLatin1String("dipBlack") || kind == QLatin1String("dipWhite")) {
+            const QColor dipColour = kind == QLatin1String("dipBlack") ? QColor(Qt::black) : QColor(Qt::white);
+            QVERIFY(std::abs(dip->opacity() - 1.0) < 0.01);
+            expect(0.5, 0.5, dipColour);
+            expect(0.1, 0.9, dipColour);
+            // A quarter in: the old half way to the dip colour, the new not yet up.
+            QImage quarter;
+            m_scene.layer(Layer::Slide).content = Content::fill(navy);
+            show();
+            after(1100);
+            m_scene.layer(Layer::Slide).content = Content::fill(gold);
+            show();
+            quarter = after(250);
+            QVERIFY(std::abs(dip->opacity() - 0.5) < 0.01);
+            QCOMPARE(outgoing->opacity(), 1.0);
+            QCOMPARE(incoming->opacity(), 0.0);
+            QVERIFY2(near(at(quarter, 0.5, 0.5), mix(navy, dipColour, 0.5), 4), qPrintable(at(quarter, 0.5, 0.5).name()));
+            // Three quarters: the new coming up out of it.
+            quarter = after(500);
+            QVERIFY(std::abs(dip->opacity() - 0.5) < 0.01);
+            QCOMPARE(outgoing->opacity(), 0.0);
+            QCOMPARE(incoming->opacity(), 1.0);
+            QVERIFY2(near(at(quarter, 0.5, 0.5), mix(gold, dipColour, 0.5), 4), qPrintable(at(quarter, 0.5, 0.5).name()));
+        } else if (kind == QLatin1String("zoomOut")) {
+            QVERIFY(std::abs(outgoing->scale() - 0.9) < 0.01);
+            QVERIFY(std::abs(outgoing->opacity() - 0.5) < 0.01);
+            QCOMPARE(incoming->scale(), 1.0);
+            QCOMPARE(incoming->opacity(), 1.0); // opaque: fully under the old
+            QVERIFY(outgoing->z() > clip->z());
+            expect(0.02, 0.5, gold);                       // the old has shrunk off the edge
+            expect(0.5, 0.5, mix(gold, navy, 0.5));        // and is half see-through
+        } else if (kind == QLatin1String("slideOver")) {
+            QVERIFY(std::abs(incomingPos().x() - w / 2) < 1);
+            QCOMPARE(outgoingPos(), QPointF(0, 0)); // the old stays
+            QCOMPARE(outgoing->opacity(), 1.0);
+            QCOMPARE(incoming->opacity(), 1.0);
+            expect(0.25, 0.5, navy);
+            expect(0.75, 0.5, gold);
+        }
+        if (kind != QLatin1String("dipBlack") && kind != QLatin1String("dipWhite"))
+            QCOMPARE(dip->isVisible(), false);
+
+        // End: the new content alone, in place, nothing clipped or dipped.
+        frame = after(kind.startsWith(QLatin1String("dip")) ? 300 : 600);
+        QCOMPARE(incomingPos(), QPointF(0, 0));
+        QCOMPARE(incoming->scale(), 1.0);
+        QCOMPARE(incoming->opacity(), 1.0);
+        QCOMPARE(clip->width(), w);
+        QCOMPARE(clip->height(), h);
+        QVERIFY(!outgoing->isVisible());
+        QVERIFY(!dip->isVisible());
+        for (const auto &[fx, fy] : std::initializer_list<std::pair<double, double>>{{0.5, 0.5}, {0.05, 0.05}, {0.95, 0.95}, {0.05, 0.95}})
+            expect(fx, fy, gold);
+    }
+
+    // Slide over with words coming in (see-through): the old words fade so
+    // the two do not pile up.
+    void slideOverFadesSeeThroughOld()
+    {
+        m_scene.layer(Layer::Slide).content = Content::textContent("Verse 1");
+        show();
+        m_scene.layer(Layer::Slide) = {Content::textContent("Verse 2"), Transition::of(TransitionKind::SlideOver, 1000)};
+        show();
+        after(500);
+        QQuickItem *outgoing = nullptr;
+        std::function<void(QQuickItem *)> walk = [&](QQuickItem *item) {
+            if (!item || outgoing)
+                return;
+            if (item->objectName() == QLatin1String("layerPrevious-slide"))
+                outgoing = item;
+            for (QQuickItem *child : item->childItems())
+                walk(child);
+        };
+        walk(m_output->window()->contentItem());
+        QVERIFY(outgoing);
+        QVERIFY(std::abs(outgoing->opacity() - 0.5) < 0.01);
+    }
+
     void cutIsImmediate()
     {
         m_scene.layer(Layer::Background).content = Content::fill(navy);

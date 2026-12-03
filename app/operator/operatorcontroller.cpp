@@ -798,12 +798,22 @@ void OperatorController::setShownVideoLoops(bool loops)
 
 QVariantList OperatorController::transitions() const
 {
+    // Grouped as the menu shows them (two columns: like kinds side by side).
     return {QVariantMap{{"key", "cut"}, {"name", tr("Cut")}},
             QVariantMap{{"key", "fade"}, {"name", tr("Fade")}},
-            QVariantMap{{"key", "push"}, {"name", tr("Push")}},
+            QVariantMap{{"key", "dipBlack"}, {"name", tr("Dip to black")}},
+            QVariantMap{{"key", "dipWhite"}, {"name", tr("Dip to white")}},
+            QVariantMap{{"key", "push"}, {"name", tr("Push from right")}},
+            QVariantMap{{"key", "pushLeft"}, {"name", tr("Push from left")}},
             QVariantMap{{"key", "pushUp"}, {"name", tr("Push up")}},
-            QVariantMap{{"key", "wipe"}, {"name", tr("Wipe")}},
-            QVariantMap{{"key", "zoom"}, {"name", tr("Zoom")}}};
+            QVariantMap{{"key", "pushDown"}, {"name", tr("Push down")}},
+            QVariantMap{{"key", "wipe"}, {"name", tr("Wipe left to right")}},
+            QVariantMap{{"key", "wipeLeft"}, {"name", tr("Wipe right to left")}},
+            QVariantMap{{"key", "wipeUp"}, {"name", tr("Wipe up")}},
+            QVariantMap{{"key", "wipeDown"}, {"name", tr("Wipe down")}},
+            QVariantMap{{"key", "zoom"}, {"name", tr("Zoom")}},
+            QVariantMap{{"key", "zoomOut"}, {"name", tr("Zoom out")}},
+            QVariantMap{{"key", "slideOver"}, {"name", tr("Slide over")}}};
 }
 
 void OperatorController::setTransition(const QString &kind)

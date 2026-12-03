@@ -3731,15 +3731,7 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Push</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Push up</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Wipe</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3904,6 +3896,50 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Not saved: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dip to black</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dip to white</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push from right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push from left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Push down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wipe left to right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wipe right to left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wipe up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wipe down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slide over</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

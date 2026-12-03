@@ -169,6 +169,43 @@ private slots:
         QVERIFY(!sceneFromJson(badTransition));
     }
 
+    // Every transition kind (the six first ones and the nine of protocol
+    // v18) has its own name, is read back from it, and round-trips through a
+    // scene's JSON on every layer; the older JSON still reads the same.
+    void everyTransitionKindRoundTrips()
+    {
+        const QStringList names{"cut", "fade", "push", "pushUp", "wipe", "zoom", "pushLeft", "pushDown",
+                                "wipeLeft", "wipeUp", "wipeDown", "dipBlack", "dipWhite", "zoomOut", "slideOver"};
+        QCOMPARE(int(std::size(allTransitionKinds)), int(names.size()));
+        for (int i = 0; i < int(names.size()); ++i) {
+            const TransitionKind kind = allTransitionKinds[i];
+            QCOMPARE(transitionKindName(kind), names[i]);
+            QCOMPARE(transitionKindFromName(names[i]), std::optional<TransitionKind>(kind));
+            Scene scene;
+            scene.sequence = 7;
+            const Transition transition = kind == TransitionKind::Cut ? Transition::cut() : Transition::of(kind, 400 + i);
+            for (int l = 0; l < layerCount; ++l)
+                scene.layers[std::size_t(l)] = {Content::fill(QColor(10 * l, 20, 30)), transition};
+            const QJsonObject json = toJson(scene);
+            const QJsonObject slide = json.value("layers").toArray().at(2).toObject().value("transition").toObject();
+            QCOMPARE(slide.value("kind").toString(), names[i]);
+            const auto back = sceneFromJson(json);
+            QVERIFY(back);
+            QCOMPARE(*back, scene);
+        }
+        // An older scene's transition JSON, as written before v18.
+        QJsonObject older = toJson(Scene{});
+        QJsonArray layers = older.value("layers").toArray();
+        QJsonObject layer = layers.at(2).toObject();
+        layer.insert("transition", QJsonObject{{"kind", "pushUp"}, {"ms", 600}});
+        layers[2] = layer;
+        older.insert("layers", layers);
+        const auto back = sceneFromJson(older);
+        QVERIFY(back);
+        QCOMPARE(back->layer(Layer::Slide).transition, Transition::of(TransitionKind::PushUp, 600));
+        QVERIFY(!transitionKindFromName("iris"));
+    }
+
     void layerNames()
     {
         QCOMPARE(layerName(Layer::Background), QStringLiteral("background"));

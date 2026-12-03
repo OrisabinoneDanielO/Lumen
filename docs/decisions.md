@@ -689,3 +689,18 @@ Tests: `tst_themes::newTextOptionsRoundTrip`, `uppercaseIsFitted`, `backgroundKi
 ## 2026-12-03: a message's place and speed in view
 
 The user did not find where a message shows or how fast it scrolls: both were behind the Message popover's "Look" button. "Where: Top / Bottom" now sits in the popover above Still / Scroll, and "Scroll speed: Slow / Normal / Fast" under it (greyed while Still); size, colours and see-through stay behind the button, now called "Colours & size…". New `tst_props::messageWhereAndSpeedInView`.
+
+## 2026-12-03: more transitions
+
+Asked for: "can you add more transitions too?" Added nine kinds to `TransitionKind` (scene JSON names in brackets): Push from left (`pushLeft`), Push down (`pushDown`), Wipe right to left (`wipeLeft`), Wipe up (`wipeUp`), Wipe down (`wipeDown`), Dip to black (`dipBlack`), Dip to white (`dipWhite`), Zoom out (`zoomOut`) and Slide over (`slideOver`). **Protocol version 18**; the six older kinds keep their names, so older scene JSON reads the same. In the menu, Push now reads "Push from right" and Wipe "Wipe left to right" (same keys), so each direction is clear; the menu has two columns so fifteen kinds fit at 1024 × 768.
+
+- **Cheap on purpose.** `LayerStack.qml` changes only `x`, `y`, `scale`, `opacity` and clip rectangles (a scissor), plus one plain Rectangle for the dips. No ShaderEffect, MultiEffect, layer or blur, so nothing is drawn into a texture and a video under a transition is not processed again each frame.
+- **Iris skipped.** A circular reveal needs a non-rectangular mask: Qt Quick's `clip` is rectangular only (rounded corners and radius are not clipped, a rotated clip is still a rectangle), so it would need OpacityMask/MultiEffect masking or a ShaderEffect over the video, which this request ruled out.
+- **Dips** follow how a video switcher dips: the old stays fully up under a black (or white) rectangle that is fully up halfway, then the new is under it as it clears. The rectangle sits in that layer, so it covers that layer and the layers below (a song's background dips with its words) while props and messages above stay up.
+- **Zoom out** draws the old over the new, shrinking to 80% and fading; an opaque new (a colour fill) stays fully up under it, otherwise it fades in (the same opaque logic as Fade's exact crossfade, which is unchanged).
+- **Slide over**: the old stays where it is under the new; when the new is see-through (words) the old fades out, so two sets of words never sit on top of each other.
+- The wipes keep the new content in place on screen (the clip item moves; the content is offset back), so the moving edge uncovers it rather than dragging it.
+- **Durations**: the one Fast / Normal / Slow choice (300 / 600 / 1000 ms, Normal at first) applies to every kind, as before; a dip spends half of it going down and half coming up.
+- The editor's per-slide "SLIDE TRANSITION" still offers Theme default / Cut / Dissolve: per-slide transitions are stored with the slide but not yet used on air, so offering more kinds there would promise something that does not happen.
+
+Tests: `tst_show_controller::everyTransitionKindRoundTrips` (each name, each kind on every layer through scene JSON, older JSON, unknown kinds refused), `tst_render_layers::moreTransitions` (each new kind at 0, 0.5 and 1: positions, scale, opacity, clip and dip, and the pixels; also with 5% overscan), `slideOverFadesSeeThroughOld`, `tst_operator_window::everyTransitionInTheMenu` (names, inside the window, clicked, stored in settings, used for the Slide and Media layers).

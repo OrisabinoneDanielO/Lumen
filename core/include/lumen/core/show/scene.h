@@ -22,12 +22,28 @@ QString layerName(Layer layer);              // "background", "media", ...
 std::optional<Layer> layerFromName(const QString &name);
 
 // How a layer changes to new content: at once (Cut), or over durationMs by
-// fading (Fade), sliding the new content in from the right (Push) or from
-// below (PushUp), uncovering it from left to right (Wipe), or growing it in
-// while the old fades (Zoom).
-enum class TransitionKind { Cut, Fade, Push, PushUp, Wipe, Zoom };
+// fading (Fade), sliding the new content in and pushing the old out from the
+// right (Push), below (PushUp), the left (PushLeft) or above (PushDown),
+// uncovering it from left to right (Wipe), right to left (WipeLeft), bottom to
+// top (WipeUp) or top to bottom (WipeDown), growing it in while the old fades
+// (Zoom), shrinking and fading the old away over it (ZoomOut), dipping the
+// whole picture to black or white and back (DipBlack, DipWhite), or sliding
+// it in from the right over the old, which stays (SlideOver). All of them only
+// move, scale, clip and fade items (no shaders), so they cost next to nothing.
+enum class TransitionKind {
+    Cut, Fade, Push, PushUp, Wipe, Zoom,
+    // Protocol v18:
+    PushLeft, PushDown, WipeLeft, WipeUp, WipeDown, DipBlack, DipWhite, ZoomOut, SlideOver
+};
+inline constexpr TransitionKind allTransitionKinds[] = {
+    TransitionKind::Cut, TransitionKind::Fade, TransitionKind::Push, TransitionKind::PushUp,
+    TransitionKind::Wipe, TransitionKind::Zoom, TransitionKind::PushLeft, TransitionKind::PushDown,
+    TransitionKind::WipeLeft, TransitionKind::WipeUp, TransitionKind::WipeDown, TransitionKind::DipBlack,
+    TransitionKind::DipWhite, TransitionKind::ZoomOut, TransitionKind::SlideOver};
 
-QString transitionKindName(TransitionKind kind);           // "cut", "fade", "push", "pushUp", "wipe", "zoom"
+// "cut", "fade", "push", "pushUp", "wipe", "zoom", "pushLeft", "pushDown",
+// "wipeLeft", "wipeUp", "wipeDown", "dipBlack", "dipWhite", "zoomOut", "slideOver"
+QString transitionKindName(TransitionKind kind);
 std::optional<TransitionKind> transitionKindFromName(const QString &name);
 
 struct Transition
