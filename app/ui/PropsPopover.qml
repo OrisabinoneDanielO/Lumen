@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
-// Props (batch 14): lower thirds, logos ("bugs") and corner countdowns that
+// Props (batch 14): lower thirds, logos ("bugs"), corner countdowns and
+// centre texts (a topic and its text in a box across the middle) that
 // stay up while the slides change. Click one to put it up or take it down;
 // one of each kind can be up together. Clear Props (F3) takes them down.
 GlassPopup {
@@ -20,6 +21,9 @@ GlassPopup {
     property string countdownSize: "m"
     property string countdownTimer: ""
     property string countdownPicture: "" // a file:// URL or a path; "" none
+    // The centre text being added.
+    property string centrePlace: "bottom"
+    property string centreSize: "m"
     property var pictures: []
     function refreshPictures() {
         const list = []
@@ -90,7 +94,7 @@ GlassPopup {
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
-                text: qsTr("No props yet. Add a lower third, a corner picture or a corner countdown below.")
+                text: qsTr("No props yet. Add a lower third, a centre text, a corner picture or a corner countdown below.")
                 font.pixelSize: 11
                 color: Theme.textMuted
             }
@@ -135,7 +139,8 @@ GlassPopup {
                         spacing: 8
                         SectionLabel {
                             Layout.preferredWidth: 44
-                            text: row.kind === "bug" ? qsTr("CORNER") : row.kind === "countdown" ? qsTr("COUNT") : qsTr("LOWER")
+                            text: row.kind === "bug" ? qsTr("CORNER") : row.kind === "countdown" ? qsTr("COUNT")
+                                  : row.kind === "centre" ? qsTr("CENTRE") : qsTr("LOWER")
                             font.pixelSize: 10
                         }
                         ColumnLayout {
@@ -188,6 +193,11 @@ GlassPopup {
                                    ? [{ key: "titleColour", label: qsTr("Heading") },
                                       { key: "textColour", label: qsTr("Time") },
                                       { key: "boxColour", label: qsTr("Box") }]
+                                   : row.kind === "centre"
+                                   ? [{ key: "titleColour", label: qsTr("Topic") },
+                                      { key: "textColour", label: qsTr("Text") },
+                                      { key: "boxColour", label: qsTr("Box") },
+                                      { key: "accentColour", label: qsTr("Bar") }]
                                    : [{ key: "textColour", label: qsTr("Name") },
                                       { key: "titleColour", label: qsTr("Title") },
                                       { key: "boxColour", label: qsTr("Box") },
@@ -283,6 +293,75 @@ GlassPopup {
                 text: root.props.message
                 color: Theme.warnText
                 font.pixelSize: 11
+            }
+
+            // A centre text: a topic over some text, in a box across the
+            // middle of the screen; it can be up with a lower third.
+            SectionLabel {
+                Layout.topMargin: 6
+                text: qsTr("ADD CENTRE TEXT")
+            }
+            SearchField {
+                id: centreHeading
+                objectName: "centreHeadingField"
+                inputName: "centreHeadingText"
+                Layout.fillWidth: true
+                placeholder: qsTr("Topic, e.g. Sermon: Walking in faith")
+                onAccepted: centreText.focusInput() // Enter: on to the text
+            }
+            SearchField {
+                id: centreText
+                objectName: "centreTextField"
+                inputName: "centreTextText"
+                Layout.fillWidth: true
+                placeholder: qsTr("Text, e.g. Hebrews 11:1-6")
+                onAccepted: addCentre.clicked()
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: [
+                        { place: "top", label: qsTr("Top") },
+                        { place: "middle", label: qsTr("Middle") },
+                        { place: "bottom", label: qsTr("Bottom") }
+                    ]
+                    delegate: Small {
+                        required property var modelData
+                        objectName: "centrePlace-" + modelData.place
+                        text: modelData.label
+                        variant: root.centrePlace === modelData.place ? "primary" : "default"
+                        onClicked: root.centrePlace = modelData.place
+                    }
+                }
+                Item { Layout.preferredWidth: 4 }
+                Repeater {
+                    model: [
+                        { size: "s", label: qsTr("S") },
+                        { size: "m", label: qsTr("M") },
+                        { size: "l", label: qsTr("L") }
+                    ]
+                    delegate: Small {
+                        required property var modelData
+                        objectName: "centreSize-" + modelData.size
+                        text: modelData.label
+                        variant: root.centreSize === modelData.size ? "primary" : "default"
+                        onClicked: root.centreSize = modelData.size
+                    }
+                }
+                Item { Layout.fillWidth: true }
+                Small {
+                    id: addCentre
+                    objectName: "propAddCentre"
+                    text: qsTr("Add")
+                    variant: "primary"
+                    onClicked: {
+                        if (root.props.addCentre(centreHeading.text, centreText.text, root.centrePlace, root.centreSize)) {
+                            centreHeading.text = ""
+                            centreText.text = ""
+                        }
+                    }
+                }
             }
 
             SectionLabel {

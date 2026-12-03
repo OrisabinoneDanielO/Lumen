@@ -823,11 +823,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ticker ✓</source>
+        <source>Still</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ticker</source>
+        <source>Scroll</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -836,6 +840,74 @@
     </message>
     <message>
         <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>S</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>M</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>L</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>See-through</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scroll speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fast</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1020,10 +1092,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No props yet. Add a lower third, a corner picture or a corner countdown below.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>CORNER</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1068,6 +1136,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>No props yet. Add a lower third, a centre text, a corner picture or a corner countdown below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CENTRE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Topic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Default</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1093,6 +1177,30 @@
     </message>
     <message>
         <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ADD CENTRE TEXT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Topic, e.g. Sermon: Walking in faith</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text, e.g. Hebrews 11:1-6</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Middle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3467,6 +3575,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Centre text: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Audio</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3654,6 +3766,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>The picture could not be found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type a topic or some text for the centre text</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

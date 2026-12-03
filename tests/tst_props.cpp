@@ -7,6 +7,7 @@
 #include <QDateTime>
 #include <QFileInfo>
 #include <QQuickItem>
+#include <QSettings>
 #include <QWheelEvent>
 #include <QGuiApplication>
 #include <QTemporaryDir>
@@ -36,6 +37,50 @@ int rowOf(QObject *model, const QString &name)
 
 const QString logo = QStringLiteral(LUMEN_MEDIA_DIR "/bars-720p.png");
 
+// Through the visual tree (an output's layers come from a Repeater, which
+// findChildren does not see).
+QQuickItem *findItem(QQuickItem *at, const QString &name)
+{
+    if (!at)
+        return nullptr;
+    if (at->objectName() == name)
+        return at;
+    for (QQuickItem *child : at->childItems())
+        if (QQuickItem *found = findItem(child, name))
+            return found;
+    return nullptr;
+}
+
+// A visible item in the incoming content of an output's layer.
+QQuickItem *onLayer(render::OutputWindow &output, const QString &layer, const QString &name)
+{
+    QQuickItem *content = findItem(output.window()->contentItem(), QStringLiteral("layerCurrent-") + layer);
+    QQuickItem *item = content ? findItem(content, name) : nullptr;
+    return item && item->isVisible() ? item : nullptr;
+}
+
+QRectF sceneRect(QQuickItem *item)
+{
+    return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+}
+
+QString rectText(const QRectF &r)
+{
+    return QStringLiteral("%1,%2 %3x%4").arg(r.x()).arg(r.y()).arg(r.width()).arg(r.height());
+}
+
+// Pixels near a colour inside a rectangle of the frame.
+int pixelsNear(const QImage &frame, const QRect &area, const QColor &colour, int tolerance = 40)
+{
+    int count = 0;
+    const QRect r = area.intersected(frame.rect());
+    for (int y = r.top(); y <= r.bottom(); ++y)
+        for (int x = r.left(); x <= r.right(); ++x)
+            if (test::near(frame.pixelColor(x, y), colour, tolerance))
+                ++count;
+    return count;
+}
+
 } // namespace
 
 class TestProps : public QObject
@@ -43,6 +88,19 @@ class TestProps : public QObject
     Q_OBJECT
 
 private slots:
+    // The message look is remembered in the settings; on Windows QSettings
+    // keeps nothing without a name. Its own, so a real Lumen's settings are
+    // never touched.
+    void initTestCase()
+    {
+        QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
+        QCoreApplication::setApplicationName(QStringLiteral("tst_props"));
+    }
+
+    // Each test starts from the default message look.
+    void init() { QSettings().remove(QStringLiteral("messages")); }
+    void cleanupTestCase() { QSettings().remove(QStringLiteral("messages")); }
+
     void propsPersistAndClearIndependently()
     {
         test::OperatorHarness ui;
@@ -604,9 +662,10 @@ private slots:
             if (choice.toMap().value("name") == QLatin1String("New Year"))
                 timer = choice.toMap().value("id").toString();
         QVERIFY(props.addCountdown(QStringLiteral("Countdown to the New Year"), QString(), timer, "bottomRight", "m"));
+        QVERIFY(props.addCentre(QStringLiteral("Sermon: Walking in faith, part two of the series"), QStringLiteral("Hebrews 11:1-6"), "bottom", "m"));
         QVERIFY(ui.click("propsButton"));
         ui.settle();
-        for (int row = 0; row < 3; ++row)
+        for (int row = 0; row < 4; ++row)
             QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(row)));
         ui.settle();
         QQuickItem *popover = ui.item(QStringLiteral("propsPopover"));
@@ -769,6 +828,570 @@ private slots:
         QTRY_VERIFY((ticker = find(output.window()->contentItem())) != nullptr);
         const qreal first = ticker->x();
         QTRY_VERIFY(ticker->x() < first - 20); // moving left
+    }
+
+    // ---- message look ---------------------------------------------------------
+
+    // Where a message goes, its size, colours, how see-through its banner is
+    // and a ticker's speed: chosen in the Message popover, kept for next
+    // time, and carried to the output in the message's style.
+    void messageOptionsAreKeptAndSent()
+    {
+        {
+            test::OperatorHarness ui;
+            QString error;
+            QVERIFY2(ui.load(false, &error), qPrintable(error));
+            OperatorController &op = *ui.controller;
+            // The defaults: at the top, medium, black banner at 75%, still.
+            QVariantMap options = op.messageOptions();
+            QCOMPARE(options.value("place").toString(), QStringLiteral("top"));
+            QCOMPARE(options.value("size").toString(), QStringLiteral("m"));
+            QCOMPARE(options.value("boxOpacity").toInt(), 75);
+            QCOMPARE(options.value("textColour").toString(), QString());
+            QCOMPARE(options.value("boxColour").toString(), QString());
+            QCOMPARE(options.value("speed").toString(), QStringLiteral("normal"));
+            QCOMPARE(options.value("ticker").toBool(), false);
+            QVERIFY(op.showMessage(QStringLiteral("Parent of 42")));
+            QJsonObject style = ui.show.scene().layer(Layer::Messages).content.style;
+            QCOMPARE(style.value("place").toString(), QStringLiteral("top"));
+            QCOMPARE(style.value("textSize").toString(), QStringLiteral("m"));
+            QCOMPARE(style.value("boxOpacity").toInt(), 75);
+            QVERIFY(!style.contains("size")); // that marks themed text
+            QVERIFY(!style.contains("ticker") && !style.contains("speed"));
+
+            // Not choices: refused, nothing changes.
+            QVERIFY(!op.setMessageOption(QStringLiteral("place"), QStringLiteral("middle")));
+            QVERIFY(!op.setMessageOption(QStringLiteral("size"), QStringLiteral("xl")));
+            QVERIFY(!op.setMessageOption(QStringLiteral("boxOpacity"), 10));
+            QVERIFY(!op.setMessageOption(QStringLiteral("textColour"), QStringLiteral("not a colour")));
+            QVERIFY(!op.setMessageOption(QStringLiteral("font"), QStringLiteral("Arial")));
+            QCOMPARE(op.messageOptions(), options);
+
+            // Chosen in code and in the popover.
+            QVERIFY(op.setMessageOption(QStringLiteral("textColour"), QStringLiteral("#5b8def")));
+            QVERIFY(op.setMessageOption(QStringLiteral("boxOpacity"), 0));
+            QVERIFY(ui.click("messageButton"));
+            ui.settle();
+            QVERIFY(ui.click("messageLook"));
+            ui.settle();
+            QVERIFY(ui.click("messagePlace-bottom"));
+            QVERIFY(ui.click("messageSize-l"));
+            QVERIFY(ui.click("messageColour-boxColour-E5484D"));
+            QVERIFY(ui.click("messageBoxOpacity-50"));
+            QVERIFY(ui.click("messageTicker"));
+            ui.settle();
+            QVERIFY(ui.click("messageSpeed-fast"));
+            options = op.messageOptions();
+            QCOMPARE(options.value("place").toString(), QStringLiteral("bottom"));
+            QCOMPARE(options.value("size").toString(), QStringLiteral("l"));
+            QCOMPARE(options.value("textColour").toString(), QStringLiteral("#5B8DEF"));
+            QCOMPARE(options.value("boxColour").toString(), QStringLiteral("#E5484D"));
+            QCOMPARE(options.value("boxOpacity").toInt(), 50);
+            QCOMPARE(options.value("speed").toString(), QStringLiteral("fast"));
+            QCOMPARE(options.value("ticker").toBool(), true);
+
+            // Show: all of it goes to the output with the message.
+            QVERIFY(ui.click("messageInput"));
+            for (const char c : QByteArrayLiteral("Service starts in 5 minutes"))
+                QTest::keyClick(ui.window, c);
+            QVERIFY(ui.click("messageShow"));
+            const Content shown = ui.show.scene().layer(Layer::Messages).content;
+            QCOMPARE(shown.text, QStringLiteral("Service starts in 5 minutes"));
+            style = shown.style;
+            QCOMPARE(style.value("place").toString(), QStringLiteral("bottom"));
+            QCOMPARE(style.value("textSize").toString(), QStringLiteral("l"));
+            QCOMPARE(style.value("textColour").toString(), QStringLiteral("#5B8DEF"));
+            QCOMPARE(style.value("boxColour").toString(), QStringLiteral("#E5484D"));
+            QCOMPARE(style.value("boxOpacity").toInt(), 50);
+            QCOMPARE(style.value("ticker").toBool(), true);
+            QCOMPARE(style.value("speed").toString(), QStringLiteral("fast"));
+            // It travels to the render process unchanged.
+            QCOMPARE(sceneFromJson(toJson(ui.show.scene())).value().layer(Layer::Messages).content, shown);
+            // A template takes the same look.
+            const int nursery = rowOf(ui.templates->templates(), "Nursery");
+            QVERIFY(ui.templates->show(nursery, {{"number", "7"}}, false));
+            QCOMPARE(ui.show.scene().layer(Layer::Messages).content.style.value("place").toString(), QStringLiteral("bottom"));
+            // Default colour again.
+            QVERIFY(ui.click("messageColourReset-textColour"));
+            QCOMPARE(op.messageOptions().value("textColour").toString(), QString());
+        }
+        // Remembered: the next start has the same look.
+        test::OperatorHarness again;
+        QString error;
+        QVERIFY2(again.load(false, &error), qPrintable(error));
+        const QVariantMap options = again.controller->messageOptions();
+        QCOMPARE(options.value("place").toString(), QStringLiteral("bottom"));
+        QCOMPARE(options.value("size").toString(), QStringLiteral("l"));
+        QCOMPARE(options.value("boxColour").toString(), QStringLiteral("#E5484D"));
+        QCOMPARE(options.value("boxOpacity").toInt(), 50);
+        QCOMPARE(options.value("speed").toString(), QStringLiteral("fast"));
+        QCOMPARE(options.value("ticker").toBool(), true);
+    }
+
+    // The output draws the message where and how it was asked: top or
+    // bottom (inside the overscan margin), small to large (a share of a 16:9
+    // height, so the same on 5:4), its colours and see-through banner.
+    void rendererDrawsMessageLook_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::addColumn<double>("overscan");
+        QTest::newRow("1920x1080") << QSize(1920, 1080) << 0.0;
+        QTest::newRow("1280x1024") << QSize(1280, 1024) << 0.0;
+        QTest::newRow("1920x1080 overscan") << QSize(1920, 1080) << 5.0;
+    }
+
+    void rendererDrawsMessageLook()
+    {
+        QFETCH(QSize, size);
+        QFETCH(double, overscan);
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, size);
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        output.setOverscan(overscan);
+        const double insetX = size.width() * overscan / 100.0, insetY = size.height() * overscan / 100.0;
+        const double pictureHeight = size.height() - 2 * insetY, pictureWidth = size.width() - 2 * insetX;
+        const double unit = qMin(pictureHeight, pictureWidth * 9 / 16);
+        const QColor white(0xFF, 0xFF, 0xFF), red(0xE5, 0x48, 0x4D), blue(0x5B, 0x8D, 0xEF);
+        Scene scene;
+        scene.layer(Layer::Background).content = Content::fill(white);
+        const auto show = [&](const QJsonObject &style) {
+            Content message = Content::textContent(QStringLiteral("Parent of 42, please come to the nursery"));
+            message.style = style;
+            ++scene.sequence;
+            scene.layer(Layer::Messages).content = message;
+            output.setScene(scene);
+            QQuickItem *banner = nullptr;
+            [&] { QTRY_VERIFY((banner = onLayer(output, "messages", "messageBanner")) != nullptr); }();
+            if (!banner)
+                return QRectF();
+            output.grab(); // laid out
+            return sceneRect(banner);
+        };
+
+        // At the top, medium: a banner 12% of a 16:9 height, red, solid.
+        QRectF top = show({{"place", "top"}, {"textSize", "m"}, {"boxColour", "#E5484D"}, {"boxOpacity", 100},
+                           {"textColour", "#5B8DEF"}});
+        QVERIFY2(qAbs(top.top() - insetY) <= 1, qPrintable(rectText(top)));
+        QVERIFY2(qAbs(top.height() - qRound(unit * 0.12)) <= 1, qPrintable(rectText(top)));
+        QVERIFY(qAbs(top.width() - pictureWidth) <= 1);
+        QImage frame;
+        QTRY_VERIFY((frame = output.grab(), test::near(test::colourAt(frame, (insetX + 4) / size.width(),
+                                                                          top.center().y() / size.height()), red, 6)));
+        // The words in the chosen colour.
+        QVERIFY2(pixelsNear(frame, top.toRect(), blue) > 100, qPrintable(QString::number(pixelsNear(frame, top.toRect(), blue))));
+        // Below the banner, the background.
+        QVERIFY(test::near(test::colourAt(frame, 0.5, 0.5), white, 3));
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty() && overscan == 0)
+            QVERIFY(frame.save(dir + QStringLiteral("/message-top-%1x%2.png").arg(size.width()).arg(size.height())));
+
+        // At the bottom, large: the bottom edge on the picture's, 1.4 times as tall.
+        QRectF bottom = show({{"place", "bottom"}, {"textSize", "l"}, {"boxColour", "#E5484D"}, {"boxOpacity", 50},
+                              {"textColour", "#FFFFFF"}});
+        QVERIFY2(qAbs(bottom.bottom() - (size.height() - insetY)) <= 1, qPrintable(rectText(bottom)));
+        QVERIFY2(bottom.height() > top.height() * 1.3, qPrintable(rectText(bottom)));
+        // Red at 50% over white.
+        QTRY_VERIFY((frame = output.grab(), test::near(test::colourAt(frame, (insetX + 4) / size.width(),
+                                                                          bottom.center().y() / size.height()),
+                                                      test::mix(white, red, 0.5), 12)));
+        // The top is clear now.
+        QVERIFY(test::near(test::colourAt(frame, 0.5, (insetY + 4) / size.height()), white, 3));
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty() && overscan == 0)
+            QVERIFY(frame.save(dir + QStringLiteral("/message-bottom-%1x%2.png").arg(size.width()).arg(size.height())));
+
+        // Small: smaller than medium.
+        const QRectF small = show({{"place", "top"}, {"textSize", "s"}});
+        QVERIFY2(small.height() < top.height() * 0.8, qPrintable(rectText(small)));
+        // No box: the background shows behind the words.
+        const QRectF none = show({{"place", "top"}, {"textSize", "m"}, {"boxColour", "#000000"}, {"boxOpacity", 0},
+                                  {"textColour", "#5B8DEF"}});
+        QTRY_VERIFY((frame = output.grab(), test::near(test::colourAt(frame, (insetX + 4) / size.width(),
+                                                                          none.center().y() / size.height()), white, 3)));
+        QVERIFY(pixelsNear(frame, none.toRect(), blue) > 100);
+        // No look given (an older operator): the black banner at the top as before.
+        const QRectF plain = show({});
+        QVERIFY(qAbs(plain.top() - insetY) <= 1);
+        QTRY_VERIFY((frame = output.grab(), test::near(test::colourAt(frame, (insetX + 4) / size.width(),
+                                                                          plain.center().y() / size.height()),
+                                                      test::mix(white, QColor(0, 0, 0), 0xB3 / 255.0), 6)));
+    }
+
+    // A ticker moves at its speed on the output's own clock: twice as far in
+    // twice the time, and Fast further than Slow in the same time, in
+    // proportion to the speeds (a share of the screen width per second).
+    void tickerSpeedFollowsTheChoice()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        const QSize size(960, 540);
+        output.place(QGuiApplication::primaryScreen(), false, size);
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        Scene scene;
+        const auto travel = [&](const QString &speed, const QString &place) {
+            Content message = Content::textContent(QStringLiteral("Parent of 42, please come to the nursery (%1)").arg(speed));
+            message.style = QJsonObject{{"ticker", true}, {"speed", speed}, {"place", place}};
+            ++scene.sequence;
+            scene.layer(Layer::Messages).content = message;
+            output.setScene(scene);
+            QQuickItem *ticker = nullptr;
+            [&] { QTRY_VERIFY((ticker = onLayer(output, "messages", "tickerText")) != nullptr); }();
+            if (!ticker)
+                return qreal(0);
+            output.grab();
+            // It enters at the right edge.
+            const qreal start = ticker->x();
+            [&] { QVERIFY2(qAbs(start - size.width()) <= 1, qPrintable(QString::number(start))); }();
+            output.advanceClock(500);
+            output.grab();
+            const qreal half = start - ticker->x();
+            output.advanceClock(500);
+            output.grab();
+            const qreal second = start - ticker->x();
+            [&] { QVERIFY2(qAbs(second - 2 * half) <= 2, qPrintable(QStringLiteral("%1 then %2").arg(half).arg(second))); }();
+            // In the banner, at the top or the bottom.
+            const QRectF r = sceneRect(ticker);
+            [&] { QVERIFY2(place == QLatin1String("top") ? r.center().y() < size.height() * 0.2 : r.center().y() > size.height() * 0.8,
+                           qPrintable(rectText(r))); }();
+            return second;
+        };
+        const qreal slow = travel(QStringLiteral("slow"), QStringLiteral("top"));
+        QVERIFY(slow > 0);
+        const qreal normal = travel(QStringLiteral("normal"), QStringLiteral("bottom"));
+        const qreal fast = travel(QStringLiteral("fast"), QStringLiteral("top"));
+        QVERIFY2(qAbs(slow - size.width() * 0.08) <= 2, qPrintable(QString::number(slow)));
+        QVERIFY2(qAbs(normal - size.width() * 0.15) <= 2, qPrintable(QString::number(normal)));
+        QVERIFY2(qAbs(fast / slow - 0.25 / 0.08) < 0.1, qPrintable(QStringLiteral("%1 / %2").arg(fast).arg(slow)));
+    }
+
+    // A message's banner over a prop: the prop steps aside (only props do; the
+    // message always shows).
+    void propsStepAsideFromAMessage()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(960, 540));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+            {"lowerThird", QJsonObject{{"id", "a"}, {"line1", "Pastor Ade Johnson"}, {"line2", "Lead pastor"}}},
+            {"countdown", QJsonObject{{"id", "c"}, {"heading", "Countdown"}, {"corner", "topRight"}, {"size", "m"},
+                                      {"timer", QJsonObject{{"mode", "countdown"}, {"durationMs", 60000}}}}}});
+        output.setScene(scene);
+        QTRY_VERIFY(onLayer(output, "props", "lowerThird"));
+        QQuickItem *lower = onLayer(output, "props", "lowerThird");
+        QQuickItem *corner = onLayer(output, "props", "countdownBox");
+        QVERIFY(lower && corner);
+        const auto message = [&](const QJsonObject &style) {
+            Content m = Content::textContent(QStringLiteral("Parent of 42"));
+            m.style = style;
+            ++scene.sequence;
+            scene.layer(Layer::Messages).content = m;
+            output.setScene(scene);
+        };
+        // A small message at the bottom clears the lower third: both stay.
+        message({{"place", "bottom"}, {"textSize", "s"}});
+        QTRY_VERIFY(onLayer(output, "messages", "messageBanner"));
+        QTest::qWait(400);
+        QCOMPARE(lower->opacity(), 1.0);
+        QCOMPARE(corner->opacity(), 1.0);
+        // A large one at the bottom covers the lower third: it steps aside.
+        message({{"place", "bottom"}, {"textSize", "l"}});
+        QTRY_COMPARE(lower->opacity(), 0.0);
+        QCOMPARE(corner->opacity(), 1.0);
+        QVERIFY(onLayer(output, "messages", "messageBanner")); // the message shows
+        // At the top: over the corner countdown, which steps aside instead.
+        message({{"place", "top"}, {"textSize", "m"}});
+        QTRY_COMPARE(corner->opacity(), 0.0);
+        QTRY_COMPARE(lower->opacity(), 1.0);
+        // Message gone: both back.
+        ++scene.sequence;
+        scene.layer(Layer::Messages).content = Content::empty();
+        output.setScene(scene);
+        QTRY_COMPARE(corner->opacity(), 1.0);
+        QTRY_COMPARE(lower->opacity(), 1.0);
+    }
+
+    // The Message popover with the Look choices open and recent messages
+    // fits inside a 1024 x 768 screen's window, nothing past its sides.
+    void messagePopoverFits()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(1024, 697);
+        for (int i = 0; i < 8; ++i)
+            QVERIFY(ui.controller->showMessage(QStringLiteral("Parent of child %1, please come to the nursery now").arg(i)));
+        QVERIFY(ui.click("messageButton"));
+        ui.settle();
+        QVERIFY(ui.click("messageLook"));
+        ui.settle();
+        QQuickItem *popover = ui.item(QStringLiteral("messagePopover"));
+        QVERIFY(popover && popover->isVisible());
+        const QRectF edge = sceneRect(popover);
+        QVERIFY2(QRectF(0, 0, ui.window->width(), ui.window->height()).contains(edge), qPrintable(rectText(edge)));
+        int checked = 0;
+        std::function<void(QQuickItem *)> check = [&](QQuickItem *item) {
+            for (QQuickItem *child : item->childItems()) {
+                if (!child->isVisible() || child->width() <= 0 || child->inherits("QQuickFlickable"))
+                    continue;
+                ++checked;
+                const QRectF r = sceneRect(child);
+                QVERIFY2(r.right() <= edge.right() + 0.5 && r.left() >= edge.left() - 0.5,
+                         qPrintable(QStringLiteral("%1 (%2) runs past the popover's side: %3..%4 of %5..%6")
+                                        .arg(child->objectName(), QString::fromLatin1(child->metaObject()->className()))
+                                        .arg(r.left()).arg(r.right()).arg(edge.left()).arg(edge.right())));
+                check(child);
+            }
+        };
+        for (QQuickItem *flick : popover->findChildren<QQuickItem *>())
+            if (flick->inherits("QQuickFlickable"))
+                check(flick->property("contentItem").value<QQuickItem *>());
+        QVERIFY2(checked > 40, qPrintable(QStringLiteral("only %1 items looked at").arg(checked)));
+        QVERIFY(ui.item(QStringLiteral("messageSpeed-fast")));
+    }
+
+    // ---- centre text -----------------------------------------------------------
+
+    // A centre text (a topic and its text in a box across the middle): kept
+    // in the library, up with a lower third, its colours and see-through box,
+    // down on its own and with Clear Props.
+    void centreTextIsKeptShownAndCleared()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(!props.addCentre(QStringLiteral(" "), QString(), "bottom", "m"));
+        QVERIFY(!props.message().isEmpty());
+        QVERIFY(!props.addCentre(QStringLiteral("Sermon"), QString(), "left", "m"));
+        QVERIFY(!props.addCentre(QStringLiteral("Sermon"), QString(), "bottom", "xl"));
+        QVERIFY(props.addCentre(QStringLiteral("Sermon: Walking in faith"), QStringLiteral("Hebrews 11:1-6"), "bottom", "l"));
+        QVERIFY(props.message().isEmpty());
+        QVERIFY(props.addCentre(QString(), QStringLiteral("Welcome to our first-time guests"), "top", "s")); // text alone will do
+        int row = rowOf(props.props(), "Sermon: Walking in faith");
+        QVERIFY(row >= 0);
+        QVERIFY(rowOf(props.props(), "Welcome to our first-time guests") >= 0);
+        auto *rows = qobject_cast<RowModel *>(props.props());
+        QCOMPARE(rows->get(row).value("kind").toString(), QStringLiteral("centre"));
+        QCOMPARE(rows->get(row).value("summary").toString(), QStringLiteral("Hebrews 11:1-6"));
+
+        // Kept in the library as kind "centre".
+        const auto stored = core::data::Repository<core::data::Prop>(ui.database()).list().value();
+        const auto it = std::find_if(stored.begin(), stored.end(), [](const auto &p) { return p.kind == core::data::PropKind::Centre && p.name == "Sermon: Walking in faith"; });
+        QVERIFY(it != stored.end());
+        QCOMPARE(it->data.value("heading").toString(), QStringLiteral("Sermon: Walking in faith"));
+        QCOMPARE(it->data.value("text").toString(), QStringLiteral("Hebrews 11:1-6"));
+        QCOMPARE(it->data.value("place").toString(), QStringLiteral("bottom"));
+        QCOMPARE(it->data.value("size").toString(), QStringLiteral("l"));
+
+        // Up, with a lower third: both on the Props layer.
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade Johnson"), QStringLiteral("Lead pastor")));
+        row = rowOf(props.props(), "Sermon: Walking in faith");
+        const int lower = rowOf(props.props(), "Pastor Ade Johnson");
+        QVERIFY(props.show(row));
+        QVERIFY(props.show(lower));
+        const auto layer = [&] { return ui.show.scene().layer(Layer::Props).content; };
+        QVERIFY(layer().prop.contains("centre") && layer().prop.contains("lowerThird"));
+        QCOMPARE(layer().prop.value("centre").toObject().value("heading").toString(), QStringLiteral("Sermon: Walking in faith"));
+        QVERIFY(rows->get(row).value("shown").toBool());
+        QCOMPARE(sceneFromJson(toJson(ui.show.scene())).value().layer(Layer::Props).content, layer());
+        QCOMPARE(ui.controller->liveProps().value("centre").toMap().value("text").toString(), QStringLiteral("Hebrews 11:1-6"));
+        // One centre text at a time: the other takes its place.
+        const int welcome = rowOf(props.props(), "Welcome to our first-time guests");
+        QVERIFY(props.show(welcome));
+        QCOMPARE(layer().prop.value("centre").toObject().value("place").toString(), QStringLiteral("top"));
+        QVERIFY(props.show(rowOf(props.props(), "Sermon: Walking in faith")));
+        row = rowOf(props.props(), "Sermon: Walking in faith");
+
+        // Colours (all four) and a see-through box, on the output at once.
+        for (const auto &[key, colour] : {std::pair{"boxColour", "#0B3D2E"}, std::pair{"titleColour", "#FFD166"},
+                                          std::pair{"textColour", "#FFFFFF"}, std::pair{"accentColour", "#70AD47"}}) {
+            QVERIFY(props.setColour(rowOf(props.props(), "Sermon: Walking in faith"), QLatin1String(key), QLatin1String(colour)));
+            QCOMPARE(layer().prop.value("centre").toObject().value(QLatin1String(key)).toString(), QLatin1String(colour));
+        }
+        QVERIFY(props.setBoxOpacity(rowOf(props.props(), "Sermon: Walking in faith"), 50));
+        QCOMPARE(layer().prop.value("centre").toObject().value("boxOpacity").toInt(), 50);
+        QVERIFY(layer().prop.contains("lowerThird")); // untouched
+
+        // Slides change: it stays. Down on its own; the lower third stays.
+        ui.controller->selectItem(0);
+        QVERIFY(ui.controller->goLive(0));
+        QVERIFY(layer().prop.contains("centre"));
+        QVERIFY(props.hide(rowOf(props.props(), "Sermon: Walking in faith")));
+        QVERIFY(!layer().prop.contains("centre"));
+        QVERIFY(layer().prop.contains("lowerThird"));
+        // Clear Props (F3) takes it down with the rest.
+        QVERIFY(props.show(rowOf(props.props(), "Sermon: Walking in faith")));
+        QVERIFY(ui.controller->handleKey(Qt::Key_F3, 0));
+        QVERIFY(layer().isEmpty());
+        // Removed while up: off the screen.
+        QVERIFY(props.show(rowOf(props.props(), "Sermon: Walking in faith")));
+        QVERIFY(props.remove(rowOf(props.props(), "Sermon: Walking in faith")));
+        QVERIFY(layer().isEmpty());
+    }
+
+    // Drawn centred across the screen, up together with a lower third and
+    // a corner countdown without covering either, at 16:9 and 5:4 and inside
+    // the overscan margin; in its colours.
+    void rendererDrawsCentreWithLowerThird_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::addColumn<double>("overscan");
+        QTest::addColumn<QString>("place");
+        QTest::addColumn<QString>("textSize");
+        for (const QString &place : {QStringLiteral("bottom"), QStringLiteral("top"), QStringLiteral("middle")}) {
+            for (const QString &textSize : {QStringLiteral("m"), QStringLiteral("l")}) {
+                if (place != QLatin1String("bottom") && textSize == QLatin1String("l"))
+                    continue; // large at the bottom: the tightest
+                QTest::addRow("1920x1080 %s %s", qPrintable(place), qPrintable(textSize)) << QSize(1920, 1080) << 0.0 << place << textSize;
+                QTest::addRow("1280x1024 %s %s", qPrintable(place), qPrintable(textSize)) << QSize(1280, 1024) << 0.0 << place << textSize;
+            }
+        }
+        QTest::newRow("1920x1080 overscan bottom") << QSize(1920, 1080) << 5.0 << QStringLiteral("bottom") << QStringLiteral("l");
+    }
+
+    void rendererDrawsCentreWithLowerThird()
+    {
+        QFETCH(QSize, size);
+        QFETCH(double, overscan);
+        QFETCH(QString, place);
+        QFETCH(QString, textSize);
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, size);
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        output.setOverscan(overscan);
+        const QColor navy(0x14, 0x21, 0x3D), green(0x0B, 0x3D, 0x2E);
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Background).content = Content::fill(navy);
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+            {"lowerThird", QJsonObject{{"id", "a"}, {"line1", "Pastor Seyi Orisabinone"}, {"line2", "Senior pastor"}}},
+            {"countdown", QJsonObject{{"id", "c"}, {"heading", "Countdown to the New Year"}, {"corner", place == "top" ? "topRight" : "bottomRight"},
+                                      {"size", "m"}, {"timer", QJsonObject{{"mode", "countdown"}, {"durationMs", 60000}}}}},
+            {"centre", QJsonObject{{"id", "t"}, {"heading", "Sermon: Walking in faith"},
+                                   {"text", "Hebrews 11:1-6. Now faith is the substance of things hoped for, the evidence of things not seen."},
+                                   {"place", place}, {"size", textSize}, {"boxColour", "#0B3D2E"}, {"titleColour", "#FFD166"}}}});
+        output.setScene(scene);
+        QTRY_VERIFY(onLayer(output, "props", "centreBox"));
+        QTRY_COMPARE(output.visibleTexts("centre").value("centreHeading").toString(), QStringLiteral("Sermon: Walking in faith"));
+        QImage frame = output.grab(); // laid out
+        frame = output.grab();
+        const QRectF centre = sceneRect(onLayer(output, "props", "centreBox"));
+        const QRectF lower = sceneRect(onLayer(output, "props", "lowerThird"));
+        const QRectF corner = sceneRect(onLayer(output, "props", "countdownBox"));
+        const QString where = QStringLiteral("centre %1, lower third %2, countdown %3").arg(rectText(centre), rectText(lower), rectText(corner));
+        // Never covering each other.
+        QVERIFY2(!centre.intersects(lower), qPrintable(where));
+        QVERIFY2(!centre.intersects(corner), qPrintable(where));
+        // Centred across, inside the picture (and its overscan margin).
+        const double insetX = size.width() * overscan / 100.0, insetY = size.height() * overscan / 100.0;
+        QVERIFY2(qAbs(centre.center().x() - size.width() / 2.0) <= 1, qPrintable(where));
+        QVERIFY2(centre.left() >= insetX && centre.right() <= size.width() - insetX
+                     && centre.top() >= insetY && centre.bottom() <= size.height() - insetY, qPrintable(where));
+        if (place == QLatin1String("bottom"))
+            QVERIFY2(centre.center().y() > size.height() / 2.0, qPrintable(where));
+        else if (place == QLatin1String("top")) // under a top corner countdown it would cover
+            QVERIFY2(centre.center().y() < size.height() / 2.0 && (centre.top() <= size.height() * 0.05 || centre.top() > corner.bottom()),
+                     qPrintable(where));
+        else
+            QVERIFY2(qAbs(centre.center().y() - size.height() / 2.0) <= 1, qPrintable(where));
+        // Its box in its colour, with words in it; the lower third still shows.
+        // (At its left edge, halfway down: no words there, clear of the rounded corners.)
+        QTRY_VERIFY((frame = output.grab(), test::near(test::colourAt(frame, (centre.left() + 4) / size.width(),
+                                                                          centre.center().y() / size.height()), green, 8)));
+        QVERIFY(pixelsNear(frame, centre.toRect(), QColor(0xFF, 0xD1, 0x66)) > 50);
+        QVERIFY(test::textPixelsBetween(frame, lower.top() / size.height(), lower.bottom() / size.height()) > 50);
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty() && overscan == 0 && textSize == QLatin1String("m"))
+            QVERIFY(frame.save(dir + QStringLiteral("/centre-text-%1-%2x%3.png").arg(place).arg(size.width()).arg(size.height())));
+    }
+
+    // Long words that would run into the centre text: it steps aside, and
+    // comes back with short words.
+    void centreTextStepsAsideFromTheWords()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(960, 540));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        Scene scene;
+        scene.sequence = 1;
+        Content shortWords = Content::textContent(QStringLiteral("Amazing grace"));
+        shortWords.style = QJsonObject{{"size", 72}, {"minSize", 36}, {"maxSize", 72}, {"align", "center"}, {"valign", "top"}};
+        scene.layer(Layer::Slide).content = shortWords;
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+            {"centre", QJsonObject{{"id", "t"}, {"heading", "Sermon"}, {"text", "Walking in faith"}, {"place", "bottom"}, {"size", "m"}}}});
+        output.setScene(scene);
+        QTRY_VERIFY(onLayer(output, "props", "centreBox"));
+        QQuickItem *centre = onLayer(output, "props", "centreBox");
+        QTest::qWait(400);
+        QCOMPARE(centre->opacity(), 1.0);
+        Content longWords = Content::textContent(QStringLiteral(
+            "For God so loved the world, that he gave his only begotten Son,\nthat whosoever believeth in him\n"
+            "should not perish,\nbut have everlasting life.\nFor God sent not his Son into the world\n"
+            "to condemn the world;\nbut that the world through him might be saved."));
+        longWords.style = QJsonObject{{"size", 72}, {"minSize", 60}, {"maxSize", 72}, {"align", "center"}, {"valign", "middle"},
+                                      {"safeArea", QJsonObject{{"x", 0.02}, {"y", 0.02}, {"w", 0.96}, {"h", 0.96}}}};
+        scene.sequence = 2;
+        scene.layer(Layer::Slide).content = longWords;
+        output.setScene(scene);
+        QTRY_COMPARE(centre->opacity(), 0.0);
+        scene.sequence = 3;
+        scene.layer(Layer::Slide).content = shortWords;
+        output.setScene(scene);
+        QTRY_COMPARE(centre->opacity(), 1.0);
+    }
+
+    // In the Props popover: topic, text, place and size, then Add; click it
+    // to put it up. The Live frame draws it.
+    void centreTextPopover()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.click("propsButton"));
+        ui.settle();
+        QVERIFY(ui.click("centreHeadingField"));
+        for (const char c : QByteArrayLiteral("Announcements"))
+            QTest::keyClick(ui.window, c);
+        QTest::keyClick(ui.window, Qt::Key_Return); // on to the text
+        for (const char c : QByteArrayLiteral("Youth camp, 12 to 14 June"))
+            QTest::keyClick(ui.window, c);
+        QVERIFY(ui.click("centrePlace-top"));
+        QVERIFY(ui.click("centreSize-l"));
+        QVERIFY(ui.click("propAddCentre"));
+        ui.settle();
+        const int row = rowOf(ui.props->props(), "Announcements");
+        QVERIFY(row >= 0);
+        QVERIFY(ui.click(QStringLiteral("propRow-%1").arg(row)));
+        const QJsonObject part = ui.show.scene().layer(Layer::Props).content.prop.value("centre").toObject();
+        QCOMPARE(part.value("text").toString(), QStringLiteral("Youth camp, 12 to 14 June"));
+        QCOMPARE(part.value("place").toString(), QStringLiteral("top"));
+        QCOMPARE(part.value("size").toString(), QStringLiteral("l"));
+        // Its Colours: topic, text, box and bar, and the see-through row.
+        QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(row)));
+        ui.settle();
+        QVERIFY(ui.click(QStringLiteral("propColour-%1-accentColour-70AD47").arg(row)));
+        QCOMPARE(ui.show.scene().layer(Layer::Props).content.prop.value("centre").toObject().value("accentColour").toString(),
+                 QStringLiteral("#70AD47"));
+        QVERIFY(ui.click(QStringLiteral("propBoxOpacity-%1-25").arg(row)));
+        QCOMPARE(ui.show.scene().layer(Layer::Props).content.prop.value("centre").toObject().value("boxOpacity").toInt(), 25);
+        // The Live frame draws it.
+        std::function<int(QQuickItem *)> count = [&](QQuickItem *item) {
+            if (!item || !item->isVisible())
+                return 0;
+            int found = item->objectName() == QLatin1String("centreHeading") && item->property("text").toString() == QLatin1String("Announcements");
+            for (QQuickItem *child : item->childItems())
+                found += count(child);
+            return found;
+        };
+        QTRY_VERIFY(count(ui.window->contentItem()) >= 1);
     }
 
     void templatesWithFields()

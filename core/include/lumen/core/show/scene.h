@@ -81,7 +81,15 @@ struct Content
     // "heading", "image" (a file:// URL, or none), "timer" (a timer spec, see
     // above, counted by the render process), "corner", "size" ("s" | "m" |
     // "l"), "boxColour" (the plate), "titleColour" (the heading),
-    // "textColour" (the time)}: a corner countdown.
+    // "textColour" (the time)}: a corner countdown. Also (v16) "centre":
+    // {"id", "heading", "text", "place" ("top" | "middle" | "bottom"),
+    // "size" ("s" | "m" | "l"), "boxColour", "titleColour" (the heading),
+    // "textColour" (the text), "accentColour" (the bar), "boxOpacity"}: a
+    // centre text, a topic and its text in a box centred across the screen.
+    // Text on the Messages layer (v16) may carry its look in style:
+    // "place" ("top" | "bottom"), "textSize" ("s" | "m" | "l"),
+    // "textColour", "boxColour", "boxOpacity" (0 to 100), and for a ticker
+    // "speed" ("slow" | "normal" | "fast").
     QJsonObject prop;
     // Composed (batch 16, slides made in the editor): positioned elements on
     // a 1920 x 1080 grid, bottom first. Each {"type": "text" | "shape" |

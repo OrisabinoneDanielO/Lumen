@@ -19,6 +19,15 @@ void ContentModel::set(const Content &content)
     emit changed();
 }
 
+void ContentModel::set(const Content &content, qint64 shownMs)
+{
+    if (content == m_content && shownMs == m_shownMs)
+        return;
+    m_content = content;
+    m_shownMs = shownMs;
+    emit changed();
+}
+
 QString ContentModel::kind() const
 {
     switch (m_content.kind) {
@@ -83,8 +92,8 @@ void LayerModel::show(const Content &content, const Transition &transition, qint
         return;
     }
     // A change during a fade starts the new fade from what is now fully in.
-    m_previous.set(m_current.content());
-    m_current.set(content);
+    m_previous.set(m_current.content(), m_current.shownMs());
+    m_current.set(content, nowMs);
     m_startMs = nowMs;
     m_durationMs = transition.effectiveMs();
     m_transition = core::show::transitionKindName(transition.kind);
@@ -290,6 +299,10 @@ void SceneModel::update(qint64 nowMs)
 {
     if (m_wallBaseMs < 0)
         m_wallBaseMs = QDateTime::currentMSecsSinceEpoch() - nowMs;
+    if (nowMs != m_frameMs) {
+        m_frameMs = nowMs;
+        emit frameChanged();
+    }
     const qint64 wall = (m_wallBaseMs + nowMs) / 100 * 100;
     if (wall != m_wallShownMs) {
         m_wallShownMs = wall;

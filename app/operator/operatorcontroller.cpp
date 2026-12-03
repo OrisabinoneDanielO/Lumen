@@ -12,8 +12,10 @@
 
 #include "lumen/core/data/repository.h"
 
+#include <QColor>
 #include <QDateTime>
 #include <QDir>
+#include <QHash>
 #include <QFileInfo>
 #include <QLocale>
 #include <QJsonArray>
@@ -1875,6 +1877,8 @@ QVariantList OperatorController::layers() const
                 parts << tr("Lower third: %1").arg(content.prop.value("lowerThird").toObject().value("line1").toString());
             if (content.prop.contains("bug"))
                 parts << tr("Logo");
+            if (content.prop.contains("centre"))
+                parts << tr("Centre text: %1").arg(content.prop.value("centre").toObject().value("heading").toString());
             value = parts.join(QStringLiteral(" + "));
             break;
         }
@@ -2677,8 +2681,7 @@ bool OperatorController::showMessage(const QString &text, bool ticker)
     if (line.isEmpty())
         return false;
     Content content = Content::textContent(line);
-    if (ticker)
-        content.style = QJsonObject{{"ticker", true}};
+    content.style = messageStyle(messageOptions(), ticker);
     m_show.setContent(Layer::Messages, content);
     m_recentMessages.removeAll(line);
     m_recentMessages.prepend(line);
@@ -2686,6 +2689,106 @@ bool OperatorController::showMessage(const QString &text, bool ticker)
         m_recentMessages.removeLast();
     emit stateChanged();
     return true;
+}
+
+namespace {
+
+// Message options: each key's choices (the first is the default), or empty
+// for a colour.
+const QHash<QString, QStringList> &messageChoices()
+{
+    static const QHash<QString, QStringList> choices{
+        {QStringLiteral("place"), {QStringLiteral("top"), QStringLiteral("bottom")}},
+        {QStringLiteral("size"), {QStringLiteral("m"), QStringLiteral("s"), QStringLiteral("l")}},
+        {QStringLiteral("speed"), {QStringLiteral("normal"), QStringLiteral("slow"), QStringLiteral("fast")}},
+        {QStringLiteral("boxOpacity"), {QStringLiteral("75"), QStringLiteral("100"), QStringLiteral("50"), QStringLiteral("25"), QStringLiteral("0")}},
+        {QStringLiteral("textColour"), {}},
+        {QStringLiteral("boxColour"), {}},
+        {QStringLiteral("ticker"), {QStringLiteral("false"), QStringLiteral("true")}},
+    };
+    return choices;
+}
+
+QString settingsKeyFor(const QString &option)
+{
+    return QStringLiteral("messages/") + option;
+}
+
+// A colour as stored: "#RRGGBB" (or "#AARRGGBB"), or "" for the default.
+QString colourText(const QString &value)
+{
+    const QColor colour = QColor::fromString(value.trimmed());
+    if (!colour.isValid())
+        return {};
+    return colour.alpha() == 255 ? colour.name(QColor::HexRgb).toUpper() : colour.name(QColor::HexArgb).toUpper();
+}
+
+} // namespace
+
+QVariantMap OperatorController::messageOptions() const
+{
+    if (!m_messageOptions.isEmpty())
+        return m_messageOptions;
+    const QSettings settings;
+    QVariantMap options;
+    for (auto it = messageChoices().cbegin(); it != messageChoices().cend(); ++it) {
+        const QString stored = settings.value(settingsKeyFor(it.key())).toString();
+        if (it.value().isEmpty())
+            options.insert(it.key(), colourText(stored));
+        else
+            options.insert(it.key(), it.value().contains(stored) ? stored : it.value().constFirst());
+    }
+    options.insert(QStringLiteral("boxOpacity"), options.value(QStringLiteral("boxOpacity")).toInt());
+    options.insert(QStringLiteral("ticker"), options.value(QStringLiteral("ticker")).toString() == QLatin1String("true"));
+    m_messageOptions = options;
+    return options;
+}
+
+bool OperatorController::setMessageOption(const QString &key, const QVariant &value)
+{
+    if (!messageChoices().contains(key))
+        return false;
+    const QStringList &choices = messageChoices().value(key);
+    QString text = value.typeId() == QMetaType::Bool ? (value.toBool() ? QStringLiteral("true") : QStringLiteral("false"))
+                                                     : value.toString().trimmed();
+    if (choices.isEmpty()) {
+        if (!text.isEmpty()) {
+            text = colourText(text);
+            if (text.isEmpty())
+                return false; // not a colour
+        }
+    } else if (!choices.contains(text)) {
+        return false;
+    }
+    QVariantMap options = messageOptions();
+    const QVariant stored = key == QLatin1String("boxOpacity") ? QVariant(text.toInt())
+                            : key == QLatin1String("ticker") ? QVariant(text == QLatin1String("true"))
+                                                             : QVariant(text);
+    QSettings().setValue(settingsKeyFor(key), text);
+    if (options.value(key) == stored)
+        return true;
+    options.insert(key, stored);
+    m_messageOptions = options;
+    emit messageOptionsChanged();
+    return true;
+}
+
+QJsonObject OperatorController::messageStyle(const QVariantMap &options, bool ticker)
+{
+    QJsonObject style{{"place", options.value("place", QStringLiteral("top")).toString()},
+                      // Not "size": that key marks themed text.
+                      {"textSize", options.value("size", QStringLiteral("m")).toString()},
+                      {"boxOpacity", options.value("boxOpacity", 75).toInt()}};
+    for (const char *key : {"textColour", "boxColour"}) {
+        const QString colour = options.value(QLatin1String(key)).toString();
+        if (!colour.isEmpty())
+            style.insert(QLatin1String(key), colour);
+    }
+    if (ticker) {
+        style.insert("ticker", true);
+        style.insert("speed", options.value("speed", QStringLiteral("normal")).toString());
+    }
+    return style;
 }
 
 void OperatorController::hideMessage()

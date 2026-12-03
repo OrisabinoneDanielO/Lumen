@@ -7,6 +7,7 @@
 
 #include <QDateTime>
 #include <QQuickItem>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QTimeZone>
 
@@ -252,6 +253,9 @@ private slots:
 
     void messages()
     {
+        // The message look (still or scrolling among it) is remembered:
+        // start from the defaults, whatever an earlier run left.
+        QSettings().remove(QStringLiteral("messages"));
         test::OperatorHarness ui;
         QString error;
         QVERIFY2(ui.load(false, &error), qPrintable(error));
@@ -284,6 +288,7 @@ private slots:
         // Clear Msg (F4) clears it too.
         QVERIFY(ui.click("clearMessages"));
         QVERIFY(ui.show.scene().layer(Layer::Messages).content.isEmpty());
+        QSettings().remove(QStringLiteral("messages")); // as found
     }
 
     void timersPopover()

@@ -46,6 +46,7 @@ QString PropsController::partName(PropKind kind)
     switch (kind) {
     case PropKind::Bug: return QStringLiteral("bug");
     case PropKind::Countdown: return QStringLiteral("countdown");
+    case PropKind::Centre: return QStringLiteral("centre");
     case PropKind::LowerThird: break;
     }
     return QStringLiteral("lowerThird");
@@ -135,6 +136,8 @@ void PropsController::refresh()
         else if (p.kind == PropKind::Countdown) {
             const QString timer = timerName(p.data.value("timerId").toString());
             summary = timer.isEmpty() ? tr("Corner countdown · no timer") : tr("Corner countdown · %1").arg(timer);
+        } else if (p.kind == PropKind::Centre) {
+            summary = p.data.value("text").toString().simplified();
         }
         rows << QVariantMap{{"name", p.name}, {"kind", partName(p.kind)}, {"summary", summary}, {"shown", shown},
                             {"textColour", p.data.value("textColour").toString()},
@@ -259,6 +262,34 @@ bool PropsController::addCountdown(const QString &heading, const QString &pictur
                                                             {"image", path.isEmpty() ? QString() : copyPicture(path)},
                                                             {"timerId", timerId},
                                                             {"corner", corner},
+                                                            {"size", size}}});
+    if (!created.ok())
+        return false;
+    load();
+    return true;
+}
+
+bool PropsController::addCentre(const QString &heading, const QString &text, const QString &place, const QString &size)
+{
+    static const QStringList places{"top", "middle", "bottom"};
+    static const QStringList sizes{"s", "m", "l"};
+    if (!m_db || !places.contains(place) || !sizes.contains(size))
+        return false;
+    const QString title = heading.trimmed();
+    // Line breaks typed in the text are kept; spaces around it are not.
+    const QString body = text.trimmed();
+    if (title.isEmpty() && body.isEmpty()) {
+        m_message = tr("Type a topic or some text for the centre text");
+        emit messageChanged();
+        return false;
+    }
+    m_message.clear();
+    emit messageChanged();
+    auto created = Repository<Prop>(*m_db).create({.name = title.isEmpty() ? body.section(u'\n', 0, 0).left(60) : title,
+                                                   .kind = PropKind::Centre,
+                                                   .data = {{"heading", title},
+                                                            {"text", body},
+                                                            {"place", place},
                                                             {"size", size}}});
     if (!created.ok())
         return false;

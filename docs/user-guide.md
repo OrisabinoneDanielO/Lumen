@@ -119,11 +119,30 @@ Every song shown live is counted, once a day, on this computer only (songs shown
 
 ## Timers and messages
 
-**Timers** in the toolbar starts, pauses and resets countdowns (for a set time, to a time of day, or to a date and time) and count-up clocks. **On stage** shows one on the stage display for the speaker and band; timers never appear on the audience screen. Countdown slides, such as a pre-service loop, show the time to the audience. The output counts on its own clock, so a timer keeps time even if the operator window stops. **Message** puts a line of text in the banner over the slides and keeps recent ones a click away; pick a template ("Parent of {number}, please come to the nursery"), fill in its fields and show it, as a banner or a scrolling ticker. Clear Msg (F4) takes it down.
+**Timers** in the toolbar starts, pauses and resets countdowns (for a set time, to a time of day, or to a date and time) and count-up clocks. **On stage** shows one on the stage display for the speaker and band; timers never appear on the audience screen. Countdown slides, such as a pre-service loop, show the time to the audience. The output counts on its own clock, so a timer keeps time even if the operator window stops. **Message** puts a line of text in the banner over the slides and keeps recent ones a click away; pick a template ("Parent of {number}, please come to the nursery"), fill in its fields and show it, standing still (**Still**) or scrolling across (**Scroll**). Clear Msg (F4) takes it down.
+
+**Look** in the Message popover chooses how messages look, and Lumen keeps the choice for next time:
+
+- **Place**: **Top** or **Bottom** of the screen.
+- **Size**: **S**, **M** or **L** (the same share of the screen on a 16:9 TV or a 4:3 or 5:4 projector).
+- **Text** and **Background**: the colour of the words and of the banner behind them (**Default** goes back to white words on black).
+- **See-through**: how solid the banner is: **Solid**, **75%**, **50%**, **25%** or **None** (words only), so a picture or video behind shows through.
+- **Scroll speed**: **Slow**, **Normal** or **Fast** for a scrolling message (the same speed on any screen size).
+
+A message already on the screen keeps its look until you show it again. Props under a message's banner (a lower third under a large message at the bottom, a corner countdown under one at the top) step aside while it is up; the message itself always shows.
 
 ## Props
 
-**Props** in the toolbar keeps lower thirds (a name and a title) and corner pictures (a church logo in a corner; not the full-screen **Logo**, F6). Click one to put it up or take it down; a lower third, a corner picture and a corner countdown (below) can be up together, and they stay up while the slides change until you take them down or press Clear Props (F3). A corner picture is copied into Lumen's data folder when added, so moving the original does not break it. **Remove** asks once more (**Sure?**) before deleting a prop, timer or cue.
+**Props** in the toolbar keeps lower thirds (a name and a title), centre texts (below) and corner pictures (a church logo in a corner; not the full-screen **Logo**, F6). Click one to put it up or take it down; a lower third, a centre text, a corner picture and a corner countdown (below) can be up together, and they stay up while the slides change until you take them down or press Clear Props (F3). A corner picture is copied into Lumen's data folder when added, so moving the original does not break it. **Remove** asks once more (**Sure?**) before deleting a prop, timer or cue.
+
+### Centre text
+
+A topic and some text in a box centred across the screen ("Sermon: Walking in faith" over "Hebrews 11:1-6"), for announcements, sermon points or topics, while a speaker's lower third shows at the bottom left.
+
+1. **Props → Add centre text**: type the topic, then the text (either may be left empty, not both), choose where it goes (**Top**, **Middle** or **Bottom**) and its size (**S**, **M**, **L**), then **Add**.
+2. Click it in Props to put it up or take it down. **Colours** sets the topic, text, box and bar colours and how see-through the box is.
+
+At the bottom it sits just above a lower third or corner countdown that is up, and at the top just below a corner one, so they never cover each other. Like the other props it gets smaller, then steps aside, while a slide's words would run into it.
 
 ### Corner countdown
 
