@@ -55,7 +55,8 @@ public:
     // size "s", "m" or "l"; side "left" or "right"; logo: a picture beside the words (or none).
     Q_INVOKABLE bool addLowerThird(const QString &line1, const QString &line2, const QString &size = QStringLiteral("m"),
                                    const QString &side = QStringLiteral("left"), const QUrl &logo = QUrl());
-    Q_INVOKABLE bool setSide(int row, const QString &side);   // a lower third: "left" or "right"
+    Q_INVOKABLE bool setSide(int row, const QString &side);
+    Q_INVOKABLE bool setCountdownTimer(int row, const QString &timerId); // a corner countdown's timer   // a lower third: "left" or "right"
     Q_INVOKABLE bool setLogo(int row, const QUrl &logo);      // a lower third's logo; empty: none
     QString message() const { return m_message; }
     // A corner picture ("bug": a logo in a corner) from a picture file;
@@ -112,7 +113,7 @@ private:
     QString m_pictureFolder;
     TimerController *m_timers = nullptr;
     std::vector<core::data::Prop> m_props;
-    RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour", "boxOpacity", "size", "side", "logo"}};
+    RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour", "boxOpacity", "size", "side", "logo", "timerId"}};
     QString m_message;
 };
 

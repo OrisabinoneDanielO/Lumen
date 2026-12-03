@@ -1132,10 +1132,6 @@
         <translation>Cargo</translation>
     </message>
     <message>
-        <source>Bar</source>
-        <translation>Barra</translation>
-    </message>
-    <message>
         <source>No props yet. Add a lower third, a centre text, a corner picture or a corner countdown below.</source>
         <translation>Aún no hay elementos. Añade abajo un tercio inferior, un texto central, una imagen de esquina o una cuenta atrás de esquina.</translation>
     </message>
@@ -3789,6 +3785,10 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>Corner countdown · %1</source>
         <translation>Cuenta atrás de esquina · %1</translation>
+    </message>
+    <message>
+        <source>This countdown's timer was removed: choose one under Colours → Timer</source>
+        <translation>El temporizador de esta cuenta atrás se eliminó: elija uno en Colores → Temporizador</translation>
     </message>
     <message>
         <source>Type a name for the lower third</source>

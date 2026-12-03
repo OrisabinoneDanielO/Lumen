@@ -517,6 +517,66 @@ private slots:
                  onLayer(output, "props", "lowerThirdLine1")->property("font").value<QFont>().pixelSize());
     }
 
+    // A corner countdown whose timer was removed does not go up with a heading
+    // alone: it says how to give it one; given a new timer it shows the time.
+    void countdownWhoseTimerWasRemoved()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(ui.timers->addDateTime(QStringLiteral("Christmas"), QStringLiteral("christmas"), QString()));
+        QString christmas, sermon;
+        for (const QVariant &choice : props.timerChoices()) {
+            if (choice.toMap().value("name") == QLatin1String("Christmas"))
+                christmas = choice.toMap().value("id").toString();
+            if (choice.toMap().value("name") == QLatin1String("Sermon"))
+                sermon = choice.toMap().value("id").toString();
+        }
+        QVERIFY(!christmas.isEmpty() && !sermon.isEmpty());
+        QVERIFY(props.addCountdown(QStringLiteral("Countdown to Christmas"), QString(), christmas, "topRight", "s"));
+        const int row = rowOf(props.props(), "Countdown to Christmas");
+        // The timer is removed.
+        int timerRow = -1;
+        auto *timers = qobject_cast<RowModel *>(ui.timers->timers());
+        for (int r = 0; r < timers->count(); ++r)
+            if (timers->get(r).value("name").toString() == QLatin1String("Christmas"))
+                timerRow = r;
+        QVERIFY(timerRow >= 0);
+        QVERIFY(ui.timers->remove(timerRow));
+        QVERIFY(!props.show(row));
+        QVERIFY(props.message().contains(QStringLiteral("Timer")));
+        // A new timer for it, from its row: then it goes up with its time.
+        QVERIFY(!props.setCountdownTimer(row, QStringLiteral("no-such-timer")));
+        QVERIFY(props.setCountdownTimer(row, sermon));
+        QVERIFY(props.show(row));
+        const QJsonObject up = ui.show.scene().layer(Layer::Props).content.prop.value("countdown").toObject();
+        QVERIFY(!up.value("timer").toObject().isEmpty());
+    }
+
+    // In a small preview (the operator's Live frame) a lower third keeps its
+    // proportions: its words are not cut short.
+    void lowerThirdNotCutInASmallPreview()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(336, 189));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+            {"lowerThird", QJsonObject{{"id", "a"}, {"line1", "Pst. S. D Orisabinone"}, {"line2", "Senior pastor"}, {"size", "s"},
+                                       {"logo", QUrl::fromLocalFile(logo).toString()}}},
+            {"centre", QJsonObject{{"id", "t"}, {"heading", "Sermon: Walking in faith"}, {"text", "Text: Hebrews 1:5"}, {"place", "bottom"}}}});
+        output.setScene(scene);
+        QTRY_VERIFY(onLayer(output, "props", "lowerThirdLine1"));
+        QTest::qWait(300);
+        QQuickItem *name = onLayer(output, "props", "lowerThirdLine1");
+        QVERIFY2(!name->property("truncated").toBool(), qPrintable(QStringLiteral("name cut short at %1 px").arg(name->property("font").value<QFont>().pixelSize())));
+        QVERIFY(!onLayer(output, "props", "lowerThirdLine2")->property("truncated").toBool());
+    }
+
     void rendererDrawsPropColours()
     {
         render::OutputWindow output;

@@ -1132,10 +1132,6 @@
         <translation>Fonction</translation>
     </message>
     <message>
-        <source>Bar</source>
-        <translation>Barre</translation>
-    </message>
-    <message>
         <source>No props yet. Add a lower third, a centre text, a corner picture or a corner countdown below.</source>
         <translation>Aucun élément pour l’instant. Ajoutez ci-dessous un tiers inférieur, un texte central, une image de coin ou un compte à rebours de coin.</translation>
     </message>
@@ -3789,6 +3785,10 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
     <message>
         <source>Corner countdown · %1</source>
         <translation>Compte à rebours de coin · %1</translation>
+    </message>
+    <message>
+        <source>This countdown's timer was removed: choose one under Colours → Timer</source>
+        <translation>Le minuteur de ce compte à rebours a été supprimé : choisissez-en un sous Couleurs → Minuteur</translation>
     </message>
     <message>
         <source>Type a name for the lower third</source>

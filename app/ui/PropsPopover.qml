@@ -122,6 +122,7 @@ GlassPopup {
                     required property string size
                     required property string side
                     required property string logo
+                    required property string timerId
                     // The colour choices, opened from the row's Colours button.
                     property bool colouring: false
                     objectName: "propRow-" + index
@@ -250,6 +251,31 @@ GlassPopup {
                                     text: modelData.toUpperCase()
                                     variant: row.size === modelData ? "primary" : "default"
                                     onClicked: root.props.setSize(row.index, modelData)
+                                }
+                            }
+                        }
+                        // A corner countdown: its timer (also to give it a new one).
+                        Flow {
+                            visible: row.kind === "countdown"
+                            Layout.fillWidth: true
+                            spacing: 4
+                            LText {
+                                width: 44
+                                height: 28
+                                verticalAlignment: Text.AlignVCenter
+                                text: qsTr("Timer")
+                                font.pixelSize: 11
+                                color: Theme.textMuted
+                            }
+                            Repeater {
+                                model: root.props.timerChoices
+                                delegate: Small {
+                                    required property var modelData
+                                    required property int index
+                                    objectName: "propTimer-" + row.index + "-" + index
+                                    text: modelData.name
+                                    variant: row.timerId === modelData.id ? "primary" : "default"
+                                    onClicked: root.props.setCountdownTimer(row.index, modelData.id)
                                 }
                             }
                         }

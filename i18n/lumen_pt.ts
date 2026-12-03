@@ -1132,10 +1132,6 @@
         <translation>Cargo</translation>
     </message>
     <message>
-        <source>Bar</source>
-        <translation>Barra</translation>
-    </message>
-    <message>
         <source>No props yet. Add a lower third, a centre text, a corner picture or a corner countdown below.</source>
         <translation>Ainda não há elementos. Adicione abaixo um terço inferior, um texto central, uma imagem de canto ou uma contagem regressiva de canto.</translation>
     </message>
@@ -3789,6 +3785,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Corner countdown · %1</source>
         <translation>Contagem regressiva de canto · %1</translation>
+    </message>
+    <message>
+        <source>This countdown's timer was removed: choose one under Colours → Timer</source>
+        <translation>O temporizador desta contagem decrescente foi removido: escolha um em Cores → Temporizador</translation>
     </message>
     <message>
         <source>Type a name for the lower third</source>

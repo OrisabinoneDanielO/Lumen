@@ -152,7 +152,8 @@ void PropsController::refresh()
                             // S, M or L (a lower third, corner countdown or centre text).
                             {"size", p.data.value("size").toString(QStringLiteral("m"))},
                             {"side", p.data.value("side").toString(QStringLiteral("left"))},
-                            {"logo", QFileInfo(p.data.value("logo").toString()).fileName()}};
+                            {"logo", QFileInfo(p.data.value("logo").toString()).fileName()},
+                            {"timerId", p.data.value("timerId").toString()}};
     }
     m_model.updateRows(rows);
 }
@@ -162,6 +163,13 @@ bool PropsController::show(int row)
     if (row < 0 || row >= int(m_props.size()))
         return false;
     const Prop &prop = m_props[size_t(row)];
+    // A corner countdown whose timer was removed has no time to show: say
+    // how to give it one rather than put up a heading alone.
+    if (prop.kind == PropKind::Countdown && timerName(prop.data.value("timerId").toString()).isEmpty()) {
+        m_message = tr("This countdown's timer was removed: choose one under Colours → Timer");
+        emit messageChanged();
+        return false;
+    }
     const Content &layer = m_show.scene().layer(Layer::Props).content;
     // The other part (a bug under a new lower third, say) stays up.
     QJsonObject composed = layer.kind == Content::Kind::Prop ? layer.prop : QJsonObject();
@@ -223,6 +231,19 @@ QJsonObject PropsController::lowerThirdData(const QString &line1, const QString 
     if (!path.isEmpty() && QFileInfo(path).isFile())
         data.insert("logo", copyPicture(path));
     return data;
+}
+
+bool PropsController::setCountdownTimer(int row, const QString &timerId)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()) || timerName(timerId).isEmpty())
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (prop.kind != PropKind::Countdown)
+        return false;
+    prop.data.insert(QStringLiteral("timerId"), timerId);
+    m_message.clear();
+    emit messageChanged();
+    return store(prop);
 }
 
 bool PropsController::setSide(int row, const QString &side)

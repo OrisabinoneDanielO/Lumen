@@ -519,8 +519,8 @@ Item {
                                   : view.lowerThird && view.lowerThird.size === "l" ? 1.3 : 1.0
         // Its full-size text (for measuring), and its size now: smaller by
         // the pair's shared scale when shown beside a centre text.
-        readonly property int fullName: Math.max(10, Math.round(view.height * k * 0.05))
-        readonly property int fullTitle: Math.max(8, Math.round(view.height * k * 0.032))
+        readonly property int fullName: Math.max(1, Math.round(view.height * k * 0.05))
+        readonly property int fullTitle: Math.max(1, Math.round(view.height * k * 0.032))
         readonly property real u: view.height * k * (view.centre !== null && centreBox.withLower ? centreBox.pairScale : 1)
         readonly property real pad: Math.round(u * 0.04)
         x: atRight ? view.width - view.margin - width : view.margin
@@ -566,13 +566,13 @@ Item {
                 objectName: "lowerThirdLine1"
                 width: Math.min(implicitWidth, lowerThirdBand.wordsRoom)
                 fontSizeMode: Text.HorizontalFit // a long name shrinks a little to fit
-                minimumPixelSize: Math.max(8, Math.round(font.pixelSize * 0.6))
+                minimumPixelSize: Math.max(1, Math.round(font.pixelSize * 0.6))
                 elide: Text.ElideRight
                 text: view.lowerThird ? (view.lowerThird.line1 || "") : ""
                 color: view.lowerThird && view.lowerThird.textColour ? view.lowerThird.textColour : "white"
                 font.family: "Noto Sans"
                 font.weight: Font.Bold
-                font.pixelSize: Math.max(10, Math.round(lowerThirdBand.u * 0.05))
+                font.pixelSize: Math.max(1, Math.round(lowerThirdBand.u * 0.05))
             }
             Text {
                 renderTypeQuality: Text.VeryHighRenderTypeQuality
@@ -580,13 +580,13 @@ Item {
                 objectName: "lowerThirdLine2"
                 width: Math.min(implicitWidth, lowerThirdBand.wordsRoom)
                 fontSizeMode: Text.HorizontalFit
-                minimumPixelSize: Math.max(8, Math.round(font.pixelSize * 0.6))
+                minimumPixelSize: Math.max(1, Math.round(font.pixelSize * 0.6))
                 elide: Text.ElideRight
                 visible: text !== ""
                 text: view.lowerThird ? (view.lowerThird.line2 || "") : ""
                 color: view.lowerThird && view.lowerThird.titleColour ? view.lowerThird.titleColour : "#F2C38B"
                 font.family: "Noto Sans"
-                font.pixelSize: Math.max(8, Math.round(lowerThirdBand.u * 0.032))
+                font.pixelSize: Math.max(1, Math.round(lowerThirdBand.u * 0.032))
             }
         }
     }
@@ -688,7 +688,7 @@ Item {
                     color: view.countdown && view.countdown.titleColour ? view.countdown.titleColour : "#F2C38B"
                     font.family: "Noto Sans"
                     font.weight: Font.DemiBold
-                    font.pixelSize: Math.max(8, Math.round(countdownBox.unit * 0.032 * countdownBox.k))
+                    font.pixelSize: Math.max(1, Math.round(countdownBox.unit * 0.032 * countdownBox.k))
                 }
                 Text {
                     renderTypeQuality: Text.VeryHighRenderTypeQuality
@@ -700,7 +700,7 @@ Item {
                     color: view.countdown && view.countdown.textColour ? view.countdown.textColour : "white"
                     font.family: "Noto Sans"
                     font.weight: Font.Bold
-                    font.pixelSize: Math.max(10, Math.round(countdownBox.unit * 0.07 * countdownBox.k))
+                    font.pixelSize: Math.max(1, Math.round(countdownBox.unit * 0.07 * countdownBox.k))
                     font.features: { "tnum": 1 } // digits of equal width: the time does not jitter
                 }
             }
@@ -842,7 +842,7 @@ Item {
                 font.family: "Noto Sans"
                 font.weight: Font.Bold
                 font.pixelSize: centreBox.withLower ? lowerThirdLine1.font.pixelSize
-                                                    : Math.max(10, Math.round(centreBox.unit * 0.045 * centreBox.k))
+                                                    : Math.max(1, Math.round(centreBox.unit * 0.045 * centreBox.k))
             }
             Text {
                 renderTypeQuality: Text.VeryHighRenderTypeQuality
@@ -860,7 +860,7 @@ Item {
                 color: view.centre && view.centre.textColour ? view.centre.textColour : "white"
                 font.family: "Noto Sans"
                 font.pixelSize: centreBox.withLower ? lowerThirdLine2.font.pixelSize
-                                                    : Math.max(8, Math.round(centreBox.unit * 0.034 * centreBox.k))
+                                                    : Math.max(1, Math.round(centreBox.unit * 0.034 * centreBox.k))
             }
         }
     }

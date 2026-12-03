@@ -1132,10 +1132,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Bar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>No props yet. Add a lower third, a centre text, a corner picture or a corner countdown below.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3782,6 +3778,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Corner countdown · %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This countdown&apos;s timer was removed: choose one under Colours → Timer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
