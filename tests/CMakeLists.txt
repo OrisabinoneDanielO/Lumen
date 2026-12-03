@@ -205,6 +205,15 @@ target_compile_definitions(tst_plans PRIVATE
     LUMEN_DECKS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/decks")
 set_tests_properties(tst_plans PROPERTIES TIMEOUT 180)
 
+# Plan templates, the run sheet (PDF and text), and plans imported from
+# OpenLP (.osz, .osj) or a list (.txt, .csv, Planning Center CSV).
+lumen_add_test(tst_plan_extras tst_plan_extras.cpp operatorharness.h)
+target_link_libraries(tst_plan_extras PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick
+                      Qt6::QuickTest Qt6::Pdf Qt6::GuiPrivate)
+target_compile_definitions(tst_plan_extras PRIVATE LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}")
+add_dependencies(tst_plan_extras bibles)
+set_tests_properties(tst_plan_extras PROPERTIES TIMEOUT 180)
+
 # Timers and basic messages (batch 12).
 lumen_add_test(tst_timers tst_timers.cpp operatorharness.h rendercheck.h)
 target_link_libraries(tst_timers PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)

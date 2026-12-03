@@ -64,6 +64,11 @@ Rectangle {
     property int inputItem: -1
     // The item whose menu is open (right-click), or -1.
     property int itemMenuFor: -1
+    // The template chosen in Plan ▾ → New from template (its own page).
+    property int templateRow: -1
+    readonly property var chosenTemplate: templateRow >= 0 && menuPage !== "" ? controller.planTemplates.get(templateRow) : ({})
+    // File windows need a screen: none in tests and CI (offscreen).
+    readonly property bool fileWindows: Qt.platform.pluginName !== "offscreen"
     // Escape: closes the Plan menu or an item's menu (true if one was open).
     // An item's kind ("SONG", a code) as the operator reads it.
     function kindName(kind) {
@@ -103,6 +108,12 @@ Rectangle {
             controller.addHeader(text)
         else if (inputAction === "notes")
             controller.setItemNotes(inputItem, text)
+        else if (inputAction === "length")
+            controller.setItemLength(inputItem, text)
+        else if (inputAction === "template")
+            controller.saveAsTemplate(text)
+        else if (inputAction === "renameTemplate")
+            controller.renameTemplate(templateRow, text)
         menuPage = ""
     }
 
@@ -623,6 +634,22 @@ Rectangle {
                         }
                     }
                     MenuEntry {
+                        objectName: "planSaveTemplate"
+                        enabled: root.controller.planId !== ""
+                        text: qsTr("Save as template…")
+                        onTriggered: root.openInput("template", qsTr("Name of the template"), root.controller.planName)
+                    }
+                    MenuEntry {
+                        objectName: "planFromTemplate"
+                        text: qsTr("New from template")
+                        detail: "▸"
+                        onTriggered: {
+                            root.controller.refreshTemplates()
+                            root.templateRow = -1
+                            root.menuPage = "templates"
+                        }
+                    }
+                    MenuEntry {
                         objectName: "planAddHeader"
                         enabled: root.controller.planId !== ""
                         text: qsTr("Add header…")
@@ -641,10 +668,11 @@ Rectangle {
                     MenuEntry {
                         objectName: "planImport"
                         text: qsTr("Import plan…")
-                        detail: ".lumen"
+                        detail: qsTr(".lumen, OpenLP, list")
                         onTriggered: {
                             root.menuPage = ""
-                            importDialog.active = true
+                            if (root.fileWindows)
+                                importDialog.active = true
                         }
                     }
                     MenuEntry {
@@ -653,6 +681,13 @@ Rectangle {
                         text: qsTr("Print…")
                         detail: "PDF"
                         onTriggered: root.menuPage = "print"
+                    }
+                    MenuEntry {
+                        objectName: "planRunSheet"
+                        enabled: root.controller.planId !== ""
+                        text: qsTr("Run sheet…")
+                        detail: qsTr("PDF or text")
+                        onTriggered: root.menuPage = "runSheet"
                     }
                     MenuEntry {
                         objectName: "planUsage"
@@ -904,6 +939,173 @@ Rectangle {
                     }
                 }
 
+                // Run sheet: an optional start time, then PDF or text.
+                Column {
+                    width: parent.width
+                    visible: root.menuPage === "runSheet"
+                    spacing: 4
+                    MenuEntry {
+                        text: qsTr("◂ Back")
+                        onTriggered: root.menuPage = "main"
+                    }
+                    LText {
+                        width: parent.width
+                        leftPadding: 10
+                        rightPadding: 10
+                        text: qsTr("Each item in order with its kind, key, length and notes, for the team. Give items a length from their menu (right-click).")
+                        wrapMode: Text.WordWrap
+                        elide: Text.ElideNone
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                    }
+                    LText {
+                        x: 4
+                        width: parent.width - 8
+                        topPadding: 4
+                        text: qsTr("Service starts at (optional)")
+                        font.pixelSize: 12
+                    }
+                    SearchField {
+                        id: runSheetStart
+                        objectName: "runSheetStart"
+                        inputName: "runSheetStartText"
+                        width: parent.width
+                        placeholder: qsTr("e.g. 10:30")
+                        onEscaped: root.menuPage = ""
+                    }
+                    Repeater {
+                        model: [{ format: "pdf", label: qsTr("Save as PDF…"), detail: qsTr("to print") },
+                                { format: "text", label: qsTr("Save as text…"), detail: ".txt" }]
+                        delegate: MenuEntry {
+                            required property var modelData
+                            objectName: "runSheet-" + modelData.format
+                            text: modelData.label
+                            detail: modelData.detail
+                            onTriggered: {
+                                root.menuPage = ""
+                                runSheetDialog.format = modelData.format
+                                runSheetDialog.start = runSheetStart.text
+                                if (root.fileWindows)
+                                    runSheetDialog.active = true
+                            }
+                        }
+                    }
+                }
+
+                // Templates: choose one, then make a plan from it, rename or delete it.
+                Column {
+                    width: parent.width
+                    visible: root.menuPage === "templates"
+                    MenuEntry {
+                        text: qsTr("◂ Back")
+                        onTriggered: root.menuPage = "main"
+                    }
+                    LText {
+                        width: parent.width
+                        visible: root.controller.planTemplates.count === 0
+                        leftPadding: 10
+                        rightPadding: 10
+                        topPadding: 4
+                        bottomPadding: 6
+                        text: qsTr("No templates yet. Open a plan and choose Save as template.")
+                        wrapMode: Text.WordWrap
+                        elide: Text.ElideNone
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                    }
+                    Repeater {
+                        model: root.controller.planTemplates
+                        delegate: MenuEntry {
+                            required property int index
+                            required property string name
+                            required property int items
+                            objectName: "template-" + index
+                            text: name
+                            detail: qsTr("%n items", "", items)
+                            onTriggered: {
+                                root.templateRow = index
+                                root.menuPage = "template"
+                            }
+                        }
+                    }
+                }
+
+                Column {
+                    width: parent.width
+                    visible: root.menuPage === "template"
+                    MenuEntry {
+                        text: qsTr("◂ Templates")
+                        onTriggered: root.menuPage = "templates"
+                    }
+                    LText {
+                        width: parent.width
+                        leftPadding: 10
+                        rightPadding: 10
+                        topPadding: 2
+                        bottomPadding: 4
+                        text: root.chosenTemplate.name || ""
+                        font.pixelSize: 12
+                        font.weight: Font.DemiBold
+                    }
+                    MenuEntry {
+                        objectName: "templateNewPlan"
+                        text: qsTr("New plan from this template")
+                        onTriggered: {
+                            const row = root.templateRow
+                            root.menuPage = ""
+                            root.controller.newFromTemplate(row)
+                        }
+                    }
+                    MenuEntry {
+                        objectName: "templateRename"
+                        text: qsTr("Rename template…")
+                        onTriggered: root.openInput("renameTemplate", qsTr("Template name"), root.chosenTemplate.name || "")
+                    }
+                    MenuEntry {
+                        objectName: "templateDelete"
+                        text: qsTr("Delete template…")
+                        danger: true
+                        onTriggered: root.menuPage = "confirmDeleteTemplate"
+                    }
+                }
+
+                Column {
+                    width: parent.width
+                    visible: root.menuPage === "confirmDeleteTemplate"
+                    spacing: 8
+                    LText {
+                        width: parent.width
+                        text: qsTr("Delete the template \"%1\"? Plans made from it stay as they are.").arg(root.chosenTemplate.name || "")
+                        wrapMode: Text.WordWrap
+                        elide: Text.ElideNone
+                        font.pixelSize: 12
+                    }
+                    Flow {
+                        width: parent.width
+                        spacing: 6
+                        LButton {
+                            objectName: "confirmDeleteTemplate"
+                            text: qsTr("Delete template")
+                            variant: "warn"
+                            implicitHeight: 30
+                            radius: 6
+                            onClicked: {
+                                const row = root.templateRow
+                                root.templateRow = -1
+                                root.controller.deleteTemplate(row)
+                                root.menuPage = "templates"
+                            }
+                        }
+                        LButton {
+                            objectName: "cancelDeleteTemplate"
+                            text: qsTr("Cancel")
+                            implicitHeight: 30
+                            radius: 6
+                            onClicked: root.menuPage = "template"
+                        }
+                    }
+                }
+
                 // Song usage: which period, then where to save it.
                 Column {
                     width: parent.width
@@ -1147,6 +1349,17 @@ Rectangle {
                 }
             }
             MenuEntry {
+                objectName: "itemLength"
+                text: qsTr("Length…")
+                detail: root.itemMenuFor >= 0 ? root.controller.itemLength(root.itemMenuFor) : ""
+                onTriggered: {
+                    const item = root.itemMenuFor
+                    root.itemMenuFor = -1
+                    root.openInput("length", qsTr("Length, for the run sheet (e.g. 5 or 4:30)"),
+                                   root.controller.itemLength(item).replace(" min", ""), item)
+                }
+            }
+            MenuEntry {
                 objectName: "itemRemove"
                 text: qsTr("Remove from plan")
                 danger: true
@@ -1193,6 +1406,24 @@ Rectangle {
         }
     }
     Loader {
+        id: runSheetDialog
+        property string format: "pdf"
+        property string start: ""
+        active: false
+        sourceComponent: FileDialog {
+            title: qsTr("Save the run sheet")
+            fileMode: FileDialog.SaveFile
+            defaultSuffix: runSheetDialog.format === "pdf" ? "pdf" : "txt"
+            nameFilters: runSheetDialog.format === "pdf" ? [qsTr("PDF (*.pdf)")] : [qsTr("Text (*.txt)")]
+            Component.onCompleted: open()
+            onAccepted: {
+                root.controller.exportRunSheet(selectedFile, runSheetDialog.format, runSheetDialog.start)
+                runSheetDialog.active = false
+            }
+            onRejected: runSheetDialog.active = false
+        }
+    }
+    Loader {
         id: usageDialog
         property int months: 3
         active: false
@@ -1215,7 +1446,8 @@ Rectangle {
         sourceComponent: FileDialog {
             title: qsTr("Import plan")
             fileMode: FileDialog.OpenFile
-            nameFilters: [qsTr("Lumen plans (*.lumen)"), qsTr("All files (*)")]
+            nameFilters: [qsTr("Plans (*.lumen *.osz *.osj *.txt *.csv)"), qsTr("Lumen plans (*.lumen)"),
+                          qsTr("OpenLP services (*.osz *.osj)"), qsTr("Lists (*.txt *.csv)"), qsTr("All files (*)")]
             Component.onCompleted: open()
             onAccepted: {
                 root.controller.importPlan(selectedFile)

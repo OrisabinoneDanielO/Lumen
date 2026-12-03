@@ -6,6 +6,7 @@
 
 #include <QDir>
 #include <QJsonArray>
+#include <QPointer>
 #include <QJsonObject>
 #include <QFile>
 #include <QFileInfo>
@@ -56,6 +57,13 @@ ScriptureController::ScriptureController(OperatorController &op, QObject *parent
     while (m_recent.size() > kMaxRecent) // older versions kept ten
         m_recent.removeLast();
     m_bookmarks = settings.value(QStringLiteral("scripture/bookmarks")).toList();
+    // Plans imported from a list or OpenLP look their scripture up here.
+    m_op.setScriptureAdder([self = QPointer<ScriptureController>(this)](const QString &reference) {
+        if (!self || !self->isReference(reference))
+            return false;
+        self->lookup(reference);
+        return self->addToPlan();
+    });
 }
 
 void ScriptureController::setStores(BibleStore *bundled, BibleStore *user)

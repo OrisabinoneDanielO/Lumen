@@ -6,7 +6,9 @@
 #include "lumen/core/songs/chords.h"
 
 #include "lumenfile.h"
+#include "planimport.h"
 #include "planstore.h"
+#include "lumen/core/textfold.h"
 
 #include "themes.h"
 
@@ -173,6 +175,7 @@ void OperatorController::attachLibrary(core::data::Database &db, core::songs::So
     m_usage = std::make_unique<UsageLog>(db);
     searchSongs(m_search);
     refreshSavedPlans();
+    refreshTemplates();
 }
 
 void OperatorController::refreshTexts()
@@ -2503,6 +2506,12 @@ bool OperatorController::importPlan(const QUrl &file)
     if (!m_db)
         return false;
     const QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    if (!path.endsWith(QLatin1String(".lumen"), Qt::CaseInsensitive)) {
+        static const QStringList lists{QStringLiteral("osz"), QStringLiteral("osj"), QStringLiteral("txt"),
+                                       QStringLiteral("csv")};
+        if (lists.contains(QFileInfo(path).suffix().toLower()))
+            return importPlanList(path);
+    }
     const QString folder = m_importFolder.isEmpty() ? QFileInfo(path).absolutePath() : m_importFolder;
     auto report = lumenfile::importFile(*m_db, path, folder);
     if (!report.ok())
@@ -2515,6 +2524,229 @@ bool OperatorController::importPlan(const QUrl &file)
     refreshDecks();
     emit stateChanged();
     return true;
+}
+
+bool OperatorController::importPlanList(const QString &path)
+{
+    using namespace core::data;
+    using planimport::Entry;
+    auto read = planimport::readFile(path);
+    if (!read.ok())
+        return !planFailed(read.error(), tr("Import failed"));
+    const QString name = read.value().name.trimmed().isEmpty() ? tr("Imported plan") : read.value().name.trimmed();
+    auto created = plans::create(*m_db, name, QDate::currentDate());
+    if (!created.ok())
+        return !planFailed(created.error(), tr("Import failed"));
+    if (!openPlanById(created.value().id))
+        return false;
+    const QString planId = created.value().id;
+
+    // Library songs by folded title ("amazing grace"); the first of a title wins.
+    QHash<QString, QString> songs;
+    if (auto all = Repository<Presentation>(*m_db).list(); all.ok()) {
+        for (const Presentation &p : all.value()) {
+            if (p.kind == PresentationKind::Song && !songs.contains(core::foldForSearch(p.title)))
+                songs.insert(core::foldForSearch(p.title), p.id);
+        }
+    }
+    static const QRegularExpression bracketed(QStringLiteral("\\s*[\\(\\[][^\\)\\]]*[\\)\\]]\\s*$"));
+    static const QRegularExpression digit(QStringLiteral("\\d"));
+    const auto findSong = [&](const QString &title) {
+        QString id = songs.value(core::foldForSearch(title));
+        if (id.isEmpty())
+            id = songs.value(core::foldForSearch(QString(title).remove(bracketed)));
+        return id;
+    };
+    // "John 3:16-18", "John 3:16-18 (KJV)", "John 3:16-18 KJV".
+    const auto addScripture = [&](const QString &text) {
+        if (!m_scriptureAdder || !text.contains(digit))
+            return false;
+        QStringList tries{text.trimmed(), QString(text).remove(bracketed).trimmed()};
+        static const QRegularExpression version(QStringLiteral("\\s+[A-Z][A-Za-z0-9]{1,7}$"));
+        tries << QString(tries.last()).remove(version).trimmed();
+        tries.removeDuplicates();
+        for (const QString &reference : tries) {
+            if (m_scriptureAdder(reference))
+                return true;
+        }
+        return false;
+    };
+
+    rememberPlan();
+    m_undoGrouped = true;
+    const auto ungroup = qScopeGuard([this] { m_undoGrouped = false; });
+    QStringList missingSongs, missingScripture, leftOut;
+    int brought = 0;
+    for (const Entry &entry : read.value().entries) {
+        bool added = false;
+        const bool anything = entry.kind == Entry::Kind::Line || entry.kind == Entry::Kind::Item;
+        if (entry.kind == Entry::Kind::Song || anything) {
+            const QString id = findSong(entry.text);
+            if (!id.isEmpty())
+                added = addPresentationToPlan(id);
+        }
+        if (!added && (entry.kind == Entry::Kind::Scripture || anything))
+            added = addScripture(entry.text);
+        if (added) {
+            ++brought;
+            const int at = int(m_plan->items.size()) - 1;
+            if (!entry.notes.isEmpty())
+                (void)plans::setNotes(*m_db, planId, at, entry.notes);
+            if (entry.seconds > 0)
+                (void)plans::setDuration(*m_db, planId, at, entry.seconds);
+            continue;
+        }
+        // Not found (or a header, or not something Lumen brings in): a
+        // header keeps its place in the order.
+        if (entry.kind == Entry::Kind::Song || (entry.kind == Entry::Kind::Line && !entry.text.contains(digit)))
+            missingSongs << entry.text;
+        else if (entry.kind == Entry::Kind::Scripture || entry.kind == Entry::Kind::Line)
+            missingScripture << entry.text;
+        else if (entry.kind == Entry::Kind::Other)
+            leftOut << entry.text;
+        auto header = plans::addHeader(*m_db, planId, int(m_plan->items.size()), entry.text);
+        if (!header.ok())
+            continue;
+        if (!entry.notes.isEmpty())
+            (void)plans::setNotes(*m_db, planId, header.value().position, entry.notes);
+        if (entry.seconds > 0)
+            (void)plans::setDuration(*m_db, planId, header.value().position, entry.seconds);
+        reloadPlan(0);
+    }
+    reloadPlan(0);
+
+    QStringList message{tr("Imported \"%1\": %n items found", nullptr, brought).arg(name)};
+    if (!missingSongs.isEmpty())
+        message << tr("Not in the library (added as headers): %1").arg(missingSongs.join(QStringLiteral(", ")));
+    if (!missingScripture.isEmpty())
+        message << tr("Scripture not found (added as headers): %1").arg(missingScripture.join(QStringLiteral(", ")));
+    if (!leftOut.isEmpty())
+        message << tr("Add from the library: %1").arg(leftOut.join(QStringLiteral(", ")));
+    m_planMessage = message.join(QStringLiteral(". "));
+    emit stateChanged();
+    return true;
+}
+
+void OperatorController::refreshTemplates()
+{
+    QList<QVariantMap> rows;
+    if (m_db) {
+        if (auto all = plans::listTemplates(*m_db); all.ok()) {
+            for (const plans::TemplateSummary &t : all.value())
+                rows << QVariantMap{{"templateId", t.id}, {"name", t.name}, {"items", t.items}};
+        }
+    }
+    m_templatesModel.setRows(rows);
+}
+
+bool OperatorController::saveAsTemplate(const QString &name)
+{
+    if (!m_db || !m_plan)
+        return false;
+    const QString chosen = name.trimmed().isEmpty() ? m_plan->name : name.trimmed();
+    auto saved = plans::saveTemplate(*m_db, m_plan->id, chosen);
+    if (!saved.ok())
+        return !planFailed(saved.error(), tr("The template could not be saved"));
+    refreshTemplates();
+    m_planMessage = tr("Saved as the template \"%1\"").arg(chosen);
+    emit stateChanged();
+    return true;
+}
+
+bool OperatorController::newFromTemplate(int row)
+{
+    const QVariantMap t = m_templatesModel.get(row);
+    if (!m_db || t.isEmpty())
+        return false;
+    auto made = plans::newFromTemplate(*m_db, t.value(QStringLiteral("templateId")).toString(),
+                                       t.value(QStringLiteral("name")).toString(), QDate::currentDate());
+    if (!made.ok())
+        return !planFailed(made.error(), tr("The plan could not be made"));
+    if (!openPlanById(made.value().plan.id))
+        return false;
+    m_planMessage = made.value().skipped > 0
+                        ? tr("New plan from \"%1\"; %n items are no longer in the library", nullptr, made.value().skipped)
+                              .arg(t.value(QStringLiteral("name")).toString())
+                        : tr("New plan from \"%1\"").arg(t.value(QStringLiteral("name")).toString());
+    emit stateChanged();
+    return true;
+}
+
+bool OperatorController::renameTemplate(int row, const QString &name)
+{
+    const QString id = m_templatesModel.get(row).value(QStringLiteral("templateId")).toString();
+    if (!m_db || id.isEmpty())
+        return false;
+    if (planFailed(plans::renameTemplate(*m_db, id, name), tr("The template could not be renamed")))
+        return false;
+    refreshTemplates();
+    return true;
+}
+
+bool OperatorController::deleteTemplate(int row)
+{
+    const QString id = m_templatesModel.get(row).value(QStringLiteral("templateId")).toString();
+    if (!m_db || id.isEmpty())
+        return false;
+    if (planFailed(plans::removeTemplate(*m_db, id), tr("The template could not be deleted")))
+        return false;
+    refreshTemplates();
+    return true;
+}
+
+bool OperatorController::setItemLength(int index, const QString &length)
+{
+    if (!m_db || !m_plan)
+        return false;
+    const int seconds = parseLength(length);
+    if (seconds < 0) {
+        m_planMessage = tr("\"%1\" is not a length: type minutes (5) or minutes and seconds (4:30)").arg(length);
+        emit stateChanged();
+        return false;
+    }
+    rememberPlan();
+    if (planFailed(plans::setDuration(*m_db, m_plan->id, index, seconds), tr("The length could not be saved")))
+        return false;
+    reloadPlan(m_current);
+    return true;
+}
+
+QString OperatorController::itemLength(int index) const
+{
+    const ItemView *view = planItemView(index);
+    return view ? lengthText(view->durationSeconds) : QString();
+}
+
+bool OperatorController::exportRunSheet(const QUrl &file, const QString &format, const QString &startTime)
+{
+    if (!m_plan)
+        return false;
+    QTime start;
+    if (!startTime.trimmed().isEmpty()) {
+        for (const char *pattern : {"H:mm", "H.mm", "h:mm AP", "h:mmAP", "h:mm ap", "h AP", "H"}) {
+            start = QTime::fromString(startTime.trimmed(), QLatin1String(pattern));
+            if (start.isValid())
+                break;
+        }
+        if (!start.isValid()) {
+            m_planMessage = tr("\"%1\" is not a time: type it like 10:30").arg(startTime);
+            emit stateChanged();
+            return false;
+        }
+    }
+    const bool pdf = format == QLatin1String("pdf");
+    QString path = file.isLocalFile() ? file.toLocalFile() : file.toString();
+    const QString suffix = pdf ? QStringLiteral(".pdf") : QStringLiteral(".txt");
+    if (!path.endsWith(suffix, Qt::CaseInsensitive))
+        path += suffix;
+    const auto written = writeRunSheet(*m_plan, path, pdf ? QStringLiteral("pdf") : QStringLiteral("text"), start);
+    m_planMessage = !written.ok() ? tr("Not saved: %1").arg(written.error().message)
+                    : pdf        ? tr("Saved %1; it opens to print").arg(QFileInfo(path).fileName())
+                                 : tr("Saved %1").arg(QFileInfo(path).fileName());
+    emit stateChanged();
+    if (written.ok() && pdf)
+        emit openFileRequested(QUrl::fromLocalFile(path));
+    return written.ok();
 }
 
 // ---- Backups and session ----
@@ -2925,6 +3157,7 @@ void OperatorController::refreshLibrary()
 {
     searchSongs(m_search);
     refreshSavedPlans();
+    refreshTemplates();
     refreshMedia();
     refreshDecks();
     emit stateChanged();
