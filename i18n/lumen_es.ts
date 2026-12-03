@@ -3209,7 +3209,7 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     </message>
     <message>
         <source>Off the stage display</source>
-        <translation>Quitar de la monitor de escenario</translation>
+        <translation>Quitar del monitor de escenario</translation>
     </message>
     <message>
         <source>The stage display is the screen facing the pastor and band. The audience sees a timer through Props → Corner countdown (Show in a corner…) or a countdown slide (below).</source>
@@ -3253,7 +3253,7 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     </message>
     <message>
         <source>On stage display</source>
-        <translation>En la monitor de escenario</translation>
+        <translation>En el monitor de escenario</translation>
     </message>
     <message>
         <source>Show in a corner…</source>
