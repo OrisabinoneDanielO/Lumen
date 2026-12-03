@@ -79,14 +79,15 @@ Item {
         }
         return false
     }
-    // A prop that would cover the words first gets smaller (85%, then 70%,
-    // kept at its corner); only if even that still covers them does it step
-    // aside (0), coming back when the words leave room. 1: as designed.
+    // A prop that would cover the words first gets a little smaller (85%,
+    // kept at its corner); if that still covers them it steps aside (0),
+    // coming back when the words leave room. 1: as designed. (It went down to
+    // 70% before; the user found that too small to read.)
     function fitScale(item, corner) {
         if (!item || !avoid || avoid.length === 0)
             return 1
         const w = item.width, h = item.height
-        for (const s of [1, 0.85, 0.7]) {
+        for (const s of [1, 0.85]) { // one small step only: smaller than that is hard to read
             const sw = w * s, sh = h * s
             // corner: topLeft ... bottomRight, or topCentre, middleCentre,
             // bottomCentre (the centre text: kept centred across).
@@ -748,7 +749,7 @@ Item {
         // little room does the centre text sit above it instead.
         readonly property bool withLower: place === "bottom" && lowerThirdBand.visible
         // Measured at full size: when the pair does not fit side by side, both
-        // shrink by the same amount (down to 60%) so nothing is cut short.
+        // shrink by the same amount (down to 75%) so nothing is cut short.
         TextMetrics { id: nameAtFull; font.family: "Noto Sans"; font.weight: Font.Bold; font.pixelSize: lowerThirdBand.fullName; text: view.lowerThird ? (view.lowerThird.line1 || "") : "" }
         TextMetrics { id: titleAtFull; font.family: "Noto Sans"; font.pixelSize: lowerThirdBand.fullTitle; text: view.lowerThird ? (view.lowerThird.line2 || "") : "" }
         TextMetrics { id: topicAtFull; font.family: "Noto Sans"; font.weight: Font.Bold; font.pixelSize: lowerThirdBand.fullName; text: view.centre ? (view.centre.heading || "") : "" }
@@ -764,7 +765,7 @@ Item {
                          + (aspect > 0 ? wordsH * Math.max(0.2, aspect) + pad1 * 1.2 : 0)
             const centreW = Math.min(cap, Math.max(topicAtFull.advanceWidth, textAtFull.advanceWidth) + 2 * pad1)
             const room = view.width / 2 - gap - view.margin
-            return Math.max(0.6, Math.min(1, room / Math.max(1, lowerW + centreW / 2)))
+            return Math.max(0.75, Math.min(1, room / Math.max(1, lowerW + centreW / 2)))
         }
         readonly property real ownK: view.centre && view.centre.size === "s" ? 0.8
                                      : view.centre && view.centre.size === "l" ? 1.3 : 1.0
