@@ -210,6 +210,85 @@ private slots:
         QDir(files).removeRecursively();
     }
 
+    // Space is Next again after the operator has typed somewhere: a message
+    // (shown with Enter), a prop's words in Props (Enter), then the popover
+    // closed by a click outside or Escape; the theme editor closed; the song
+    // words window closed with Esc.
+    void spaceIsNextAfterTyping()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.props->addLowerThird(QStringLiteral("Pastor Ade"), QStringLiteral("Lead pastor")));
+        auto *plan = qobject_cast<app::RowModel *>(ui.controller->plan());
+        QVERIFY(ui.click(QStringLiteral("planItem-%1").arg(rowNamed(plan, QStringLiteral("title"), QStringLiteral("Amazing Grace")))));
+        QVERIFY(ui.click(QStringLiteral("slide-0")));
+        int expected = 0;
+        const auto spaceAdvances = [&](const char *after) {
+            ui.settle();
+            const int before = ui.controller->liveSlide();
+            QCOMPARE(before, expected);
+            QTest::keyClick(ui.window, Qt::Key_Space);
+            QVERIFY2(ui.controller->liveSlide() == before + 1,
+                     qPrintable(QStringLiteral("after %1: live slide %2, was %3").arg(QLatin1String(after))
+                                    .arg(ui.controller->liveSlide()).arg(before)));
+            ++expected;
+        };
+        spaceAdvances("going live");
+
+        // A message, typed and shown with Enter; Escape closes the popover.
+        QVERIFY(ui.click(QStringLiteral("messageButton")));
+        QTRY_VERIFY(ui.item(QStringLiteral("messageText")) && ui.item(QStringLiteral("messageText"))->hasActiveFocus());
+        for (const char c : QByteArray("Car 42"))
+            QTest::keyClick(ui.window, c);
+        QTest::keyClick(ui.window, Qt::Key_Return);
+        QCOMPARE(ui.controller->messageShown(), QStringLiteral("Car 42"));
+        QTest::keyClick(ui.window, Qt::Key_Escape);
+        QTRY_VERIFY(!ui.item(QStringLiteral("messagePopover"))->isVisible());
+        spaceAdvances("a message");
+
+        // A prop's name changed in Props (Enter), the popover closed by a click
+        // outside it.
+        QVERIFY(ui.click(QStringLiteral("propsButton")));
+        QVERIFY(ui.click(QStringLiteral("propColours-0")));
+        QVERIFY(ui.click(QStringLiteral("propText-0-line1Text")));
+        QTRY_VERIFY(ui.item(QStringLiteral("propText-0-line1Text"))->hasActiveFocus());
+        QTest::keyClick(ui.window, Qt::Key_End);
+        for (const char c : QByteArray(" A."))
+            QTest::keyClick(ui.window, c);
+        QTest::keyClick(ui.window, Qt::Key_Return);
+        QTRY_COMPARE(qobject_cast<app::RowModel *>(ui.props->props())->get(0).value("line1").toString(),
+                     QStringLiteral("Pastor Ade A."));
+        // (Where the popover is not: the library's bottom right corner.)
+        QTest::mouseClick(ui.window, Qt::LeftButton, {}, QPoint(ui.window->width() - 8, ui.window->height() - 8));
+        QTRY_VERIFY(!ui.item(QStringLiteral("propsPopover"))->property("active").toBool());
+        spaceAdvances("a prop's words");
+
+        // The theme editor, opened and closed.
+        QVERIFY(ui.click(QStringLiteral("libraryTab-4")));
+        QQuickItem *themeDialog = ui.item(QStringLiteral("themeDialog"));
+        QTRY_VERIFY(themeDialog->isVisible());
+        QTest::keyClick(ui.window, Qt::Key_Escape);
+        QTRY_VERIFY(!themeDialog->isVisible());
+        spaceAdvances("the theme editor");
+
+        // The song words window, closed with Esc.
+        ui.item(QStringLiteral("library"))->setProperty("page", 0);
+        QVERIFY(ui.click(QStringLiteral("newSongButton")));
+        QTRY_VERIFY(ui.item(QStringLiteral("songWordsDialog")) && ui.item(QStringLiteral("songWordsDialog"))->isVisible());
+        QQuickWindow *words = ui.item(QStringLiteral("songWordsDialog"))->window();
+        if (words != ui.window) {
+            QTest::keyClick(words, Qt::Key_Escape);
+            QTRY_VERIFY(!words->isVisible());
+            ui.window->requestActivate();
+            QVERIFY(QTest::qWaitForWindowActive(ui.window));
+        } else {
+            QTest::keyClick(ui.window, Qt::Key_Escape);
+        }
+        QTRY_VERIFY(!ui.item(QStringLiteral("songWordsDialog")) || !ui.item(QStringLiteral("songWordsDialog"))->isVisible());
+        spaceAdvances("the song words window");
+    }
+
     // The main window's regions, the Props popover's Edit panels and + New
     // prop forms, the Timers form for a date, the theme editor and the song
     // words window, in each language, on the smallest supported window.
