@@ -84,8 +84,8 @@ class OperatorController : public QObject
     Q_PROPERTY(int liveItem READ liveItem NOTIFY stateChanged)
     Q_PROPERTY(bool shownIsVideo READ shownIsVideo NOTIFY stateChanged)
     Q_PROPERTY(QString selectedPresentationId READ selectedPresentationId NOTIFY stateChanged)
-    // How slides and full-screen media change: "cut", "fade", "push",
-    // "pushUp", "wipe", "zoom", over transitionMs (remembered).
+    // How slides and full-screen media change: a TransitionKind name (scene.h:
+    // "cut", "fade", "push", "dipBlack", ...), over transitionMs (remembered).
     Q_PROPERTY(QString transition READ transition WRITE setTransition NOTIFY transitionChanged)
     Q_PROPERTY(int transitionMs READ transitionMs WRITE setTransitionMs NOTIFY transitionChanged)
     // The slide grid's tile width in pixels, as the operator picked it

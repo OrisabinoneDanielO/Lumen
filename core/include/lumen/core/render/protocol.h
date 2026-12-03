@@ -84,7 +84,10 @@ namespace lumen::core::render {
 //     centre text's "heading" and "text" over a lower third's "line1",
 //     "line2" and "logo", centred over a scrim ("boxColour", "boxOpacity";
 //     colours "titleColour", "textColour", "nameColour", "roleColour").
-inline constexpr int protocolVersion = 17;
+// v18: more transition kinds in a layer's "transition": "pushLeft",
+//     "pushDown", "wipeLeft", "wipeUp", "wipeDown", "dipBlack", "dipWhite",
+//     "zoomOut", "slideOver" (the older kinds are unchanged).
+inline constexpr int protocolVersion = 18;
 
 // Longest line either side accepts, to bound memory use.
 inline constexpr qsizetype maxLineBytes = 1024 * 1024;

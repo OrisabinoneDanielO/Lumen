@@ -602,12 +602,19 @@ Rectangle {
             anchors.margins: 8
             spacing: 2
 
+            // Two columns, so the fifteen kinds fit in a short window.
+            Grid {
+                id: transitionGrid
+                columns: 2
+                columnSpacing: 2
+                rowSpacing: 2
+                width: menuColumn.width
             Repeater {
                 model: root.controller.transitions
                 delegate: Rectangle {
                     required property var modelData
                     objectName: "transition-" + modelData.key
-                    width: menuColumn.width
+                    width: (transitionGrid.width - transitionGrid.columnSpacing) / 2
                     height: 30
                     radius: 6
                     color: modelData.key === root.controller.transition ? Theme.selected
@@ -615,7 +622,10 @@ Rectangle {
                     LText {
                         anchors.left: parent.left
                         anchors.leftMargin: 10
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
                         text: parent.modelData.name
                         font.weight: parent.modelData.key === root.controller.transition ? Font.DemiBold : Font.Normal
                     }
@@ -631,6 +641,7 @@ Rectangle {
                         }
                     }
                 }
+            }
             }
             Row {
                 visible: root.controller.transition !== "cut"

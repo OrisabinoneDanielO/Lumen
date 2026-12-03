@@ -756,6 +756,53 @@ private slots:
         QTRY_VERIFY(m_ui->item("messagePopover")->isVisible());
     }
 
+    // Every transition kind is in the menu under a readable name, inside the
+    // window, and choosing it is stored, remembered and used for the next
+    // slide sent live (on the Slide and Media layers).
+    void everyTransitionInTheMenu()
+    {
+        open();
+        const QStringList keys{"cut", "fade", "dipBlack", "dipWhite", "push", "pushLeft", "pushUp", "pushDown",
+                               "wipe", "wipeLeft", "wipeUp", "wipeDown", "zoom", "zoomOut", "slideOver"};
+        const QStringList names{"Cut", "Fade", "Dip to black", "Dip to white", "Push from right", "Push from left",
+                                "Push up", "Push down", "Wipe left to right", "Wipe right to left", "Wipe up",
+                                "Wipe down", "Zoom", "Zoom out", "Slide over"};
+        const QVariantList listed = m_ui->controller->transitions();
+        QCOMPARE(listed.size(), keys.size());
+        for (int i = 0; i < int(keys.size()); ++i) {
+            QCOMPARE(listed[i].toMap().value("key").toString(), keys[i]);
+            QCOMPARE(listed[i].toMap().value("name").toString(), names[i]);
+            QVERIFY(transitionKindFromName(keys[i]));
+        }
+        m_ui->controller->selectItem(2);
+        int slide = 0;
+        for (const QString &key : keys) {
+            if (key == QLatin1String("cut"))
+                continue;
+            if (!m_ui->item("transitionMenu")->isVisible())
+                QVERIFY(m_ui->click("transitionBox"));
+            QTRY_VERIFY(m_ui->item("transitionMenu")->isVisible());
+            QQuickItem *option = m_ui->item("transition-" + key);
+            QVERIFY2(option && option->isVisible(), qPrintable(key));
+            // Inside the window, so it can be clicked.
+            const QPointF corner = option->mapToScene(QPointF(option->width(), option->height()));
+            QVERIFY2(corner.x() <= m_ui->window->width() && corner.y() <= m_ui->window->height(), qPrintable(key));
+            QVERIFY(m_ui->click("transition-" + key));
+            QCOMPARE(m_ui->controller->transition(), key);
+            QCOMPARE(QSettings().value("show/transition").toString(), key);
+            QVERIFY(m_ui->controller->goLive(slide++ % 2));
+            const Transition expected = Transition::of(*transitionKindFromName(key), m_ui->controller->transitionMs());
+            QCOMPARE(m_ui->show.scene().layer(Layer::Slide).transition, expected);
+            QCOMPARE(m_ui->show.scene().layer(Layer::Media).transition, expected);
+        }
+        // Back to a cut (kept for the next start, so leave it as found).
+        if (!m_ui->item("transitionMenu")->isVisible())
+            QVERIFY(m_ui->click("transitionBox"));
+        QVERIFY(m_ui->click("transition-cut"));
+        QCOMPARE(m_ui->show.scene().layer(Layer::Slide).transition, Transition::cut());
+        QTRY_VERIFY(!m_ui->item("transitionMenu")->isVisible());
+    }
+
     void editModeSwitchAndLockout()
     {
         open(true);

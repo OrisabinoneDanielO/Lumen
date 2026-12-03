@@ -39,7 +39,17 @@ If the output cannot play a video (the file was moved, or its format is not supp
 
 ## Transitions
 
-The **Transition** box under Previous and Next chooses how slides and full-screen media change: **Cut** (at once), **Fade**, **Push** (the new slide slides in from the right), **Push up**, **Wipe** or **Zoom**, at Fast, Normal or Slow speed. The choice is remembered.
+The **Transition** box under Previous and Next chooses how slides and full-screen media change, at Fast, Normal or Slow speed (0.3, 0.6 or 1 second; Normal to start with). The choice is remembered.
+
+- **Cut**: at once.
+- **Fade**: the old fades into the new.
+- **Dip to black** / **Dip to white**: the picture fades to black (or white) by halfway, then the new fades up out of it. The background goes with it; props and messages stay up.
+- **Push from right**, **Push from left**, **Push up** (from below), **Push down** (from above): the new slide slides in and pushes the old out the other side.
+- **Wipe left to right**, **Wipe right to left**, **Wipe up**, **Wipe down**: a straight edge moves across, uncovering the new over the old.
+- **Zoom**: the new grows in as the old fades. **Zoom out**: the old shrinks and fades away, showing the new.
+- **Slide over**: the new slides in from the right over the old, which stays put (words fade out under it so two sets of words do not mix).
+
+They only move, scale, clip and fade the picture, so they run smoothly even on a modest PC with built-in graphics.
 
 ## Screens
 

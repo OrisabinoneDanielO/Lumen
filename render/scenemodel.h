@@ -89,8 +89,8 @@ class LayerModel : public QObject
     Q_PROPERTY(QObject *previous READ previous CONSTANT)
     Q_PROPERTY(QObject *current READ current CONSTANT)
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
-    // How the change in progress looks: "cut", "fade", "push", "pushUp",
-    // "wipe" or "zoom" (see scene.h).
+    // How the change in progress looks: a TransitionKind name ("cut",
+    // "fade", "push", "dipBlack", ...; see scene.h).
     Q_PROPERTY(QString transition READ transition NOTIFY progressChanged)
 
 public:
