@@ -31,15 +31,20 @@ GlassPopup {
     }
 
     Flickable {
+        id: flick
         anchors.fill: parent
         anchors.margins: 12
+        // As wide as the popover: long words (French, Portuguese) wrap or
+        // shorten instead of pushing the column past its right side.
+        contentWidth: width
         contentHeight: column.implicitHeight
         clip: true
+        flickableDirection: Flickable.VerticalFlick
         boundsBehavior: Flickable.StopAtBounds
 
         ColumnLayout {
             id: column
-            width: parent.width
+            width: flick.width
             spacing: 8
 
             RowLayout {
@@ -168,7 +173,9 @@ GlassPopup {
                 Layout.topMargin: 6
                 text: qsTr("ADD A TIMER")
             }
-            RowLayout {
+            // The kinds wrap onto a second line when their names are long
+            // (French, Portuguese) rather than run past the popover's side.
+            Flow {
                 Layout.fillWidth: true
                 spacing: 6
                 Repeater {
