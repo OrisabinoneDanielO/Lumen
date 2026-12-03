@@ -642,3 +642,7 @@ The user's Countdown to Christmas showed its heading with no time: its timer had
 ## 2026-12-03: the corner countdown's picture beside its words
 
 A corner countdown's picture was as tall as the heading and time together and up to 3x as wide, pinned to the top: a wide picture looked far too big and out of line. It is now 80% of the words' height, centred beside them, and never wider than 1.6x its height (a wider picture is shown smaller). New `tst_props::countdownPictureSitsBesideTheWords`.
+
+## 2026-12-03: props never shrink too small to read
+
+With side-by-side verses the props shrank until they were too small to read. A prop making room for the words now shrinks one step only, to 85%, and otherwise steps aside (it went down to 70% before); a lower third and centre text shrinking together to fit side by side stop at 75% (it was 60%), cutting a long line short only as a last resort. `tst_props::propsStepAsideFromTheWords` now expects the 85% step (it accepted 70%).

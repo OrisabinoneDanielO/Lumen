@@ -378,7 +378,7 @@ private slots:
         scene.sequence = 4;
         scene.layer(Layer::Slide).content = touching;
         output.setScene(scene);
-        QTRY_VERIFY2(lower->scale() < 0.99 && lower->scale() >= 0.69,
+        QTRY_VERIFY2(lower->scale() < 0.99 && lower->scale() >= 0.84,
                      qPrintable(QStringLiteral("scale %1, opacity %2").arg(lower->scale()).arg(lower->opacity())));
         QTRY_COMPARE(lower->opacity(), 1.0); // shown (it fades back in from stepping aside)
         // Back to short words: they come back.
