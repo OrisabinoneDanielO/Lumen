@@ -707,6 +707,43 @@ private slots:
 
     // Drawn by the render process in the chosen corner, at 16:9 and 5:4,
     // counting on its own clock between frames, inside the overscan margin.
+    // A corner countdown's picture (a wide one here) is a little shorter than
+    // its heading and time, centred beside them, never wider than 1.6x its height.
+    void countdownPictureSitsBesideTheWords()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(1920, 1080));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+            {"countdown", QJsonObject{{"id", "c"}, {"heading", "Countdown to Christmas"}, {"corner", "topRight"}, {"size", "s"},
+                                      {"image", QUrl::fromLocalFile(logo).toString()},
+                                      {"timer", QJsonObject{{"mode", "countdown"}, {"durationMs", 60000}}}}}});
+        output.setScene(scene);
+        QTRY_VERIFY(onLayer(output, "props", "countdownImage"));
+        QTest::qWait(300);
+        (void)output.grab();
+        QQuickItem *image = onLayer(output, "props", "countdownImage");
+        QTRY_VERIFY(image->width() > 0);
+        QQuickItem *column = onLayer(output, "props", "countdownBox")->findChild<QQuickItem *>();
+        const QRectF pic = sceneRect(image);
+        // The words: the heading's and time's column (the picture's neighbour in the row).
+        QQuickItem *row = image->parentItem();
+        QQuickItem *words = nullptr;
+        for (QQuickItem *child : row->childItems())
+            if (child != image && child->isVisible())
+                words = child;
+        QVERIFY(words);
+        const QRectF text = sceneRect(words);
+        QVERIFY2(pic.height() <= text.height() * 0.8 + 1, qPrintable(rectText(pic) + " vs " + rectText(text)));
+        QVERIFY2(pic.width() <= pic.height() * 1.6 + 1, qPrintable(rectText(pic)));
+        QVERIFY2(qAbs(pic.center().y() - text.center().y()) <= 1, qPrintable(rectText(pic) + " vs " + rectText(text)));
+        Q_UNUSED(column);
+    }
+
     void rendererDrawsCornerCountdown_data()
     {
         QTest::addColumn<QSize>("size");

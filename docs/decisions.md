@@ -638,3 +638,7 @@ The pair still looked off: the centre text sat beside a long lower third rather 
 ## 2026-12-03: a countdown whose timer was removed; props in small previews
 
 The user's Countdown to Christmas showed its heading with no time: its timer had been removed. Showing a corner countdown whose timer is gone is now refused with how to fix it ("choose one under Colours → Timer"), and a countdown's row has a Timer choice (`PropsController::setCountdownTimer`). And the operator's Live frame cut the lower third short ("Pst. …"): props' text had minimum pixel sizes (10/8 px) that only ever applied to small previews and made the words too big for them; they are gone (an output is never small enough to need them). New `tst_props::countdownWhoseTimerWasRemoved` and `lowerThirdNotCutInASmallPreview`.
+
+## 2026-12-03: the corner countdown's picture beside its words
+
+A corner countdown's picture was as tall as the heading and time together and up to 3x as wide, pinned to the top: a wide picture looked far too big and out of line. It is now 80% of the words' height, centred beside them, and never wider than 1.6x its height (a wider picture is shown smaller). New `tst_props::countdownPictureSitsBesideTheWords`.

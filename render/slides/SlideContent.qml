@@ -666,8 +666,12 @@ Item {
             Image {
                 objectName: "countdownImage"
                 visible: countdownBox.hasPicture
-                height: countdownColumn.implicitHeight
-                width: visible ? height * Math.max(0.2, Math.min(3, sourceSize.width > 0 ? sourceSize.width / Math.max(1, sourceSize.height) : 1)) : 0
+                // A little shorter than the heading and time, centred beside
+                // them; a wide picture is shown smaller, never wider than 1.6x
+                // its height (a logo, not a banner).
+                height: Math.round(countdownColumn.implicitHeight * 0.8)
+                y: Math.round((countdownColumn.implicitHeight - height) / 2)
+                width: visible ? height * Math.max(0.2, Math.min(1.6, sourceSize.width > 0 ? sourceSize.width / Math.max(1, sourceSize.height) : 1)) : 0
                 source: countdownBox.hasPicture ? view.countdown.image : "" // a file:// URL
                 fillMode: Image.PreserveAspectFit
                 smooth: true
@@ -676,7 +680,7 @@ Item {
             Column {
                 id: countdownColumn
                 readonly property real room: view.width - 2 * countdownBox.inset - 2 * countdownBox.pad
-                                             - (countdownBox.hasPicture ? countdownColumn.implicitHeight * 1.2 + countdownBox.pad : 0)
+                                             - (countdownBox.hasPicture ? countdownColumn.implicitHeight * 0.8 * 1.6 + countdownBox.pad : 0)
                 spacing: Math.round(countdownBox.unit * 0.004 * countdownBox.k)
                 Text {
                     renderTypeQuality: Text.VeryHighRenderTypeQuality
