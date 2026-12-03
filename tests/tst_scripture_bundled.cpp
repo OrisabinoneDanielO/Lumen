@@ -307,6 +307,40 @@ private slots:
     // The translations used most come first in the Scripture window (counted
     // each time one is shown, previewed or added, and kept), taken when the
     // window opens so buttons do not move under the pointer.
+    // Each test starts with the bundled order's first translation chosen.
+    void init() { QSettings().remove(QStringLiteral("scripture/translation")); }
+
+    // The translation chosen last is chosen again at the next start (found
+    // in the feature audit, 2026-12-03: KJV was the first button, as the most
+    // used, but WEB was chosen after every restart, so Enter showed WEB).
+    void chosenTranslationKeptForNextStart()
+    {
+        QString kjvId = QStringLiteral("eng-kjv2006");
+        int kjv = -1;
+        {
+            OperatorHarness ui;
+            ui.bibles = m_store.get();
+            QString error;
+            QVERIFY2(ui.load(false, &error), qPrintable(error));
+            const QVariantList list = ui.scripture->translations();
+            for (int i = 0; i < list.size(); ++i)
+                if (list[i].toMap().value("id").toString() == kjvId)
+                    kjv = i;
+            QVERIFY(kjv > 0);
+            QCOMPARE(ui.scripture->translation(), 0);
+            ui.scripture->selectTranslation(kjv);
+        }
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QCOMPARE(ui.scripture->translation(), kjv);
+        ui.scripture->lookup(QStringLiteral("John 3:16"));
+        QVERIFY(ui.scripture->preview());
+        QVERIFY2(ui.controller->previewText().startsWith(QStringLiteral("For God so loved the world, that he gave his only begotten Son")),
+                 qPrintable(ui.controller->previewText()));
+    }
+
     void mostUsedTranslationsFirst()
     {
         QSettings().remove(QStringLiteral("scripture/translationUses"));

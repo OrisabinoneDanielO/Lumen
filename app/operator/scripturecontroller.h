@@ -170,6 +170,9 @@ private:
     core::scripture::BookNames m_names;
 
     int m_translation = 0;
+    // The translation chosen last (its id; settings scripture/translation),
+    // chosen again at the next start.
+    QString m_translationId;
     QString m_query;
     QString m_error;
     int m_versesPerSlide = 1;
