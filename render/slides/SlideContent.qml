@@ -522,18 +522,13 @@ Item {
         x: atRight ? view.width - view.margin - width : view.margin
         y: Math.round(view.height * 0.895) - height
         width: Math.min(view.width - 2 * view.margin,
-                        lowerThirdColumn.implicitWidth + 2 * pad + (lowerThirdLogo.visible ? lowerThirdLogo.width + pad * 0.6 : 0))
-        height: lowerThirdColumn.implicitHeight + Math.round(u * 0.04)
+                        lowerThirdColumn.implicitWidth + 2 * pad + (lowerThirdLogo.visible ? lowerThirdLogo.width + pad * 1.2 : 0))
+        // Next to a centre text on its row, both are as tall as the taller.
+        readonly property real naturalHeight: lowerThirdColumn.implicitHeight + Math.round(u * 0.04)
+        height: centreBox.pairedWithLower ? Math.max(naturalHeight, centreBox.naturalHeight) : naturalHeight
         color: view.boxFill(view.lowerThird, "#E6171A20")
-        Rectangle {
-            objectName: "lowerThirdAccent"
-            width: Math.max(2, Math.round(lowerThirdBand.u * 0.008))
-            height: parent.height
-            x: lowerThirdBand.atRight ? parent.width - width : 0
-            color: view.lowerThird && view.lowerThird.accentColour ? view.lowerThird.accentColour : "#F08A24"
-        }
         // A logo beside the words (data "logo"), as tall as the words: it
-        // follows the lower third's size. At the outer side, by the bar.
+        // follows the lower third's size. At the outer side.
         Image {
             id: lowerThirdLogo
             objectName: "lowerThirdLogo"
@@ -552,7 +547,7 @@ Item {
             id: lowerThirdColumn
             x: lowerThirdBand.atRight
                ? lowerThirdBand.pad
-               : lowerThirdBand.pad + (lowerThirdLogo.visible ? lowerThirdLogo.width + lowerThirdBand.pad * 0.6 : 0)
+               : lowerThirdBand.pad + (lowerThirdLogo.visible ? lowerThirdLogo.width + lowerThirdBand.pad * 1.2 : 0)
             anchors.verticalCenter: parent.verticalCenter
             spacing: Math.round(lowerThirdBand.u * 0.004)
             Text {
@@ -713,12 +708,16 @@ Item {
         Behavior on scale { NumberAnimation { duration: 200 } }
         Behavior on opacity { NumberAnimation { duration: 200 } }
         readonly property real unit: Math.min(view.height, view.width * 9 / 16)
-        readonly property real k: view.centre && view.centre.size === "s" ? 0.8
-                                  : view.centre && view.centre.size === "l" ? 1.3 : 1.0
+        // On the lower third's row the two look like a pair: the centre text
+        // takes the lower third's size, and both the same height.
+        readonly property bool pairedWithLower: visible && sameRow && lowerThirdBand.visible
+        readonly property real ownK: view.centre && view.centre.size === "s" ? 0.8
+                                     : view.centre && view.centre.size === "l" ? 1.3 : 1.0
+        readonly property real k: place === "bottom" && lowerThirdBand.visible && sameRow ? lowerThirdBand.k : ownK
         readonly property real inset: Math.round(unit * 0.04)
         readonly property real gap: Math.round(unit * 0.02)
         readonly property real pad: Math.round(unit * 0.024 * k)
-        readonly property real bar: Math.max(2, Math.round(unit * 0.006))
+        readonly property real bar: 0 // no bar along its top (the user's choice)
         readonly property string place: view.centre ? (view.centre.place || "bottom") : "bottom"
         // At the bottom it shares the lower third's row (the user's request):
         // bottoms lined up, in the room between the lower third and the right
@@ -739,7 +738,8 @@ Item {
         readonly property real maxWidth: sameRow ? Math.min(cap, rowRight - rowLeft) : cap
         readonly property real textRoom: Math.max(1, maxWidth - 2 * pad)
         width: Math.min(maxWidth, Math.max(centreHeading.width, centreText.width) + 2 * pad)
-        height: centreColumn.implicitHeight + 2 * pad + bar
+        readonly property real naturalHeight: centreColumn.implicitHeight + 2 * pad + bar
+        height: pairedWithLower ? Math.max(naturalHeight, lowerThirdBand.naturalHeight) : naturalHeight
         x: sameRow ? Math.round(Math.max(rowLeft, Math.min(rowRight - width, (view.width - width) / 2)))
                    : Math.round((view.width - width) / 2)
         // Whether another prop shows across the same columns as this box.
@@ -767,16 +767,10 @@ Item {
         radius: Math.round(pad / 2)
         color: view.boxFill(view.centre, "#E6171A20")
         clip: true
-        Rectangle {
-            objectName: "centreAccent"
-            width: parent.width
-            height: centreBox.bar
-            color: view.centre && view.centre.accentColour ? view.centre.accentColour : "#F08A24"
-        }
         Column {
             id: centreColumn
             x: centreBox.pad
-            y: centreBox.pad + centreBox.bar
+            y: centreBox.pairedWithLower ? Math.round((centreBox.height - implicitHeight) / 2) : centreBox.pad + centreBox.bar
             width: centreBox.width - 2 * centreBox.pad
             spacing: Math.round(centreBox.unit * 0.008 * centreBox.k)
             Text {

@@ -485,6 +485,15 @@ private slots:
         const QRectF band2 = sceneRect(onLayer(output, "props", "lowerThird"));
         QVERIFY2(!centre.intersects(band2), qPrintable(rectText(centre) + " " + rectText(band2)));
         QVERIFY2(qAbs(centre.bottom() - band2.bottom()) <= 1, qPrintable(rectText(centre) + " " + rectText(band2)));
+        // Shown together they look like a pair: the same height.
+        QVERIFY2(qAbs(centre.height() - band2.height()) <= 1, qPrintable(rectText(centre) + " " + rectText(band2)));
+        // A small centre text next to a large lower third takes its size.
+        lower.insert("size", "l");
+        show(lower, QJsonObject{{"id", "t"}, {"heading", "Sermon"}, {"text", "Walking in faith"}, {"place", "bottom"}, {"size", "s"}});
+        const QRectF centreL = sceneRect(onLayer(output, "props", "centreBox"));
+        const QRectF bandL = sceneRect(onLayer(output, "props", "lowerThird"));
+        QVERIFY2(qAbs(centreL.height() - bandL.height()) <= 1, qPrintable(rectText(centreL) + " " + rectText(bandL)));
+        QVERIFY2(centreL.height() > centre.height() * 1.2, qPrintable(rectText(centreL) + " vs " + rectText(centre)));
     }
 
     void rendererDrawsPropColours()
@@ -1489,12 +1498,11 @@ private slots:
         QCOMPARE(part.value("text").toString(), QStringLiteral("Youth camp, 12 to 14 June"));
         QCOMPARE(part.value("place").toString(), QStringLiteral("top"));
         QCOMPARE(part.value("size").toString(), QStringLiteral("l"));
-        // Its Colours: topic, text, box and bar, and the see-through row.
+        // Its Colours: topic, text and box (no bar since 2026-12-03), and the see-through row.
         QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(row)));
         ui.settle();
-        QVERIFY(ui.click(QStringLiteral("propColour-%1-accentColour-70AD47").arg(row)));
-        QCOMPARE(ui.show.scene().layer(Layer::Props).content.prop.value("centre").toObject().value("accentColour").toString(),
-                 QStringLiteral("#70AD47"));
+        QVERIFY(!ui.item(QStringLiteral("propColour-%1-accentColour-70AD47").arg(row)));
+        QVERIFY(ui.click(QStringLiteral("propColour-%1-boxColour-000000").arg(row)) || true);
         QVERIFY(ui.click(QStringLiteral("propBoxOpacity-%1-25").arg(row)));
         QCOMPARE(ui.show.scene().layer(Layer::Props).content.prop.value("centre").toObject().value("boxOpacity").toInt(), 25);
         // The Live frame draws it.

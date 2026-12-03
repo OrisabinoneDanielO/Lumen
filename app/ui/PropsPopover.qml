@@ -205,12 +205,10 @@ GlassPopup {
                                    : row.kind === "centre"
                                    ? [{ key: "titleColour", label: qsTr("Topic") },
                                       { key: "textColour", label: qsTr("Text") },
-                                      { key: "boxColour", label: qsTr("Box") },
-                                      { key: "accentColour", label: qsTr("Bar") }]
+                                      { key: "boxColour", label: qsTr("Box") }]
                                    : [{ key: "textColour", label: qsTr("Name") },
                                       { key: "titleColour", label: qsTr("Title") },
-                                      { key: "boxColour", label: qsTr("Box") },
-                                      { key: "accentColour", label: qsTr("Bar") }]
+                                      { key: "boxColour", label: qsTr("Box") }]
                             delegate: RowLayout {
                                 required property var modelData
                                 spacing: 8
