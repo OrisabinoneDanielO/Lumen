@@ -1877,6 +1877,8 @@ QVariantList OperatorController::layers() const
                 parts << tr("Lower third: %1").arg(content.prop.value("lowerThird").toObject().value("line1").toString());
             if (content.prop.contains("bug"))
                 parts << tr("Logo");
+            if (content.prop.contains("fullScreen"))
+                parts << tr("Full screen: %1").arg(content.prop.value("fullScreen").toObject().value("heading").toString());
             if (content.prop.contains("centre"))
                 parts << tr("Centre text: %1").arg(content.prop.value("centre").toObject().value("heading").toString());
             value = parts.join(QStringLiteral(" + "));

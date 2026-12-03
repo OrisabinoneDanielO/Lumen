@@ -12,6 +12,8 @@ Rectangle {
     readonly property bool inputFocused: input.activeFocus
     signal escaped()
     signal accepted()
+    // Return, Enter or the keyboard going elsewhere (to keep what was typed).
+    signal editingFinished()
 
     function focusInput() { input.forceActiveFocus() }
     // Lets go of the keyboard (the text stays).
@@ -38,6 +40,7 @@ Rectangle {
         font.family: Theme.fontFamily
         font.pixelSize: 13
         clip: true
+        onEditingFinished: root.editingFinished()
         Keys.onReturnPressed: root.accepted()
         Keys.onEnterPressed: root.accepted()
         Keys.onEscapePressed: {

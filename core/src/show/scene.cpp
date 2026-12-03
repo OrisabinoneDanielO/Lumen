@@ -136,7 +136,8 @@ std::optional<Content> contentFrom(const QJsonValue &value)
         content.colour = Qt::white;
         content.prop = json.value(QStringLiteral("prop")).toObject();
         if (!content.prop.contains(QStringLiteral("lowerThird")) && !content.prop.contains(QStringLiteral("bug"))
-            && !content.prop.contains(QStringLiteral("countdown")) && !content.prop.contains(QStringLiteral("centre")))
+            && !content.prop.contains(QStringLiteral("countdown")) && !content.prop.contains(QStringLiteral("centre"))
+            && !content.prop.contains(QStringLiteral("fullScreen")))
             return std::nullopt;
     }
     if (*kind == Content::Kind::Timer) {

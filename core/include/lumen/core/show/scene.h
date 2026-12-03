@@ -74,7 +74,8 @@ struct Content
     QJsonObject timer;
     // Prop (batch 14, the Props layer): {"lowerThird": {"id", "line1",
     // "line2"}, "bug": {"id", "image" (a file:// URL), "corner" (topLeft,
-    // topRight, bottomLeft, bottomRight), "size" (fraction of the height)}},
+    // topRight, bottomLeft, bottomRight), "size" (fraction of the height, or (v17)
+    // "s" | "m" | "l": 8, 12 or 18%)}},
     // either or both. Optional colours ("#RRGGBB" / "#AARRGGBB"): the lower
     // third's "boxColour", "accentColour", "textColour", "titleColour"; the
     // bug's "boxColour" (a plate behind it). Also (v15) "countdown": {"id",
@@ -86,6 +87,10 @@ struct Content
     // "size" ("s" | "m" | "l"), "boxColour", "titleColour" (the heading),
     // "textColour" (the text), "accentColour" (the bar), "boxOpacity"}: a
     // centre text, a topic and its text in a box centred across the screen.
+    // Also (v17) "fullScreen": {"id", "heading", "text", "line1", "line2",
+    // "logo", colours "titleColour", "textColour", "nameColour",
+    // "roleColour", and "boxColour"/"boxOpacity" for the scrim}: the sermon
+    // and the minister as one card over the whole picture, alone on the layer.
     // Text on the Messages layer (v16) may carry its look in style:
     // "place" ("top" | "bottom"), "textSize" ("s" | "m" | "l"),
     // "textColour", "boxColour", "boxOpacity" (0 to 100), and for a ticker

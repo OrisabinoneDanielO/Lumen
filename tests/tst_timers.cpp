@@ -507,6 +507,62 @@ private slots:
         QVERIFY(!ui.item(QStringLiteral("timerStart-%1").arg(rowOf(ui.timers->timers(), "Watch night")))->isVisible());
     }
 
+    // The Timers popover says what each button is for (2026-12-03): Start,
+    // Pause and Reset only where a timer can be started; "On stage display"
+    // (the screen facing the pastor and band); "Show in a corner…" opens
+    // Props on the Corner countdown form with that timer chosen; the value
+    // box asks for what the mode needs.
+    void timersPopoverExplainsItself()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.click("timersButton"));
+        ui.settle();
+        const int start = rowOf(ui.timers->timers(), "Service start"); // until a time: always counts
+        const int sermon = rowOf(ui.timers->timers(), "Sermon");
+        QVERIFY(start >= 0 && sermon >= 0);
+        QVERIFY(!ui.item(QStringLiteral("timerStart-%1").arg(start))->isVisible());
+        QVERIFY(!ui.item(QStringLiteral("timerReset-%1").arg(start))->isVisible());
+        QVERIFY(ui.item(QStringLiteral("timerStart-%1").arg(sermon))->isVisible());
+        QVERIFY(ui.item(QStringLiteral("timerReset-%1").arg(sermon))->isVisible());
+        QCOMPARE(ui.item(QStringLiteral("timerShow-%1").arg(sermon))->property("text").toString(), QStringLiteral("On stage display"));
+        QCOMPARE(ui.item("timerHide")->property("text").toString(), QStringLiteral("Off the stage display"));
+        QVERIFY(ui.item("timersExplained")->isVisible());
+        QVERIFY(ui.item("countdownSlideExplained")->isVisible());
+        // LUMEN_SCREENSHOT_DIR keeps the popover, to look at by eye.
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty()) {
+            QQuickItem *pop = ui.item("timersPopover");
+            ui.window->grabWindow().copy(pop->mapRectToScene(QRectF(0, 0, pop->width(), pop->height())).toAlignedRect())
+                .save(dir + QStringLiteral("/timers-popover.png"));
+        }
+
+        // The value box asks for minutes, then a time of day; Until a date has its own boxes.
+        QVERIFY(ui.click("timerMode-countdown"));
+        QVERIFY(ui.item("timerValue")->property("placeholder").toString().contains(QStringLiteral("Minutes")));
+        QVERIFY(ui.click("timerMode-countdownToTime"));
+        QVERIFY(ui.item("timerValue")->property("placeholder").toString().contains(QStringLiteral("Time of day")));
+        QVERIFY(ui.click("timerMode-countdownToDateTime"));
+        QVERIFY(!ui.item("timerValue")->isVisible());
+        QVERIFY(ui.item("timerDate")->isVisible());
+
+        // Show in a corner…: Timers closes, Props opens on the Corner
+        // countdown form with the Sermon timer chosen; Add makes it.
+        QVERIFY(ui.click(QStringLiteral("timerCorner-%1").arg(sermon)));
+        ui.settle();
+        QTRY_VERIFY(ui.item("propsPopover")->property("active").toBool());
+        QVERIFY(!ui.item("timersPopover")->property("active").toBool());
+        QTRY_VERIFY(ui.item("propAddCountdown") && ui.item("propAddCountdown")->isVisible());
+        QVERIFY(ui.item("countdownHeadingField")->isVisible());
+        const QString sermonId = ui.timers->timerId(sermon);
+        QVERIFY(!sermonId.isEmpty());
+        QObject *form = ui.item("propsPopover")->property("item").value<QObject *>();
+        QCOMPARE(form->property("chosenTimer").toString(), sermonId);
+        QVERIFY(ui.click("propAddCountdown"));
+        QTRY_COMPARE(ui.props->props()->property("count").toInt(), 1);
+        QCOMPARE(qobject_cast<RowModel *>(ui.props->props())->get(0).value("timerId").toString(), sermonId);
+    }
+
     void outputLightTogglesOutput()
     {
         test::OperatorHarness ui;

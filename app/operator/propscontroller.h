@@ -34,6 +34,11 @@ class PropsController : public QObject
     Q_PROPERTY(QString message READ message NOTIFY messageChanged)
     // The timers a corner countdown can show: [{"id", "name", "mode"}].
     Q_PROPERTY(QVariantList timerChoices READ timerChoices NOTIFY timerChoicesChanged)
+    // Full screen (2026-12-03): a centre text and a lower third together as
+    // one card over the whole picture. canFullScreen: there is one of each;
+    // fullScreenShown: the card is up.
+    Q_PROPERTY(bool canFullScreen READ canFullScreen NOTIFY fullScreenChanged)
+    Q_PROPERTY(bool fullScreenShown READ fullScreenShown NOTIFY fullScreenChanged)
 
 public:
     explicit PropsController(core::show::ShowController &show, QObject *parent = nullptr);
@@ -55,13 +60,28 @@ public:
     // size "s", "m" or "l"; side "left" or "right"; logo: a picture beside the words (or none).
     Q_INVOKABLE bool addLowerThird(const QString &line1, const QString &line2, const QString &size = QStringLiteral("m"),
                                    const QString &side = QStringLiteral("left"), const QUrl &logo = QUrl());
-    Q_INVOKABLE bool setSide(int row, const QString &side);
-    Q_INVOKABLE bool setCountdownTimer(int row, const QString &timerId); // a corner countdown's timer   // a lower third: "left" or "right"
+    Q_INVOKABLE bool setSide(int row, const QString &side);            // a lower third: "left" or "right"
+    Q_INVOKABLE bool setCountdownTimer(int row, const QString &timerId); // a corner countdown's timer
     Q_INVOKABLE bool setLogo(int row, const QUrl &logo);      // a lower third's logo; empty: none
+    // A prop's words, kept and shown at once if it is up: a lower third's
+    // line1 (the name, never empty) and line2 (the title); a centre text's
+    // heading (the topic) and text (not both empty); a corner countdown's
+    // heading. The prop's name in the list follows (as when it was added).
+    Q_INVOKABLE bool setText(int row, const QString &key, const QString &value);
+    // Which corner a corner picture or corner countdown sits in (as for addBug).
+    Q_INVOKABLE bool setCorner(int row, const QString &corner);
+    // Where a centre text sits: "top", "middle" or "bottom".
+    Q_INVOKABLE bool setPlace(int row, const QString &place);
+    // A new picture for a corner picture (never none) or a corner countdown
+    // (empty: none): a file:// URL or a local path, copied as when added.
+    Q_INVOKABLE bool setPicture(int row, const QString &picture);
+    // A library path or a file:// URL as a file URL (for addBug).
+    Q_INVOKABLE QUrl fileUrl(const QString &pathOrUrl) const;
     QString message() const { return m_message; }
     // A corner picture ("bug": a logo in a corner) from a picture file;
-    // corner: topLeft, topRight, bottomLeft, bottomRight.
-    Q_INVOKABLE bool addBug(const QUrl &image, const QString &corner);
+    // corner: topLeft, topRight, bottomLeft, bottomRight; size "s", "m" or
+    // "l" (8, 12 or 18% of the screen's height; older ones keep a number).
+    Q_INVOKABLE bool addBug(const QUrl &image, const QString &corner, const QString &size = QStringLiteral("m"));
     // A corner countdown: a heading ("Countdown to the New Year"), a live
     // timer (a timer's id, see timerChoices) and a picture (optional: a
     // file:// URL or a local path, empty for none), in a corner (as for
@@ -88,13 +108,26 @@ public:
     Q_INVOKABLE bool setColour(int row, const QString &key, const QString &colour);
     // How solid a prop's box is: 100 (solid), 75, 50 or 25 percent.
     Q_INVOKABLE bool setBoxOpacity(int row, int percent);
-    // S, M or L for a lower third, corner countdown or centre text.
+    // S, M or L for any prop (a corner picture too).
     Q_INVOKABLE bool setSize(int row, const QString &size);
     static QStringList colourKeys(core::data::PropKind kind);
+
+    // Full screen: the sermon (a centre text's topic and text) first, then
+    // the minister (a lower third's name, title and logo), centred and bold
+    // over a darkening scrim, the background still showing through. It uses
+    // the centre text and lower third that are up, else the first of each in
+    // the list, and replaces the props that were up; hiding it puts those
+    // back. Clear Props takes it down; showing any prop ends it.
+    bool canFullScreen() const;
+    bool fullScreenShown() const;
+    Q_INVOKABLE bool showFullScreen();
+    Q_INVOKABLE bool hideFullScreen();
+    Q_INVOKABLE bool toggleFullScreen() { return fullScreenShown() ? hideFullScreen() : showFullScreen(); }
 
 signals:
     void messageChanged();
     void timerChoicesChanged();
+    void fullScreenChanged();
 
 private:
     bool store(const core::data::Prop &prop);
@@ -107,14 +140,20 @@ private:
     QString copyPicture(const QString &path) const;
     void timersChanged(); // a timer started, paused, was added or removed
     QString timerName(const QString &id) const;
+    static QString localPath(const QString &pathOrUrl);
+    bool fail(const QString &why);
 
     core::show::ShowController &m_show;
     core::data::Database *m_db = nullptr;
     QString m_pictureFolder;
     TimerController *m_timers = nullptr;
     std::vector<core::data::Prop> m_props;
-    RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour", "boxOpacity", "size", "side", "logo", "timerId"}};
+    RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour", "boxOpacity", "size", "side", "logo", "timerId",
+                            "line1", "line2", "heading", "text", "corner", "place", "picture", "propId"}};
     QString m_message;
+    QJsonObject m_beforeFullScreen; // the props up before the card, put back after it
+    QJsonObject fullScreenPart(const QString &centreId, const QString &lowerId) const;
+    int pick(core::data::PropKind kind) const;
 };
 
 } // namespace lumen::app

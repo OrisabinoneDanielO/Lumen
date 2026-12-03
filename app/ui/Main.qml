@@ -458,6 +458,15 @@ Window {
             timers: window.timerController
             controller: window.controller
             onCloseRequested: timersPopover.active = false
+            // "Show in a corner…": Props, on the Corner countdown form with that timer.
+            onCornerRequested: timerId => {
+                timersPopover.active = false
+                if (window.propsController === null)
+                    return
+                propsPopover.active = true
+                if (propsPopover.item)
+                    propsPopover.item.newCountdownWith(timerId)
+            }
         }
     }
     // Cues stay open while recording, beside the slides (not over them).

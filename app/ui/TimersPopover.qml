@@ -1,15 +1,19 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Timers (batch 12): start, pause and reset each timer, show one in the
-// Messages banner, and add or remove timers. The output counts on its own
-// clock, so what is shown here and there agree without the UI driving it.
+// Timers (batch 12): start, pause and reset each timer, show one on the
+// stage display (the screen facing the pastor and band), put one in a corner
+// for the audience (through Props), and add or remove timers. The output
+// counts on its own clock, so what is shown here and there agree without the
+// UI driving it.
 GlassPopup {
     id: root
 
     required property QtObject timers
     required property QtObject controller
     signal closeRequested()
+    // "Show in a corner…": Main opens Props on the Corner countdown form with this timer.
+    signal cornerRequested(string timerId)
     growFrom: Item.TopRight
 
     property string newMode: "countdown"
@@ -46,7 +50,7 @@ GlassPopup {
                 }
                 Small {
                     objectName: "timerHide"
-                    text: qsTr("Off the stage")
+                    text: qsTr("Off the stage display")
                     onClicked: root.timers.hide()
                 }
                 Small {
@@ -54,6 +58,15 @@ GlassPopup {
                     variant: "ghost"
                     onClicked: root.closeRequested()
                 }
+            }
+            LText {
+                objectName: "timersExplained"
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                text: qsTr("The stage display is the screen facing the pastor and band. The audience sees a timer through Props → Corner countdown (Show in a corner…) or a countdown slide (below).")
+                font.pixelSize: 11
+                color: Theme.textMuted
             }
 
             Repeater {
@@ -68,64 +81,83 @@ GlassPopup {
                     required property bool running
                     required property bool shown
                     objectName: "timerRow-" + index
+                    // Until a time or a date always counts: no Start, Pause or Reset.
+                    readonly property bool startable: mode !== "countdownToTime" && mode !== "countdownToDateTime"
                     Layout.fillWidth: true
-                    implicitHeight: 64
+                    implicitHeight: rowColumn.implicitHeight + 16
                     radius: 8
                     color: shown ? Theme.selected : Theme.raised
 
-                    RowLayout {
-                        anchors.fill: parent
+                    ColumnLayout {
+                        id: rowColumn
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: 12
                         anchors.rightMargin: 8
-                        spacing: 8
-                        ColumnLayout {
+                        spacing: 4
+                        RowLayout {
                             Layout.fillWidth: true
-                            spacing: 0
-                            LText {
+                            spacing: 8
+                            ColumnLayout {
                                 Layout.fillWidth: true
-                                text: row.name
-                                font.weight: Font.Medium
+                                spacing: 0
+                                LText {
+                                    Layout.fillWidth: true
+                                    text: row.name
+                                    font.weight: Font.Medium
+                                }
+                                LText {
+                                    Layout.fillWidth: true
+                                    text: row.setting
+                                    font.pixelSize: 11
+                                    color: Theme.textMuted
+                                }
                             }
                             LText {
-                                Layout.fillWidth: true
-                                text: row.setting
-                                font.pixelSize: 11
-                                color: Theme.textMuted
+                                objectName: "timerDisplay-" + row.index
+                                text: row.display
+                                font.pixelSize: 22
+                                font.weight: Font.DemiBold
+                                font.features: { "tnum": 1 }
+                                color: row.running || !row.startable ? Theme.text : Theme.textMuted
+                            }
+                            RemoveButton {
+                                objectName: "timerRemove-" + row.index
+                                onConfirmed: root.timers.remove(row.index)
                             }
                         }
-                        LText {
-                            objectName: "timerDisplay-" + row.index
-                            text: row.display
-                            font.pixelSize: 22
-                            font.weight: Font.DemiBold
-                            font.features: { "tnum": 1 }
-                            color: row.running ? Theme.text : Theme.textMuted
-                        }
-                        Small {
-                            objectName: "timerStart-" + row.index
-                            visible: row.mode !== "countdownToTime" && row.mode !== "countdownToDateTime"
-                            text: row.running ? qsTr("Pause") : qsTr("Start")
-                            variant: row.running ? "default" : "primary"
-                            onClicked: row.running ? root.timers.pause(row.index) : root.timers.start(row.index)
-                        }
-                        Small {
-                            objectName: "timerReset-" + row.index
-                            visible: row.mode !== "countdownToTime" && row.mode !== "countdownToDateTime"
-                            text: qsTr("Reset")
-                            onClicked: root.timers.reset(row.index)
-                        }
-                        Small {
-                            objectName: "timerShow-" + row.index
-                            // On the stage display, for the speaker; the
-                            // audience never sees timers (countdown slides
-                            // excepted).
-                            text: qsTr("On stage")
-                            variant: row.shown ? "primary" : "default"
-                            onClicked: row.shown ? root.timers.hide() : root.timers.show(row.index)
-                        }
-                        RemoveButton {
-                            objectName: "timerRemove-" + row.index
-                            onConfirmed: root.timers.remove(row.index)
+                        Flow {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            Small {
+                                objectName: "timerStart-" + row.index
+                                visible: row.startable
+                                text: row.running ? qsTr("Pause") : qsTr("Start")
+                                variant: row.running ? "default" : "primary"
+                                onClicked: row.running ? root.timers.pause(row.index) : root.timers.start(row.index)
+                            }
+                            Small {
+                                objectName: "timerReset-" + row.index
+                                visible: row.startable
+                                text: qsTr("Reset")
+                                onClicked: root.timers.reset(row.index)
+                            }
+                            Small {
+                                objectName: "timerShow-" + row.index
+                                // On the stage display, for the speaker; the
+                                // audience sees a timer only in a corner
+                                // countdown or on a countdown slide.
+                                text: qsTr("On stage display")
+                                variant: row.shown ? "primary" : "default"
+                                onClicked: row.shown ? root.timers.hide() : root.timers.show(row.index)
+                            }
+                            Small {
+                                objectName: "timerCorner-" + row.index
+                                // For the audience: a corner countdown prop with this timer.
+                                text: qsTr("Show in a corner…")
+                                onClicked: root.cornerRequested(root.timers.timerId(row.index))
+                            }
                         }
                     }
                 }
@@ -155,6 +187,18 @@ GlassPopup {
                     }
                 }
             }
+            LText {
+                objectName: "timerModeExplained"
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                text: root.newMode === "countdown" ? qsTr("Counts down a number of minutes from when you start it (a sermon, an offering).")
+                    : root.newMode === "countdownToTime" ? qsTr("Counts down to a time of day (the service start); it always counts.")
+                    : root.toDate ? qsTr("Counts down to a date and time, days first (New Year); it always counts.")
+                                  : qsTr("Counts up from when you start it.")
+                font.pixelSize: 11
+                color: Theme.textMuted
+            }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 6
@@ -173,8 +217,9 @@ GlassPopup {
                     objectName: "timerValue"
                     inputName: "timerValueText"
                     visible: root.newMode !== "elapsed" && !root.toDate
-                    Layout.preferredWidth: 110
-                    placeholder: root.newMode === "countdown" ? qsTr("Minutes") : qsTr("e.g. 10:30")
+                    Layout.preferredWidth: 150
+                    // What to type: minutes, or a time of day.
+                    placeholder: root.newMode === "countdown" ? qsTr("Minutes, e.g. 5") : qsTr("Time of day, e.g. 10:30")
                     onAccepted: addButton.clicked()
                 }
                 Small {
@@ -266,7 +311,17 @@ GlassPopup {
             // over a looping video, with music, first in the plan.
             SectionLabel {
                 Layout.topMargin: 10
-                text: qsTr("BEFORE THE SERVICE")
+                Layout.fillWidth: true
+                text: qsTr("COUNTDOWN SLIDE BEFORE THE SERVICE")
+            }
+            LText {
+                objectName: "countdownSlideExplained"
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                text: qsTr("A full-screen countdown to the start time over a video, with music: added first in the plan, or shown now.")
+                font.pixelSize: 11
+                color: Theme.textMuted
             }
             // The library's videos and audio, to choose from.
             property var videos: []

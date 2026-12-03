@@ -13,6 +13,8 @@
 #include <QDir>
 #include <QUrl>
 
+#include <tuple>
+
 namespace lumen::app {
 
 using namespace core::data;
@@ -125,6 +127,20 @@ void PropsController::timersChanged()
     refresh();
 }
 
+namespace {
+// A prop's size as S, M or L. A corner picture added before it had sizes
+// keeps a share of the screen's height (0.12): the nearest of the three.
+QString sizeOf(const Prop &p)
+{
+    const QJsonValue size = p.data.value("size");
+    if (size.isDouble()) {
+        const double share = size.toDouble();
+        return share < 0.10 ? QStringLiteral("s") : share < 0.15 ? QStringLiteral("m") : QStringLiteral("l");
+    }
+    return size.toString(QStringLiteral("m"));
+}
+} // namespace
+
 void PropsController::refresh()
 {
     const Content &layer = m_show.scene().layer(Layer::Props).content;
@@ -149,13 +165,28 @@ void PropsController::refresh()
                             // How much of the box shows: 100 solid, down to 25
                             // (a picture or video behind shows through).
                             {"boxOpacity", p.data.value("boxOpacity").toInt(100)},
-                            // S, M or L (a lower third, corner countdown or centre text).
-                            {"size", p.data.value("size").toString(QStringLiteral("m"))},
+                            // S, M or L (every kind; a corner picture added
+                            // before sizes keeps a share of the height).
+                            {"size", sizeOf(p)},
                             {"side", p.data.value("side").toString(QStringLiteral("left"))},
                             {"logo", QFileInfo(p.data.value("logo").toString()).fileName()},
-                            {"timerId", p.data.value("timerId").toString()}};
+                            {"timerId", p.data.value("timerId").toString()},
+                            // The words, to edit them; where it sits; its picture's file name.
+                            {"line1", p.data.value("line1").toString()},
+                            {"line2", p.data.value("line2").toString()},
+                            {"heading", p.data.value("heading").toString()},
+                            {"text", p.data.value("text").toString()},
+                            {"corner", p.data.value("corner").toString(QStringLiteral("topRight"))},
+                            {"place", p.data.value("place").toString(QStringLiteral("bottom"))},
+                            {"picture", QFileInfo(p.data.value("image").toString()).fileName()},
+                            // Which prop (the list is in name order: renaming one can move it).
+                            {"propId", p.id}};
     }
     m_model.updateRows(rows);
+    // Clear Props (or anything else) took the card down: nothing to put back.
+    if (!fullScreenShown())
+        m_beforeFullScreen = {};
+    emit fullScreenChanged();
 }
 
 bool PropsController::show(int row)
@@ -166,13 +197,16 @@ bool PropsController::show(int row)
     // A corner countdown whose timer was removed has no time to show: say
     // how to give it one rather than put up a heading alone.
     if (prop.kind == PropKind::Countdown && timerName(prop.data.value("timerId").toString()).isEmpty()) {
-        m_message = tr("This countdown's timer was removed: choose one under Colours → Timer");
+        m_message = tr("This countdown's timer was removed: choose one under Edit → Timer");
         emit messageChanged();
         return false;
     }
     const Content &layer = m_show.scene().layer(Layer::Props).content;
-    // The other part (a bug under a new lower third, say) stays up.
+    // The other part (a bug under a new lower third, say) stays up. Over the
+    // full-screen card, the card ends and the props before it come back.
     QJsonObject composed = layer.kind == Content::Kind::Prop ? layer.prop : QJsonObject();
+    if (composed.contains(QStringLiteral("fullScreen")))
+        composed = m_beforeFullScreen;
     composed.insert(partName(prop.kind), partFor(prop));
     m_show.setContent(Layer::Props, Content::propContent(composed));
     return true;
@@ -291,18 +325,25 @@ QString PropsController::copyPicture(const QString &path) const
     return stored;
 }
 
-bool PropsController::addBug(const QUrl &image, const QString &corner)
+bool PropsController::addBug(const QUrl &image, const QString &corner, const QString &size)
 {
     const QString path = image.isLocalFile() ? image.toLocalFile() : image.toString();
     static const QStringList corners{"topLeft", "topRight", "bottomLeft", "bottomRight"};
-    if (!m_db || !QFileInfo(path).isFile() || !corners.contains(corner))
+    static const QStringList sizes{"s", "m", "l"};
+    if (!m_db || !corners.contains(corner) || !sizes.contains(size))
         return false;
+    if (path.isEmpty())
+        return fail(tr("Choose a picture for the corner"));
+    if (!QFileInfo(path).isFile())
+        return fail(tr("The picture could not be found"));
+    m_message.clear();
+    emit messageChanged();
     const QString stored = copyPicture(path);
     auto created = Repository<Prop>(*m_db).create({.name = QFileInfo(path).completeBaseName(),
                                                    .kind = PropKind::Bug,
                                                    .data = {{"image", stored},
                                                             {"corner", corner},
-                                                            {"size", 0.12}}});
+                                                            {"size", size}}});
     if (!created.ok())
         return false;
     load();
@@ -315,17 +356,12 @@ bool PropsController::addCountdown(const QString &heading, const QString &pictur
     static const QStringList corners{"topLeft", "topRight", "bottomLeft", "bottomRight"};
     static const QStringList sizes{"s", "m", "l"};
     const QString timer = timerName(timerId);
-    const auto fail = [this](const QString &why) {
-        m_message = why;
-        emit messageChanged();
-        return false;
-    };
     if (!m_db || !corners.contains(corner) || !sizes.contains(size))
         return false;
     if (timer.isEmpty())
         return fail(tr("Choose the timer the countdown shows"));
     // A picture is optional: from the media library (a file:// URL) or a file.
-    const QString path = picture.startsWith(QLatin1String("file:")) ? QUrl(picture).toLocalFile() : picture.trimmed();
+    const QString path = localPath(picture);
     if (!path.isEmpty() && !QFileInfo(path).isFile())
         return fail(tr("The picture could not be found"));
     m_message.clear();
@@ -387,11 +423,112 @@ bool PropsController::setSize(int row, const QString &size)
         || (size != QLatin1String("s") && size != QLatin1String("m") && size != QLatin1String("l")))
         return false;
     Prop prop = m_props[size_t(row)];
-    if (prop.kind == PropKind::Bug)
-        return false; // a corner picture is sized by its picture
-    prop.data.insert(QStringLiteral("size"), size);
+    prop.data.insert(QStringLiteral("size"), size); // a corner picture's old number goes
     return store(prop);
 }
+
+bool PropsController::fail(const QString &why)
+{
+    m_message = why;
+    emit messageChanged();
+    return false;
+}
+
+QString PropsController::localPath(const QString &pathOrUrl)
+{
+    return pathOrUrl.startsWith(QLatin1String("file:")) ? QUrl(pathOrUrl).toLocalFile() : pathOrUrl.trimmed();
+}
+
+QUrl PropsController::fileUrl(const QString &pathOrUrl) const
+{
+    const QString path = localPath(pathOrUrl);
+    return path.isEmpty() ? QUrl() : QUrl::fromLocalFile(path);
+}
+
+bool PropsController::setText(int row, const QString &key, const QString &value)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    const QStringList keys = prop.kind == PropKind::LowerThird ? QStringList{"line1", "line2"}
+                             : prop.kind == PropKind::Centre   ? QStringList{"heading", "text"}
+                             : prop.kind == PropKind::Countdown ? QStringList{"heading"}
+                                                                : QStringList();
+    if (!keys.contains(key))
+        return false;
+    // Line breaks typed in a centre text are kept; spaces around the words are not.
+    const QString words = value.trimmed();
+    if (prop.data.value(key).toString() == words)
+        return true; // nothing changed
+    prop.data.insert(key, words);
+    if (prop.kind == PropKind::LowerThird) {
+        if (prop.data.value("line1").toString().isEmpty())
+            return fail(tr("Type a name for the lower third"));
+        prop.name = prop.data.value("line1").toString();
+    } else if (prop.kind == PropKind::Centre) {
+        const QString title = prop.data.value("heading").toString();
+        const QString body = prop.data.value("text").toString();
+        if (title.isEmpty() && body.isEmpty())
+            return fail(tr("Type a topic or some text for the centre text"));
+        prop.name = title.isEmpty() ? body.section(u'\n', 0, 0).left(60) : title;
+    } else {
+        // A countdown without a heading is named after its timer.
+        const QString timer = timerName(prop.data.value("timerId").toString());
+        prop.name = !words.isEmpty() ? words : !timer.isEmpty() ? timer : prop.name;
+    }
+    m_message.clear();
+    emit messageChanged();
+    return store(prop);
+}
+
+bool PropsController::setCorner(int row, const QString &corner)
+{
+    static const QStringList corners{"topLeft", "topRight", "bottomLeft", "bottomRight"};
+    if (!m_db || row < 0 || row >= int(m_props.size()) || !corners.contains(corner))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (prop.kind != PropKind::Bug && prop.kind != PropKind::Countdown)
+        return false;
+    prop.data.insert(QStringLiteral("corner"), corner);
+    return store(prop);
+}
+
+bool PropsController::setPlace(int row, const QString &place)
+{
+    static const QStringList places{"top", "middle", "bottom"};
+    if (!m_db || row < 0 || row >= int(m_props.size()) || !places.contains(place))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (prop.kind != PropKind::Centre)
+        return false;
+    prop.data.insert(QStringLiteral("place"), place);
+    return store(prop);
+}
+
+bool PropsController::setPicture(int row, const QString &picture)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (prop.kind != PropKind::Bug && prop.kind != PropKind::Countdown)
+        return false;
+    const QString path = localPath(picture);
+    if (path.isEmpty()) {
+        if (prop.kind == PropKind::Bug)
+            return false; // a corner picture is its picture
+        prop.data.insert(QStringLiteral("image"), QString());
+    } else if (!QFileInfo(path).isFile()) {
+        return fail(tr("The picture could not be found"));
+    } else {
+        prop.data.insert(QStringLiteral("image"), copyPicture(path));
+        if (prop.kind == PropKind::Bug)
+            prop.name = QFileInfo(path).completeBaseName();
+    }
+    m_message.clear();
+    emit messageChanged();
+    return store(prop);
+}
+
 
 bool PropsController::setBoxOpacity(int row, int percent)
 {
@@ -413,12 +550,122 @@ bool PropsController::store(const Prop &prop)
     const Content &layer = m_show.scene().layer(Layer::Props).content;
     const bool shown = layer.kind == Content::Kind::Prop
                        && layer.prop.value(partName(prop.kind)).toObject().value("id").toString() == prop.id;
+    const QJsonObject card = layer.kind == Content::Kind::Prop ? layer.prop.value("fullScreen").toObject() : QJsonObject();
     load();
     if (shown) {
         for (size_t i = 0; i < m_props.size(); ++i)
             if (m_props[i].id == prop.id)
                 show(int(i));
     }
+    // Part of the full-screen card, or of the props it will put back.
+    if (!card.isEmpty()) {
+        const QString part = partName(prop.kind);
+        if (m_beforeFullScreen.value(part).toObject().value("id").toString() == prop.id)
+            m_beforeFullScreen.insert(part, partFor(prop));
+        if (card.value("centreId").toString() == prop.id || card.value("lowerId").toString() == prop.id) {
+            const QJsonObject before = m_beforeFullScreen;
+            m_show.setContent(Layer::Props, Content::propContent(
+                QJsonObject{{"fullScreen", fullScreenPart(card.value("centreId").toString(), card.value("lowerId").toString())}}));
+            m_beforeFullScreen = before;
+        }
+    }
+    return true;
+}
+
+int PropsController::pick(PropKind kind) const
+{
+    const Content &layer = m_show.scene().layer(Layer::Props).content;
+    const QString up = layer.kind == Content::Kind::Prop ? layer.prop.value(partName(kind)).toObject().value("id").toString()
+                                                         : QString();
+    int first = -1;
+    for (size_t i = 0; i < m_props.size(); ++i) {
+        if (m_props[i].kind != kind)
+            continue;
+        if (!up.isEmpty() && m_props[i].id == up)
+            return int(i);
+        if (first < 0)
+            first = int(i);
+    }
+    return first;
+}
+
+bool PropsController::canFullScreen() const
+{
+    return pick(PropKind::Centre) >= 0 && pick(PropKind::LowerThird) >= 0;
+}
+
+bool PropsController::fullScreenShown() const
+{
+    const Content &layer = m_show.scene().layer(Layer::Props).content;
+    return layer.kind == Content::Kind::Prop && layer.prop.contains(QStringLiteral("fullScreen"));
+}
+
+// The card's part: the sermon's words and colours (the centre text), the
+// minister's (the lower third: its name colour as nameColour, its title
+// colour as roleColour, its logo), and the scrim (the centre text's box
+// colour and see-through).
+QJsonObject PropsController::fullScreenPart(const QString &centreId, const QString &lowerId) const
+{
+    const Prop *centre = nullptr;
+    const Prop *lower = nullptr;
+    for (const Prop &p : m_props) {
+        if (p.id == centreId)
+            centre = &p;
+        if (p.id == lowerId)
+            lower = &p;
+    }
+    if (!centre || !lower)
+        return {};
+    QJsonObject part{{"id", centre->id + QLatin1Char('+') + lower->id},
+                     {"centreId", centre->id},
+                     {"lowerId", lower->id},
+                     {"heading", centre->data.value("heading").toString()},
+                     {"text", centre->data.value("text").toString()},
+                     {"line1", lower->data.value("line1").toString()},
+                     {"line2", lower->data.value("line2").toString()}};
+    const QString logo = lower->data.value("logo").toString();
+    if (!logo.isEmpty())
+        part.insert("logo", QUrl::fromLocalFile(logo).toString());
+    for (const auto &[key, from, source] : {std::tuple{"titleColour", "titleColour", centre},
+                                            std::tuple{"textColour", "textColour", centre},
+                                            std::tuple{"boxColour", "boxColour", centre},
+                                            std::tuple{"nameColour", "textColour", lower},
+                                            std::tuple{"roleColour", "titleColour", lower}}) {
+        const QString colour = source->data.value(QLatin1String(from)).toString();
+        if (!colour.isEmpty())
+            part.insert(QLatin1String(key), colour);
+    }
+    if (centre->data.contains("boxOpacity"))
+        part.insert("boxOpacity", centre->data.value("boxOpacity").toInt());
+    return part;
+}
+
+bool PropsController::showFullScreen()
+{
+    const int centre = pick(PropKind::Centre);
+    const int lower = pick(PropKind::LowerThird);
+    if (centre < 0 || lower < 0) {
+        m_message = tr("Full screen needs a centre text (the sermon) and a lower third (the minister)");
+        emit messageChanged();
+        return false;
+    }
+    if (fullScreenShown())
+        return true;
+    const Content &layer = m_show.scene().layer(Layer::Props).content;
+    const QJsonObject before = layer.kind == Content::Kind::Prop ? layer.prop : QJsonObject();
+    m_show.setContent(Layer::Props, Content::propContent(
+        QJsonObject{{"fullScreen", fullScreenPart(m_props[size_t(centre)].id, m_props[size_t(lower)].id)}}));
+    m_beforeFullScreen = before; // (refresh, on the scene change, cleared it before the card was up)
+    emit fullScreenChanged();
+    return true;
+}
+
+bool PropsController::hideFullScreen()
+{
+    if (!fullScreenShown())
+        return false;
+    const QJsonObject before = m_beforeFullScreen;
+    m_show.setContent(Layer::Props, before.isEmpty() ? Content::empty() : Content::propContent(before));
     return true;
 }
 
@@ -447,6 +694,13 @@ bool PropsController::remove(int row)
     if (!m_db || row < 0 || row >= int(m_props.size()))
         return false;
     hide(row); // off the screen first
+    if (fullScreenShown()) {
+        const QJsonObject card = m_show.scene().layer(Layer::Props).content.prop.value("fullScreen").toObject();
+        if (m_beforeFullScreen.value(partName(m_props[size_t(row)].kind)).toObject().value("id").toString() == m_props[size_t(row)].id)
+            m_beforeFullScreen.remove(partName(m_props[size_t(row)].kind));
+        if (card.value("centreId").toString() == m_props[size_t(row)].id || card.value("lowerId").toString() == m_props[size_t(row)].id)
+            hideFullScreen();
+    }
     if (!Repository<Prop>(*m_db).remove(m_props[size_t(row)].id).ok())
         return false;
     load();

@@ -59,6 +59,8 @@ public:
     // a count-up clock. Returns false (and adds nothing) if they make no sense.
     Q_INVOKABLE bool add(const QString &name, const QString &mode, const QString &value);
     Q_INVOKABLE bool remove(int row);
+    // The timer's id at a row (for a corner countdown prop, Props → timerChoices).
+    Q_INVOKABLE QString timerId(int row) const { return idAt(row); }
     // A time of day as people type it: "10:30", "15:30", "3:30 pm", "3pm".
     static QTime parseTimeOfDay(const QString &text);
     // A countdown to a date and time (a New Year countdown spans days):
