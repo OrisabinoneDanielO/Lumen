@@ -175,6 +175,11 @@ GlassPopup {
             }
             LButton {
                 objectName: "messageLook"
+                // Narrower (its words a little smaller) when a translation
+                // would push Show past the popover's side.
+                Layout.fillWidth: true
+                Layout.minimumWidth: 70
+                Layout.maximumWidth: implicitWidth
                 text: qsTr("Colours & size…")
                 variant: root.styling ? "primary" : "default"
                 implicitHeight: 30
