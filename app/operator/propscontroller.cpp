@@ -58,6 +58,8 @@ QJsonObject PropsController::partFor(const Prop &prop) const
     part.insert("id", prop.id);
     if (prop.kind == PropKind::Bug)
         part.insert("image", QUrl::fromLocalFile(prop.data.value("image").toString()).toString());
+    if (prop.kind == PropKind::LowerThird && !prop.data.value("logo").toString().isEmpty())
+        part.insert("logo", QUrl::fromLocalFile(prop.data.value("logo").toString()).toString());
     if (prop.kind == PropKind::Countdown) {
         const QString image = prop.data.value("image").toString();
         part.insert("image", image.isEmpty() ? QString() : QUrl::fromLocalFile(image).toString());
@@ -146,7 +148,11 @@ void PropsController::refresh()
                             {"accentColour", p.data.value("accentColour").toString()},
                             // How much of the box shows: 100 solid, down to 25
                             // (a picture or video behind shows through).
-                            {"boxOpacity", p.data.value("boxOpacity").toInt(100)}};
+                            {"boxOpacity", p.data.value("boxOpacity").toInt(100)},
+                            // S, M or L (a lower third, corner countdown or centre text).
+                            {"size", p.data.value("size").toString(QStringLiteral("m"))},
+                            {"side", p.data.value("side").toString(QStringLiteral("left"))},
+                            {"logo", QFileInfo(p.data.value("logo").toString()).fileName()}};
     }
     m_model.updateRows(rows);
 }
@@ -184,7 +190,8 @@ bool PropsController::toggle(int row)
     return m_model.get(row).value("shown").toBool() ? hide(row) : show(row);
 }
 
-bool PropsController::addLowerThird(const QString &line1, const QString &line2)
+bool PropsController::addLowerThird(const QString &line1, const QString &line2, const QString &size,
+                                    const QString &side, const QUrl &logo)
 {
     if (!m_db || line1.trimmed().isEmpty()) {
         m_message = tr("Type a name for the lower third");
@@ -195,11 +202,58 @@ bool PropsController::addLowerThird(const QString &line1, const QString &line2)
     emit messageChanged();
     auto created = Repository<Prop>(*m_db).create({.name = line1.trimmed(),
                                                    .kind = PropKind::LowerThird,
-                                                   .data = {{"line1", line1.trimmed()}, {"line2", line2.trimmed()}}});
+                                                   .data = lowerThirdData(line1, line2, size, side, logo)});
     if (!created.ok())
         return false;
     load();
     return true;
+}
+
+// A lower third's data: its two lines, and (when chosen) its size, its side
+// (left or right) and a logo beside the words (a copy, kept with the props).
+QJsonObject PropsController::lowerThirdData(const QString &line1, const QString &line2, const QString &size,
+                                            const QString &side, const QUrl &logo) const
+{
+    QJsonObject data{{"line1", line1.trimmed()}, {"line2", line2.trimmed()}};
+    if (size == QLatin1String("s") || size == QLatin1String("l"))
+        data.insert("size", size);
+    if (side == QLatin1String("right"))
+        data.insert("side", side);
+    const QString path = logo.isLocalFile() ? logo.toLocalFile() : logo.toString();
+    if (!path.isEmpty() && QFileInfo(path).isFile())
+        data.insert("logo", copyPicture(path));
+    return data;
+}
+
+bool PropsController::setSide(int row, const QString &side)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()) || (side != QLatin1String("left") && side != QLatin1String("right")))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (prop.kind != PropKind::LowerThird)
+        return false;
+    if (side == QLatin1String("left"))
+        prop.data.remove(QStringLiteral("side"));
+    else
+        prop.data.insert(QStringLiteral("side"), side);
+    return store(prop);
+}
+
+bool PropsController::setLogo(int row, const QUrl &logo)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (prop.kind != PropKind::LowerThird)
+        return false;
+    const QString path = logo.isLocalFile() ? logo.toLocalFile() : logo.toString();
+    if (path.isEmpty())
+        prop.data.remove(QStringLiteral("logo")); // no logo
+    else if (QFileInfo(path).isFile())
+        prop.data.insert(QStringLiteral("logo"), copyPicture(path));
+    else
+        return false;
+    return store(prop);
 }
 
 QString PropsController::copyPicture(const QString &path) const
@@ -304,6 +358,18 @@ QStringList PropsController::colourKeys(PropKind kind)
     if (kind == PropKind::Countdown)
         return {QStringLiteral("boxColour"), QStringLiteral("titleColour"), QStringLiteral("textColour")};
     return {QStringLiteral("boxColour"), QStringLiteral("accentColour"), QStringLiteral("textColour"), QStringLiteral("titleColour")};
+}
+
+bool PropsController::setSize(int row, const QString &size)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size())
+        || (size != QLatin1String("s") && size != QLatin1String("m") && size != QLatin1String("l")))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (prop.kind == PropKind::Bug)
+        return false; // a corner picture is sized by its picture
+    prop.data.insert(QStringLiteral("size"), size);
+    return store(prop);
 }
 
 bool PropsController::setBoxOpacity(int row, int percent)

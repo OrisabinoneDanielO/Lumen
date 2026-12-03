@@ -52,7 +52,11 @@ public:
     Q_INVOKABLE bool hide(int row);
     Q_INVOKABLE bool toggle(int row);
     // A lower third; returns false if line1 is empty.
-    Q_INVOKABLE bool addLowerThird(const QString &line1, const QString &line2);
+    // size "s", "m" or "l"; side "left" or "right"; logo: a picture beside the words (or none).
+    Q_INVOKABLE bool addLowerThird(const QString &line1, const QString &line2, const QString &size = QStringLiteral("m"),
+                                   const QString &side = QStringLiteral("left"), const QUrl &logo = QUrl());
+    Q_INVOKABLE bool setSide(int row, const QString &side);   // a lower third: "left" or "right"
+    Q_INVOKABLE bool setLogo(int row, const QUrl &logo);      // a lower third's logo; empty: none
     QString message() const { return m_message; }
     // A corner picture ("bug": a logo in a corner) from a picture file;
     // corner: topLeft, topRight, bottomLeft, bottomRight.
@@ -83,6 +87,8 @@ public:
     Q_INVOKABLE bool setColour(int row, const QString &key, const QString &colour);
     // How solid a prop's box is: 100 (solid), 75, 50 or 25 percent.
     Q_INVOKABLE bool setBoxOpacity(int row, int percent);
+    // S, M or L for a lower third, corner countdown or centre text.
+    Q_INVOKABLE bool setSize(int row, const QString &size);
     static QStringList colourKeys(core::data::PropKind kind);
 
 signals:
@@ -91,6 +97,8 @@ signals:
 
 private:
     bool store(const core::data::Prop &prop);
+    QJsonObject lowerThirdData(const QString &line1, const QString &line2, const QString &size, const QString &side,
+                               const QUrl &logo) const;
     void load();
     void refresh();
     QJsonObject partFor(const core::data::Prop &prop) const;
@@ -104,7 +112,7 @@ private:
     QString m_pictureFolder;
     TimerController *m_timers = nullptr;
     std::vector<core::data::Prop> m_props;
-    RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour", "boxOpacity"}};
+    RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour", "boxOpacity", "size", "side", "logo"}};
     QString m_message;
 };
 

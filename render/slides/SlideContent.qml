@@ -505,28 +505,56 @@ Item {
         id: lowerThirdBand
         objectName: "lowerThird"
         visible: view.lowerThird !== null
-        readonly property real fit: view.fitScale(lowerThirdBand, "bottomLeft")
-        transformOrigin: Item.BottomLeft
+        // Left (default) or right (data "side").
+        readonly property bool atRight: view.lowerThird !== null && view.lowerThird.side === "right"
+        readonly property real fit: view.fitScale(lowerThirdBand, atRight ? "bottomRight" : "bottomLeft")
+        transformOrigin: atRight ? Item.BottomRight : Item.BottomLeft
         scale: fit > 0 ? fit : 1
         opacity: fit > 0 ? 1 : 0
         Behavior on scale { NumberAnimation { duration: 200 } }
         Behavior on opacity { NumberAnimation { duration: 200 } }
-        x: view.margin
-        y: Math.round(view.height * 0.74)
-        width: Math.min(view.width - 2 * view.margin, lowerThirdColumn.implicitWidth + Math.round(view.height * 0.08))
-        height: lowerThirdColumn.implicitHeight + Math.round(view.height * 0.04)
+        // S, M or L (data "size"): everything in it scales; its bottom edge
+        // stays where a medium one's is, so a large one grows upwards.
+        readonly property real k: view.lowerThird && view.lowerThird.size === "s" ? 0.8
+                                  : view.lowerThird && view.lowerThird.size === "l" ? 1.3 : 1.0
+        readonly property real u: view.height * k
+        readonly property real pad: Math.round(u * 0.04)
+        x: atRight ? view.width - view.margin - width : view.margin
+        y: Math.round(view.height * 0.895) - height
+        width: Math.min(view.width - 2 * view.margin,
+                        lowerThirdColumn.implicitWidth + 2 * pad + (lowerThirdLogo.visible ? lowerThirdLogo.width + pad * 0.6 : 0))
+        height: lowerThirdColumn.implicitHeight + Math.round(u * 0.04)
         color: view.boxFill(view.lowerThird, "#E6171A20")
         Rectangle {
             objectName: "lowerThirdAccent"
-            width: Math.max(2, Math.round(view.height * 0.008))
+            width: Math.max(2, Math.round(lowerThirdBand.u * 0.008))
             height: parent.height
+            x: lowerThirdBand.atRight ? parent.width - width : 0
             color: view.lowerThird && view.lowerThird.accentColour ? view.lowerThird.accentColour : "#F08A24"
+        }
+        // A logo beside the words (data "logo"), as tall as the words: it
+        // follows the lower third's size. At the outer side, by the bar.
+        Image {
+            id: lowerThirdLogo
+            objectName: "lowerThirdLogo"
+            visible: source.toString() !== "" && status === Image.Ready
+            source: view.lowerThird && view.lowerThird.logo ? view.lowerThird.logo : ""
+            height: lowerThirdColumn.implicitHeight
+            width: height * Math.max(0.2, sourceSize.width > 0 ? sourceSize.width / Math.max(1, sourceSize.height) : 1)
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+            mipmap: true
+            asynchronous: true
+            anchors.verticalCenter: parent.verticalCenter
+            x: lowerThirdBand.atRight ? parent.width - lowerThirdBand.pad - width : lowerThirdBand.pad
         }
         Column {
             id: lowerThirdColumn
-            x: Math.round(view.height * 0.04)
+            x: lowerThirdBand.atRight
+               ? lowerThirdBand.pad
+               : lowerThirdBand.pad + (lowerThirdLogo.visible ? lowerThirdLogo.width + lowerThirdBand.pad * 0.6 : 0)
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Math.round(view.height * 0.004)
+            spacing: Math.round(lowerThirdBand.u * 0.004)
             Text {
                 renderTypeQuality: Text.VeryHighRenderTypeQuality
                 objectName: "lowerThirdLine1"
@@ -534,7 +562,7 @@ Item {
                 color: view.lowerThird && view.lowerThird.textColour ? view.lowerThird.textColour : "white"
                 font.family: "Noto Sans"
                 font.weight: Font.Bold
-                font.pixelSize: Math.max(10, Math.round(view.height * 0.05))
+                font.pixelSize: Math.max(10, Math.round(lowerThirdBand.u * 0.05))
             }
             Text {
                 renderTypeQuality: Text.VeryHighRenderTypeQuality
@@ -543,7 +571,7 @@ Item {
                 text: view.lowerThird ? (view.lowerThird.line2 || "") : ""
                 color: view.lowerThird && view.lowerThird.titleColour ? view.lowerThird.titleColour : "#F2C38B"
                 font.family: "Noto Sans"
-                font.pixelSize: Math.max(8, Math.round(view.height * 0.032))
+                font.pixelSize: Math.max(8, Math.round(lowerThirdBand.u * 0.032))
             }
         }
     }
@@ -692,12 +720,28 @@ Item {
         readonly property real pad: Math.round(unit * 0.024 * k)
         readonly property real bar: Math.max(2, Math.round(unit * 0.006))
         readonly property string place: view.centre ? (view.centre.place || "bottom") : "bottom"
-        // At most about 62% of a 16:9 screen's width, never past the sides.
-        readonly property real maxWidth: Math.min(view.width - 2 * inset, unit * 16 / 9 * 0.62)
+        // At the bottom it shares the lower third's row (the user's request):
+        // bottoms lined up, in the room between the lower third and the right
+        // edge (or a bottom corner prop), centred there and narrowed to fit.
+        // Only when that room is too small does it sit above them instead.
+        readonly property real cap: Math.min(view.width - 2 * inset, unit * 16 / 9 * 0.62)
+        readonly property real rowLeft: lowerThirdBand.visible && !lowerThirdBand.atRight ? lowerThirdBand.x + lowerThirdBand.width + gap : inset
+        readonly property real rowRight: {
+            let right = view.width - inset
+            if (lowerThirdBand.visible && lowerThirdBand.atRight)
+                right = Math.min(right, lowerThirdBand.x - gap)
+            for (const item of [countdownBox, bugImage])
+                if (item.visible && item.y > view.height / 2 && item.x > view.width / 2)
+                    right = Math.min(right, item.x - gap)
+            return right
+        }
+        readonly property bool sameRow: place === "bottom" && rowRight - rowLeft >= unit * 0.3
+        readonly property real maxWidth: sameRow ? Math.min(cap, rowRight - rowLeft) : cap
         readonly property real textRoom: Math.max(1, maxWidth - 2 * pad)
         width: Math.min(maxWidth, Math.max(centreHeading.width, centreText.width) + 2 * pad)
         height: centreColumn.implicitHeight + 2 * pad + bar
-        x: Math.round((view.width - width) / 2)
+        x: sameRow ? Math.round(Math.max(rowLeft, Math.min(rowRight - width, (view.width - width) / 2)))
+                   : Math.round((view.width - width) / 2)
         // Whether another prop shows across the same columns as this box.
         function across(item) {
             return item.visible && item.x < x + width && x < item.x + item.width
@@ -712,6 +756,8 @@ Item {
                         top = Math.max(top, item.y + item.height + gap)
                 return top
             }
+            if (sameRow) // bottoms in line with the lower third's (or the screen's inset)
+                return Math.round((lowerThirdBand.visible ? lowerThirdBand.y + lowerThirdBand.height : view.height - inset) - height)
             let bottom = view.height - inset
             for (const item of [lowerThirdBand, countdownBox, bugImage])
                 if (across(item) && item.y > view.height / 2)

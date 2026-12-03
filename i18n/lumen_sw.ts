@@ -1156,6 +1156,30 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logo…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No logo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>See-through</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1253,6 +1277,10 @@
     </message>
     <message>
         <source>Choose a picture for the countdown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a logo for the lower third</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

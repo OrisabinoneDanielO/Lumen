@@ -389,6 +389,104 @@ private slots:
         QTRY_COMPARE(corner->opacity(), 1.0);
     }
 
+    // A lower third's size (S, M, L), side (left or right) and a logo beside
+    // its words: kept, in the popover's rows, and sent to the output.
+    void lowerThirdSizeSideAndLogo()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade Johnson"), QStringLiteral("Lead pastor"), QStringLiteral("l"),
+                                    QStringLiteral("right"), QUrl::fromLocalFile(logo)));
+        const int row = rowOf(props.props(), "Pastor Ade Johnson");
+        const auto value = [&](const char *key) {
+            return qobject_cast<RowModel *>(props.props())->get(rowOf(props.props(), "Pastor Ade Johnson")).value(key).toString();
+        };
+        QCOMPARE(value("size"), QStringLiteral("l"));
+        QCOMPARE(value("side"), QStringLiteral("right"));
+        QVERIFY(!value("logo").isEmpty());
+        QVERIFY(props.show(row));
+        const QJsonObject up = ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject();
+        QCOMPARE(up.value("size").toString(), QStringLiteral("l"));
+        QCOMPARE(up.value("side").toString(), QStringLiteral("right"));
+        QVERIFY(QUrl(up.value("logo").toString()).isLocalFile()); // a copy, as a file URL
+        QVERIFY(props.setSize(row, QStringLiteral("s")));
+        QVERIFY(!props.setSize(row, QStringLiteral("xl")));
+        QVERIFY(props.setSide(row, QStringLiteral("left")));
+        QVERIFY(props.setLogo(row, QUrl()));
+        const QJsonObject after = ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject();
+        QCOMPARE(after.value("size").toString(), QStringLiteral("s"));
+        QVERIFY(!after.contains("side")); // left
+        QVERIFY(!after.contains("logo"));
+        // Through the popover: L, Right, then Add.
+        QVERIFY(ui.click("propsButton"));
+        ui.settle();
+        QVERIFY(ui.click("lowerSize-l"));
+        QVERIFY(ui.click("lowerSide-right"));
+        QVERIFY(ui.click("propLine1"));
+        for (const char c : QByteArrayLiteral("Deacon Bola"))
+            QTest::keyClick(ui.window, c);
+        QVERIFY(ui.click("propAddLowerThird"));
+        ui.settle();
+        QCOMPARE(qobject_cast<RowModel *>(props.props())->get(rowOf(props.props(), "Deacon Bola")).value("size").toString(), QStringLiteral("l"));
+        QCOMPARE(qobject_cast<RowModel *>(props.props())->get(rowOf(props.props(), "Deacon Bola")).value("side").toString(), QStringLiteral("right"));
+    }
+
+    // On the output: L is bigger than S with the same bottom edge; a right
+    // lower third sits at the right; its logo is as tall as its words; a
+    // centre text shares its row without touching it.
+    void rendererDrawsLowerThirdSizesSidesAndLogo()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(1920, 1080));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        const auto show = [&](const QJsonObject &lower, const QJsonObject &centre = {}) {
+            static quint64 sequence = 1;
+            Scene scene;
+            scene.sequence = sequence++;
+            QJsonObject prop{{"lowerThird", lower}};
+            if (!centre.isEmpty())
+                prop.insert("centre", centre);
+            scene.layer(Layer::Props).content = Content::propContent(prop);
+            output.setScene(scene);
+            QTest::qWait(300);
+            (void)output.grab();
+        };
+        QJsonObject lower{{"id", "a"}, {"line1", "Pastor Ade Johnson"}, {"line2", "Lead pastor"}};
+        lower.insert("size", "s");
+        show(lower);
+        QTRY_VERIFY(onLayer(output, "props", "lowerThird"));
+        const QRectF small = sceneRect(onLayer(output, "props", "lowerThird"));
+        lower.insert("size", "l");
+        show(lower);
+        const QRectF large = sceneRect(onLayer(output, "props", "lowerThird"));
+        QVERIFY2(large.height() > small.height() * 1.4, qPrintable(rectText(small) + " " + rectText(large)));
+        QVERIFY2(qAbs(large.bottom() - small.bottom()) <= 1, qPrintable(rectText(small) + " " + rectText(large)));
+        // Right, with a logo.
+        lower.insert("size", "m");
+        lower.insert("side", "right");
+        lower.insert("logo", QUrl::fromLocalFile(logo).toString());
+        show(lower);
+        QTRY_VERIFY(onLayer(output, "props", "lowerThirdLogo"));
+        const QRectF band = sceneRect(onLayer(output, "props", "lowerThird"));
+        QVERIFY2(band.right() > 1920 - 1920 * 0.07 && band.center().x() > 960, qPrintable(rectText(band)));
+        QQuickItem *logoItem = onLayer(output, "props", "lowerThirdLogo");
+        QQuickItem *words = onLayer(output, "props", "lowerThirdLine1")->parentItem();
+        QVERIFY(qAbs(logoItem->height() - words->height()) <= 1);
+        const QRectF logoRect = sceneRect(logoItem);
+        QVERIFY(band.contains(logoRect));
+        // A centre text on the same row, left of a right lower third.
+        show(lower, QJsonObject{{"id", "t"}, {"heading", "Sermon"}, {"text", "Walking in faith"}, {"place", "bottom"}, {"size", "m"}});
+        QTRY_VERIFY(onLayer(output, "props", "centreBox"));
+        const QRectF centre = sceneRect(onLayer(output, "props", "centreBox"));
+        const QRectF band2 = sceneRect(onLayer(output, "props", "lowerThird"));
+        QVERIFY2(!centre.intersects(band2), qPrintable(rectText(centre) + " " + rectText(band2)));
+        QVERIFY2(qAbs(centre.bottom() - band2.bottom()) <= 1, qPrintable(rectText(centre) + " " + rectText(band2)));
+    }
+
     void rendererDrawsPropColours()
     {
         render::OutputWindow output;
@@ -1289,11 +1387,28 @@ private slots:
         // Never covering each other.
         QVERIFY2(!centre.intersects(lower), qPrintable(where));
         QVERIFY2(!centre.intersects(corner), qPrintable(where));
-        // Centred across, inside the picture (and its overscan margin).
+        // Inside the picture (and its overscan margin).
         const double insetX = size.width() * overscan / 100.0, insetY = size.height() * overscan / 100.0;
-        QVERIFY2(qAbs(centre.center().x() - size.width() / 2.0) <= 1, qPrintable(where));
         QVERIFY2(centre.left() >= insetX && centre.right() <= size.width() - insetX
                      && centre.top() >= insetY && centre.bottom() <= size.height() - insetY, qPrintable(where));
+        if (place == QLatin1String("bottom")) {
+            // On the lower third's row (the user's request): bottoms in line,
+            // to its right and left of the corner countdown; centred when the
+            // room allows. Only without room beside them does it sit above.
+            const bool sameRow = qAbs(centre.bottom() - lower.bottom()) <= 1;
+            if (size.width() >= 1920 && textSize == QLatin1String("m") && overscan == 0)
+                QVERIFY2(sameRow, qPrintable(QStringLiteral("not on the lower third's row: ") + where));
+            if (sameRow) {
+                QVERIFY2(centre.left() >= lower.right() - 0.5 && centre.right() <= corner.left() + 0.5, qPrintable(where));
+                if (size.width() / 2.0 - centre.width() / 2.0 >= lower.right() && size.width() / 2.0 + centre.width() / 2.0 <= corner.left())
+                    QVERIFY2(qAbs(centre.center().x() - size.width() / 2.0) <= 1, qPrintable(where));
+            } else {
+                QVERIFY2(centre.bottom() <= qMin(lower.top(), corner.top()) + 0.5, qPrintable(where));
+                QVERIFY2(qAbs(centre.center().x() - size.width() / 2.0) <= 1, qPrintable(where));
+            }
+        } else {
+            QVERIFY2(qAbs(centre.center().x() - size.width() / 2.0) <= 1, qPrintable(where));
+        }
         if (place == QLatin1String("bottom"))
             QVERIFY2(centre.center().y() > size.height() / 2.0, qPrintable(where));
         else if (place == QLatin1String("top")) // under a top corner countdown it would cover

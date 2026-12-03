@@ -133,6 +133,8 @@ A message already on the screen keeps its look until you show it again. Props un
 
 ## Props
 
+
+**Lower thirds:** choose **S, M or L**, **Left or Right**, and a **Logo…** (your church logo) when you add one; the logo sits beside the words, as tall as them, so it follows the size. A lower third's row in the list (**Colours**) changes its size, side and logo later. A centre text at the bottom shares the lower third's row. Corner countdowns and centre texts can change size there too.
 **Props** in the toolbar keeps lower thirds (a name and a title), centre texts (below) and corner pictures (a church logo in a corner; not the full-screen **Logo**, F6). Click one to put it up or take it down; a lower third, a centre text, a corner picture and a corner countdown (below) can be up together, and they stay up while the slides change until you take them down or press Clear Props (F3). A corner picture is copied into Lumen's data folder when added, so moving the original does not break it. **Remove** asks once more (**Sure?**) before deleting a prop, timer or cue.
 
 ### Centre text

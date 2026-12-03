@@ -16,6 +16,12 @@ GlassPopup {
     growFrom: Item.TopRight
 
     property string bugCorner: "topRight"
+    // The lower third being added: its size, side and logo (a file URL or "").
+    property string lowerSize: "m"
+    property string lowerSide: "left"
+    property string lowerLogo: ""
+    // The row whose lower third gets a logo from the file dialog (-1: the one being added).
+    property int logoRow: -1
     // The corner countdown being added.
     property string countdownCorner: "topRight"
     property string countdownSize: "m"
@@ -113,6 +119,9 @@ GlassPopup {
                     required property string boxColour
                     required property string accentColour
                     required property int boxOpacity
+                    required property string size
+                    required property string side
+                    required property string logo
                     // The colour choices, opened from the row's Colours button.
                     property bool colouring: false
                     objectName: "propRow-" + index
@@ -225,6 +234,65 @@ GlassPopup {
                                 }
                             }
                         }
+                        // Its size (S, M, L): a lower third, corner countdown or centre text.
+                        RowLayout {
+                            visible: row.kind !== "bug"
+                            spacing: 4
+                            LText {
+                                Layout.preferredWidth: 44
+                                text: qsTr("Size")
+                                font.pixelSize: 11
+                                color: Theme.textMuted
+                            }
+                            Repeater {
+                                model: ["s", "m", "l"]
+                                delegate: Small {
+                                    required property string modelData
+                                    objectName: "propSize-" + row.index + "-" + modelData
+                                    text: modelData.toUpperCase()
+                                    variant: row.size === modelData ? "primary" : "default"
+                                    onClicked: root.props.setSize(row.index, modelData)
+                                }
+                            }
+                        }
+                        // A lower third: left or right, and a logo beside the words.
+                        Flow {
+                            visible: row.kind === "lowerThird"
+                            Layout.fillWidth: true
+                            spacing: 4
+                            LText {
+                                width: 44
+                                height: 28
+                                verticalAlignment: Text.AlignVCenter
+                                text: qsTr("Side")
+                                font.pixelSize: 11
+                                color: Theme.textMuted
+                            }
+                            Repeater {
+                                model: [{ k: "left", t: qsTr("Left") }, { k: "right", t: qsTr("Right") }]
+                                delegate: Small {
+                                    required property var modelData
+                                    objectName: "propSide-" + row.index + "-" + modelData.k
+                                    text: modelData.t
+                                    variant: row.side === modelData.k ? "primary" : "default"
+                                    onClicked: root.props.setSide(row.index, modelData.k)
+                                }
+                            }
+                            Item { width: 8; height: 1 }
+                            Small {
+                                objectName: "propLogo-" + row.index
+                                text: row.logo === "" ? qsTr("Logo…") : row.logo
+                                variant: row.logo === "" ? "default" : "primary"
+                                onClicked: { root.logoRow = row.index; logoDialog.active = true }
+                            }
+                            Small {
+                                objectName: "propLogoNone-" + row.index
+                                visible: row.logo !== ""
+                                text: qsTr("No logo")
+                                variant: "ghost"
+                                onClicked: root.props.setLogo(row.index, "")
+                            }
+                        }
                         // How solid the box is: see-through over a picture or video.
                         RowLayout {
                             visible: row.kind !== "bug" || row.boxColour !== ""
@@ -279,11 +347,52 @@ GlassPopup {
                     text: qsTr("Add")
                     variant: "primary"
                     onClicked: {
-                        if (root.props.addLowerThird(line1.text, line2.text)) {
+                        if (root.props.addLowerThird(line1.text, line2.text, root.lowerSize, root.lowerSide, root.lowerLogo)) {
                             line1.text = ""
                             line2.text = ""
+                            root.lowerLogo = ""
                         }
                     }
+                }
+            }
+            // Its size, side and a logo beside the words.
+            Flow {
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: [{ k: "s", t: qsTr("S") }, { k: "m", t: qsTr("M") }, { k: "l", t: qsTr("L") }]
+                    delegate: Small {
+                        required property var modelData
+                        objectName: "lowerSize-" + modelData.k
+                        text: modelData.t
+                        variant: root.lowerSize === modelData.k ? "primary" : "default"
+                        onClicked: root.lowerSize = modelData.k
+                    }
+                }
+                Item { width: 8; height: 1 }
+                Repeater {
+                    model: [{ k: "left", t: qsTr("Left") }, { k: "right", t: qsTr("Right") }]
+                    delegate: Small {
+                        required property var modelData
+                        objectName: "lowerSide-" + modelData.k
+                        text: modelData.t
+                        variant: root.lowerSide === modelData.k ? "primary" : "default"
+                        onClicked: root.lowerSide = modelData.k
+                    }
+                }
+                Item { width: 8; height: 1 }
+                Small {
+                    objectName: "lowerLogo"
+                    text: root.lowerLogo === "" ? qsTr("Logo…") : decodeURIComponent(root.lowerLogo.split("/").pop())
+                    variant: root.lowerLogo === "" ? "default" : "primary"
+                    onClicked: { root.logoRow = -1; logoDialog.active = true }
+                }
+                Small {
+                    objectName: "lowerLogoNone"
+                    visible: root.lowerLogo !== ""
+                    text: qsTr("No logo")
+                    variant: "ghost"
+                    onClicked: root.lowerLogo = ""
                 }
             }
             LText {
@@ -573,6 +682,24 @@ GlassPopup {
                 countdownDialog.active = false
             }
             onRejected: countdownDialog.active = false
+        }
+    }
+
+    Loader {
+        id: logoDialog
+        active: false
+        sourceComponent: FileDialog {
+            title: qsTr("Choose a logo for the lower third")
+            nameFilters: [qsTr("Pictures (*.png *.svg *.jpg *.jpeg *.webp)")]
+            Component.onCompleted: open()
+            onAccepted: {
+                if (root.logoRow < 0)
+                    root.lowerLogo = String(selectedFile)
+                else
+                    root.props.setLogo(root.logoRow, selectedFile)
+                logoDialog.active = false
+            }
+            onRejected: logoDialog.active = false
         }
     }
 
