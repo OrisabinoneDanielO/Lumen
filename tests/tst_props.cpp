@@ -5,6 +5,7 @@
 #include "lumen/core/data/repository.h"
 
 #include <QDateTime>
+#include <QFont>
 #include <QFileInfo>
 #include <QQuickItem>
 #include <QSettings>
@@ -487,13 +488,33 @@ private slots:
         QVERIFY2(qAbs(centre.bottom() - band2.bottom()) <= 1, qPrintable(rectText(centre) + " " + rectText(band2)));
         // Shown together they look like a pair: the same height.
         QVERIFY2(qAbs(centre.height() - band2.height()) <= 1, qPrintable(rectText(centre) + " " + rectText(band2)));
+        // The pair as the user saw it: a long name with a logo on the left,
+        // the centre text in the true middle, the same text sizes, not touching.
+        QJsonObject left{{"id", "a"}, {"line1", "Pst. S. D Orisabinone"}, {"line2", "Senior pastor"},
+                         {"logo", QUrl::fromLocalFile(logo).toString()}};
+        show(left, QJsonObject{{"id", "t"}, {"heading", "Sermon: Walking in faith"}, {"text", "Text: Hebrews 1:5"},
+                               {"place", "bottom"}, {"size", "m"}});
+        const QRectF mid = sceneRect(onLayer(output, "props", "centreBox"));
+        const QRectF bandLeft = sceneRect(onLayer(output, "props", "lowerThird"));
+        QVERIFY2(qAbs(mid.center().x() - 960) <= 1, qPrintable(QStringLiteral("centre text at ") + rectText(mid)));
+        QVERIFY2(!mid.intersects(bandLeft), qPrintable(rectText(mid) + " " + rectText(bandLeft)));
+        QVERIFY2(qAbs(mid.height() - bandLeft.height()) <= 1, qPrintable(rectText(mid) + " " + rectText(bandLeft)));
+        QCOMPARE(onLayer(output, "props", "centreHeading")->property("font").value<QFont>().pixelSize(),
+                 onLayer(output, "props", "lowerThirdLine1")->property("font").value<QFont>().pixelSize());
+        QCOMPARE(onLayer(output, "props", "centreText")->property("font").value<QFont>().pixelSize(),
+                 onLayer(output, "props", "lowerThirdLine2")->property("font").value<QFont>().pixelSize());
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            QVERIFY(output.grab().save(dir + QStringLiteral("/pair-lower-third-centre.png")));
         // A small centre text next to a large lower third takes its size.
         lower.insert("size", "l");
         show(lower, QJsonObject{{"id", "t"}, {"heading", "Sermon"}, {"text", "Walking in faith"}, {"place", "bottom"}, {"size", "s"}});
         const QRectF centreL = sceneRect(onLayer(output, "props", "centreBox"));
         const QRectF bandL = sceneRect(onLayer(output, "props", "lowerThird"));
         QVERIFY2(qAbs(centreL.height() - bandL.height()) <= 1, qPrintable(rectText(centreL) + " " + rectText(bandL)));
-        QVERIFY2(centreL.height() > centre.height() * 1.2, qPrintable(rectText(centreL) + " vs " + rectText(centre)));
+        // (Both shrink together when they do not fit at full size, so the
+        // pair's text sizes, not its height, show the shared size.)
+        QCOMPARE(onLayer(output, "props", "centreHeading")->property("font").value<QFont>().pixelSize(),
+                 onLayer(output, "props", "lowerThirdLine1")->property("font").value<QFont>().pixelSize());
     }
 
     void rendererDrawsPropColours()

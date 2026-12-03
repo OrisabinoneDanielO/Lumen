@@ -517,16 +517,26 @@ Item {
         // stays where a medium one's is, so a large one grows upwards.
         readonly property real k: view.lowerThird && view.lowerThird.size === "s" ? 0.8
                                   : view.lowerThird && view.lowerThird.size === "l" ? 1.3 : 1.0
-        readonly property real u: view.height * k
+        // Its full-size text (for measuring), and its size now: smaller by
+        // the pair's shared scale when shown beside a centre text.
+        readonly property int fullName: Math.max(10, Math.round(view.height * k * 0.05))
+        readonly property int fullTitle: Math.max(8, Math.round(view.height * k * 0.032))
+        readonly property real u: view.height * k * (view.centre !== null && centreBox.withLower ? centreBox.pairScale : 1)
         readonly property real pad: Math.round(u * 0.04)
         x: atRight ? view.width - view.margin - width : view.margin
         y: Math.round(view.height * 0.895) - height
-        width: Math.min(view.width - 2 * view.margin,
-                        lowerThirdColumn.implicitWidth + 2 * pad + (lowerThirdLogo.visible ? lowerThirdLogo.width + pad * 1.2 : 0))
+        // As wide as its words, never past the screen, and beside a centre
+        // text shown with it no wider than the room it leaves.
+        readonly property real logoRoom: lowerThirdLogo.visible ? lowerThirdLogo.width + pad * 1.2 : 0
+        readonly property real maxWidth: centreBox.pairedWithLower ? Math.min(view.width - 2 * view.margin, centreBox.lowerRoom)
+                                                                   : view.width - 2 * view.margin
+        readonly property real wordsRoom: Math.max(1, maxWidth - 2 * pad - logoRoom)
+        width: Math.min(maxWidth, lowerThirdColumn.implicitWidth + 2 * pad + logoRoom)
         // Next to a centre text on its row, both are as tall as the taller.
         readonly property real naturalHeight: lowerThirdColumn.implicitHeight + Math.round(u * 0.04)
         height: centreBox.pairedWithLower ? Math.max(naturalHeight, centreBox.naturalHeight) : naturalHeight
         color: view.boxFill(view.lowerThird, "#E6171A20")
+        radius: centreBox.pairedWithLower ? centreBox.radius : 0 // matched corners beside a centre text
         // A logo beside the words (data "logo"), as tall as the words: it
         // follows the lower third's size. At the outer side.
         Image {
@@ -552,7 +562,12 @@ Item {
             spacing: Math.round(lowerThirdBand.u * 0.004)
             Text {
                 renderTypeQuality: Text.VeryHighRenderTypeQuality
+                id: lowerThirdLine1
                 objectName: "lowerThirdLine1"
+                width: Math.min(implicitWidth, lowerThirdBand.wordsRoom)
+                fontSizeMode: Text.HorizontalFit // a long name shrinks a little to fit
+                minimumPixelSize: Math.max(8, Math.round(font.pixelSize * 0.6))
+                elide: Text.ElideRight
                 text: view.lowerThird ? (view.lowerThird.line1 || "") : ""
                 color: view.lowerThird && view.lowerThird.textColour ? view.lowerThird.textColour : "white"
                 font.family: "Noto Sans"
@@ -561,7 +576,12 @@ Item {
             }
             Text {
                 renderTypeQuality: Text.VeryHighRenderTypeQuality
+                id: lowerThirdLine2
                 objectName: "lowerThirdLine2"
+                width: Math.min(implicitWidth, lowerThirdBand.wordsRoom)
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: Math.max(8, Math.round(font.pixelSize * 0.6))
+                elide: Text.ElideRight
                 visible: text !== ""
                 text: view.lowerThird ? (view.lowerThird.line2 || "") : ""
                 color: view.lowerThird && view.lowerThird.titleColour ? view.lowerThird.titleColour : "#F2C38B"
@@ -708,40 +728,71 @@ Item {
         Behavior on scale { NumberAnimation { duration: 200 } }
         Behavior on opacity { NumberAnimation { duration: 200 } }
         readonly property real unit: Math.min(view.height, view.width * 9 / 16)
-        // On the lower third's row the two look like a pair: the centre text
-        // takes the lower third's size, and both the same height.
-        readonly property bool pairedWithLower: visible && sameRow && lowerThirdBand.visible
+        // With a lower third at the bottom the two are a pair (the user's
+        // request): the centre text in the true middle of the screen, both with
+        // the same text sizes (topic as the name, text as the title) and the
+        // same height, the lower third narrowed beside it (its words shrinking
+        // a little if they must). Only when the lower third would be left too
+        // little room does the centre text sit above it instead.
+        readonly property bool withLower: place === "bottom" && lowerThirdBand.visible
+        // Measured at full size: when the pair does not fit side by side, both
+        // shrink by the same amount (down to 60%) so nothing is cut short.
+        TextMetrics { id: nameAtFull; font.family: "Noto Sans"; font.weight: Font.Bold; font.pixelSize: lowerThirdBand.fullName; text: view.lowerThird ? (view.lowerThird.line1 || "") : "" }
+        TextMetrics { id: titleAtFull; font.family: "Noto Sans"; font.pixelSize: lowerThirdBand.fullTitle; text: view.lowerThird ? (view.lowerThird.line2 || "") : "" }
+        TextMetrics { id: topicAtFull; font.family: "Noto Sans"; font.weight: Font.Bold; font.pixelSize: lowerThirdBand.fullName; text: view.centre ? (view.centre.heading || "") : "" }
+        TextMetrics { id: textAtFull; font.family: "Noto Sans"; font.pixelSize: lowerThirdBand.fullTitle; text: view.centre ? (view.centre.text || "") : "" }
+        readonly property real pairScale: {
+            if (!withLower)
+                return 1
+            const pad1 = Math.round(view.height * lowerThirdBand.k * 0.04)
+            const wordsH = nameAtFull.height + (titleAtFull.text !== "" ? titleAtFull.height : 0)
+            const aspect = lowerThirdLogo.source.toString() !== "" && lowerThirdLogo.sourceSize.height > 0
+                         ? lowerThirdLogo.sourceSize.width / lowerThirdLogo.sourceSize.height : 0
+            const lowerW = Math.max(nameAtFull.advanceWidth, titleAtFull.advanceWidth) + 2 * pad1
+                         + (aspect > 0 ? wordsH * Math.max(0.2, aspect) + pad1 * 1.2 : 0)
+            const centreW = Math.min(cap, Math.max(topicAtFull.advanceWidth, textAtFull.advanceWidth) + 2 * pad1)
+            const room = view.width / 2 - gap - view.margin
+            return Math.max(0.6, Math.min(1, room / Math.max(1, lowerW + centreW / 2)))
+        }
         readonly property real ownK: view.centre && view.centre.size === "s" ? 0.8
                                      : view.centre && view.centre.size === "l" ? 1.3 : 1.0
-        readonly property real k: place === "bottom" && lowerThirdBand.visible && sameRow ? lowerThirdBand.k : ownK
+        readonly property real k: withLower ? lowerThirdBand.k : ownK
         readonly property real inset: Math.round(unit * 0.04)
         readonly property real gap: Math.round(unit * 0.02)
-        readonly property real pad: Math.round(unit * 0.024 * k)
+        readonly property real pad: withLower ? lowerThirdBand.pad : Math.round(unit * 0.024 * k)
         readonly property real bar: 0 // no bar along its top (the user's choice)
         readonly property string place: view.centre ? (view.centre.place || "bottom") : "bottom"
-        // At the bottom it shares the lower third's row (the user's request):
-        // bottoms lined up, in the room between the lower third and the right
-        // edge (or a bottom corner prop), centred there and narrowed to fit.
-        // Only when that room is too small does it sit above them instead.
         readonly property real cap: Math.min(view.width - 2 * inset, unit * 16 / 9 * 0.62)
-        readonly property real rowLeft: lowerThirdBand.visible && !lowerThirdBand.atRight ? lowerThirdBand.x + lowerThirdBand.width + gap : inset
-        readonly property real rowRight: {
+        // Room kept clear of a bottom corner prop, on each side of the middle.
+        readonly property real clearLeft: {
+            let left = inset
+            for (const item of [countdownBox, bugImage])
+                if (item.visible && item.y > view.height / 2 && item.x + item.width < view.width / 2)
+                    left = Math.max(left, item.x + item.width + gap)
+            return left
+        }
+        readonly property real clearRight: {
             let right = view.width - inset
-            if (lowerThirdBand.visible && lowerThirdBand.atRight)
-                right = Math.min(right, lowerThirdBand.x - gap)
             for (const item of [countdownBox, bugImage])
                 if (item.visible && item.y > view.height / 2 && item.x > view.width / 2)
                     right = Math.min(right, item.x - gap)
             return right
         }
-        readonly property bool sameRow: place === "bottom" && rowRight - rowLeft >= unit * 0.3
-        readonly property real maxWidth: sameRow ? Math.min(cap, rowRight - rowLeft) : cap
+        // Without a lower third, at the bottom: centred in the room left by a
+        // corner prop.
+        readonly property bool sameRow: place === "bottom" && !withLower && clearRight - clearLeft >= unit * 0.3
+        readonly property real maxWidth: withLower ? Math.max(unit * 0.3, Math.min(cap, 2 * (view.width / 2 - clearLeft), 2 * (clearRight - view.width / 2)))
+                                       : sameRow ? Math.min(cap, clearRight - clearLeft) : cap
         readonly property real textRoom: Math.max(1, maxWidth - 2 * pad)
         width: Math.min(maxWidth, Math.max(centreHeading.width, centreText.width) + 2 * pad)
+        // The room the lower third has beside it.
+        readonly property real lowerRoom: (view.width - width) / 2 - gap - view.margin
+        readonly property bool pairedWithLower: visible && withLower && lowerRoom >= unit * 0.2
         readonly property real naturalHeight: centreColumn.implicitHeight + 2 * pad + bar
         height: pairedWithLower ? Math.max(naturalHeight, lowerThirdBand.naturalHeight) : naturalHeight
-        x: sameRow ? Math.round(Math.max(rowLeft, Math.min(rowRight - width, (view.width - width) / 2)))
-                   : Math.round((view.width - width) / 2)
+        x: pairedWithLower ? Math.round((view.width - width) / 2)
+           : sameRow ? Math.round(Math.max(clearLeft, Math.min(clearRight - width, (view.width - width) / 2)))
+           : Math.round((view.width - width) / 2)
         // Whether another prop shows across the same columns as this box.
         function across(item) {
             return item.visible && item.x < x + width && x < item.x + item.width
@@ -756,8 +807,10 @@ Item {
                         top = Math.max(top, item.y + item.height + gap)
                 return top
             }
-            if (sameRow) // bottoms in line with the lower third's (or the screen's inset)
-                return Math.round((lowerThirdBand.visible ? lowerThirdBand.y + lowerThirdBand.height : view.height - inset) - height)
+            if (pairedWithLower) // bottoms in line with the lower third's
+                return Math.round(lowerThirdBand.y + lowerThirdBand.height - height)
+            if (sameRow)
+                return Math.round(view.height - inset - height)
             let bottom = view.height - inset
             for (const item of [lowerThirdBand, countdownBox, bugImage])
                 if (across(item) && item.y > view.height / 2)
@@ -772,7 +825,7 @@ Item {
             x: centreBox.pad
             y: centreBox.pairedWithLower ? Math.round((centreBox.height - implicitHeight) / 2) : centreBox.pad + centreBox.bar
             width: centreBox.width - 2 * centreBox.pad
-            spacing: Math.round(centreBox.unit * 0.008 * centreBox.k)
+            spacing: centreBox.withLower ? lowerThirdColumn.spacing : Math.round(centreBox.unit * 0.008 * centreBox.k)
             Text {
                 renderTypeQuality: Text.VeryHighRenderTypeQuality
                 id: centreHeading
@@ -788,7 +841,8 @@ Item {
                 color: view.centre && view.centre.titleColour ? view.centre.titleColour : "#F2C38B"
                 font.family: "Noto Sans"
                 font.weight: Font.Bold
-                font.pixelSize: Math.max(10, Math.round(centreBox.unit * 0.045 * centreBox.k))
+                font.pixelSize: centreBox.withLower ? lowerThirdLine1.font.pixelSize
+                                                    : Math.max(10, Math.round(centreBox.unit * 0.045 * centreBox.k))
             }
             Text {
                 renderTypeQuality: Text.VeryHighRenderTypeQuality
@@ -805,7 +859,8 @@ Item {
                 text: view.centre ? (view.centre.text || "") : ""
                 color: view.centre && view.centre.textColour ? view.centre.textColour : "white"
                 font.family: "Noto Sans"
-                font.pixelSize: Math.max(8, Math.round(centreBox.unit * 0.034 * centreBox.k))
+                font.pixelSize: centreBox.withLower ? lowerThirdLine2.font.pixelSize
+                                                    : Math.max(8, Math.round(centreBox.unit * 0.034 * centreBox.k))
             }
         }
     }
