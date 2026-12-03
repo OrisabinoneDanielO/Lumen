@@ -134,6 +134,11 @@ private slots:
         QVERIFY2(checkBar(ui, tabs + QStringList{"addToPlan", "importSongs", "importFolder", "librarySearch"},
                           libraryArea, true, &problem),
                  qPrintable(QStringLiteral("Songs: ") + problem));
+        // The row under it: collections and the song tools (New song…, Edit words…).
+        QVERIFY2(checkBar(ui, {"collection-all", "findReplaceButton", "secondLanguageButton", "newSongButton",
+                               "editWordsButton", "songCollectionsButton"},
+                          libraryArea, true, &problem),
+                 qPrintable(QStringLiteral("Songs tools: ") + problem));
 
         library->setProperty("page", 2);
         int clip = -1;
@@ -144,7 +149,8 @@ private slots:
         QVERIFY(ui.controller->showMedia(clip));
         ui.settle();
         QVERIFY(ui.controller->shownIsVideo());
-        QVERIFY2(checkBar(ui, tabs + QStringList{"mediaToPlan", "useAsBackground", "mediaVideoEnd", "cameraButton",
+        QVERIFY2(checkBar(ui, tabs + QStringList{"mediaToPlan", "useAsBackground", "useForAllSongs", "useForAllScriptures",
+                                                 "mediaTabSize", "mediaVideoEnd", "cameraButton",
                                                  "useAsLogo", "resetLogo", "removeMedia", "mediaSizeRow", "importMedia"},
                           libraryArea, true, &problem),
                  qPrintable(QStringLiteral("Media: ") + problem));

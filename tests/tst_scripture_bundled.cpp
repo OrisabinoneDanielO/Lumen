@@ -296,6 +296,57 @@ private slots:
     // A picture as the background of a passage: dropped on Preview while a
     // passage from the Scripture window is there, or used as the background,
     // it shows behind the verses (a real report: it worked for songs only).
+    // At its smallest (640 x 420) and its usual size, every control of the
+    // Scripture window is inside it and none overlaps another: the options
+    // row wraps instead of running off the edge.
+    void scriptureWindowFitsSmall()
+    {
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QTest::keyClick(ui.window, Qt::Key_B, Qt::ControlModifier);
+        QTRY_VERIFY(ui.item("scriptureDialog"));
+        QQuickWindow *w = ui.item("scriptureDialog")->window();
+        ui.scripture->lookup(QStringLiteral("John 3:16"));
+        const QStringList names{"versesPerSlide-1", "versesPerSlide-2", "versesPerSlide-0", "referencePosition-below",
+                                "referencePosition-above", "referencePosition-lowerThird", "copyrightOn", "copyrightOff",
+                                "scriptureSlidePreview"};
+        // As it opens: the whole slide preview shows without scrolling.
+        {
+            ui.settle();
+            QQuickItem *preview = ui.item("scripturePreview");
+            QQuickItem *column = ui.item("scripturePreviewColumn");
+            QVERIFY(preview && column);
+            const QRectF p = preview->mapRectToScene(QRectF(0, 0, preview->width(), preview->height()));
+            const QRectF c = column->mapRectToScene(QRectF(0, 0, column->width(), column->height()));
+            QVERIFY2(c.contains(p), qPrintable(QStringLiteral("the preview (%1..%2) runs past its column (%3..%4)")
+                                                   .arg(p.top()).arg(p.bottom()).arg(c.top()).arg(c.bottom())));
+        }
+        for (const QSize size : {QSize(640, 420), QSize(900, 600), QSize(1280, 984)}) {
+            w->resize(size);
+            ui.settle();
+            QTest::qWait(150);
+            QList<QPair<QString, QRectF>> seen;
+            for (const QString &name : names) {
+                QQuickItem *item = ui.item(name);
+                QVERIFY2(item && item->isVisible(), qPrintable(name));
+                // In a scrolling column the item may be scrolled away; as a
+                // person would, scroll to it first.
+                OperatorHarness::scrollIntoView(item);
+                const QRectF r = item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+                QVERIFY2(QRectF(0, 0, w->width(), w->height()).adjusted(-0.5, -0.5, 0.5, 0.5).contains(r),
+                         qPrintable(QStringLiteral("%1 outside the %2x%3 window: %4,%5 %6x%7").arg(name).arg(size.width()).arg(size.height())
+                                        .arg(r.x()).arg(r.y()).arg(r.width()).arg(r.height())));
+                if (name != QLatin1String("scriptureSlidePreview"))
+                    for (const auto &other : seen)
+                        QVERIFY2(!r.adjusted(0.5, 0.5, -0.5, -0.5).intersects(other.second),
+                                 qPrintable(name + QStringLiteral(" overlaps ") + other.first));
+                seen.append({name, r});
+            }
+        }
+    }
+
     void pictureBehindAPassage()
     {
         using lumen::core::show::Content;

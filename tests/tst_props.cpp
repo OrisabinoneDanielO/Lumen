@@ -533,13 +533,73 @@ private slots:
     // click it to put it up.
     // Scrolling over the Props popover never scrolls Preview and Live behind
     // it (a real report).
+    // On a 1024 x 768 screen, with a lower third, a corner picture and a
+    // corner countdown listed and every Colours section open, nothing in the
+    // Props popover pokes past its edges.
+    void popoverContentStaysInside()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(1024, 697);
+        PropsController &props = *ui.props;
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Seyi Orisabinone, Senior Pastor of the Church"), QStringLiteral("Lead pastor")));
+        QVERIFY(props.addBug(QUrl::fromLocalFile(logo), QStringLiteral("topRight")));
+        QVERIFY(ui.timers->addDateTime(QStringLiteral("New Year"), QStringLiteral("newYear"), QString()));
+        QString timer;
+        for (const QVariant &choice : props.timerChoices())
+            if (choice.toMap().value("name") == QLatin1String("New Year"))
+                timer = choice.toMap().value("id").toString();
+        QVERIFY(props.addCountdown(QStringLiteral("Countdown to the New Year"), QString(), timer, "bottomRight", "m"));
+        QVERIFY(ui.click("propsButton"));
+        ui.settle();
+        for (int row = 0; row < 3; ++row)
+            QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(row)));
+        ui.settle();
+        QQuickItem *popover = ui.item(QStringLiteral("propsPopover"));
+        QVERIFY(popover);
+        QQuickItem *box = popover->childItems().isEmpty() ? popover : popover->childItems().constFirst();
+        const QRectF edge = box->mapRectToScene(QRectF(0, 0, box->width(), box->height()));
+        QVERIFY(QRectF(0, 0, ui.window->width(), ui.window->height()).contains(edge));
+        int checked = 0;
+        std::function<void(QQuickItem *)> check = [&](QQuickItem *item) {
+            for (QQuickItem *child : item->childItems()) {
+                if (!child->isVisible() || child->width() <= 0 || child->inherits("QQuickFlickable"))
+                    continue;
+                ++checked;
+                const QRectF r = child->mapRectToScene(QRectF(0, 0, child->width(), child->height()));
+                QVERIFY2(r.right() <= edge.right() + 0.5 && r.left() >= edge.left() - 0.5,
+                         qPrintable(QStringLiteral("%1 (%2) runs past the popover's side: %3..%4 of %5..%6")
+                                        .arg(child->objectName(), QString::fromLatin1(child->metaObject()->className()))
+                                        .arg(r.left()).arg(r.right()).arg(edge.left()).arg(edge.right())));
+                check(child);
+            }
+        };
+        check(box);
+        for (QQuickItem *flick : box->findChildren<QQuickItem *>())
+            if (flick->inherits("QQuickFlickable"))
+                check(flick->property("contentItem").value<QQuickItem *>());
+        QVERIFY2(checked > 60, qPrintable(QStringLiteral("only %1 items looked at").arg(checked)));
+    }
+
     void popoverKeepsTheWheel()
     {
         test::OperatorHarness ui;
         QString error;
         QVERIFY2(ui.load(false, &error), qPrintable(error));
-        ui.window->resize(1280, 700); // short: the column behind can scroll
-        ui.settle();
+        // Short enough that the column behind can scroll (fonts, and so
+        // heights, differ between Windows, macOS and Linux).
+        for (int height : {700, 640, 600, 560}) {
+            ui.window->resize(1280, height);
+            ui.settle();
+            QTest::qWait(100);
+            QQuickItem *c = ui.item(QStringLiteral("previewLive"));
+            QQuickItem *f = nullptr;
+            for (QQuickItem *child : c->findChildren<QQuickItem *>())
+                if (child->inherits("QQuickFlickable")) { f = child; break; }
+            if (f && f->property("contentHeight").toReal() > f->height() + 40)
+                break;
+        }
         QQuickItem *column = ui.item(QStringLiteral("previewLive"));
         QVERIFY(column);
         QQuickItem *behind = nullptr;
@@ -564,7 +624,9 @@ private slots:
             QTest::qWait(600); // a wheel flick settles
         };
         scrollAt(column->mapToScene(QPointF(column->width() / 2, column->height() / 2)));
-        QVERIFY2(behind->property("contentY").toReal() > 0, "the test's wheel did not scroll the column");
+        QVERIFY2(behind->property("contentY").toReal() > 0,
+                 qPrintable(QStringLiteral("the test's wheel did not scroll the column (content %1, view %2, window %3)")
+                                .arg(behind->property("contentHeight").toReal()).arg(behind->height()).arg(ui.window->height())));
         behind->setProperty("contentY", 0);
         QVERIFY(ui.click("propsButton"));
         ui.settle();
@@ -572,7 +634,8 @@ private slots:
         QVERIFY(popover);
         QQuickItem *guard = popover->findChild<QQuickItem *>(QStringLiteral("popupWheelGuard"));
         QVERIFY(guard && guard->isVisible());
-        QVERIFY(behind->property("contentHeight").toReal() > behind->height()); // it could scroll
+        if (behind->property("contentHeight").toReal() <= behind->height() + 40)
+            QSKIP(qPrintable(QStringLiteral("the column fits at %1 px high: nothing to scroll").arg(ui.window->height())));
         const qreal before = behind->property("contentY").toReal();
         // Over the popover's own list, scrolled well past its end, where the
         // popover is over the Preview/Live column.

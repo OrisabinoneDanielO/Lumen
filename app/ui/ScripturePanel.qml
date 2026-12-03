@@ -17,7 +17,7 @@ Window {
 
     title: qsTr("Scripture · Lumen Presenter")
     width: 900
-    height: 600
+    height: 660 // the whole slide preview shows without scrolling
     minimumWidth: 640
     minimumHeight: 420
     visible: false
