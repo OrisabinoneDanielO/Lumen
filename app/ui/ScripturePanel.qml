@@ -54,10 +54,16 @@ Window {
         return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     }
 
-    // Many Bibles: up to eight show as buttons (the chosen one, those used
-    // lately, then the bundled order), the rest in the list (All
-    // translations), grouped by language.
+    // Many Bibles: up to eight show as buttons, the most used first (counted
+    // each time one is shown, previewed or added, and kept), then those used
+    // lately, then the bundled order; the rest in the list (All
+    // translations), grouped by language. The order is taken when the window
+    // opens, so buttons never move under the pointer during a service.
     property var recentIds: []
+    property var usesAtOpen: ({})
+    function takeUses() { usesAtOpen = Object.assign({}, root.scripture.translationUses) }
+    onVisibleChanged: if (visible) takeUses()
+    Component.onCompleted: takeUses()
     property string listMode: "" // "", "primary" or "second": the list is open
     property string listFilter: ""
     function quickTranslations(exclude) {
@@ -67,15 +73,20 @@ Window {
             if (t && t.index !== exclude && !picked.some(p => p.id === t.id) && picked.length < 8)
                 picked.push(t)
         }
+        const uses = t => root.usesAtOpen[t.id] || 0
+        const byUse = all.filter(t => uses(t) > 0).sort((a, b) => uses(b) - uses(a) || a.index - b.index)
         if (root.scripture.translation !== exclude)
             add(all[root.scripture.translation])
         if (root.scripture.secondTranslation >= 0 && exclude >= 0)
             add(all[root.scripture.secondTranslation])
+        for (const t of byUse)
+            add(t)
         for (const id of root.recentIds)
             add(all.find(t => t.id === id))
         for (const t of all)
             add(t)
-        return picked.sort((a, b) => a.index - b.index) // buttons stay in place
+        // Most used first; the rest in the bundled order.
+        return picked.sort((a, b) => uses(b) - uses(a) || a.index - b.index)
     }
     function remember(index) {
         const t = root.scripture.translations[index]

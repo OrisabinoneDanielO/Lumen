@@ -51,6 +51,7 @@ ScriptureController::ScriptureController(OperatorController &op, QObject *parent
     : QObject(parent), m_op(op)
 {
     const QSettings settings;
+    m_uses = settings.value(QStringLiteral("scripture/translationUses")).toMap();
     m_recent = settings.value(QStringLiteral("scripture/recent")).toList();
     while (m_recent.size() > kMaxRecent) // older versions kept ten
         m_recent.removeLast();
@@ -562,6 +563,12 @@ void ScriptureController::remember()
     while (m_recent.size() > kMaxRecent)
         m_recent.removeLast();
     QSettings().setValue(QStringLiteral("scripture/recent"), m_recent);
+    // How often each translation is used (shown, previewed or added): the
+    // Scripture window puts the most used first.
+    for (const auto *passage : {&*m_passage, m_secondPassage ? &*m_secondPassage : nullptr})
+        if (passage)
+            m_uses.insert(passage->translation.id, m_uses.value(passage->translation.id).toInt() + 1);
+    QSettings().setValue(QStringLiteral("scripture/translationUses"), m_uses);
     emit changed();
 }
 

@@ -60,6 +60,8 @@ class ScriptureController : public QObject
     // bookmarked ones (a sermon's readings, set up before the service):
     // [{label, book, chapter, verse}], kept between runs.
     Q_PROPERTY(QVariantList recent READ recent NOTIFY changed)
+    // How many times each translation was used, by id (most used first in the window).
+    Q_PROPERTY(QVariantMap translationUses READ translationUses NOTIFY changed)
     Q_PROPERTY(QVariantList bookmarks READ bookmarks NOTIFY changed)
     Q_PROPERTY(bool bookmarked READ bookmarked NOTIFY changed)
     Q_PROPERTY(QString completionStep READ completionStep NOTIFY changed)
@@ -109,6 +111,7 @@ public:
     const ItemView &item() const { return m_item; }
 
     Q_INVOKABLE void lookup(const QString &text);
+    QVariantMap translationUses() const { return m_uses; }
     QVariantList recent() const { return m_recent; }
     QVariantList bookmarks() const { return m_bookmarks; }
     bool bookmarked() const;
@@ -196,6 +199,7 @@ private:
     void remember(); // into recent
     std::optional<core::scripture::Passage> m_secondPassage; // the same verses
     ItemView m_item;
+    QVariantMap m_uses; // translation id -> times used (settings "scripture/translationUses")
     QString m_addSummary;
 };
 

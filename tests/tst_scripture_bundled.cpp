@@ -16,6 +16,7 @@
 #include <QEventLoop>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QSettings>
 #include <QTest>
 #include <QUrlQuery>
 
@@ -299,6 +300,55 @@ private slots:
     // At its smallest (640 x 420) and its usual size, every control of the
     // Scripture window is inside it and none overlaps another: the options
     // row wraps instead of running off the edge.
+    // The translations used most come first in the Scripture window (counted
+    // each time one is shown, previewed or added, and kept), taken when the
+    // window opens so buttons do not move under the pointer.
+    void mostUsedTranslationsFirst()
+    {
+        QSettings().remove(QStringLiteral("scripture/translationUses"));
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        app::ScriptureController &scripture = *ui.scripture;
+        const auto indexOf = [&](const QString &id) {
+            const QVariantList list = scripture.translations();
+            for (int i = 0; i < list.size(); ++i)
+                if (list[i].toMap().value("id").toString() == id)
+                    return i;
+            return -1;
+        };
+        const int kjv = indexOf(QStringLiteral("eng-kjv2006")), bsb = indexOf(QStringLiteral("engbsb"));
+        QVERIFY(kjv >= 0 && bsb >= 0);
+        scripture.selectTranslation(bsb);
+        scripture.lookup(QStringLiteral("John 3:16"));
+        QVERIFY(scripture.showNow());
+        scripture.selectTranslation(kjv);
+        for (const char *ref : {"John 3:16", "Psalm 23:1", "Romans 8:28"}) {
+            scripture.lookup(QString::fromLatin1(ref));
+            QVERIFY(scripture.preview());
+        }
+        QCOMPARE(scripture.translationUses().value(QStringLiteral("eng-kjv2006")).toInt(), 3);
+        QCOMPARE(scripture.translationUses().value(QStringLiteral("engbsb")).toInt(), 1);
+        // Kept for next time.
+        QCOMPARE(QSettings().value(QStringLiteral("scripture/translationUses")).toMap().value(QStringLiteral("eng-kjv2006")).toInt(), 3);
+
+        // The window opens: KJV first, then BSB, then the unused (WEB).
+        QTest::keyClick(ui.window, Qt::Key_B, Qt::ControlModifier);
+        QTRY_VERIFY(ui.item("scriptureDialog"));
+        ui.settle();
+        const auto xOf = [&](const char *id) {
+            QQuickItem *chip = ui.item(QStringLiteral("translation-") + QLatin1String(id));
+            return chip ? chip->mapToScene(QPointF(0, 0)) : QPointF(-1, -1);
+        };
+        const QPointF k = xOf("eng-kjv2006"), b = xOf("engbsb"), w = xOf("engwebp");
+        QVERIFY(k.x() >= 0 && b.x() >= 0 && w.x() >= 0);
+        const auto before = [](QPointF a, QPointF c) { return a.y() < c.y() - 1 || (qAbs(a.y() - c.y()) <= 1 && a.x() < c.x()); };
+        QVERIFY2(before(k, b), "KJV (used 3 times) should come before BSB (once)");
+        QVERIFY2(before(b, w), "BSB (used once) should come before WEB (not used)");
+        QSettings().remove(QStringLiteral("scripture/translationUses"));
+    }
+
     void scriptureWindowFitsSmall()
     {
         OperatorHarness ui;
