@@ -536,6 +536,46 @@ private slots:
     // On a 1024 x 768 screen, with a lower third, a corner picture and a
     // corner countdown listed and every Colours section open, nothing in the
     // Props popover pokes past its edges.
+    // Timers, Props and Message open under the button clicked, not over
+    // Preview and Live; on a narrow window they stay inside it.
+    void popoversOpenUnderTheirButton()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        const auto rectOf = [](QQuickItem *i) { return i->mapRectToScene(QRectF(0, 0, i->width(), i->height())); };
+        for (const QSize size : {QSize(1920, 1009), QSize(1024, 697)}) {
+            ui.window->resize(size);
+            ui.settle();
+            for (const auto &[button, popover] : {std::pair{"timersButton", "timersPopover"}, std::pair{"propsButton", "propsPopover"},
+                                                 std::pair{"messageButton", "messagePopover"}}) {
+                QVERIFY(ui.click(QString::fromLatin1(button)));
+                ui.settle();
+                QQuickItem *b = ui.item(QString::fromLatin1(button));
+                QQuickItem *p = ui.item(QString::fromLatin1(popover));
+                QVERIFY(b && p && p->isVisible());
+                const QRectF br = rectOf(b), pr = rectOf(p);
+                QVERIFY2(QRectF(0, 0, ui.window->width(), ui.window->height()).contains(pr),
+                         qPrintable(QStringLiteral("%1 outside the window at %2").arg(QLatin1String(popover)).arg(size.width())));
+                QVERIFY2(pr.top() >= br.bottom() - 1, qPrintable(QStringLiteral("%1 not below its button").arg(QLatin1String(popover))));
+                // Starts at its button, unless it would then run past the
+                // window's edge (a wide one near the right moves left only as
+                // far as it must).
+                const qreal expected = qMax<qreal>(16, qMin<qreal>(br.left(), ui.window->width() - pr.width() - 16));
+                QVERIFY2(qAbs(pr.left() - expected) <= 1,
+                         qPrintable(QStringLiteral("%1 at %2, expected %3 (its button at %4)").arg(QLatin1String(popover))
+                                        .arg(pr.left()).arg(expected).arg(br.left())));
+                if (size.width() >= 1920 && br.left() + pr.width() <= rectOf(ui.item(QStringLiteral("previewLive"))).left()) {
+                    const QRectF live = rectOf(ui.item(QStringLiteral("previewLive")));
+                    QVERIFY2(pr.right() <= live.left() + 1,
+                             qPrintable(QStringLiteral("%1 reaches over Preview/Live (%2 > %3)").arg(QLatin1String(popover)).arg(pr.right()).arg(live.left())));
+                }
+                QTest::keyClick(ui.window, Qt::Key_Escape);
+                ui.settle();
+            }
+        }
+    }
+
     void popoverContentStaysInside()
     {
         test::OperatorHarness ui;
@@ -632,6 +672,10 @@ private slots:
         ui.settle();
         QQuickItem *popover = ui.item(QStringLiteral("propsPopover"));
         QVERIFY(popover);
+        // It opens under its button; for this test it is moved over the
+        // Preview/Live column (where a wide popover can reach).
+        popover->setX(column->mapToScene(QPointF(0, 0)).x() - popover->width() / 2);
+        ui.settle();
         QQuickItem *guard = popover->findChild<QQuickItem *>(QStringLiteral("popupWheelGuard"));
         QVERIFY(guard && guard->isVisible());
         if (behind->property("contentHeight").toReal() <= behind->height() + 40)

@@ -150,6 +150,20 @@ Window {
 
     // Where the toolbar's popovers open: just under the toolbar.
     readonly property int popoverTop: (Theme.glass ? Theme.glassGap : 0) + toolbar.height + 4
+    // A popover opened from a bar button opens under that button (not over
+    // Preview and Live), kept inside the window.
+    // (`open` is passed only so the place is worked out again as it opens,
+    // after the bar has laid itself out.)
+    function popoverX(button, popoverWidth, open) {
+        // (Reading the button's and its groups' x makes this follow the bar
+        // as it lays itself out again after a resize.)
+        let moved = 0
+        for (let b = button; b && b !== toolbar; b = b.parent)
+            moved += 0 * b.x
+        const left = button ? button.mapToItem(null, 0, 0).x + moved + 0 * window.width + 0 * toolbar.width
+                            : window.width - popoverWidth - 16
+        return Math.max(16, Math.min(window.width - popoverWidth - 16, left))
+    }
     // The keyboard back to the show (Space, arrows, F-keys).
     function focusShow() {
         // A button inside the show's scope that Tab gave the keyboard to
@@ -437,7 +451,7 @@ Window {
         onActiveChanged: if (!active) keyRoot.forceActiveFocus()
         objectName: "timersPopover"
         active: false
-        x: window.width - width - 16
+        x: window.popoverX(toolbar.timersItem, width, active)
         y: window.popoverTop
         z: 50
         sourceComponent: TimersPopover {
@@ -649,7 +663,7 @@ Window {
         onActiveChanged: if (!active) keyRoot.forceActiveFocus()
         objectName: "propsPopover"
         active: false
-        x: window.width - width - 16
+        x: window.popoverX(toolbar.propsItem, width, active)
         y: window.popoverTop
         z: 50
         sourceComponent: PropsPopover {
@@ -676,7 +690,7 @@ Window {
         onVisibleChanged: if (!visible) keyRoot.forceActiveFocus()
         objectName: "messagePopover"
         visible: false
-        x: window.width - width - 16
+        x: window.popoverX(toolbar.messageItem, width, visible)
         y: window.popoverTop
         z: 50
         controller: window.controller

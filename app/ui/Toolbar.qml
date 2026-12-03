@@ -35,6 +35,10 @@ Rectangle {
     // Translations are often longer than English: the widths where this
     // happens move by how much wider the translated labels are, and a third
     // step ("tight", never needed in English) uses short words.
+    // Where the popovers that open from the bar sit: under their button.
+    readonly property Item timersItem: timersButton
+    readonly property Item propsItem: propsButton
+    readonly property Item messageItem: messageButton
     readonly property bool compact: width < 1500 + extraLong
     readonly property bool narrow: width < 1320 + extraLong
     readonly property bool tight: width < 1024 + extraShort

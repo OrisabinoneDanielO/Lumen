@@ -557,7 +557,18 @@ private slots:
         QTRY_VERIFY(m_ui->item("propLine1"));
         QVERIFY(m_ui->click("propLine1"));
         QVERIFY(m_ui->item("propsPopover")->property("active").toBool());
-        QVERIFY(m_ui->click("slide-1"));
+        // A slide whose middle the popover does not cover (it opens under its button).
+        QString outside;
+        {
+            QQuickItem *pop = m_ui->item("propsPopover");
+            const QRectF pr = pop->mapRectToScene(QRectF(0, 0, pop->width(), pop->height()));
+            for (int i = 0; i < 9 && outside.isEmpty(); ++i)
+                if (QQuickItem *slide = m_ui->item(QStringLiteral("slide-%1").arg(i)))
+                    if (!pr.contains(slide->mapToScene(QPointF(slide->width() / 2, slide->height() / 2)))) // where the click lands
+                        outside = QStringLiteral("slide-%1").arg(i);
+        }
+        QVERIFY2(!outside.isEmpty(), "every slide is under the popover");
+        QVERIFY(m_ui->click(outside));
         QTRY_VERIFY(!m_ui->item("propsPopover")->property("active").toBool());
         QCOMPARE(m_ui->show.scene().sequence, quint64(0)); // nothing went live
 

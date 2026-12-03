@@ -608,3 +608,7 @@ The user asked that all of the recent changes fit on Windows with nothing cut of
 ## 2026-12-03: the most used translations first
 
 Asked for: in the Scripture window, the translations used most always come first. Each time a passage is shown, previewed or added, its translation (and a side-by-side one) is counted (`ScriptureController::translationUses`, settings `scripture/translationUses`); the Translation and Side by side rows put the most used first, then those used lately, then the bundled order. The order is taken when the window opens, so buttons do not move under the pointer during a service. New `tst_scripture_bundled::mostUsedTranslationsFirst`.
+
+## 2026-12-03: popovers open under their button
+
+Asked for: Timers, Props and Message open under the button clicked, not on the right over Preview and Live. `Main.popoverX` places each under its toolbar button (Toolbar exposes `timersItem`, `propsItem`, `messageItem`), moved left only as far as needed to stay inside the window, and worked out again as it opens and whenever the bar lays itself out (after a resize). Stage and Stream still open at the right, under the output lights they come from. New `tst_props::popoversOpenUnderTheirButton` (1920 and 1024 wide); `popoverKeepsTheWheel` moves the popover over the Preview/Live column to test there; `tst_operator_window::clickingOutsideCloses` clicks a slide whose middle the popover does not cover.
