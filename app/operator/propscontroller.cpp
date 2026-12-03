@@ -125,6 +125,20 @@ void PropsController::timersChanged()
     refresh();
 }
 
+namespace {
+// A prop's size as S, M or L. A corner picture added before it had sizes
+// keeps a share of the screen's height (0.12): the nearest of the three.
+QString sizeOf(const Prop &p)
+{
+    const QJsonValue size = p.data.value("size");
+    if (size.isDouble()) {
+        const double share = size.toDouble();
+        return share < 0.10 ? QStringLiteral("s") : share < 0.15 ? QStringLiteral("m") : QStringLiteral("l");
+    }
+    return size.toString(QStringLiteral("m"));
+}
+} // namespace
+
 void PropsController::refresh()
 {
     const Content &layer = m_show.scene().layer(Layer::Props).content;
@@ -149,11 +163,22 @@ void PropsController::refresh()
                             // How much of the box shows: 100 solid, down to 25
                             // (a picture or video behind shows through).
                             {"boxOpacity", p.data.value("boxOpacity").toInt(100)},
-                            // S, M or L (a lower third, corner countdown or centre text).
-                            {"size", p.data.value("size").toString(QStringLiteral("m"))},
+                            // S, M or L (every kind; a corner picture added
+                            // before sizes keeps a share of the height).
+                            {"size", sizeOf(p)},
                             {"side", p.data.value("side").toString(QStringLiteral("left"))},
                             {"logo", QFileInfo(p.data.value("logo").toString()).fileName()},
-                            {"timerId", p.data.value("timerId").toString()}};
+                            {"timerId", p.data.value("timerId").toString()},
+                            // The words, to edit them; where it sits; its picture's file name.
+                            {"line1", p.data.value("line1").toString()},
+                            {"line2", p.data.value("line2").toString()},
+                            {"heading", p.data.value("heading").toString()},
+                            {"text", p.data.value("text").toString()},
+                            {"corner", p.data.value("corner").toString(QStringLiteral("topRight"))},
+                            {"place", p.data.value("place").toString(QStringLiteral("bottom"))},
+                            {"picture", QFileInfo(p.data.value("image").toString()).fileName()},
+                            // Which prop (the list is in name order: renaming one can move it).
+                            {"propId", p.id}};
     }
     m_model.updateRows(rows);
 }
@@ -166,7 +191,7 @@ bool PropsController::show(int row)
     // A corner countdown whose timer was removed has no time to show: say
     // how to give it one rather than put up a heading alone.
     if (prop.kind == PropKind::Countdown && timerName(prop.data.value("timerId").toString()).isEmpty()) {
-        m_message = tr("This countdown's timer was removed: choose one under Colours → Timer");
+        m_message = tr("This countdown's timer was removed: choose one under Edit → Timer");
         emit messageChanged();
         return false;
     }
@@ -291,18 +316,25 @@ QString PropsController::copyPicture(const QString &path) const
     return stored;
 }
 
-bool PropsController::addBug(const QUrl &image, const QString &corner)
+bool PropsController::addBug(const QUrl &image, const QString &corner, const QString &size)
 {
     const QString path = image.isLocalFile() ? image.toLocalFile() : image.toString();
     static const QStringList corners{"topLeft", "topRight", "bottomLeft", "bottomRight"};
-    if (!m_db || !QFileInfo(path).isFile() || !corners.contains(corner))
+    static const QStringList sizes{"s", "m", "l"};
+    if (!m_db || !corners.contains(corner) || !sizes.contains(size))
         return false;
+    if (path.isEmpty())
+        return fail(tr("Choose a picture for the corner"));
+    if (!QFileInfo(path).isFile())
+        return fail(tr("The picture could not be found"));
+    m_message.clear();
+    emit messageChanged();
     const QString stored = copyPicture(path);
     auto created = Repository<Prop>(*m_db).create({.name = QFileInfo(path).completeBaseName(),
                                                    .kind = PropKind::Bug,
                                                    .data = {{"image", stored},
                                                             {"corner", corner},
-                                                            {"size", 0.12}}});
+                                                            {"size", size}}});
     if (!created.ok())
         return false;
     load();
@@ -315,17 +347,12 @@ bool PropsController::addCountdown(const QString &heading, const QString &pictur
     static const QStringList corners{"topLeft", "topRight", "bottomLeft", "bottomRight"};
     static const QStringList sizes{"s", "m", "l"};
     const QString timer = timerName(timerId);
-    const auto fail = [this](const QString &why) {
-        m_message = why;
-        emit messageChanged();
-        return false;
-    };
     if (!m_db || !corners.contains(corner) || !sizes.contains(size))
         return false;
     if (timer.isEmpty())
         return fail(tr("Choose the timer the countdown shows"));
     // A picture is optional: from the media library (a file:// URL) or a file.
-    const QString path = picture.startsWith(QLatin1String("file:")) ? QUrl(picture).toLocalFile() : picture.trimmed();
+    const QString path = localPath(picture);
     if (!path.isEmpty() && !QFileInfo(path).isFile())
         return fail(tr("The picture could not be found"));
     m_message.clear();
@@ -387,11 +414,112 @@ bool PropsController::setSize(int row, const QString &size)
         || (size != QLatin1String("s") && size != QLatin1String("m") && size != QLatin1String("l")))
         return false;
     Prop prop = m_props[size_t(row)];
-    if (prop.kind == PropKind::Bug)
-        return false; // a corner picture is sized by its picture
-    prop.data.insert(QStringLiteral("size"), size);
+    prop.data.insert(QStringLiteral("size"), size); // a corner picture's old number goes
     return store(prop);
 }
+
+bool PropsController::fail(const QString &why)
+{
+    m_message = why;
+    emit messageChanged();
+    return false;
+}
+
+QString PropsController::localPath(const QString &pathOrUrl)
+{
+    return pathOrUrl.startsWith(QLatin1String("file:")) ? QUrl(pathOrUrl).toLocalFile() : pathOrUrl.trimmed();
+}
+
+QUrl PropsController::fileUrl(const QString &pathOrUrl) const
+{
+    const QString path = localPath(pathOrUrl);
+    return path.isEmpty() ? QUrl() : QUrl::fromLocalFile(path);
+}
+
+bool PropsController::setText(int row, const QString &key, const QString &value)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    const QStringList keys = prop.kind == PropKind::LowerThird ? QStringList{"line1", "line2"}
+                             : prop.kind == PropKind::Centre   ? QStringList{"heading", "text"}
+                             : prop.kind == PropKind::Countdown ? QStringList{"heading"}
+                                                                : QStringList();
+    if (!keys.contains(key))
+        return false;
+    // Line breaks typed in a centre text are kept; spaces around the words are not.
+    const QString words = value.trimmed();
+    if (prop.data.value(key).toString() == words)
+        return true; // nothing changed
+    prop.data.insert(key, words);
+    if (prop.kind == PropKind::LowerThird) {
+        if (prop.data.value("line1").toString().isEmpty())
+            return fail(tr("Type a name for the lower third"));
+        prop.name = prop.data.value("line1").toString();
+    } else if (prop.kind == PropKind::Centre) {
+        const QString title = prop.data.value("heading").toString();
+        const QString body = prop.data.value("text").toString();
+        if (title.isEmpty() && body.isEmpty())
+            return fail(tr("Type a topic or some text for the centre text"));
+        prop.name = title.isEmpty() ? body.section(u'\n', 0, 0).left(60) : title;
+    } else {
+        // A countdown without a heading is named after its timer.
+        const QString timer = timerName(prop.data.value("timerId").toString());
+        prop.name = !words.isEmpty() ? words : !timer.isEmpty() ? timer : prop.name;
+    }
+    m_message.clear();
+    emit messageChanged();
+    return store(prop);
+}
+
+bool PropsController::setCorner(int row, const QString &corner)
+{
+    static const QStringList corners{"topLeft", "topRight", "bottomLeft", "bottomRight"};
+    if (!m_db || row < 0 || row >= int(m_props.size()) || !corners.contains(corner))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (prop.kind != PropKind::Bug && prop.kind != PropKind::Countdown)
+        return false;
+    prop.data.insert(QStringLiteral("corner"), corner);
+    return store(prop);
+}
+
+bool PropsController::setPlace(int row, const QString &place)
+{
+    static const QStringList places{"top", "middle", "bottom"};
+    if (!m_db || row < 0 || row >= int(m_props.size()) || !places.contains(place))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (prop.kind != PropKind::Centre)
+        return false;
+    prop.data.insert(QStringLiteral("place"), place);
+    return store(prop);
+}
+
+bool PropsController::setPicture(int row, const QString &picture)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (prop.kind != PropKind::Bug && prop.kind != PropKind::Countdown)
+        return false;
+    const QString path = localPath(picture);
+    if (path.isEmpty()) {
+        if (prop.kind == PropKind::Bug)
+            return false; // a corner picture is its picture
+        prop.data.insert(QStringLiteral("image"), QString());
+    } else if (!QFileInfo(path).isFile()) {
+        return fail(tr("The picture could not be found"));
+    } else {
+        prop.data.insert(QStringLiteral("image"), copyPicture(path));
+        if (prop.kind == PropKind::Bug)
+            prop.name = QFileInfo(path).completeBaseName();
+    }
+    m_message.clear();
+    emit messageChanged();
+    return store(prop);
+}
+
 
 bool PropsController::setBoxOpacity(int row, int percent)
 {

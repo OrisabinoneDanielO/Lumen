@@ -854,32 +854,52 @@ private slots:
         QVERIFY(ui.click("propsButton"));
         ui.settle();
         for (int row = 0; row < 4; ++row)
-            QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(row)));
+            QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(row))); // every Edit panel open
         ui.settle();
-        QQuickItem *popover = ui.item(QStringLiteral("propsPopover"));
-        QVERIFY(popover);
-        QQuickItem *box = popover->childItems().isEmpty() ? popover : popover->childItems().constFirst();
-        const QRectF edge = box->mapRectToScene(QRectF(0, 0, box->width(), box->height()));
-        QVERIFY(QRectF(0, 0, ui.window->width(), ui.window->height()).contains(edge));
-        int checked = 0;
-        std::function<void(QQuickItem *)> check = [&](QQuickItem *item) {
-            for (QQuickItem *child : item->childItems()) {
-                if (!child->isVisible() || child->width() <= 0 || child->inherits("QQuickFlickable"))
-                    continue;
-                ++checked;
-                const QRectF r = child->mapRectToScene(QRectF(0, 0, child->width(), child->height()));
-                QVERIFY2(r.right() <= edge.right() + 0.5 && r.left() >= edge.left() - 0.5,
-                         qPrintable(QStringLiteral("%1 (%2) runs past the popover's side: %3..%4 of %5..%6")
-                                        .arg(child->objectName(), QString::fromLatin1(child->metaObject()->className()))
-                                        .arg(r.left()).arg(r.right()).arg(edge.left()).arg(edge.right())));
-                check(child);
+        // Each + New prop form in turn (2026-12-03: one at a time, in tabs).
+        for (const char *tab : {"newPropTab-lowerThird", "newPropTab-centre", "newPropTab-bug", "newPropTab-countdown"}) {
+            QVERIFY(ui.click(QLatin1String(tab)));
+            ui.settle();
+            QQuickItem *popover = ui.item(QStringLiteral("propsPopover"));
+            QVERIFY(popover);
+            QQuickItem *box = popover->childItems().isEmpty() ? popover : popover->childItems().constFirst();
+            const QRectF edge = box->mapRectToScene(QRectF(0, 0, box->width(), box->height()));
+            QVERIFY(QRectF(0, 0, ui.window->width(), ui.window->height()).contains(edge));
+            int checked = 0;
+            std::function<void(QQuickItem *)> check = [&](QQuickItem *item) {
+                for (QQuickItem *child : item->childItems()) {
+                    if (!child->isVisible() || child->width() <= 0 || child->inherits("QQuickFlickable"))
+                        continue;
+                    ++checked;
+                    const QRectF r = child->mapRectToScene(QRectF(0, 0, child->width(), child->height()));
+                    QVERIFY2(r.right() <= edge.right() + 0.5 && r.left() >= edge.left() - 0.5,
+                             qPrintable(QStringLiteral("%1 (%2) runs past the popover's side: %3..%4 of %5..%6")
+                                            .arg(child->objectName(), QString::fromLatin1(child->metaObject()->className()))
+                                            .arg(r.left()).arg(r.right()).arg(edge.left()).arg(edge.right())));
+                    check(child);
+                }
+            };
+            check(box);
+            for (QQuickItem *flick : box->findChildren<QQuickItem *>())
+                if (flick->inherits("QQuickFlickable"))
+                    check(flick->property("contentItem").value<QQuickItem *>());
+            QVERIFY2(checked > 60, qPrintable(QStringLiteral("only %1 items looked at").arg(checked)));
+            // LUMEN_SCREENSHOT_DIR keeps the popover (each form; the Edit panels above), to look at by eye.
+            if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty()) {
+                QQuickItem *list = nullptr;
+                for (QQuickItem *flick : box->findChildren<QQuickItem *>())
+                    if (flick->inherits("QQuickFlickable")) { list = flick; break; }
+                for (const bool bottom : {false, true}) {
+                    if (list) {
+                        list->setProperty("contentY", bottom ? qMax<qreal>(0, list->property("contentHeight").toReal() - list->height()) : 0.0);
+                        ui.settle();
+                        QTest::qWait(50);
+                    }
+                    ui.window->grabWindow().copy(edge.toAlignedRect()).save(
+                        QStringLiteral("%1/props-popover-%2-%3.png").arg(dir, QLatin1String(tab).mid(11), bottom ? "form" : "edit"));
+                }
             }
-        };
-        check(box);
-        for (QQuickItem *flick : box->findChildren<QQuickItem *>())
-            if (flick->inherits("QQuickFlickable"))
-                check(flick->property("contentItem").value<QQuickItem *>());
-        QVERIFY2(checked > 60, qPrintable(QStringLiteral("only %1 items looked at").arg(checked)));
+        }
     }
 
     void popoverKeepsTheWheel()
@@ -959,6 +979,7 @@ private slots:
         QVERIFY(ui.timers->addDateTime(QStringLiteral("New Year"), QStringLiteral("newYear"), QString()));
         QVERIFY(ui.click("propsButton"));
         ui.settle();
+        QVERIFY(ui.click("newPropTab-countdown")); // + New prop: the Corner countdown form (since 2026-12-03)
         QVERIFY(ui.click("countdownHeadingField"));
         for (const char c : QByteArrayLiteral("Countdown to the New Year"))
             QTest::keyClick(ui.window, c);
@@ -1562,6 +1583,7 @@ private slots:
         QVERIFY2(ui.load(false, &error), qPrintable(error));
         QVERIFY(ui.click("propsButton"));
         ui.settle();
+        QVERIFY(ui.click("newPropTab-centre")); // + New prop: the Centre text form (since 2026-12-03)
         QVERIFY(ui.click("centreHeadingField"));
         for (const char c : QByteArrayLiteral("Announcements"))
             QTest::keyClick(ui.window, c);
@@ -1723,6 +1745,233 @@ private slots:
             QTest::keyClick(ui.window, c);
         QTest::keyClick(ui.window, Qt::Key_Return);
         QTRY_VERIFY(rowOf(ui.props->props(), "Brother Tunde") >= 0);
+    }
+
+    // Every prop can be changed after it is added (2026-12-03): its words,
+    // its place and its size, kept and on the output at once if it is up.
+    void propsAreEditable()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        const auto layer = [&](const char *part) {
+            return ui.show.scene().layer(Layer::Props).content.prop.value(QLatin1String(part)).toObject();
+        };
+        const auto rowValue = [&](int row, const char *key) {
+            return qobject_cast<RowModel *>(props.props())->get(row).value(QLatin1String(key)).toString();
+        };
+
+        // A lower third's name and title; its name in the list follows.
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade"), QStringLiteral("Lead pastor")));
+        int lower = rowOf(props.props(), "Pastor Ade");
+        QVERIFY(props.show(lower));
+        QVERIFY(props.setText(lower, QStringLiteral("line1"), QStringLiteral("  Pastor Ade Johnson ")));
+        QVERIFY(props.setText(lower, QStringLiteral("line2"), QStringLiteral("Senior pastor")));
+        lower = rowOf(props.props(), "Pastor Ade Johnson");
+        QVERIFY(lower >= 0);
+        QCOMPARE(layer("lowerThird").value("line1").toString(), QStringLiteral("Pastor Ade Johnson"));
+        QCOMPARE(layer("lowerThird").value("line2").toString(), QStringLiteral("Senior pastor"));
+        QCOMPARE(rowValue(lower, "line2"), QStringLiteral("Senior pastor"));
+        QVERIFY(!props.setText(lower, QStringLiteral("line1"), QStringLiteral("  "))); // a name stays
+        QVERIFY(!props.message().isEmpty());
+        QCOMPARE(layer("lowerThird").value("line1").toString(), QStringLiteral("Pastor Ade Johnson"));
+        QVERIFY(!props.setText(lower, QStringLiteral("heading"), QStringLiteral("x"))); // not a lower third's
+        QVERIFY(!props.setCorner(lower, QStringLiteral("topLeft")));
+        QVERIFY(!props.setPlace(lower, QStringLiteral("top")));
+
+        // A centre text: topic, text and place.
+        QVERIFY(props.addCentre(QStringLiteral("Sermon"), QStringLiteral("Hebrews 11"), "bottom", "m"));
+        int centre = rowOf(props.props(), "Sermon");
+        QVERIFY(props.show(centre));
+        QVERIFY(props.setText(centre, QStringLiteral("text"), QStringLiteral("Hebrews 11:1-6")));
+        QVERIFY(props.setText(centre, QStringLiteral("heading"), QStringLiteral("Walking in faith")));
+        centre = rowOf(props.props(), "Walking in faith");
+        QVERIFY(centre >= 0);
+        QVERIFY(props.setPlace(centre, QStringLiteral("top")));
+        QVERIFY(!props.setPlace(centre, QStringLiteral("left")));
+        QCOMPARE(layer("centre").value("heading").toString(), QStringLiteral("Walking in faith"));
+        QCOMPARE(layer("centre").value("text").toString(), QStringLiteral("Hebrews 11:1-6"));
+        QCOMPARE(layer("centre").value("place").toString(), QStringLiteral("top"));
+        QCOMPARE(rowValue(centre, "place"), QStringLiteral("top"));
+        QVERIFY(props.setText(centre, QStringLiteral("heading"), QString())); // the text is enough
+        QVERIFY(!props.setText(centre, QStringLiteral("text"), QString()));   // not both empty
+        QVERIFY(rowOf(props.props(), "Hebrews 11:1-6") >= 0);
+
+        // A corner countdown: heading, corner, picture (and none).
+        QVERIFY(ui.timers->addDateTime(QStringLiteral("New Year"), QStringLiteral("newYear"), QString()));
+        QString timer;
+        for (const QVariant &choice : props.timerChoices())
+            if (choice.toMap().value("name") == QLatin1String("New Year"))
+                timer = choice.toMap().value("id").toString();
+        QVERIFY(props.addCountdown(QStringLiteral("Countdown"), QString(), timer, "topRight", "m"));
+        int countdown = rowOf(props.props(), "Countdown");
+        QVERIFY(props.show(countdown));
+        QVERIFY(props.setText(countdown, QStringLiteral("heading"), QStringLiteral("Countdown to the New Year")));
+        countdown = rowOf(props.props(), "Countdown to the New Year");
+        QVERIFY(countdown >= 0);
+        QVERIFY(props.setCorner(countdown, QStringLiteral("bottomLeft")));
+        QVERIFY(!props.setCorner(countdown, QStringLiteral("middle")));
+        QVERIFY(props.setPicture(countdown, QUrl::fromLocalFile(logo).toString()));
+        QCOMPARE(layer("countdown").value("heading").toString(), QStringLiteral("Countdown to the New Year"));
+        QCOMPARE(layer("countdown").value("corner").toString(), QStringLiteral("bottomLeft"));
+        QVERIFY(QUrl(layer("countdown").value("image").toString()).isLocalFile());
+        QVERIFY(!rowValue(countdown, "picture").isEmpty());
+        QVERIFY(props.setPicture(countdown, QString()));
+        QCOMPARE(layer("countdown").value("image").toString(), QString());
+        QVERIFY(!props.setPicture(countdown, QStringLiteral("/no/such/picture.png")));
+        QVERIFY(!props.message().isEmpty());
+
+        // A corner picture: corner, a new picture (never none), and no words.
+        QVERIFY(props.addBug(QUrl::fromLocalFile(logo), QStringLiteral("topRight")));
+        const int bug = rowOf(props.props(), "bars-720p");
+        QVERIFY(props.show(bug));
+        QVERIFY(props.setCorner(bug, QStringLiteral("bottomRight")));
+        QCOMPARE(layer("bug").value("corner").toString(), QStringLiteral("bottomRight"));
+        QVERIFY(!props.setPicture(bug, QString()));
+        QVERIFY(props.setPicture(bug, logo));
+        QVERIFY(!props.setText(bug, QStringLiteral("heading"), QStringLiteral("Logo")));
+    }
+
+    // A corner picture has S, M and L like every prop (it had none); one
+    // stored before keeps its share of the height and reads as M.
+    void cornerPictureSizes()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(!props.addBug(QUrl::fromLocalFile(logo), QStringLiteral("topRight"), QStringLiteral("xl")));
+        QVERIFY(props.addBug(QUrl::fromLocalFile(logo), QStringLiteral("topRight"), QStringLiteral("l")));
+        const int bug = rowOf(props.props(), "bars-720p");
+        const auto size = [&] { return qobject_cast<RowModel *>(props.props())->get(bug).value("size").toString(); };
+        QCOMPARE(size(), QStringLiteral("l"));
+        QVERIFY(props.show(bug));
+        QCOMPARE(ui.show.scene().layer(Layer::Props).content.prop.value("bug").toObject().value("size").toString(), QStringLiteral("l"));
+        QVERIFY(props.setSize(bug, QStringLiteral("s")));
+        QCOMPARE(size(), QStringLiteral("s"));
+        QCOMPARE(ui.show.scene().layer(Layer::Props).content.prop.value("bug").toObject().value("size").toString(), QStringLiteral("s"));
+        // One kept from before sizes: {"size": 0.12}.
+        core::data::Repository<core::data::Prop> repo(ui.database());
+        auto stored = repo.list();
+        QVERIFY(stored.ok());
+        core::data::Prop old = stored.value().front();
+        old.data.insert("size", 0.12);
+        QVERIFY(repo.update(old).ok());
+        ui.props->attach(ui.database());
+        QCOMPARE(size(), QStringLiteral("m"));
+        // No picture chosen: nothing added, and why.
+        QVERIFY(!props.addBug(QUrl(), QStringLiteral("topRight")));
+        QVERIFY(!props.message().isEmpty());
+    }
+
+    // On the output: S, M and L are 8, 12 and 18% of the height; an old
+    // number (0.12) draws as M did.
+    void rendererDrawsCornerPictureSizes()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(1920, 1080));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        const auto heightFor = [&](const QJsonValue &size) {
+            static quint64 sequence = 1;
+            Scene scene;
+            scene.sequence = sequence++;
+            scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+                {"bug", QJsonObject{{"id", "b"}, {"image", QUrl::fromLocalFile(logo).toString()}, {"corner", "topRight"}, {"size", size}}}});
+            output.setScene(scene);
+            QTest::qWait(300);
+            (void)output.grab();
+            QQuickItem *bug = onLayer(output, "props", "bug");
+            return bug ? sceneRect(bug).height() : -1.0;
+        };
+        QTRY_VERIFY(heightFor("m") > 0);
+        QCOMPARE(qRound(heightFor("s")), qRound(1080 * 0.08));
+        QCOMPARE(qRound(heightFor("m")), qRound(1080 * 0.12));
+        QCOMPARE(qRound(heightFor("l")), qRound(1080 * 0.18));
+        QCOMPARE(qRound(heightFor(0.12)), qRound(1080 * 0.12));
+    }
+
+    // The Props popover: Show / Hide, Edit (words, place, size) on a listed
+    // prop, and the + New prop tabs, one form at a time.
+    void propsPopoverEditAndTabs()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade"), QStringLiteral("Lead pastor")));
+        QVERIFY(props.addBug(QUrl::fromLocalFile(logo), QStringLiteral("topRight")));
+        const int lower = rowOf(props.props(), "Pastor Ade");
+        const int bug = rowOf(props.props(), "bars-720p");
+        QVERIFY(ui.click("propsButton"));
+        ui.settle();
+        // Show, then Hide.
+        QVERIFY(ui.click(QStringLiteral("propShow-%1").arg(lower)));
+        QVERIFY(ui.show.scene().layer(Layer::Props).content.prop.contains("lowerThird"));
+        QCOMPARE(ui.item(QStringLiteral("propShow-%1").arg(lower))->property("text").toString(), QStringLiteral("Hide"));
+        QVERIFY(ui.click(QStringLiteral("propShow-%1").arg(lower)));
+        QVERIFY(ui.show.scene().layer(Layer::Props).content.isEmpty());
+        QVERIFY(ui.click(QStringLiteral("propShow-%1").arg(lower)));
+
+        // Edit: a new name, typed, on the output when Enter is pressed.
+        QVERIFY(!ui.item(QStringLiteral("propText-%1-line1").arg(lower))->isVisible());
+        QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(lower)));
+        ui.settle();
+        QCOMPARE(ui.item(QStringLiteral("propColours-%1").arg(lower))->property("text").toString(), QStringLiteral("Edit"));
+        QVERIFY(ui.click(QStringLiteral("propText-%1-line1").arg(lower)));
+        QTest::keyClick(ui.window, Qt::Key_End);
+        for (const char c : QByteArrayLiteral(" Johnson"))
+            QTest::keyClick(ui.window, c);
+        QTest::keyClick(ui.window, Qt::Key_Return);
+        QTRY_COMPARE(ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject().value("line1").toString(),
+                     QStringLiteral("Pastor Ade Johnson"));
+        QCOMPARE(rowOf(props.props(), "Pastor Ade Johnson"), lower);
+        QVERIFY(ui.click(QStringLiteral("propSide-%1-right").arg(lower)));
+        QVERIFY(ui.click(QStringLiteral("propSize-%1-l").arg(lower)));
+        QCOMPARE(ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject().value("side").toString(), QStringLiteral("right"));
+        QCOMPARE(ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject().value("size").toString(), QStringLiteral("l"));
+        // The corner picture: its corner and size.
+        QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(bug)));
+        ui.settle();
+        QVERIFY(ui.click(QStringLiteral("propPlace-%1-bottomLeft").arg(bug)));
+        QVERIFY(ui.click(QStringLiteral("propSize-%1-s").arg(bug)));
+        QVERIFY(ui.click(QStringLiteral("propShow-%1").arg(bug)));
+        const QJsonObject part = ui.show.scene().layer(Layer::Props).content.prop.value("bug").toObject();
+        QCOMPARE(part.value("corner").toString(), QStringLiteral("bottomLeft"));
+        QCOMPARE(part.value("size").toString(), QStringLiteral("s"));
+
+        // + New prop: one form at a time.
+        const auto shows = [&](const char *name) { return ui.item(QLatin1String(name)) && ui.item(QLatin1String(name))->isVisible(); };
+        QVERIFY(shows("propLine1") && !shows("centreHeadingField") && !shows("propAddBug") && !shows("countdownHeadingField"));
+        QVERIFY(ui.click("newPropTab-centre"));
+        QVERIFY(!shows("propLine1") && shows("centreHeadingField"));
+        QVERIFY(ui.click("newPropTab-countdown"));
+        QVERIFY(!shows("centreHeadingField") && shows("countdownHeadingField") && shows("propAddCountdown"));
+        // A corner picture: nothing is added until Add, after the picture,
+        // corner and size are chosen.
+        QVERIFY(ui.click("newPropTab-bug"));
+        QVERIFY(shows("propAddBug") && shows("bugPictureFile") && !shows("countdownHeadingField"));
+        QVERIFY(ui.click("propAddBug")); // no picture yet
+        QCOMPARE(props.props()->property("count").toInt(), 2);
+        QVERIFY(shows("propsProblem"));
+        QQuickItem *popover = ui.item(QStringLiteral("propsPopover"));
+        QObject *form = popover->property("item").value<QObject *>();
+        QVERIFY(form);
+        form->setProperty("bugPicture", QUrl::fromLocalFile(logo).toString()); // as From a file… does
+        QVERIFY(ui.click("propCorner-bottomRight"));
+        QVERIFY(ui.click("bugSize-l"));
+        QCOMPARE(props.props()->property("count").toInt(), 2);
+        QVERIFY(ui.click("propAddBug"));
+        QTRY_COMPARE(props.props()->property("count").toInt(), 3);
+        auto stored = core::data::Repository<core::data::Prop>(ui.database()).list();
+        QVERIFY(stored.ok());
+        const auto added = std::find_if(stored.value().begin(), stored.value().end(), [](const core::data::Prop &p) {
+            return p.kind == core::data::PropKind::Bug && p.data.value("corner").toString() == QLatin1String("bottomRight");
+        });
+        QVERIFY(added != stored.value().end());
+        QCOMPARE(added->data.value("size").toString(), QStringLiteral("l"));
     }
 };
 

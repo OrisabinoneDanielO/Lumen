@@ -2,34 +2,54 @@ import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
-// Props (batch 14): lower thirds, logos ("bugs"), corner countdowns and
-// centre texts (a topic and its text in a box across the middle) that
-// stay up while the slides change. Click one to put it up or take it down;
-// one of each kind can be up together. Clear Props (F3) takes them down.
+// Props (batch 14): lower thirds, centre texts (a topic and its text in a
+// box across the screen), corner pictures and corner countdowns that stay
+// up while the slides change. One of each kind can be up together; Clear
+// Props (F3) takes them down.
+//
+// Each prop's row: Show / Hide (a click on the row does the same), Edit (its
+// words, place, size, timer, logo or picture, colours and see-through, in
+// that order; changes show at once if it is up) and Remove. Under the list,
+// "+ New prop": one form at a time (a tab per kind), each in the same order:
+// words, then picture, timer or logo, then place, then size, then Add.
 GlassPopup {
     id: root
 
     required property QtObject props
-    // The media library (pictures for a corner countdown); may be null.
+    // The media library (pictures for corner pictures and countdowns); may be null.
     property QtObject media: null
     signal closeRequested()
     growFrom: Item.TopRight
 
-    property string bugCorner: "topRight"
+    // The props whose Edit panels are open (their ids).
+    property var openEdits: []
+    // The new prop's form shown: "lowerThird", "centre", "bug" or "countdown".
+    property string newKind: "lowerThird"
     // The lower third being added: its size, side and logo (a file URL or "").
     property string lowerSize: "m"
     property string lowerSide: "left"
     property string lowerLogo: ""
-    // The row whose lower third gets a logo from the file dialog (-1: the one being added).
-    property int logoRow: -1
+    // The centre text being added.
+    property string centrePlace: "bottom"
+    property string centreSize: "m"
+    // The corner picture being added (a library path or a file URL; "" none yet).
+    property string bugPicture: ""
+    property string bugCorner: "topRight"
+    property string bugSize: "m"
     // The corner countdown being added.
     property string countdownCorner: "topRight"
     property string countdownSize: "m"
     property string countdownTimer: ""
     property string countdownPicture: "" // a file:// URL or a path; "" none
-    // The centre text being added.
-    property string centrePlace: "bottom"
-    property string centreSize: "m"
+
+    // The Timers popover's "Show in a corner…": the Corner countdown form,
+    // with that timer chosen, scrolled into view.
+    function newCountdownWith(timerId) {
+        newKind = "countdown"
+        countdownTimer = timerId
+        Qt.callLater(() => flick.contentY = Math.max(0, Math.min(newProp.y, flick.contentHeight - flick.height)))
+    }
+
     property var pictures: []
     function refreshPictures() {
         const list = []
@@ -57,6 +77,15 @@ GlassPopup {
     readonly property string chosenTimer: countdownTimer !== "" && props.timerChoices.some(t => t.id === countdownTimer)
                                           ? countdownTimer : defaultTimer()
 
+    // A picture from a file: the dialog calls back with its file URL.
+    property string pictureTitle: ""
+    property var pictureChosen: null
+    function choosePicture(title, done) {
+        pictureTitle = title
+        pictureChosen = done
+        pictureDialog.active = true
+    }
+
     width: 420
     height: Math.min(column.implicitHeight + 24, 640, roomBelow)
 
@@ -64,6 +93,232 @@ GlassPopup {
         implicitHeight: 28
         radius: 6
         fontSize: 11
+    }
+
+    // A labelled line of choices, wrapping within the popover.
+    component Choices: RowLayout {
+        property alias label: choicesLabel.text
+        default property alias choices: choicesFlow.data
+        Layout.fillWidth: true
+        spacing: 8
+        LText {
+            id: choicesLabel
+            Layout.preferredWidth: 84
+            Layout.alignment: Qt.AlignTop
+            Layout.topMargin: 6
+            font.pixelSize: 11
+            color: Theme.textMuted
+        }
+        Flow {
+            id: choicesFlow
+            Layout.fillWidth: true
+            spacing: 4
+        }
+    }
+
+    // S, M or L.
+    component SizeChoice: Choices {
+        id: sizeChoice
+        property string current
+        property string namePrefix
+        signal picked(string size)
+        label: qsTr("Size")
+        Repeater {
+            model: [{ k: "s", t: qsTr("S") }, { k: "m", t: qsTr("M") }, { k: "l", t: qsTr("L") }]
+            delegate: Small {
+                required property var modelData
+                objectName: sizeChoice.namePrefix + modelData.k
+                text: modelData.t
+                variant: sizeChoice.current === modelData.k ? "primary" : "default"
+                onClicked: sizeChoice.picked(modelData.k)
+            }
+        }
+    }
+
+    // One of the four corners.
+    component CornerChoice: Choices {
+        id: cornerChoice
+        property string current
+        property string namePrefix
+        signal picked(string corner)
+        label: qsTr("Corner")
+        Repeater {
+            model: [
+                { k: "topLeft", t: "↖", name: qsTr("Top left") },
+                { k: "topRight", t: "↗", name: qsTr("Top right") },
+                { k: "bottomLeft", t: "↙", name: qsTr("Bottom left") },
+                { k: "bottomRight", t: "↘", name: qsTr("Bottom right") }
+            ]
+            delegate: Small {
+                required property var modelData
+                objectName: cornerChoice.namePrefix + modelData.k
+                text: modelData.t
+                Accessible.name: modelData.name
+                variant: cornerChoice.current === modelData.k ? "primary" : "default"
+                onClicked: cornerChoice.picked(modelData.k)
+            }
+        }
+    }
+
+    // Top, Middle or Bottom (a centre text).
+    component PlaceChoice: Choices {
+        id: placeChoice
+        property string current
+        property string namePrefix
+        signal picked(string place)
+        label: qsTr("Place")
+        Repeater {
+            model: [{ k: "top", t: qsTr("Top") }, { k: "middle", t: qsTr("Middle") }, { k: "bottom", t: qsTr("Bottom") }]
+            delegate: Small {
+                required property var modelData
+                objectName: placeChoice.namePrefix + modelData.k
+                text: modelData.t
+                variant: placeChoice.current === modelData.k ? "primary" : "default"
+                onClicked: placeChoice.picked(modelData.k)
+            }
+        }
+    }
+
+    // Left or Right (a lower third).
+    component SideChoice: Choices {
+        id: sideChoice
+        property string current
+        property string namePrefix
+        signal picked(string side)
+        label: qsTr("Side")
+        Repeater {
+            model: [{ k: "left", t: qsTr("Left") }, { k: "right", t: qsTr("Right") }]
+            delegate: Small {
+                required property var modelData
+                objectName: sideChoice.namePrefix + modelData.k
+                text: modelData.t
+                variant: sideChoice.current === modelData.k ? "primary" : "default"
+                onClicked: sideChoice.picked(modelData.k)
+            }
+        }
+    }
+
+    // A timer for a corner countdown (made in Timers).
+    component TimerChoice: Choices {
+        id: timerChoice
+        property string current
+        property string namePrefix
+        signal picked(string timerId)
+        label: qsTr("Timer")
+        LText {
+            visible: root.props.timerChoices.length === 0
+            width: parent.width
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
+            topPadding: 6
+            text: qsTr("No timers yet. Add one in Timers (for example Until a date: New Year).")
+            font.pixelSize: 11
+            color: Theme.textMuted
+        }
+        Repeater {
+            model: root.props.timerChoices
+            delegate: Small {
+                required property var modelData
+                required property int index
+                objectName: timerChoice.namePrefix + index
+                text: modelData.name
+                variant: timerChoice.current === modelData.id ? "primary" : "default"
+                onClicked: timerChoice.picked(modelData.id)
+            }
+        }
+    }
+
+    // A picture: the media library's pictures as small thumbnails, or one
+    // from a file; "No picture" where it is optional. Names: <prefix>NoPicture,
+    // <prefix>Picture-<n>, <prefix>PictureFile, <prefix>PictureName.
+    component PictureChoice: Choices {
+        id: pictureChoice
+        property string current      // a library path or a file URL; "" none
+        property string currentName  // shown when the current picture is not one of the library's
+        property bool optional: true
+        property string namePrefix
+        property string dialogTitle
+        signal picked(string picture)
+        label: qsTr("Picture")
+        Small {
+            objectName: pictureChoice.namePrefix + "NoPicture"
+            visible: pictureChoice.optional
+            text: qsTr("No picture")
+            variant: pictureChoice.current === "" && pictureChoice.currentName === "" ? "primary" : "default"
+            onClicked: pictureChoice.picked("")
+        }
+        Repeater {
+            model: root.pictures
+            delegate: Rectangle {
+                id: thumb
+                required property var modelData
+                required property int index
+                objectName: pictureChoice.namePrefix + "Picture-" + index
+                readonly property bool chosen: pictureChoice.current === modelData.path
+                width: 56
+                height: 28
+                radius: 4
+                color: Theme.sunken
+                border.width: chosen ? 2 : 1
+                border.color: chosen ? Theme.live : Theme.border
+                Accessible.role: Accessible.Button
+                Accessible.name: modelData.title
+                Image {
+                    anchors.fill: parent
+                    anchors.margins: thumb.border.width
+                    source: String(thumb.modelData.thumbnail) !== "" ? thumb.modelData.thumbnail
+                                                              : (thumb.modelData.path ? "file:" + thumb.modelData.path : "")
+                    sourceSize: Qt.size(112, 56)
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    clip: true
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: pictureChoice.picked(thumb.modelData.path)
+                }
+            }
+        }
+        Small {
+            objectName: pictureChoice.namePrefix + "PictureFile"
+            // A picture not in the media library.
+            readonly property bool fromFile: pictureChoice.current.startsWith("file:")
+            text: fromFile ? decodeURIComponent(pictureChoice.current.split("/").pop()) : qsTr("From a file…")
+            variant: fromFile ? "primary" : "default"
+            onClicked: root.choosePicture(pictureChoice.dialogTitle, url => pictureChoice.picked(url))
+        }
+        LText {
+            objectName: pictureChoice.namePrefix + "PictureName"
+            width: parent.width
+            visible: text !== ""
+            text: {
+                for (const p of root.pictures)
+                    if (p.path === pictureChoice.current)
+                        return p.title
+                return pictureChoice.current.startsWith("file:") ? "" : pictureChoice.currentName
+            }
+            font.pixelSize: 11
+            color: Theme.textMuted
+        }
+    }
+
+    // A box to type words in, labelled.
+    component Words: Choices {
+        id: words
+        property alias text: wordsField.text
+        property alias placeholder: wordsField.placeholder
+        property alias fieldName: wordsField.objectName
+        property alias inputName: wordsField.inputName
+        signal accepted()
+        signal editingFinished()
+        function focusInput() { wordsField.focusInput() }
+        SearchField {
+            id: wordsField
+            width: parent.width
+            onAccepted: words.accepted()
+            onEditingFinished: words.editingFinished()
+        }
     }
 
     Flickable {
@@ -94,13 +349,12 @@ GlassPopup {
                 }
             }
             LText {
-                visible: root.props.props.count === 0
-                // Wraps within the popover (unwrapped, its width made every
-                // row wider than the popover, cutting off the Add buttons).
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
-                text: qsTr("No props yet. Add a lower third, a centre text, a corner picture or a corner countdown below.")
+                text: root.props.props.count === 0
+                      ? qsTr("No props yet. Make one under + New prop below: it stays on the screen over the slides until you hide it.")
+                      : qsTr("Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows.")
                 font.pixelSize: 11
                 color: Theme.textMuted
             }
@@ -123,19 +377,29 @@ GlassPopup {
                     required property string side
                     required property string logo
                     required property string timerId
-                    // The colour choices, opened from the row's Colours button.
-                    property bool colouring: false
+                    required property string line1
+                    required property string line2
+                    required property string heading
+                    required property string text
+                    required property string corner
+                    required property string place
+                    required property string picture
+                    required property string propId
+                    // Its Edit panel, opened from the row's Edit button (kept
+                    // by the prop's id: renaming one can move it in the list).
+                    readonly property bool editing: root.openEdits.indexOf(propId) >= 0
                     objectName: "propRow-" + index
                     Layout.fillWidth: true
-                    implicitHeight: 48 + (colouring ? colourColumn.implicitHeight + 8 : 0)
+                    implicitHeight: 52 + (editing ? editColumn.implicitHeight + 12 : 0)
                     radius: 8
                     color: shown ? Theme.selected : rowMouse.containsMouse ? Theme.raised : "transparent"
-                    border.color: shown ? Theme.live : "transparent"
+                    border.color: shown ? Theme.live : editing ? Theme.border : "transparent"
 
+                    // A click on the row shows or hides it, as Show / Hide does.
                     MouseArea {
                         id: rowMouse
                         width: parent.width
-                        height: 48
+                        height: 52
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: root.props.toggle(row.index)
@@ -143,15 +407,31 @@ GlassPopup {
                     RowLayout {
                         anchors.left: parent.left
                         anchors.right: parent.right
-                        height: 48
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 8
-                        spacing: 8
-                        SectionLabel {
-                            Layout.preferredWidth: 44
-                            text: row.kind === "bug" ? qsTr("CORNER") : row.kind === "countdown" ? qsTr("COUNT")
-                                  : row.kind === "centre" ? qsTr("CENTRE") : qsTr("LOWER")
-                            font.pixelSize: 10
+                        height: 52
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 6
+                        spacing: 6
+                        ColumnLayout {
+                            Layout.preferredWidth: 64
+                            Layout.maximumWidth: 64
+                            spacing: 1
+                            SectionLabel {
+                                Layout.fillWidth: true
+                                text: row.kind === "bug" ? qsTr("CORNER PICTURE")
+                                      : row.kind === "countdown" ? qsTr("CORNER COUNTDOWN")
+                                      : row.kind === "centre" ? qsTr("CENTRE TEXT") : qsTr("LOWER THIRD")
+                                font.pixelSize: 9
+                                font.letterSpacing: 0.4
+                                wrapMode: Text.WordWrap
+                                maximumLineCount: 2
+                            }
+                            LText {
+                                visible: row.shown
+                                text: qsTr("ON AIR")
+                                font.pixelSize: 10
+                                font.weight: Font.Bold
+                                color: Theme.liveText
+                            }
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
@@ -169,56 +449,145 @@ GlassPopup {
                                 color: Theme.textMuted
                             }
                         }
-                        LText {
-                            visible: row.shown
-                            text: qsTr("ON AIR")
-                            font.pixelSize: 10
-                            font.weight: Font.Bold
-                            color: Theme.liveText
+                        Small {
+                            objectName: "propShow-" + row.index
+                            text: row.shown ? qsTr("Hide") : qsTr("Show")
+                            variant: row.shown ? "default" : "primary"
+                            onClicked: row.shown ? root.props.hide(row.index) : root.props.show(row.index)
                         }
                         Small {
+                            // (Named for its first job, the colours; it now edits everything.)
                             objectName: "propColours-" + row.index
-                            text: qsTr("Colours")
-                            variant: row.colouring ? "primary" : "default"
-                            onClicked: row.colouring = !row.colouring
+                            text: qsTr("Edit")
+                            variant: row.editing ? "primary" : "default"
+                            onClicked: root.openEdits = row.editing ? root.openEdits.filter(id => id !== row.propId)
+                                                                    : root.openEdits.concat([row.propId])
                         }
                         RemoveButton {
                             objectName: "propRemove-" + row.index
                             onConfirmed: root.props.remove(row.index)
                         }
                     }
-                    // Text, title, box and accent (the bar) colours; a corner
-                    // picture has only a box behind it. Shown at once if up.
+
+                    // Edit: words, place, size, then timer / logo / picture,
+                    // then colours and see-through. Shown at once if it is up.
                     ColumnLayout {
-                        id: colourColumn
-                        visible: row.colouring
-                        x: 12
-                        y: 48
-                        width: parent.width - 24
+                        id: editColumn
+                        visible: row.editing
+                        x: 10
+                        y: 52
+                        width: parent.width - 20
                         spacing: 6
+
+                        // Its words (saved on Enter or on leaving the box).
+                        Words {
+                            id: editFirst
+                            visible: row.kind !== "bug"
+                            label: row.kind === "lowerThird" ? qsTr("Name") : row.kind === "centre" ? qsTr("Topic") : qsTr("Heading")
+                            fieldName: "propText-" + row.index + "-" + (row.kind === "lowerThird" ? "line1" : "heading")
+                            inputName: fieldName + "Text"
+                            readonly property string key: row.kind === "lowerThird" ? "line1" : "heading"
+                            text: row.kind === "lowerThird" ? row.line1 : row.heading
+                            function save() {
+                                if (!root.props.setText(row.index, key, text))
+                                    text = Qt.binding(() => row.kind === "lowerThird" ? row.line1 : row.heading)
+                            }
+                            onAccepted: save()
+                            onEditingFinished: save()
+                        }
+                        Words {
+                            visible: row.kind === "lowerThird" || row.kind === "centre"
+                            label: row.kind === "lowerThird" ? qsTr("Title") : qsTr("Text")
+                            fieldName: "propText-" + row.index + "-" + (row.kind === "lowerThird" ? "line2" : "text")
+                            inputName: fieldName + "Text"
+                            readonly property string key: row.kind === "lowerThird" ? "line2" : "text"
+                            text: row.kind === "lowerThird" ? row.line2 : row.text
+                            function save() {
+                                if (!root.props.setText(row.index, key, text))
+                                    text = Qt.binding(() => row.kind === "lowerThird" ? row.line2 : row.text)
+                            }
+                            onAccepted: save()
+                            onEditingFinished: save()
+                        }
+                        // Where it sits.
+                        SideChoice {
+                            visible: row.kind === "lowerThird"
+                            namePrefix: "propSide-" + row.index + "-"
+                            current: row.side
+                            onPicked: side => root.props.setSide(row.index, side)
+                        }
+                        CornerChoice {
+                            visible: row.kind === "bug" || row.kind === "countdown"
+                            namePrefix: "propPlace-" + row.index + "-"
+                            current: row.corner
+                            onPicked: corner => root.props.setCorner(row.index, corner)
+                        }
+                        PlaceChoice {
+                            visible: row.kind === "centre"
+                            namePrefix: "propPlace-" + row.index + "-"
+                            current: row.place
+                            onPicked: place => root.props.setPlace(row.index, place)
+                        }
+                        SizeChoice {
+                            namePrefix: "propSize-" + row.index + "-"
+                            current: row.size
+                            onPicked: size => root.props.setSize(row.index, size)
+                        }
+                        // A corner countdown: its timer (also to give it a new one).
+                        TimerChoice {
+                            visible: row.kind === "countdown"
+                            namePrefix: "propTimer-" + row.index + "-"
+                            current: row.timerId
+                            onPicked: timerId => root.props.setCountdownTimer(row.index, timerId)
+                        }
+                        // A lower third: a logo beside the words.
+                        Choices {
+                            visible: row.kind === "lowerThird"
+                            label: qsTr("Logo")
+                            Small {
+                                objectName: "propLogo-" + row.index
+                                text: row.logo === "" ? qsTr("Choose logo…") : row.logo
+                                variant: row.logo === "" ? "default" : "primary"
+                                onClicked: root.choosePicture(qsTr("Choose a logo for the lower third"),
+                                                              url => root.props.setLogo(row.index, url))
+                            }
+                            Small {
+                                objectName: "propLogoNone-" + row.index
+                                visible: row.logo !== ""
+                                text: qsTr("No logo")
+                                variant: "ghost"
+                                onClicked: root.props.setLogo(row.index, "")
+                            }
+                        }
+                        // A corner picture's or countdown's picture.
+                        PictureChoice {
+                            visible: row.kind === "bug" || row.kind === "countdown"
+                            namePrefix: "propPicture-" + row.index + "-"
+                            optional: row.kind === "countdown"
+                            current: ""
+                            currentName: row.picture
+                            dialogTitle: row.kind === "bug" ? qsTr("Choose a corner picture") : qsTr("Choose a picture for the countdown")
+                            onPicked: picture => root.props.setPicture(row.index, picture)
+                        }
+                        // Colours: text, title and box; a corner picture has
+                        // only a plate behind it (none by default).
                         Repeater {
                             model: row.kind === "bug"
-                                   ? [{ key: "boxColour", label: qsTr("Box") }]
+                                   ? [{ key: "boxColour", label: qsTr("Plate colour") }]
                                    : row.kind === "countdown"
-                                   ? [{ key: "titleColour", label: qsTr("Heading") },
-                                      { key: "textColour", label: qsTr("Time") },
-                                      { key: "boxColour", label: qsTr("Box") }]
+                                   ? [{ key: "titleColour", label: qsTr("Heading colour") },
+                                      { key: "textColour", label: qsTr("Time colour") },
+                                      { key: "boxColour", label: qsTr("Box colour") }]
                                    : row.kind === "centre"
-                                   ? [{ key: "titleColour", label: qsTr("Topic") },
-                                      { key: "textColour", label: qsTr("Text") },
-                                      { key: "boxColour", label: qsTr("Box") }]
-                                   : [{ key: "textColour", label: qsTr("Name") },
-                                      { key: "titleColour", label: qsTr("Title") },
-                                      { key: "boxColour", label: qsTr("Box") }]
-                            delegate: RowLayout {
+                                   ? [{ key: "titleColour", label: qsTr("Topic colour") },
+                                      { key: "textColour", label: qsTr("Text colour") },
+                                      { key: "boxColour", label: qsTr("Box colour") }]
+                                   : [{ key: "textColour", label: qsTr("Name colour") },
+                                      { key: "titleColour", label: qsTr("Title colour") },
+                                      { key: "boxColour", label: qsTr("Box colour") }]
+                            delegate: Choices {
                                 required property var modelData
-                                spacing: 8
-                                LText {
-                                    Layout.preferredWidth: 44
-                                    text: modelData.label
-                                    font.pixelSize: 11
-                                    color: Theme.textMuted
-                                }
+                                label: modelData.label
                                 ColourSwatches {
                                     name: "propColour-" + row.index + "-" + modelData.key
                                     current: row[modelData.key]
@@ -233,101 +602,10 @@ GlassPopup {
                                 }
                             }
                         }
-                        // Its size (S, M, L): a lower third, corner countdown or centre text.
-                        RowLayout {
-                            visible: row.kind !== "bug"
-                            spacing: 4
-                            LText {
-                                Layout.preferredWidth: 44
-                                text: qsTr("Size")
-                                font.pixelSize: 11
-                                color: Theme.textMuted
-                            }
-                            Repeater {
-                                model: ["s", "m", "l"]
-                                delegate: Small {
-                                    required property string modelData
-                                    objectName: "propSize-" + row.index + "-" + modelData
-                                    text: modelData.toUpperCase()
-                                    variant: row.size === modelData ? "primary" : "default"
-                                    onClicked: root.props.setSize(row.index, modelData)
-                                }
-                            }
-                        }
-                        // A corner countdown: its timer (also to give it a new one).
-                        Flow {
-                            visible: row.kind === "countdown"
-                            Layout.fillWidth: true
-                            spacing: 4
-                            LText {
-                                width: 44
-                                height: 28
-                                verticalAlignment: Text.AlignVCenter
-                                text: qsTr("Timer")
-                                font.pixelSize: 11
-                                color: Theme.textMuted
-                            }
-                            Repeater {
-                                model: root.props.timerChoices
-                                delegate: Small {
-                                    required property var modelData
-                                    required property int index
-                                    objectName: "propTimer-" + row.index + "-" + index
-                                    text: modelData.name
-                                    variant: row.timerId === modelData.id ? "primary" : "default"
-                                    onClicked: root.props.setCountdownTimer(row.index, modelData.id)
-                                }
-                            }
-                        }
-                        // A lower third: left or right, and a logo beside the words.
-                        Flow {
-                            visible: row.kind === "lowerThird"
-                            Layout.fillWidth: true
-                            spacing: 4
-                            LText {
-                                width: 44
-                                height: 28
-                                verticalAlignment: Text.AlignVCenter
-                                text: qsTr("Side")
-                                font.pixelSize: 11
-                                color: Theme.textMuted
-                            }
-                            Repeater {
-                                model: [{ k: "left", t: qsTr("Left") }, { k: "right", t: qsTr("Right") }]
-                                delegate: Small {
-                                    required property var modelData
-                                    objectName: "propSide-" + row.index + "-" + modelData.k
-                                    text: modelData.t
-                                    variant: row.side === modelData.k ? "primary" : "default"
-                                    onClicked: root.props.setSide(row.index, modelData.k)
-                                }
-                            }
-                            Item { width: 8; height: 1 }
-                            Small {
-                                objectName: "propLogo-" + row.index
-                                text: row.logo === "" ? qsTr("Logo…") : row.logo
-                                variant: row.logo === "" ? "default" : "primary"
-                                onClicked: { root.logoRow = row.index; logoDialog.active = true }
-                            }
-                            Small {
-                                objectName: "propLogoNone-" + row.index
-                                visible: row.logo !== ""
-                                text: qsTr("No logo")
-                                variant: "ghost"
-                                onClicked: root.props.setLogo(row.index, "")
-                            }
-                        }
                         // How solid the box is: see-through over a picture or video.
-                        RowLayout {
+                        Choices {
                             visible: row.kind !== "bug" || row.boxColour !== ""
-                            spacing: 4
-                            LText {
-                                Layout.preferredWidth: 44
-                                text: qsTr("See-through")
-                                font.pixelSize: 11
-                                color: Theme.textMuted
-                                elide: Text.ElideRight
-                            }
+                            label: qsTr("See-through")
                             Repeater {
                                 model: [100, 75, 50, 25]
                                 delegate: Small {
@@ -343,32 +621,126 @@ GlassPopup {
                 }
             }
 
+            // + New prop: one kind at a time.
             SectionLabel {
-                Layout.topMargin: 6
-                text: qsTr("ADD A LOWER THIRD")
-            }
-            SearchField {
-                id: line1
-                objectName: "propLine1"
-                inputName: "propLine1Text"
-                Layout.fillWidth: true
-                placeholder: qsTr("Name, e.g. Pastor Ade Johnson")
-                onAccepted: line2.focusInput() // Enter: on to the title
+                id: newProp
+                Layout.topMargin: 8
+                text: qsTr("+ NEW PROP")
             }
             RowLayout {
+                id: tabs
+                objectName: "newPropTabs"
                 Layout.fillWidth: true
-                SearchField {
+                spacing: 4
+                Repeater {
+                    model: [
+                        { k: "lowerThird", t: qsTr("Lower third") },
+                        { k: "centre", t: qsTr("Centre text") },
+                        { k: "bug", t: qsTr("Corner picture") },
+                        { k: "countdown", t: qsTr("Corner countdown") }
+                    ]
+                    delegate: Rectangle {
+                        id: tab
+                        required property var modelData
+                        readonly property bool chosen: root.newKind === modelData.k
+                        objectName: "newPropTab-" + modelData.k
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1 // four equal tabs
+                        implicitHeight: 36
+                        radius: 6
+                        color: chosen ? Theme.live : tabMouse.containsMouse ? Theme.selected : Theme.raised
+                        border.width: chosen ? 0 : 1
+                        border.color: Theme.border
+                        Accessible.role: Accessible.PageTab
+                        Accessible.name: modelData.t
+                        LText {
+                            anchors.fill: parent
+                            anchors.leftMargin: 4
+                            anchors.rightMargin: 4
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: 2
+                            text: tab.modelData.t
+                            font.pixelSize: 11
+                            font.weight: tab.chosen ? Font.DemiBold : Font.Normal
+                            color: tab.chosen ? Theme.textOnLive : Theme.text
+                            lineHeight: 0.9
+                        }
+                        MouseArea {
+                            id: tabMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.newKind = tab.modelData.k
+                        }
+                    }
+                }
+            }
+            LText {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                text: root.newKind === "lowerThird" ? qsTr("A name and title across the bottom, e.g. for the speaker.")
+                    : root.newKind === "centre" ? qsTr("A topic and some text in a box across the screen.")
+                    : root.newKind === "bug" ? qsTr("A small picture or logo in a corner (not the full-screen Logo, F6).")
+                    : qsTr("A heading and a live timer in a corner, e.g. Countdown to the New Year. Timers are made in Timers.")
+                font.pixelSize: 11
+                color: Theme.textMuted
+            }
+
+            // A lower third: name, title, logo, side, size, Add.
+            ColumnLayout {
+                visible: root.newKind === "lowerThird"
+                Layout.fillWidth: true
+                spacing: 6
+                Words {
+                    id: line1
+                    label: qsTr("Name")
+                    fieldName: "propLine1"
+                    inputName: "propLine1Text"
+                    placeholder: qsTr("e.g. Pastor Ade Johnson")
+                    onAccepted: line2.focusInput() // Enter: on to the title
+                }
+                Words {
                     id: line2
-                    objectName: "propLine2"
+                    label: qsTr("Title")
+                    fieldName: "propLine2"
                     inputName: "propLine2Text"
-                    Layout.fillWidth: true
-                    placeholder: qsTr("Title, e.g. Lead pastor")
+                    placeholder: qsTr("e.g. Lead pastor")
                     onAccepted: addLower.clicked()
+                }
+                Choices {
+                    label: qsTr("Logo")
+                    Small {
+                        objectName: "lowerLogo"
+                        text: root.lowerLogo === "" ? qsTr("Choose logo…") : decodeURIComponent(root.lowerLogo.split("/").pop())
+                        variant: root.lowerLogo === "" ? "default" : "primary"
+                        onClicked: root.choosePicture(qsTr("Choose a logo for the lower third"), url => root.lowerLogo = url)
+                    }
+                    Small {
+                        objectName: "lowerLogoNone"
+                        visible: root.lowerLogo !== ""
+                        text: qsTr("No logo")
+                        variant: "ghost"
+                        onClicked: root.lowerLogo = ""
+                    }
+                }
+                SideChoice {
+                    namePrefix: "lowerSide-"
+                    current: root.lowerSide
+                    onPicked: side => root.lowerSide = side
+                }
+                SizeChoice {
+                    namePrefix: "lowerSize-"
+                    current: root.lowerSize
+                    onPicked: size => root.lowerSize = size
                 }
                 Small {
                     id: addLower
+                    Layout.alignment: Qt.AlignRight
                     objectName: "propAddLowerThird"
-                    text: qsTr("Add")
+                    text: qsTr("Add lower third")
                     variant: "primary"
                     onClicked: {
                         if (root.props.addLowerThird(line1.text, line2.text, root.lowerSize, root.lowerSide, root.lowerLogo)) {
@@ -379,114 +751,43 @@ GlassPopup {
                     }
                 }
             }
-            // Its size, side and a logo beside the words.
-            Flow {
-                Layout.fillWidth: true
-                spacing: 4
-                Repeater {
-                    model: [{ k: "s", t: qsTr("S") }, { k: "m", t: qsTr("M") }, { k: "l", t: qsTr("L") }]
-                    delegate: Small {
-                        required property var modelData
-                        objectName: "lowerSize-" + modelData.k
-                        text: modelData.t
-                        variant: root.lowerSize === modelData.k ? "primary" : "default"
-                        onClicked: root.lowerSize = modelData.k
-                    }
-                }
-                Item { width: 8; height: 1 }
-                Repeater {
-                    model: [{ k: "left", t: qsTr("Left") }, { k: "right", t: qsTr("Right") }]
-                    delegate: Small {
-                        required property var modelData
-                        objectName: "lowerSide-" + modelData.k
-                        text: modelData.t
-                        variant: root.lowerSide === modelData.k ? "primary" : "default"
-                        onClicked: root.lowerSide = modelData.k
-                    }
-                }
-                Item { width: 8; height: 1 }
-                Small {
-                    objectName: "lowerLogo"
-                    text: root.lowerLogo === "" ? qsTr("Logo…") : decodeURIComponent(root.lowerLogo.split("/").pop())
-                    variant: root.lowerLogo === "" ? "default" : "primary"
-                    onClicked: { root.logoRow = -1; logoDialog.active = true }
-                }
-                Small {
-                    objectName: "lowerLogoNone"
-                    visible: root.lowerLogo !== ""
-                    text: qsTr("No logo")
-                    variant: "ghost"
-                    onClicked: root.lowerLogo = ""
-                }
-            }
-            LText {
-                objectName: "propsProblem"
-                Layout.fillWidth: true
-                visible: root.props.message !== ""
-                text: root.props.message
-                color: Theme.warnText
-                font.pixelSize: 11
-            }
 
-            // A centre text: a topic over some text, in a box across the
-            // middle of the screen; it can be up with a lower third.
-            SectionLabel {
-                Layout.topMargin: 6
-                text: qsTr("ADD CENTRE TEXT")
-            }
-            SearchField {
-                id: centreHeading
-                objectName: "centreHeadingField"
-                inputName: "centreHeadingText"
+            // A centre text: topic, text, place, size, Add.
+            ColumnLayout {
+                visible: root.newKind === "centre"
                 Layout.fillWidth: true
-                placeholder: qsTr("Topic, e.g. Sermon: Walking in faith")
-                onAccepted: centreText.focusInput() // Enter: on to the text
-            }
-            SearchField {
-                id: centreText
-                objectName: "centreTextField"
-                inputName: "centreTextText"
-                Layout.fillWidth: true
-                placeholder: qsTr("Text, e.g. Hebrews 11:1-6")
-                onAccepted: addCentre.clicked()
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 4
-                Repeater {
-                    model: [
-                        { place: "top", label: qsTr("Top") },
-                        { place: "middle", label: qsTr("Middle") },
-                        { place: "bottom", label: qsTr("Bottom") }
-                    ]
-                    delegate: Small {
-                        required property var modelData
-                        objectName: "centrePlace-" + modelData.place
-                        text: modelData.label
-                        variant: root.centrePlace === modelData.place ? "primary" : "default"
-                        onClicked: root.centrePlace = modelData.place
-                    }
+                spacing: 6
+                Words {
+                    id: centreHeading
+                    label: qsTr("Topic")
+                    fieldName: "centreHeadingField"
+                    inputName: "centreHeadingText"
+                    placeholder: qsTr("e.g. Sermon: Walking in faith")
+                    onAccepted: centreText.focusInput() // Enter: on to the text
                 }
-                Item { Layout.preferredWidth: 4 }
-                Repeater {
-                    model: [
-                        { size: "s", label: qsTr("S") },
-                        { size: "m", label: qsTr("M") },
-                        { size: "l", label: qsTr("L") }
-                    ]
-                    delegate: Small {
-                        required property var modelData
-                        objectName: "centreSize-" + modelData.size
-                        text: modelData.label
-                        variant: root.centreSize === modelData.size ? "primary" : "default"
-                        onClicked: root.centreSize = modelData.size
-                    }
+                Words {
+                    id: centreText
+                    label: qsTr("Text")
+                    fieldName: "centreTextField"
+                    inputName: "centreTextText"
+                    placeholder: qsTr("e.g. Hebrews 11:1-6")
+                    onAccepted: addCentre.clicked()
                 }
-                Item { Layout.fillWidth: true }
+                PlaceChoice {
+                    namePrefix: "centrePlace-"
+                    current: root.centrePlace
+                    onPicked: place => root.centrePlace = place
+                }
+                SizeChoice {
+                    namePrefix: "centreSize-"
+                    current: root.centreSize
+                    onPicked: size => root.centreSize = size
+                }
                 Small {
                     id: addCentre
+                    Layout.alignment: Qt.AlignRight
                     objectName: "propAddCentre"
-                    text: qsTr("Add")
+                    text: qsTr("Add centre text")
                     variant: "primary"
                     onClicked: {
                         if (root.props.addCentre(centreHeading.text, centreText.text, root.centrePlace, root.centreSize)) {
@@ -497,190 +798,78 @@ GlassPopup {
                 }
             }
 
-            SectionLabel {
-                Layout.topMargin: 6
-                // Not the full-screen Logo (F6): a small picture in a corner.
-                text: qsTr("ADD A CORNER PICTURE")
-            }
-            RowLayout {
+            // A corner picture: picture, corner, size, Add (nothing is added
+            // until Add, so the corner and size can be chosen first).
+            ColumnLayout {
+                visible: root.newKind === "bug"
                 Layout.fillWidth: true
                 spacing: 6
-                Repeater {
-                    model: [
-                        { corner: "topLeft", label: "↖" },
-                        { corner: "topRight", label: "↗" },
-                        { corner: "bottomLeft", label: "↙" },
-                        { corner: "bottomRight", label: "↘" }
-                    ]
-                    delegate: Small {
-                        required property var modelData
-                        objectName: "propCorner-" + modelData.corner
-                        text: modelData.label
-                        variant: root.bugCorner === modelData.corner ? "primary" : "default"
-                        onClicked: root.bugCorner = modelData.corner
-                    }
+                PictureChoice {
+                    namePrefix: "bug"
+                    optional: false
+                    current: root.bugPicture
+                    dialogTitle: qsTr("Choose a corner picture")
+                    onPicked: picture => root.bugPicture = picture
                 }
-                Item { Layout.fillWidth: true }
+                CornerChoice {
+                    namePrefix: "propCorner-"
+                    current: root.bugCorner
+                    onPicked: corner => root.bugCorner = corner
+                }
+                SizeChoice {
+                    namePrefix: "bugSize-"
+                    current: root.bugSize
+                    onPicked: size => root.bugSize = size
+                }
                 Small {
+                    Layout.alignment: Qt.AlignRight
                     objectName: "propAddBug"
-                    text: qsTr("Choose picture…")
-                    onClicked: bugDialog.active = true
+                    text: qsTr("Add corner picture")
+                    variant: "primary"
+                    onClicked: {
+                        if (root.props.addBug(root.props.fileUrl(root.bugPicture), root.bugCorner, root.bugSize))
+                            root.bugPicture = ""
+                    }
                 }
             }
 
-            // A corner countdown: a heading over a live timer, with a
-            // picture beside it, e.g. "Countdown to the New Year". The
-            // timers (and new ones to a date) are made in Timers.
-            SectionLabel {
-                Layout.topMargin: 6
-                text: qsTr("ADD A CORNER COUNTDOWN")
-            }
-            SearchField {
-                id: countdownHeading
-                objectName: "countdownHeadingField"
-                inputName: "countdownHeadingText"
-                Layout.fillWidth: true
-                placeholder: qsTr("Heading, e.g. Countdown to the New Year")
-            }
-            LText {
-                text: qsTr("Timer")
-                font.pixelSize: 11
-                color: Theme.textMuted
-            }
-            LText {
-                visible: root.props.timerChoices.length === 0
-                Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                text: qsTr("No timers yet. Add one in Timers (for example Until a date: New Year).")
-                font.pixelSize: 11
-                color: Theme.textMuted
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 4
-                Repeater {
-                    model: root.props.timerChoices
-                    delegate: Small {
-                        required property var modelData
-                        required property int index
-                        objectName: "countdownTimer-" + index
-                        text: modelData.name
-                        variant: root.chosenTimer === modelData.id ? "primary" : "default"
-                        onClicked: root.countdownTimer = modelData.id
-                    }
-                }
-            }
-            LText {
-                text: qsTr("Picture")
-                font.pixelSize: 11
-                color: Theme.textMuted
-            }
-            Flow {
-                Layout.fillWidth: true
-                spacing: 4
-                Small {
-                    objectName: "countdownNoPicture"
-                    text: qsTr("No picture")
-                    variant: root.countdownPicture === "" ? "primary" : "default"
-                    onClicked: root.countdownPicture = ""
-                }
-                // The library's pictures as small thumbnails (their names
-                // made a long list of buttons); the chosen one's name shows below.
-                Repeater {
-                    model: root.pictures
-                    delegate: Rectangle {
-                        id: thumb
-                        required property var modelData
-                        required property int index
-                        objectName: "countdownPicture-" + index
-                        readonly property bool chosen: root.countdownPicture === modelData.path
-                        width: 56
-                        height: 32
-                        radius: 4
-                        color: Theme.sunken
-                        border.width: chosen ? 2 : 1
-                        border.color: chosen ? Theme.live : Theme.border
-                        Accessible.role: Accessible.Button
-                        Accessible.name: modelData.title
-                        Image {
-                            anchors.fill: parent
-                            anchors.margins: thumb.border.width
-                            source: String(thumb.modelData.thumbnail) !== "" ? thumb.modelData.thumbnail
-                                                                      : (thumb.modelData.path ? "file:" + thumb.modelData.path : "")
-                            sourceSize: Qt.size(112, 64)
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            clip: true
-                        }
-                        MouseArea {
-                            id: thumbMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.countdownPicture = thumb.modelData.path
-                        }
-                    }
-                }
-                Small {
-                    objectName: "countdownPictureFile"
-                    // A picture not in the media library.
-                    readonly property bool fromFile: root.countdownPicture.startsWith("file:")
-                    text: fromFile ? decodeURIComponent(root.countdownPicture.split("/").pop()) : qsTr("From a file…")
-                    variant: fromFile ? "primary" : "default"
-                    onClicked: countdownDialog.active = true
-                }
-            }
-            LText {
-                objectName: "countdownPictureName"
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: {
-                    for (const p of root.pictures)
-                        if (p.path === root.countdownPicture)
-                            return p.title
-                    return ""
-                }
-                elide: Text.ElideRight
-                font.pixelSize: 11
-                color: Theme.textMuted
-            }
-            RowLayout {
+            // A corner countdown: heading, timer, picture, corner, size, Add.
+            ColumnLayout {
+                visible: root.newKind === "countdown"
                 Layout.fillWidth: true
                 spacing: 6
-                Repeater {
-                    model: [
-                        { corner: "topLeft", label: "↖" },
-                        { corner: "topRight", label: "↗" },
-                        { corner: "bottomLeft", label: "↙" },
-                        { corner: "bottomRight", label: "↘" }
-                    ]
-                    delegate: Small {
-                        required property var modelData
-                        objectName: "countdownCorner-" + modelData.corner
-                        text: modelData.label
-                        variant: root.countdownCorner === modelData.corner ? "primary" : "default"
-                        onClicked: root.countdownCorner = modelData.corner
-                    }
+                Words {
+                    id: countdownHeading
+                    label: qsTr("Heading")
+                    fieldName: "countdownHeadingField"
+                    inputName: "countdownHeadingText"
+                    placeholder: qsTr("e.g. Countdown to the New Year")
                 }
-                Item { Layout.preferredWidth: 6 }
-                Repeater {
-                    model: [
-                        { size: "s", label: qsTr("S") },
-                        { size: "m", label: qsTr("M") },
-                        { size: "l", label: qsTr("L") }
-                    ]
-                    delegate: Small {
-                        required property var modelData
-                        objectName: "countdownSize-" + modelData.size
-                        text: modelData.label
-                        variant: root.countdownSize === modelData.size ? "primary" : "default"
-                        onClicked: root.countdownSize = modelData.size
-                    }
+                TimerChoice {
+                    namePrefix: "countdownTimer-"
+                    current: root.chosenTimer
+                    onPicked: timerId => root.countdownTimer = timerId
                 }
-                Item { Layout.fillWidth: true }
+                PictureChoice {
+                    namePrefix: "countdown"
+                    current: root.countdownPicture
+                    dialogTitle: qsTr("Choose a picture for the countdown")
+                    onPicked: picture => root.countdownPicture = picture
+                }
+                CornerChoice {
+                    namePrefix: "countdownCorner-"
+                    current: root.countdownCorner
+                    onPicked: corner => root.countdownCorner = corner
+                }
+                SizeChoice {
+                    namePrefix: "countdownSize-"
+                    current: root.countdownSize
+                    onPicked: size => root.countdownSize = size
+                }
                 Small {
+                    Layout.alignment: Qt.AlignRight
                     objectName: "propAddCountdown"
-                    text: qsTr("Add")
+                    text: qsTr("Add corner countdown")
                     variant: "primary"
                     onClicked: {
                         if (root.props.addCountdown(countdownHeading.text, root.countdownPicture, root.chosenTimer,
@@ -691,54 +880,34 @@ GlassPopup {
                     }
                 }
             }
+            LText {
+                objectName: "propsProblem"
+                Layout.fillWidth: true
+                visible: root.props.message !== ""
+                text: root.props.message
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                color: Theme.warnText
+                font.pixelSize: 11
+            }
         }
     }
 
     Loader {
-        id: countdownDialog
+        id: pictureDialog
         active: false
         sourceComponent: FileDialog {
-            title: qsTr("Choose a picture for the countdown")
+            title: root.pictureTitle
             nameFilters: [qsTr("Pictures (*.png *.svg *.jpg *.jpeg *.webp)")]
             Component.onCompleted: open()
             onAccepted: {
-                root.countdownPicture = String(selectedFile)
-                countdownDialog.active = false
+                const done = root.pictureChosen
+                const file = String(selectedFile)
+                pictureDialog.active = false
+                if (done)
+                    done(file)
             }
-            onRejected: countdownDialog.active = false
-        }
-    }
-
-    Loader {
-        id: logoDialog
-        active: false
-        sourceComponent: FileDialog {
-            title: qsTr("Choose a logo for the lower third")
-            nameFilters: [qsTr("Pictures (*.png *.svg *.jpg *.jpeg *.webp)")]
-            Component.onCompleted: open()
-            onAccepted: {
-                if (root.logoRow < 0)
-                    root.lowerLogo = String(selectedFile)
-                else
-                    root.props.setLogo(root.logoRow, selectedFile)
-                logoDialog.active = false
-            }
-            onRejected: logoDialog.active = false
-        }
-    }
-
-    Loader {
-        id: bugDialog
-        active: false
-        sourceComponent: FileDialog {
-            title: qsTr("Choose a corner picture")
-            nameFilters: [qsTr("Pictures (*.png *.svg *.jpg *.jpeg *.webp)")]
-            Component.onCompleted: open()
-            onAccepted: {
-                root.props.addBug(selectedFile, root.bugCorner)
-                bugDialog.active = false
-            }
-            onRejected: bugDialog.active = false
+            onRejected: pictureDialog.active = false
         }
     }
 }

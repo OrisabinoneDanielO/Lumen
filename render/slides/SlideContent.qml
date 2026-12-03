@@ -616,7 +616,15 @@ Item {
         Behavior on opacity { NumberAnimation { duration: 200 } }
         readonly property real inset: Math.round(view.height * 0.04)
         readonly property string corner: view.bug ? (view.bug.corner || "topRight") : "topRight"
-        height: Math.round(view.height * (view.bug && view.bug.size ? view.bug.size : 0.12))
+        // S, M or L: 8, 12 or 18% of the height; one added before sizes
+        // keeps its number (a share of the height, 0.12).
+        readonly property real share: {
+            const size = view.bug ? view.bug.size : undefined
+            if (typeof size === "number" && size > 0)
+                return size
+            return size === "s" ? 0.08 : size === "l" ? 0.18 : 0.12
+        }
+        height: Math.round(view.height * share)
         width: height * Math.max(0.2, sourceSize.width > 0 ? sourceSize.width / Math.max(1, sourceSize.height) : 1)
         x: corner.endsWith("Left") ? inset : view.width - width - inset
         y: corner.startsWith("top") ? inset : view.height - height - inset

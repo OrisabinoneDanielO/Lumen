@@ -191,10 +191,36 @@ private slots:
                      {"messageBoxOpacity-100", "messageBoxOpacity-75", "messageBoxOpacity-50", "messageBoxOpacity-25",
                       "messageBoxOpacity-0"},
                      {"messageSpeed-slow", "messageSpeed-normal", "messageSpeed-fast"}});
-        popoverRows(QStringLiteral("propsButton"), QStringLiteral("propsPopover"), {},
-                    {{"centreHeadingField"}, {"centreTextField"},
-                     {"centrePlace-top", "centrePlace-middle", "centrePlace-bottom", "centreSize-s", "centreSize-m",
-                      "centreSize-l", "propAddCentre"}});
+        // The Props popover's + New prop forms, one tab at a time (2026-12-03).
+        const QStringList propTabs{"newPropTab-lowerThird", "newPropTab-centre", "newPropTab-bug", "newPropTab-countdown"};
+        popoverRows(QStringLiteral("propsButton"), QStringLiteral("propsPopover"), {QStringLiteral("newPropTab-lowerThird")},
+                    {propTabs, {"propLine1"}, {"propLine2"}, {"lowerLogo"}, {"lowerSide-left", "lowerSide-right"},
+                     {"lowerSize-s", "lowerSize-m", "lowerSize-l"}, {"propAddLowerThird"}});
+        popoverRows(QStringLiteral("propsButton"), QStringLiteral("propsPopover"), {QStringLiteral("newPropTab-centre")},
+                    {propTabs, {"centreHeadingField"}, {"centreTextField"},
+                     {"centrePlace-top", "centrePlace-middle", "centrePlace-bottom"},
+                     {"centreSize-s", "centreSize-m", "centreSize-l"}, {"propAddCentre"}});
+        popoverRows(QStringLiteral("propsButton"), QStringLiteral("propsPopover"), {QStringLiteral("newPropTab-bug")},
+                    {propTabs, {"bugPictureFile"},
+                     {"propCorner-topLeft", "propCorner-topRight", "propCorner-bottomLeft", "propCorner-bottomRight"},
+                     {"bugSize-s", "bugSize-m", "bugSize-l"}, {"propAddBug"}});
+        popoverRows(QStringLiteral("propsButton"), QStringLiteral("propsPopover"), {QStringLiteral("newPropTab-countdown")},
+                    {propTabs, {"countdownHeadingField"}, {"countdownNoPicture", "countdownPictureFile"},
+                     {"countdownCorner-topLeft", "countdownCorner-topRight", "countdownCorner-bottomLeft",
+                      "countdownCorner-bottomRight"},
+                     {"countdownSize-s", "countdownSize-m", "countdownSize-l"}, {"propAddCountdown"}});
+        // The Timers popover: a timer's buttons (they wrap under its name and time).
+        int sermon = -1;
+        if (auto *rows = qobject_cast<lumen::app::RowModel *>(ui.timers->timers()))
+            for (int i = 0; i < rows->rowCount() && sermon < 0; ++i)
+                if (rows->get(i).value("name") == QLatin1String("Sermon"))
+                    sermon = i;
+        QVERIFY(sermon >= 0);
+        const auto at = [sermon](const char *name) { return QStringLiteral("%1-%2").arg(QLatin1String(name)).arg(sermon); };
+        popoverRows(QStringLiteral("timersButton"), QStringLiteral("timersPopover"), {},
+                    {{"timerHide"}, {at("timerStart"), at("timerReset"), at("timerShow"), at("timerCorner"), at("timerRemove")},
+                     {"timerMode-countdown", "timerMode-countdownToTime", "timerMode-countdownToDateTime", "timerMode-elapsed"},
+                     {"timerName", "timerValue", "timerAdd"}, {"countdownAdd", "countdownShow"}});
 
         if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty()) {
             library->setProperty("page", 2);

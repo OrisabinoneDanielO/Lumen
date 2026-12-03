@@ -74,7 +74,8 @@ struct Content
     QJsonObject timer;
     // Prop (batch 14, the Props layer): {"lowerThird": {"id", "line1",
     // "line2"}, "bug": {"id", "image" (a file:// URL), "corner" (topLeft,
-    // topRight, bottomLeft, bottomRight), "size" (fraction of the height)}},
+    // topRight, bottomLeft, bottomRight), "size" (fraction of the height, or (v17)
+    // "s" | "m" | "l": 8, 12 or 18%)}},
     // either or both. Optional colours ("#RRGGBB" / "#AARRGGBB"): the lower
     // third's "boxColour", "accentColour", "textColour", "titleColour"; the
     // bug's "boxColour" (a plate behind it). Also (v15) "countdown": {"id",
