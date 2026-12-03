@@ -2921,24 +2921,88 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Tarjas</translation>
     </message>
     <message>
+        <source>Smaller</source>
+        <translation>Menor</translation>
+    </message>
+    <message>
+        <source>Bigger</source>
+        <translation>Maior</translation>
+    </message>
+    <message>
+        <source>Delete the theme &quot;%1&quot;? Songs and items that use it go back to the default theme.</source>
+        <translation>Excluir o tema “%1”? Os cânticos e itens que o usam voltam ao tema padrão.</translation>
+    </message>
+    <message>
+        <source>Another theme for %1 becomes the default.</source>
+        <translation>Outro tema para %1 passa a ser o padrão.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Excluir</translation>
+    </message>
+    <message>
+        <source>Keep it</source>
+        <translation>Manter</translation>
+    </message>
+    <message>
+        <source>For %1</source>
+        <translation>Para %1</translation>
+    </message>
+    <message>
         <source> · default</source>
         <translation> · padrão</translation>
+    </message>
+    <message>
+        <source>New theme</source>
+        <translation>Novo tema</translation>
     </message>
     <message>
         <source>Duplicate theme</source>
         <translation>Duplicar tema</translation>
     </message>
     <message>
+        <source>Delete theme…</source>
+        <translation>Excluir tema…</translation>
+    </message>
+    <message>
+        <source>The only theme for %1 can&apos;t be deleted.</source>
+        <translation>O único tema para %1 não pode ser excluído.</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Nome</translation>
+    </message>
+    <message>
+        <source>For</source>
+        <translation>Para</translation>
+    </message>
+    <message>
+        <source>The default theme for %1. Make another theme the default to use this one for something else.</source>
+        <translation>O tema padrão para %1. Torne outro tema o padrão para usar este para outra coisa.</translation>
+    </message>
+    <message>
+        <source>WORDS</source>
+        <translation>TEXTO</translation>
     </message>
     <message>
         <source>Font</source>
         <translation>Fonte</translation>
     </message>
     <message>
+        <source>Style</source>
+        <translation>Estilo</translation>
+    </message>
+    <message>
         <source>Bold</source>
         <translation>Negrito</translation>
+    </message>
+    <message>
+        <source>Italic</source>
+        <translation>Itálico</translation>
+    </message>
+    <message>
+        <source>ALL CAPS</source>
+        <translation>MAIÚSCULAS</translation>
     </message>
     <message>
         <source>Largest size</source>
@@ -2949,8 +3013,92 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Tamanho mínimo</translation>
     </message>
     <message>
-        <source>Text colour</source>
-        <translation>Cor do texto</translation>
+        <source>BACKGROUND</source>
+        <translation>FUNDO</translation>
+    </message>
+    <message>
+        <source>Picture or video</source>
+        <translation>Imagem ou vídeo</translation>
+    </message>
+    <message>
+        <source>Motion video: %1</source>
+        <translation>Vídeo em movimento: %1</translation>
+    </message>
+    <message>
+        <source>Picture: %1</source>
+        <translation>Imagem: %1</translation>
+    </message>
+    <message>
+        <source>From a file…</source>
+        <translation>De um arquivo…</translation>
+    </message>
+    <message>
+        <source>A colour</source>
+        <translation>Uma cor</translation>
+    </message>
+    <message>
+        <source>None: black, or the background already on screen</source>
+        <translation>Nenhum: preto, ou o fundo que já está na tela</translation>
+    </message>
+    <message>
+        <source>REFERENCE / CREDITS LINE</source>
+        <translation>LINHA DE REFERÊNCIA / CRÉDITOS</translation>
+    </message>
+    <message>
+        <source>Where</source>
+        <translation>Onde</translation>
+    </message>
+    <message>
+        <source>Below the words</source>
+        <translation>Abaixo do texto</translation>
+    </message>
+    <message>
+        <source>Above the words</source>
+        <translation>Acima do texto</translation>
+    </message>
+    <message>
+        <source>Placed</source>
+        <translation>Colocada</translation>
+    </message>
+    <message>
+        <source>Right by the words</source>
+        <translation>Junto ao texto</translation>
+    </message>
+    <message>
+        <source>At the edge of the screen</source>
+        <translation>Na borda da tela</translation>
+    </message>
+    <message>
+        <source>Scripture: the reference is always right by the verse.</source>
+        <translation>Escritura: a referência fica sempre junto ao versículo.</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamanho</translation>
+    </message>
+    <message>
+        <source>▶ Motion video</source>
+        <translation>▶ Vídeo em movimento</translation>
+    </message>
+    <message>
+        <source>Words to try it with</source>
+        <translation>Texto para experimentar</translation>
+    </message>
+    <message>
+        <source>The default theme for %1. Saving updates every item that uses it.</source>
+        <translation>O tema padrão para %1. Salvar atualiza todos os itens que o usam.</translation>
+    </message>
+    <message>
+        <source>Make default for %1</source>
+        <translation>Padrão para %1</translation>
+    </message>
+    <message>
+        <source>Choose a picture or video for the background</source>
+        <translation>Escolher uma imagem ou vídeo para o fundo</translation>
+    </message>
+    <message>
+        <source>Pictures and videos (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv)</source>
+        <translation>Imagens e vídeos (*.png *.jpg *.jpeg *.webp *.bmp *.gif *.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv)</translation>
     </message>
     <message>
         <source>Align</source>
@@ -3009,16 +3157,20 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Ligado</translation>
     </message>
     <message>
-        <source>Background</source>
-        <translation>Fundo</translation>
-    </message>
-    <message>
         <source>None</source>
         <translation>Nenhum</translation>
     </message>
     <message>
         <source>Margins</source>
         <translation>Margens</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Entrelinhas</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Cor</translation>
     </message>
     <message>
         <source>Narrow</source>
@@ -3033,36 +3185,12 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Largas</translation>
     </message>
     <message>
-        <source>Footer</source>
-        <translation>Rodapé</translation>
-    </message>
-    <message>
-        <source>Below</source>
-        <translation>Abaixo</translation>
-    </message>
-    <message>
-        <source>Above</source>
-        <translation>Acima</translation>
-    </message>
-    <message>
-        <source>Footer size</source>
-        <translation>Tamanho do rodapé</translation>
-    </message>
-    <message>
         <source>PREVIEW</source>
         <translation>PRÉVIA</translation>
     </message>
     <message>
-        <source>Default theme for its kind. Saving updates every item that uses it.</source>
-        <translation>Tema padrão para este tipo. Salvar atualiza todos os itens que o usam.</translation>
-    </message>
-    <message>
         <source>Saving updates every item that uses this theme.</source>
         <translation>Salvar atualiza todos os itens que usam este tema.</translation>
-    </message>
-    <message>
-        <source>Make default</source>
-        <translation>Tornar padrão</translation>
     </message>
     <message>
         <source>Unsaved changes</source>
@@ -4271,6 +4399,22 @@ Título ou função</translation>
     <message>
         <source> (copy)</source>
         <translation> (cópia)</translation>
+    </message>
+    <message>
+        <source>New scripture theme</source>
+        <translation>Novo tema de Escritura</translation>
+    </message>
+    <message>
+        <source>New lower third theme</source>
+        <translation>Novo tema de terço inferior</translation>
+    </message>
+    <message>
+        <source>New song theme</source>
+        <translation>Novo tema de cântico</translation>
+    </message>
+    <message>
+        <source>Sample</source>
+        <translation>Exemplo</translation>
     </message>
 </context>
 <context>

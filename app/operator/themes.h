@@ -11,6 +11,7 @@
 #include "lumen/core/show/textstyle.h"
 
 #include <QJsonObject>
+#include <QVariantMap>
 
 #include <optional>
 #include <vector>
@@ -47,6 +48,17 @@ std::optional<ThemeView> defaultTheme(core::data::Database &db, core::data::Them
 // Saves name, background, safe area and style; creates the theme if it has no
 // id yet. Making it the default unsets the previous default for its kind.
 core::Result<ThemeView> saveTheme(core::data::Database &db, ThemeView theme);
+
+// Deletes a theme. The default theme of a kind passes its place to another
+// theme of that kind; the only theme of a kind with a default (songs,
+// scripture, lower thirds) cannot be deleted. Songs and items that used the
+// theme fall back to their kind's default (the database clears their link).
+core::Status deleteTheme(core::data::Database &db, const QString &id);
+bool canDeleteTheme(core::data::Database &db, const QString &id);
+
+// A theme or item background from a media library row (a picture or a
+// video, with its poster); empty for anything else.
+QJsonObject backgroundOfMedia(const QVariantMap &media);
 
 // The Background layer content for a theme background (empty: no change).
 std::optional<core::show::Content> backgroundContent(const QJsonObject &background);

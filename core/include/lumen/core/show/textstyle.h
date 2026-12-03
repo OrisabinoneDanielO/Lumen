@@ -37,6 +37,9 @@ struct TextStyle
     // The footer sits just under (or over) the words, the two centred
     // together, instead of at the edge of the safe area (in JSON only when true).
     bool footerFollowsText = false;
+    // The words in capitals (ALL CAPS), drawn and fitted that way; the text
+    // itself is kept as typed (in JSON only when true).
+    bool uppercase = false;
 
     QJsonObject toJson() const;
     static TextStyle fromJson(const QJsonObject &json); // missing fields keep defaults

@@ -5,14 +5,17 @@
 
 #include <QColor>
 #include <QObject>
+#include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
 
 namespace lumen::app {
 
-// The basic theme editor (Library > Themes): pick a theme, change its font,
-// sizes, colours, alignment, background, safe area and footer with a live
-// preview, then save. Saving updates every item that uses the theme.
+// The theme editor (Library > Themes): pick a theme, change what it is for,
+// its font, sizes, colours, line spacing, alignment, background (none, a
+// colour, a picture or a motion video), safe area and reference / credits
+// line with a live preview, then save. Saving updates every item that uses
+// the theme. New theme and Delete theme add and remove themes.
 class ThemeController : public QObject
 {
     Q_OBJECT
@@ -21,12 +24,27 @@ class ThemeController : public QObject
     Q_PROPERTY(QString name READ name WRITE setName NOTIFY changed)
     Q_PROPERTY(QString appliesTo READ appliesTo NOTIFY changed)
     Q_PROPERTY(bool isDefault READ isDefault NOTIFY changed)
+    Q_PROPERTY(bool canDelete READ canDelete NOTIFY changed)
     Q_PROPERTY(QVariantMap style READ style NOTIFY changed)
+    // The background: kind "none", "colour", "image" or "video"; for a
+    // colour, `background` is it (else invalid); for a picture or video, its
+    // file, a picture to show for it (the picture, or the video's poster) and
+    // its name.
+    Q_PROPERTY(QString backgroundKind READ backgroundKind NOTIFY changed)
     Q_PROPERTY(QColor background READ background NOTIFY changed)
     Q_PROPERTY(bool hasBackground READ hasBackground NOTIFY changed)
+    Q_PROPERTY(QString backgroundPath READ backgroundPath NOTIFY changed)
+    Q_PROPERTY(QUrl backgroundPicture READ backgroundPicture NOTIFY changed)
+    Q_PROPERTY(QString backgroundName READ backgroundName NOTIFY changed)
+    // The media library's pictures and videos to choose from:
+    // {row, title, kind, path, thumbnail}.
+    Q_PROPERTY(QVariantList mediaChoices READ mediaChoices NOTIFY mediaChanged)
     Q_PROPERTY(QVariantMap previewStyle READ previewStyle NOTIFY changed)
     Q_PROPERTY(QString previewText READ previewText NOTIFY changed)
     Q_PROPERTY(QString previewFooter READ previewFooter NOTIFY changed)
+    // Words for the preview: the built-in sample, songs in the plan, verses.
+    Q_PROPERTY(QVariantList sampleChoices READ sampleChoices NOTIFY changed)
+    Q_PROPERTY(int sample READ sample WRITE setSample NOTIFY changed)
     Q_PROPERTY(bool dirty READ dirty NOTIFY changed)
     Q_PROPERTY(QStringList fonts READ fonts CONSTANT)
 
@@ -41,32 +59,69 @@ public:
     void setName(const QString &name);
     QString appliesTo() const;
     bool isDefault() const { return m_edit.isDefault; }
+    bool canDelete() const;
     QVariantMap style() const { return m_edit.style.toJson().toVariantMap(); }
+    QString backgroundKind() const;
     QColor background() const;
-    bool hasBackground() const { return background().isValid(); }
+    bool hasBackground() const { return backgroundKind() != QLatin1String("none"); }
+    QString backgroundPath() const;
+    QUrl backgroundPicture() const;
+    QString backgroundName() const;
+    QVariantList mediaChoices() const;
     QVariantMap previewStyle() const;
     QString previewText() const;
     QString previewFooter() const;
+    QVariantList sampleChoices() const;
+    int sample() const { return m_sample; }
+    void setSample(int index);
     bool dirty() const { return m_dirty; }
     QStringList fonts() const;
 
     const ThemeView &editing() const { return m_edit; }
 
+    // Reads the themes again (another part of the window may have changed a
+    // theme, e.g. For all songs), keeping the one being edited; does nothing
+    // while there are unsaved changes.
+    Q_INVOKABLE void refresh();
     Q_INVOKABLE void select(int index);
-    // Style fields by TextStyle JSON name ("font", "maxSize", "align", ...);
-    // also "bold" (true/false) and "margin" (safe area inset, 0.02-0.15).
+    // Style fields by TextStyle JSON name ("font", "maxSize", "align",
+    // "lineHeight", "italic", "uppercase", "footerColour",
+    // "footerFollowsText", ...); also "bold" (true/false) and "margin" (safe
+    // area inset, 0.02-0.15).
     Q_INVOKABLE void setStyleValue(const QString &key, const QVariant &value);
-    Q_INVOKABLE void setBackground(const QColor &colour); // invalid: none
+    // What the theme is for: "song", "scripture" or "lower_third". Not for a
+    // default theme (each kind keeps its default). A theme still in the
+    // built-in look takes the new kind's built-in look.
+    Q_INVOKABLE void setAppliesTo(const QString &target);
+    Q_INVOKABLE void setBackgroundColour(const QColor &colour); // invalid or transparent: none
+    Q_INVOKABLE void setBackground(const QColor &colour) { setBackgroundColour(colour); }
+    Q_INVOKABLE bool setBackgroundMedia(int mediaRow);  // a picture or video from the media library
+    Q_INVOKABLE bool setBackgroundFile(const QUrl &file); // imported into the media library first
+    Q_INVOKABLE void clearBackground();
     Q_INVOKABLE void makeDefault();
     Q_INVOKABLE bool save();
     Q_INVOKABLE void revert();
     Q_INVOKABLE bool duplicate(); // a new theme copied from this one
+    // A new theme in the built-in look for "song", "scripture" or
+    // "lower_third" (empty: the kind of the theme chosen now), saved and chosen.
+    Q_INVOKABLE bool newTheme(const QString &target = {});
+    Q_INVOKABLE bool deleteTheme(); // the chosen theme (see canDelete)
 
 signals:
     void changed();
+    void mediaChanged();
 
 private:
     void reload(const QString &selectId = {});
+    void setBackgroundJson(const QJsonObject &background);
+    struct Sample
+    {
+        QString name;
+        QString text;
+        QString footer;
+    };
+    std::vector<Sample> samples() const;
+    Sample currentSample() const;
 
     OperatorController &m_op;
     core::data::Database *m_db = nullptr;
@@ -74,6 +129,7 @@ private:
     int m_current = -1;
     ThemeView m_edit;
     bool m_dirty = false;
+    int m_sample = 0;
 };
 
 } // namespace lumen::app

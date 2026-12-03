@@ -93,7 +93,15 @@ Press **Ctrl+B** (Cmd+B on macOS): Scripture opens in a window of its own beside
 
 ## Themes
 
-**Library > Themes** edits the look of songs, scripture and lower thirds (font, sizes, colour, alignment, outline, shadow, background, margins and the footer) with a live preview. Text shrinks to fit the theme's safe area and long passages split across slides. The output uses the bundled Noto Sans and Noto Serif fonts (SIL OFL 1.1, `core/fonts/OFL.txt`), which cover Yoruba, Igbo and Hausa letters and tone marks.
+**Library > Themes** edits the look of songs, scripture and lower thirds with a live preview. Each theme shows what it is **For** (Songs, Scripture or Lower thirds); each kind has a default theme, used by every item of that kind without a theme of its own.
+
+- **Words:** font, **Bold**, **Italic**, **ALL CAPS** (the words are shown in capitals and fitted that way; the song keeps its words as typed), largest and smallest size, **Line spacing**, colour, alignment, position, outline, shadow and margins.
+- **Background:** **None** (black, or the background already on screen), a colour, or a picture or motion video from the media library (click its thumbnail; **From a file…** imports one first). Changing anything else in the theme keeps the picture or video.
+- **Reference / credits line** (a song's title, author and copyright; a passage's reference): below or above the words, or off; **Right by the words** or **At the edge of the screen**; its size and colour. Scripture always has the reference right by the verse.
+
+The preview draws the theme over its background (a video shows its first picture). **Words to try it with** shows it with the built-in sample, the first slide of a song in the plan, or a short or longer verse. **Save** updates every item that uses the theme; leaving with unsaved changes asks first. **New theme** starts a theme in the built-in look for the kind of the theme chosen (change **For** to make it a scripture or lower third theme), **Duplicate theme** copies the one chosen, and **Delete theme…** removes it after asking: songs and items that used it go back to the default theme. Deleting a default theme makes another theme of that kind the default; the only theme of a kind cannot be deleted. A default theme stays with its kind; **Make default** makes another theme the default for its kind.
+
+Text shrinks to fit the theme's safe area and long passages split across slides. The output uses the bundled Noto Sans and Noto Serif fonts (SIL OFL 1.1, `core/fonts/OFL.txt`), which cover Yoruba, Igbo and Hausa letters and tone marks.
 
 ## Songs from other software
 

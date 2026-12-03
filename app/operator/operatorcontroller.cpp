@@ -992,19 +992,6 @@ bool OperatorController::setThemeBackground(core::data::ThemeTarget target, cons
     return true;
 }
 
-namespace {
-QJsonObject backgroundOfMedia(const QVariantMap &media)
-{
-    const QString kind = media.value(QStringLiteral("kind")).toString();
-    if (media.isEmpty() || (kind != QLatin1String("video") && kind != QLatin1String("image")))
-        return {};
-    QJsonObject background{{kind, media.value(QStringLiteral("path")).toString()}};
-    if (kind == QLatin1String("video"))
-        background.insert(QStringLiteral("poster"), media.value(QStringLiteral("thumbnail")).toUrl().toLocalFile());
-    return background;
-}
-} // namespace
-
 bool OperatorController::useForAllSongs(int mediaRow)
 {
     const QJsonObject background = backgroundOfMedia(m_mediaModel.get(mediaRow));
