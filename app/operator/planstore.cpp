@@ -2,6 +2,13 @@
 
 #include "lumen/core/data/repository.h"
 
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QSqlError>
+#include <QSqlQuery>
+#include <QUuid>
+
 #include <algorithm>
 
 namespace lumen::app::plans {
@@ -27,6 +34,27 @@ Status renumber(Database &db, std::vector<PlanItem> &items)
             return updated;
     }
     return success();
+}
+
+Error sqlFailed(const QSqlQuery &query)
+{
+    return Error{Error::Code::Database, query.lastError().text()};
+}
+
+QJsonObject itemJson(const PlanItem &item)
+{
+    QJsonObject json;
+    if (!item.presentationId.isEmpty())
+        json.insert(QStringLiteral("presentationId"), item.presentationId);
+    if (!item.arrangementId.isEmpty())
+        json.insert(QStringLiteral("arrangementId"), item.arrangementId);
+    if (!item.headerText.isEmpty())
+        json.insert(QStringLiteral("header"), item.headerText);
+    if (!item.notes.isEmpty())
+        json.insert(QStringLiteral("notes"), item.notes);
+    if (item.durationSeconds > 0)
+        json.insert(QStringLiteral("seconds"), item.durationSeconds);
+    return json;
 }
 
 } // namespace
@@ -167,6 +195,131 @@ Status setNotes(Database &db, const QString &planId, int position, const QString
     PlanItem item = items.value()[size_t(position)];
     item.notes = notes;
     return Repository<PlanItem>(db).update(item);
+}
+
+Status setDuration(Database &db, const QString &planId, int position, int seconds)
+{
+    auto items = Repository<PlanItem>(db).listChildren(planId);
+    if (!items.ok())
+        return items.error();
+    if (position < 0 || position >= int(items.value().size()))
+        return invalid(QStringLiteral("No item at position %1").arg(position));
+    PlanItem item = items.value()[size_t(position)];
+    item.durationSeconds = std::clamp(seconds, 0, 24 * 3600);
+    return Repository<PlanItem>(db).update(item);
+}
+
+Result<std::vector<TemplateSummary>> listTemplates(Database &db)
+{
+    QSqlQuery query(db.connection());
+    if (!query.exec(QStringLiteral("SELECT id, name, items FROM plan_templates")))
+        return sqlFailed(query);
+    std::vector<TemplateSummary> rows;
+    while (query.next()) {
+        const QJsonArray items = QJsonDocument::fromJson(query.value(2).toByteArray()).array();
+        rows.push_back({query.value(0).toString(), query.value(1).toString(), int(items.size())});
+    }
+    std::stable_sort(rows.begin(), rows.end(), [](const TemplateSummary &a, const TemplateSummary &b) {
+        return a.name.localeAwareCompare(b.name) < 0;
+    });
+    return rows;
+}
+
+Result<QString> saveTemplate(Database &db, const QString &planId, const QString &name)
+{
+    if (name.trimmed().isEmpty())
+        return invalid(QStringLiteral("A template needs a name"));
+    auto items = Repository<PlanItem>(db).listChildren(planId);
+    if (!items.ok())
+        return items.error();
+    QJsonArray array;
+    for (const PlanItem &item : items.value())
+        array.append(itemJson(item));
+    const QString id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    QSqlQuery query(db.connection());
+    query.prepare(QStringLiteral("INSERT INTO plan_templates (id, name, items) VALUES (?, ?, ?)"));
+    query.addBindValue(id);
+    query.addBindValue(name.trimmed());
+    query.addBindValue(QString::fromUtf8(QJsonDocument(array).toJson(QJsonDocument::Compact)));
+    if (!query.exec())
+        return sqlFailed(query);
+    return id;
+}
+
+Status renameTemplate(Database &db, const QString &templateId, const QString &name)
+{
+    if (name.trimmed().isEmpty())
+        return invalid(QStringLiteral("A template needs a name"));
+    QSqlQuery query(db.connection());
+    query.prepare(QStringLiteral("UPDATE plan_templates SET name = ? WHERE id = ?"));
+    query.addBindValue(name.trimmed());
+    query.addBindValue(templateId);
+    if (!query.exec())
+        return sqlFailed(query);
+    if (query.numRowsAffected() != 1)
+        return Error{Error::Code::NotFound, QStringLiteral("No template %1").arg(templateId)};
+    return success();
+}
+
+Status removeTemplate(Database &db, const QString &templateId)
+{
+    QSqlQuery query(db.connection());
+    query.prepare(QStringLiteral("DELETE FROM plan_templates WHERE id = ?"));
+    query.addBindValue(templateId);
+    if (!query.exec())
+        return sqlFailed(query);
+    if (query.numRowsAffected() != 1)
+        return Error{Error::Code::NotFound, QStringLiteral("No template %1").arg(templateId)};
+    return success();
+}
+
+Result<FromTemplate> newFromTemplate(Database &db, const QString &templateId, const QString &name, const QDate &date)
+{
+    QSqlQuery query(db.connection());
+    query.prepare(QStringLiteral("SELECT items FROM plan_templates WHERE id = ?"));
+    query.addBindValue(templateId);
+    if (!query.exec())
+        return sqlFailed(query);
+    if (!query.next())
+        return Error{Error::Code::NotFound, QStringLiteral("No template %1").arg(templateId)};
+    const QJsonArray items = QJsonDocument::fromJson(query.value(0).toByteArray()).array();
+    query.finish();
+
+    FromTemplate made;
+    const Status done = db.inTransaction([&]() -> Status {
+        auto created = create(db, name, date);
+        if (!created.ok())
+            return created.error();
+        made.plan = created.value();
+        int position = 0;
+        for (const QJsonValue &value : items) {
+            const QJsonObject json = value.toObject();
+            PlanItem item{.planId = made.plan.id,
+                          .position = position,
+                          .presentationId = json.value(QStringLiteral("presentationId")).toString(),
+                          .arrangementId = json.value(QStringLiteral("arrangementId")).toString(),
+                          .headerText = json.value(QStringLiteral("header")).toString(),
+                          .notes = json.value(QStringLiteral("notes")).toString(),
+                          .durationSeconds = json.value(QStringLiteral("seconds")).toInt()};
+            if (!item.presentationId.isEmpty()) {
+                if (!Repository<Presentation>(db).get(item.presentationId).ok()) {
+                    ++made.skipped; // deleted from the library since
+                    continue;
+                }
+                if (!item.arrangementId.isEmpty() && !Repository<Arrangement>(db).get(item.arrangementId).ok())
+                    item.arrangementId.clear(); // the song's default order instead
+            } else if (item.headerText.isEmpty()) {
+                continue;
+            }
+            if (auto added = Repository<PlanItem>(db).create(item); !added.ok())
+                return added.error();
+            ++position;
+        }
+        return success();
+    });
+    if (!done.ok())
+        return done.error();
+    return made;
 }
 
 } // namespace lumen::app::plans

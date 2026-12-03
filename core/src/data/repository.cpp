@@ -5,6 +5,7 @@
 #include <QJsonDocument>
 #include <QUuid>
 
+#include <algorithm>
 #include <array>
 #include <concepts>
 #include <utility>
@@ -436,18 +437,18 @@ struct Table<PlanItem>
     static constexpr const char *orderBy = "plan_id, position, id";
     static QStringList columns()
     {
-        return {"plan_id", "position", "presentation_id", "arrangement_id", "header_text", "notes"};
+        return {"plan_id", "position", "presentation_id", "arrangement_id", "header_text", "notes", "duration_seconds"};
     }
     static QVariantList values(const PlanItem &e)
     {
         return {e.planId, e.position, idOrNull(e.presentationId), idOrNull(e.arrangementId),
-                e.headerText, e.notes};
+                e.headerText, e.notes, std::max(0, e.durationSeconds)};
     }
     static PlanItem read(const QSqlQuery &q)
     {
         return {q.value(0).toString(), q.value(1).toString(), q.value(2).toInt(),
                 idFrom(q.value(3)),    idFrom(q.value(4)),    q.value(5).toString(),
-                q.value(6).toString()};
+                q.value(6).toString(), q.value(7).toInt()};
     }
 };
 

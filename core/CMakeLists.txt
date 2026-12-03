@@ -140,4 +140,5 @@ qt_add_resources(lumen_data "lumen_migrations"
         src/data/migrations/0005_song_usage.sql
         src/data/migrations/0006_corner_countdown.sql
         src/data/migrations/0007_centre_text.sql
+        src/data/migrations/0008_plan_extras.sql
 )

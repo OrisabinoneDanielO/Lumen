@@ -64,6 +64,7 @@ private slots:
         const QStringList expected{
             "arrangement_groups", "arrangements", "elements", "libraries",
             "media_assets",       "messages",     "outputs",  "plan_items",
+            "plan_templates", // schema version 8
             "plans",              "presentations",
             "props", // batch 14
             "slide_groups", "slides",
