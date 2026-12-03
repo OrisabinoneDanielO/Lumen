@@ -113,7 +113,7 @@ jobs:
               # lost), printed without the passes.
               rc=0; ctest -R "^$t\$" -V --timeout 300 --test-output-size-failed 1000000 || rc=$?; echo "exit code $rc"
               env $(ctest --show-only=json-v1 -R "^$t\$" | python3 -c "import json,sys; t=json.load(sys.stdin)['tests'][0]; print(' '.join(p['value'] if isinstance(p['value'],str) else ' '.join(p['value']) for p in t.get('properties',[]) if p['name']=='ENVIRONMENT'))") \
-                QT_QPA_FONTDIR="${WINDIR:-}/Fonts" ./bin/$t -o "$t.log,txt" -v1 > /dev/null 2>&1 || true
+                QT_QPA_FONTDIR="${WINDIR:-}/Fonts" ./bin/$t -o "$t.log,txt" -v2 > /dev/null 2>&1 || true
               cat "$t.log" 2>/dev/null | grep -vE "^(PASS|INFO   :.*entering)" | head -200 || true
               echo "::endgroup::"
             fi
