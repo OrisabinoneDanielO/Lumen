@@ -937,6 +937,9 @@ private slots:
                 QQuickItem *b = ui.item(QString::fromLatin1(button));
                 QQuickItem *p = ui.item(QString::fromLatin1(popover));
                 QVERIFY(b && p && p->isVisible());
+                // Let it finish growing open (on a busy machine it may still be).
+                QTRY_COMPARE_WITH_TIMEOUT(p->scale(), 1.0, 3000);
+                QTRY_VERIFY_WITH_TIMEOUT(rectOf(p).width() >= p->width() - 0.5, 3000);
                 const QRectF br = rectOf(b), pr = rectOf(p);
                 QVERIFY2(QRectF(0, 0, ui.window->width(), ui.window->height()).contains(pr),
                          qPrintable(QStringLiteral("%1 outside the window at %2").arg(QLatin1String(popover)).arg(size.width())));
