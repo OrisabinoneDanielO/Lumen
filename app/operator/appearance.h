@@ -103,6 +103,14 @@ public:
     static constexpr auto reduceMotionKey = "ui/reduceMotion";
     static constexpr auto highContrastKey = "ui/highContrast";
 
+    // The share of the window each resizable panel was given by dragging its
+    // border ("plan", "preview", "library"), kept in "ui/panels/<name>" for
+    // the next start. Main.qml clamps it, so a share saved on a big window
+    // never cuts content on a smaller one. `fallback` when none is saved.
+    Q_INVOKABLE double panelShare(const QString &name, double fallback) const;
+    Q_INVOKABLE void setPanelShare(const QString &name, double share);
+    static constexpr auto panelsGroup = "ui/panels";
+
 signals:
     void modeChanged();
     void glassChanged();

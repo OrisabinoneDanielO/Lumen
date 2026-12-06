@@ -121,24 +121,51 @@ Window {
     minimumHeight: 640
 
     // Panel sizes follow the window; dragging a border between panels sets
-    // the share it takes (double-click a border for the default).
-    property real planShare: 0.19
-    property real previewShare: 0.25
-    property real libraryShare: 0.26
-    readonly property int planWidth: Math.round(Math.max(200, Math.min(width * 0.32, width * planShare)))
-    readonly property int previewWidth: Math.round(Math.max(280, Math.min(width * 0.45, width * previewShare)))
-    readonly property int libraryHeight: Math.round(Math.max(130, Math.min(height * 0.5, height * libraryShare)))
+    // the share it takes (double-click a border for the default). The shares
+    // are kept for the next start (in the Appearance's settings).
+    property real planShare: savedShare("plan", 0.19, 0.12, 0.32)
+    property real previewShare: savedShare("preview", 0.25, 0.18, 0.45)
+    property real libraryShare: savedShare("library", 0.26, 0.15, 0.5)
+    function savedShare(name, fallback, low, high) {
+        const share = window.appearance ? window.appearance.panelShare(name, fallback) : fallback
+        return Math.max(low, Math.min(high, share))
+    }
+    function keepShare(name, share) {
+        if (window.appearance)
+            window.appearance.setPanelShare(name, share)
+    }
+    onPlanShareChanged: keepShare("plan", planShare)
+    onPreviewShareChanged: keepShare("preview", previewShare)
+    onLibraryShareChanged: keepShare("library", libraryShare)
+    // Whatever share was saved (on a bigger window, too), the slides keep at
+    // least 400 px across and the panels above the library at least 460 px
+    // down, so a smaller window never cuts their buttons off.
+    readonly property int planWidth: Math.round(Math.max(200, Math.min(width * 0.32, width * planShare,
+                                                                        width - 280 - 412)))
+    readonly property int previewWidth: Math.round(Math.max(280, Math.min(width * 0.45, width * previewShare,
+                                                                          width - planWidth - 412)))
+    readonly property int libraryHeight: Math.round(Math.max(130, Math.min(height * 0.5, height * libraryShare,
+                                                                           height - 460)))
     visible: true
     title: qsTr("Lumen Presenter")
     color: Theme.window
 
     // The safety keys work from anywhere in Lumen: a search box, a popover,
-    // the scripture window, the Screens setup (F1-F5 clear, F6 Logo, F7 Black).
+    // the scripture window, the Screens setup, the theme editor (F1-F5 clear,
+    // F6 Logo, F7 Black). They are emergency keys, so nothing turns them off.
     component LiveKey: Shortcut {
         required property int key
         context: Qt.ApplicationShortcut
-        enabled: !(themePanel.item && themePanel.item.visible)
         onActivated: window.controller.handleKey(key, Qt.NoModifier)
+    }
+    // Ctrl+B (scripture) normally reaches the show's own key handling; the
+    // theme editor sits outside it, so there this shortcut stands in. (Typing
+    // in the editor's fields still never reaches the show's single-letter keys.)
+    Shortcut {
+        sequence: "Ctrl+B"
+        context: Qt.WindowShortcut
+        enabled: themePanel.item !== null && themePanel.item.visible
+        onActivated: window.controller.handleKey(Qt.Key_B, Qt.ControlModifier)
     }
     LiveKey { sequence: "F1"; key: Qt.Key_F1 }
     LiveKey { sequence: "F2"; key: Qt.Key_F2 }

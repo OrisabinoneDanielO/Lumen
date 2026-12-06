@@ -16,6 +16,7 @@
 #include <QImage>
 #include <QUuid>
 #include <QSettings>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -419,6 +420,50 @@ private slots:
     // The main window's regions, the Props popover's Edit panels and + New
     // prop forms, the Timers form for a date, the theme editor and the song
     // words window, in each language, on the smallest supported window.
+    // The safety keys (F1-F7, Black) and Ctrl+B work while the theme editor is
+    // open; typing a theme's name there (letters, Space) does not move the show.
+    void safetyKeysInTheThemeEditor()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        auto *plan = qobject_cast<app::RowModel *>(ui.controller->plan());
+        QVERIFY(ui.click(QStringLiteral("planItem-%1").arg(rowNamed(plan, QStringLiteral("title"), QStringLiteral("Amazing Grace")))));
+        QVERIFY(ui.click(QStringLiteral("slide-0")));
+        QCOMPARE(ui.controller->liveSlide(), 0);
+
+        QVERIFY(ui.click(QStringLiteral("libraryTab-4")));
+        QQuickItem *themeDialog = ui.item(QStringLiteral("themeDialog"));
+        QTRY_VERIFY(themeDialog->isVisible());
+        QQuickItem *name = ui.item(QStringLiteral("themeName"));
+        QVERIFY(name);
+        const QString before = name->property("text").toString();
+        QVERIFY(ui.click(QStringLiteral("themeName")));
+        QTRY_VERIFY(name->hasActiveFocus());
+        QTest::keyClick(ui.window, Qt::Key_End);
+        for (const char c : QByteArray(" bvc"))
+            QTest::keyClick(ui.window, c);
+        QCOMPARE(name->property("text").toString(), before + QStringLiteral(" bvc"));
+        QCOMPARE(ui.controller->liveSlide(), 0);
+        QVERIFY(!ui.controller->blackOn());
+
+        // F7: Black, and back; F6: Logo, and back.
+        ui.key(Qt::Key_F7);
+        QTRY_VERIFY(ui.controller->blackOn());
+        ui.key(Qt::Key_F7);
+        QTRY_VERIFY(!ui.controller->blackOn());
+        ui.key(Qt::Key_F6);
+        QTRY_VERIFY(ui.controller->logoOn());
+        ui.key(Qt::Key_F6);
+        QTRY_VERIFY(!ui.controller->logoOn());
+        QVERIFY(themeDialog->isVisible());
+
+        // Ctrl+B asks for scripture search.
+        QSignalSpy scripture(ui.controller.get(), &app::OperatorController::scriptureRequested);
+        QTest::keyClick(ui.window, Qt::Key_B, Qt::ControlModifier);
+        QTRY_COMPARE(scripture.count(), 1);
+    }
+
     void windowFitsInEveryLanguage_data() { popoversFitInEveryLanguage_data(); }
     void windowFitsInEveryLanguage()
     {
