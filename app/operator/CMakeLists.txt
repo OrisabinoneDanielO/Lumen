@@ -37,6 +37,8 @@ add_library(lumen_operator STATIC
     presentationlibrary.cpp
     planstore.h
     planstore.cpp
+    planimport.h
+    planimport.cpp
     backups.h
     backups.cpp
     lumenfile.h

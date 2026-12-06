@@ -152,6 +152,7 @@ struct PlanItem
     QString arrangementId{};  // empty: the presentation's default
     QString headerText{};
     QString notes{};
+    int durationSeconds = 0; // planned length, for the run sheet; 0: none
 
     bool operator==(const PlanItem &) const = default;
 };

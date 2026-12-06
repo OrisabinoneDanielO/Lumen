@@ -52,6 +52,7 @@ class OperatorController : public QObject
     Q_PROPERTY(bool decksBusy READ decksBusy NOTIFY stateChanged)
     // Plans, .lumen files and backups (batch 11).
     Q_PROPERTY(QObject *savedPlans READ savedPlans CONSTANT)
+    Q_PROPERTY(QObject *planTemplates READ planTemplates CONSTANT)
     Q_PROPERTY(QObject *backups READ backups CONSTANT)
     Q_PROPERTY(QString planMessage READ planMessage NOTIFY stateChanged)
     Q_PROPERTY(QString planId READ planId NOTIFY stateChanged)
@@ -202,6 +203,7 @@ public:
     bool decksAvailable() const { return m_decks != nullptr; }
     bool decksBusy() const { return m_decksBusy; }
     QObject *savedPlans() { return &m_savedPlansModel; }
+    QObject *planTemplates() { return &m_templatesModel; }
     QObject *backups() { return &m_backupModel; }
     QString planMessage() const { return m_planMessage; }
     QString lastBackup() const;
@@ -436,7 +438,35 @@ public:
     bool cameraBackground() const;
     Q_INVOKABLE void stopCamera();
     Q_INVOKABLE bool exportPlan(const QUrl &file);
+    // A .lumen file, or a service order made elsewhere (planimport.h:
+    // OpenLP .osz/.osj, a .txt or .csv list): a new plan, its songs matched
+    // in the library by title, its scripture looked up; what is not found
+    // becomes a header and is named in the plan's message line.
     Q_INVOKABLE bool importPlan(const QUrl &file);
+    bool importPlanFile(const QString &path) { return importPlan(QUrl::fromLocalFile(path)); }
+    // Scripture for imported plans: adds the passage a reference names to
+    // the open plan (the scripture controller sets this); false if it is
+    // not a reference or not found.
+    void setScriptureAdder(std::function<bool(const QString &reference)> adder) { m_scriptureAdder = std::move(adder); }
+
+    // Plan templates (planstore.h): the open plan's items saved under a
+    // name, and new plans made from them.
+    Q_INVOKABLE void refreshTemplates();
+    Q_INVOKABLE bool saveAsTemplate(const QString &name);
+    Q_INVOKABLE bool newFromTemplate(int row); // in planTemplates; opens the new plan
+    Q_INVOKABLE bool renameTemplate(int row, const QString &name);
+    Q_INVOKABLE bool deleteTemplate(int row);
+    // An item's planned length ("5", "4:30", "5 min"; empty: none), for the
+    // run sheet. False if it is not a length.
+    Q_INVOKABLE bool setItemLength(int index, const QString &length);
+    Q_INVOKABLE QString itemLength(int index) const;
+    // The run sheet (planprint.h) as "pdf" or "text" to `file`. startTime:
+    // "10:30" or empty. A PDF then opens to print.
+    Q_INVOKABLE bool exportRunSheet(const QUrl &file, const QString &format, const QString &startTime);
+    bool exportRunSheetTo(const QString &path, const QString &format, const QString &startTime = {})
+    {
+        return exportRunSheet(QUrl::fromLocalFile(path), format, startTime);
+    }
 
     // Backups: where they go, and where imported media is copied.
     void attachBackups(Backups &backups, const QString &libraryPath, const QString &importFolder);
@@ -660,6 +690,9 @@ private:
     QString m_importFolder;
     QTimer m_sessionTimer;
     RowModel m_savedPlansModel{{"planId", "name", "date", "items", "open"}};
+    RowModel m_templatesModel{{"templateId", "name", "items"}};
+    std::function<bool(const QString &)> m_scriptureAdder;
+    bool importPlanList(const QString &path);
     RowModel m_backupModel{{"path", "made", "size", "contents"}};
 
     PresentationLibrary *m_decks = nullptr;

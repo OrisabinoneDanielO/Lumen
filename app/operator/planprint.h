@@ -5,6 +5,7 @@
 #include "lumen/core/result.h"
 
 #include <QString>
+#include <QTime>
 
 namespace lumen::app {
 
@@ -22,5 +23,20 @@ enum class PrintKind { ServiceOrder, Lyrics, ChordCharts };
 QString planHtml(const PlanView &plan, PrintKind kind);
 // Writes it to a PDF file (A4 or US Letter, as the system's locale prefers).
 core::Status writePlanPdf(const PlanView &plan, PrintKind kind, const QString &file);
+
+// The run sheet: what happens when, for the team running the service. Each
+// item in order with its number, kind, title, planned length and start time
+// (from `start`, when given and the items have lengths), a song's key and
+// order, and the item's notes; headers divide it.
+QString runSheetText(const PlanView &plan, const QTime &start = {});
+QString runSheetHtml(const PlanView &plan, const QTime &start = {});
+// Writes it as "pdf" or "text" (UTF-8) to `file`.
+core::Status writeRunSheet(const PlanView &plan, const QString &file, const QString &format,
+                           const QTime &start = {});
+// "5 min", "4:30", "1:05:00"; empty for 0.
+QString lengthText(int seconds);
+// "5" (minutes), "4:30", "1:05:00", "5 min" as seconds; 0 for empty, -1 if
+// not a length.
+int parseLength(const QString &text);
 
 } // namespace lumen::app

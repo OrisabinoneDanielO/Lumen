@@ -73,12 +73,14 @@ Result<ItemView> loadItem(Database &db, const PlanItem &item)
         header.planItemId = item.id;
         header.title = item.headerText;
         header.notes = item.notes;
+        header.durationSeconds = item.durationSeconds;
         return header;
     }
     auto view = loadPresentationView(db, item.presentationId, item.arrangementId);
     if (view.ok()) {
         view.value().planItemId = item.id;
         view.value().notes = item.notes;
+        view.value().durationSeconds = item.durationSeconds;
     }
     return view;
 }

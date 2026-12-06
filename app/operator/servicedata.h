@@ -92,6 +92,7 @@ struct ItemView
     bool ownBackground = false;                 // the song's own (dragged onto it), over the theme's
     int textScale = 100;                        // per cent: text made bigger or smaller for this item
     QString music;                              // a file played (looping) whenever it goes live
+    int durationSeconds = 0;                    // the plan item's planned length; 0: none
 };
 
 // Gives an item a theme's style and background, and fits each slide's text
