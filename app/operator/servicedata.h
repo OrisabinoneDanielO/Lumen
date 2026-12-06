@@ -56,6 +56,10 @@ struct SlideView
     // A picture or video: how it fills the screen ("fit", "fill",
     // "stretch"; the presentation's "mediaFit"); empty: the layer's way.
     QString mediaFit{};
+    // Words emphasised by the operator (scripture): spans over text (see
+    // lumen/core/show/emphasis.h), kept in the presentation's metadata
+    // ("emphasis": {slide id: spans}).
+    QJsonArray emphasis{};
 };
 
 // The JSON for composed content from a slide's stored elements, bottom

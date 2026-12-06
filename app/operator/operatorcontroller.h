@@ -15,6 +15,7 @@
 
 #include <QObject>
 #include <QUrl>
+#include <QElapsedTimer>
 #include <QTimer>
 #include <QVariantList>
 
@@ -280,6 +281,53 @@ public:
     int shownAutoAdvance() const;
     bool canAutoAdvance() const; // an item with several slides (not a video)
     Q_INVOKABLE void setShownAutoAdvance(int seconds);
+
+    // Scripture emphasis (lumen/core/show/emphasis.h): the emphasis on the
+    // words in Preview and on air, for the operator's frames.
+    Q_PROPERTY(QVariantList previewEmphasis READ previewEmphasis NOTIFY stateChanged)
+    Q_PROPERTY(QVariantList liveEmphasis READ liveEmphasis NOTIFY stateChanged)
+    QVariantList previewEmphasis() const;
+    QVariantList liveEmphasis() const;
+    // The scripture item on air (kind BIBLE, its slide still up), and its
+    // live slide; null if none.
+    const ItemView *liveScripture(int *slide = nullptr) const;
+    // Sets the emphasis on slide `index` of every copy of a presentation
+    // (plan items, the item shown from outside the plan), keeps it with a
+    // stored presentation (metadata "emphasis": {slide id: spans}), and
+    // puts it on the output and stage display at once if that slide is on
+    // air. Slides laid out by position (side by side) take none. False if
+    // no slide took it.
+    bool setSlideEmphasis(const QString &presentationId, int index, const QJsonArray &spans);
+
+    // Reading a passage verse by verse: Auto-advance moves the scripture
+    // item on air to its next slide after readingSlideSeconds, and stops at
+    // the last slide or when the operator takes over (Next, Previous, a
+    // slide or another item, Clear, Black). Pace: seconds per slide, 5 to
+    // 60, or 0: by the slide's length (readingSecondsFor). Only the
+    // operator sees how it goes; nothing of it is on the output.
+    Q_PROPERTY(bool readingCanStart READ readingCanStart NOTIFY stateChanged)
+    Q_PROPERTY(bool readingOn READ readingOn NOTIFY readingChanged)
+    Q_PROPERTY(bool readingPaused READ readingPaused NOTIFY readingChanged)
+    Q_PROPERTY(int readingPace READ readingPace WRITE setReadingPace NOTIFY readingChanged)
+    Q_PROPERTY(int readingSlideSeconds READ readingSlideSeconds NOTIFY readingChanged)
+    Q_PROPERTY(QString readingStatus READ readingStatus NOTIFY readingChanged)
+    bool readingCanStart() const;
+    bool readingOn() const { return m_readingOn; }
+    bool readingPaused() const { return m_readingPaused; }
+    int readingPace() const { return m_readingPace; }
+    void setReadingPace(int seconds);
+    int readingSlideSeconds() const;
+    QString readingStatus() const;
+    Q_INVOKABLE bool startReading();
+    Q_INVOKABLE void pauseReading();
+    Q_INVOKABLE void resumeReading();
+    Q_INVOKABLE void stopReading();
+    // How far through the current slide's time (0 to 1).
+    Q_INVOKABLE double readingProgress() const;
+    // Seconds a slide is read in: its words at 2.5 a second, rounded, 5 to 60.
+    static int readingSecondsFor(const QString &text);
+    // Tests: every slide's time in milliseconds instead (0: as set).
+    void setReadingIntervalForTesting(int ms) { m_readingTestMs = ms; }
     QString shownKey() const;
     int shownTranspose() const;
     // Moves the shown song's chords (and key) up or down by semitones, for
@@ -599,6 +647,7 @@ signals:
     void restartRequested();
     void timersTicked();
     void outputToggleRequested(bool on);
+    void readingChanged();
 
 private:
     void stepItem(int direction);
@@ -633,6 +682,18 @@ private:
     QString m_remoteScreenProblem;
     QString m_logoMedia;
     QTimer m_advanceTimer; // auto-advance of the live item
+    // Reading auto-advance (scripture).
+    QTimer m_readingTimer;
+    QElapsedTimer m_readingClock; // since the slide's time (re)started
+    bool m_readingOn = false;
+    bool m_readingPaused = false;
+    bool m_readingStep = false; // going live by auto-advance, not the operator
+    int m_readingPace = 0;
+    int m_readingIntervalMs = 0; // the current slide's time
+    int m_readingDoneMs = 0;     // of it, before a pause
+    int m_readingTestMs = 0;
+    void readingNext();
+    void scheduleReading(int doneMs = 0);
     // goLive's work for any item: the selected one, or (auto-advance) the
     // one on air while another is selected.
     bool goLiveFrom(const ItemView &view, int itemIndex, int index);

@@ -3,6 +3,7 @@
 #include "themes.h"
 
 #include "lumen/core/data/repository.h"
+#include "lumen/core/show/emphasis.h"
 
 #include <QDir>
 #include <QJsonArray>
@@ -64,6 +65,9 @@ ScriptureController::ScriptureController(OperatorController &op, QObject *parent
         self->lookup(reference);
         return self->addToPlan();
     });
+    // What is on air changes what emphasis goes to.
+    connect(&m_op, &OperatorController::stateChanged, this, &ScriptureController::emphasisChanged);
+    connect(this, &ScriptureController::changed, this, &ScriptureController::emphasisChanged);
 }
 
 void ScriptureController::setStores(BibleStore *bundled, BibleStore *user)
@@ -233,6 +237,7 @@ QVariantMap ScriptureController::previewSlide() const
     return {{"text", slide.text},
             {"style", m_item.style ? styleWithSize(*m_item.style, slide.fontSize).toVariantMap() : QVariantMap()},
             {"footer", slide.footer},
+            {"emphasis", slide.emphasis.toVariantList()},
             {"elements", slide.elements.toVariantList()}};
 }
 
@@ -517,6 +522,11 @@ void ScriptureController::rebuild()
         view.detail = t.copyright + QStringLiteral(" · ") + second->copyright;
     }
     applyTheme(view, style, theme.background);
+    // Emphasis given before to the same words.
+    for (SlideView &slide : view.slides) {
+        if (slide.elements.isEmpty())
+            slide.emphasis = m_emphasis.value(slide.text);
+    }
 }
 
 QString ScriptureController::previewText() const
@@ -672,6 +682,7 @@ bool ScriptureController::addToPlan()
     }
 
     QString presentationId;
+    QJsonObject emphasis; // stored slide id -> spans
     const Status stored = db->inTransaction([&]() -> Status {
         auto libraries = Repository<Library>(*db).list();
         if (!libraries.ok())
@@ -728,6 +739,17 @@ bool ScriptureController::addToPlan()
                                                             .content = slide.text});
             if (!element.ok())
                 return element.error();
+            if (!slide.emphasis.isEmpty())
+                emphasis.insert(stored.value().id, slide.emphasis);
+        }
+        // Emphasis given in the window goes with it.
+        if (!emphasis.isEmpty()) {
+            auto p = Repository<Presentation>(*db).get(presentationId);
+            if (!p.ok())
+                return p.error();
+            p.value().metadata.insert(QStringLiteral("emphasis"), emphasis);
+            if (auto updated = Repository<Presentation>(*db).update(p.value()); !updated.ok())
+                return updated.error();
         }
         return success();
     });
@@ -787,6 +809,91 @@ QString ScriptureController::addBible(const QUrl &location)
     m_addSummary = tr("Added %1 (%2 books)").arg(name).arg(books.value().size());
     reload();
     return m_addSummary;
+}
+
+const SlideView *ScriptureController::emphasisSlide(QString *where) const
+{
+    int index = -1;
+    if (const ItemView *live = m_op.liveScripture(&index)) {
+        if (where)
+            *where = QStringLiteral("live");
+        return &live->slides[std::size_t(index)];
+    }
+    if (!m_item.slides.empty()) {
+        if (where)
+            *where = QStringLiteral("preview");
+        return &m_item.slides.front();
+    }
+    return nullptr;
+}
+
+QString ScriptureController::emphasisWhere() const
+{
+    QString where;
+    const SlideView *slide = emphasisSlide(&where);
+    // Side by side slides are laid out by position: no emphasis.
+    return slide && slide->elements.isEmpty() && !slide->text.isEmpty() ? where : QString();
+}
+
+QString ScriptureController::emphasisText() const
+{
+    return emphasisWhere().isEmpty() ? QString() : emphasisSlide()->text;
+}
+
+QVariantList ScriptureController::emphasisSpans() const
+{
+    return emphasisWhere().isEmpty() ? QVariantList() : emphasisSlide()->emphasis.toVariantList();
+}
+
+QString ScriptureController::emphasisLabel() const
+{
+    QString where;
+    const SlideView *slide = emphasisSlide(&where);
+    if (!slide)
+        return tr("Find a passage to emphasise its words.");
+    if (!slide->elements.isEmpty())
+        return tr("Side by side slides cannot be emphasised.");
+    if (where == QLatin1String("live")) {
+        int index = -1;
+        const ItemView *live = m_op.liveScripture(&index);
+        return tr("On the screen: %1, slide %2 of %3").arg(live->title).arg(index + 1).arg(live->slides.size());
+    }
+    return tr("First slide, before it is shown");
+}
+
+bool ScriptureController::emphasise(int start, int length, const QString &how, const QString &colour)
+{
+    QString where;
+    const SlideView *slide = emphasisSlide(&where);
+    if (!slide || !slide->elements.isEmpty() || slide->text.isEmpty())
+        return false;
+    const QString text = slide->text;
+    const QColor wanted = QColor::fromString(colour);
+    if (how == QLatin1String("colour") && !wanted.isValid())
+        return false;
+    const QJsonArray spans = core::show::applyEmphasis(slide->emphasis, int(text.size()), start, length, how, wanted);
+
+    if (where == QLatin1String("live")) {
+        int index = -1;
+        const ItemView *live = m_op.liveScripture(&index);
+        const QString presentationId = live->presentationId;
+        if (!m_op.setSlideEmphasis(presentationId, index, spans))
+            return false;
+        // The same passage in this window keeps it for showing again.
+        if (presentationId == m_item.presentationId && index < int(m_item.slides.size())
+            && m_item.slides[std::size_t(index)].text == text)
+            m_item.slides[std::size_t(index)].emphasis = spans;
+    } else {
+        m_item.slides.front().emphasis = spans;
+        // Already in the slide grid (Preview): there too.
+        m_op.setSlideEmphasis(m_item.presentationId, 0, spans);
+    }
+    if (spans.isEmpty())
+        m_emphasis.remove(text);
+    else
+        m_emphasis.insert(text, spans);
+    emit changed();
+    return true;
 }
 
 } // namespace lumen::app

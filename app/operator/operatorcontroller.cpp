@@ -13,6 +13,8 @@
 #include "themes.h"
 
 #include "lumen/core/data/repository.h"
+#include "lumen/core/show/emphasis.h"
+#include <cmath>
 
 #include <QColor>
 #include <QDateTime>
@@ -44,11 +46,19 @@ OperatorController::OperatorController(ShowController &show, bool editAvailable,
 {
     m_advanceTimer.setSingleShot(true);
     connect(&m_advanceTimer, &QTimer::timeout, this, &OperatorController::advanceLive);
+    m_readingTimer.setSingleShot(true);
+    connect(&m_readingTimer, &QTimer::timeout, this, &OperatorController::readingNext);
+    m_readingPace = QSettings().value(QStringLiteral("scripture/readingPace"), 0).toInt();
+    if (m_readingPace != 0)
+        m_readingPace = std::clamp(m_readingPace, 5, 60);
     connect(&m_show, &ShowController::sceneChanged, this, [this] {
         // Something else (e.g. Clear Slide) took the slide off air.
         const auto &scene = m_show.scene();
         if (scene.layer(Layer::Slide).content.isEmpty() && scene.layer(Layer::Media).content.isEmpty())
             m_onAir = false;
+        // Reading on its own stops once the operator clears or blacks out.
+        if (m_readingOn && (scene.black || scene.layer(Layer::Slide).content.isEmpty() || !liveScripture()))
+            stopReading();
         if (scene.layer(Layer::Background).content.isEmpty())
             m_manualBackground = false;
         emit stateChanged();
@@ -2008,6 +2018,9 @@ bool OperatorController::goLiveFrom(const ItemView &item, int itemIndex, int ind
         if (const auto recorded = m_usage->record(view->presentationId); !recorded.ok())
             qWarning("Song usage not recorded: %s", qPrintable(recorded.error().message));
     }
+    // The operator took over: reading on its own stops.
+    if (m_readingOn && !m_readingStep)
+        stopReading();
     m_positionItem = itemIndex;
     m_positionKey = keyOf(*view);
     m_positionSlide = index;
@@ -2104,6 +2117,210 @@ void OperatorController::setShownAutoAdvance(int seconds)
     emit stateChanged();
 }
 
+QVariantList OperatorController::previewEmphasis() const
+{
+    const ItemView *view = selected();
+    const int index = previewSlide();
+    return view && index >= 0 ? view->slides[std::size_t(index)].emphasis.toVariantList() : QVariantList();
+}
+
+QVariantList OperatorController::liveEmphasis() const
+{
+    return m_show.scene().layer(Layer::Slide).content.emphasis.toVariantList();
+}
+
+const ItemView *OperatorController::liveScripture(int *slide) const
+{
+    const ItemView *view = liveView();
+    if (!view || view->kind != QLatin1String("BIBLE") || m_positionSlide < 0
+        || m_positionSlide >= int(view->slides.size()) || m_show.scene().layer(Layer::Slide).content.isEmpty())
+        return nullptr;
+    if (slide)
+        *slide = m_positionSlide;
+    return view;
+}
+
+bool OperatorController::setSlideEmphasis(const QString &presentationId, int index, const QJsonArray &spans)
+{
+    if (presentationId.isEmpty() || index < 0)
+        return false;
+    bool taken = false;
+    QString slideId;
+    QJsonArray stored;
+    const auto apply = [&](ItemView &v) {
+        if (v.presentationId != presentationId || index >= int(v.slides.size()))
+            return;
+        SlideView &slide = v.slides[std::size_t(index)];
+        if (!slide.elements.isEmpty() || !slide.mediaKind.isEmpty())
+            return;
+        slide.emphasis = core::show::normalisedEmphasis(spans, int(slide.text.size()));
+        stored = slide.emphasis;
+        slideId = slide.slideId;
+        taken = true;
+    };
+    if (m_plan) {
+        for (ItemView &v : m_plan->items)
+            apply(v);
+    }
+    if (m_librarySong)
+        apply(*m_librarySong);
+    if (!taken)
+        return false;
+    // Kept with a stored presentation (a passage added to the plan).
+    if (m_db && !slideId.isEmpty() && !presentationId.startsWith(QLatin1String("scripture:"))) {
+        using core::data::Presentation;
+        using core::data::Repository;
+        if (auto p = Repository<Presentation>(*m_db).get(presentationId); p.ok()) {
+            QJsonObject all = p.value().metadata.value(QStringLiteral("emphasis")).toObject();
+            if (stored.isEmpty())
+                all.remove(slideId);
+            else
+                all.insert(slideId, stored);
+            if (all.isEmpty())
+                p.value().metadata.remove(QStringLiteral("emphasis"));
+            else
+                p.value().metadata.insert(QStringLiteral("emphasis"), all);
+            if (auto updated = Repository<Presentation>(*m_db).update(p.value()); !updated.ok())
+                qWarning("Emphasis not saved: %s", qPrintable(updated.error().message));
+        }
+    }
+    // On air: the output and stage display show it at once.
+    int slide = -1;
+    if (const ItemView *live = liveScripture(&slide); live && live->presentationId == presentationId && slide == index
+        && m_show.scene().layer(Layer::Slide).content.kind == Content::Kind::Text) {
+        const quint64 before = m_show.scene().sequence;
+        m_show.setContents({{Layer::Slide, slideContent(*live, index)}});
+        if (m_show.scene().sequence != before)
+            return true; // sceneChanged said so
+    }
+    emit stateChanged();
+    return true;
+}
+
+int OperatorController::readingSecondsFor(const QString &text)
+{
+    const auto words = text.split(QRegularExpression(QStringLiteral("\\s+")), Qt::SkipEmptyParts).size();
+    return std::clamp(int(std::lround(double(words) / 2.5)), 5, 60);
+}
+
+bool OperatorController::readingCanStart() const
+{
+    int slide = -1;
+    const ItemView *live = liveScripture(&slide);
+    return live && !m_show.scene().black && slide + 1 < int(live->slides.size());
+}
+
+int OperatorController::readingSlideSeconds() const
+{
+    if (m_readingPace > 0)
+        return m_readingPace;
+    int slide = -1;
+    const ItemView *live = liveScripture(&slide);
+    return readingSecondsFor(live ? live->slides[std::size_t(slide)].text : QString());
+}
+
+QString OperatorController::readingStatus() const
+{
+    int slide = -1;
+    const ItemView *live = liveScripture(&slide);
+    if (!m_readingOn || !live)
+        return {};
+    const int count = int(live->slides.size());
+    return m_readingPaused ? tr("Paused on slide %1 of %2").arg(slide + 1).arg(count)
+                           : tr("Slide %1 of %2: next in %3 s")
+                                 .arg(slide + 1)
+                                 .arg(count)
+                                 .arg(qMax(0, int(std::ceil((m_readingIntervalMs - m_readingDoneMs - m_readingClock.elapsed()) / 1000.0))));
+}
+
+void OperatorController::setReadingPace(int seconds)
+{
+    seconds = seconds <= 0 ? 0 : std::clamp(seconds, 5, 60);
+    if (seconds == m_readingPace)
+        return;
+    m_readingPace = seconds;
+    QSettings().setValue(QStringLiteral("scripture/readingPace"), seconds);
+    // Reading now: the slide on air takes the new time (what has passed counts).
+    if (m_readingOn && !m_readingPaused)
+        scheduleReading(m_readingDoneMs + int(m_readingClock.elapsed()));
+    emit readingChanged();
+}
+
+void OperatorController::scheduleReading(int doneMs)
+{
+    m_readingIntervalMs = m_readingTestMs > 0 ? m_readingTestMs : readingSlideSeconds() * 1000;
+    m_readingDoneMs = qMin(doneMs, m_readingIntervalMs);
+    m_readingClock.start();
+    m_readingTimer.start(m_readingIntervalMs - m_readingDoneMs);
+    emit readingChanged();
+}
+
+bool OperatorController::startReading()
+{
+    if (m_editMode || !readingCanStart())
+        return false;
+    m_readingOn = true;
+    m_readingPaused = false;
+    scheduleReading();
+    return true;
+}
+
+void OperatorController::pauseReading()
+{
+    if (!m_readingOn || m_readingPaused)
+        return;
+    m_readingDoneMs = qMin(m_readingIntervalMs, m_readingDoneMs + int(m_readingClock.elapsed()));
+    m_readingTimer.stop();
+    m_readingPaused = true;
+    emit readingChanged();
+}
+
+void OperatorController::resumeReading()
+{
+    if (!m_readingOn || !m_readingPaused)
+        return;
+    m_readingPaused = false;
+    scheduleReading(m_readingDoneMs);
+}
+
+void OperatorController::stopReading()
+{
+    m_readingTimer.stop();
+    if (!m_readingOn)
+        return;
+    m_readingOn = false;
+    m_readingPaused = false;
+    m_readingDoneMs = 0;
+    emit readingChanged();
+}
+
+double OperatorController::readingProgress() const
+{
+    if (!m_readingOn || m_readingIntervalMs <= 0)
+        return 0.0;
+    const qint64 done = m_readingDoneMs + (m_readingPaused ? 0 : m_readingClock.elapsed());
+    return std::clamp(double(done) / m_readingIntervalMs, 0.0, 1.0);
+}
+
+void OperatorController::readingNext()
+{
+    int slide = -1;
+    const ItemView *live = liveScripture(&slide);
+    if (!m_readingOn || m_readingPaused || !live || m_show.scene().black || slide + 1 >= int(live->slides.size())) {
+        stopReading();
+        return;
+    }
+    const int next = slide + 1;
+    m_readingStep = true;
+    const bool moved = goLiveFrom(*live, m_positionItem, next);
+    m_readingStep = false;
+    // At the last slide it stops (and stays there).
+    if (!moved || next + 1 >= int(live->slides.size()))
+        stopReading();
+    else
+        scheduleReading();
+}
+
 Content OperatorController::slideContent(const ItemView &view, int index) const
 {
     const SlideView &slide = view.slides[std::size_t(index)];
@@ -2121,9 +2338,13 @@ Content OperatorController::slideContent(const ItemView &view, int index) const
     }
     // A countdown slide shows its timer, counted by the renderer.
     const std::optional<QJsonObject> timer = slide.hasTimer && m_timerSource ? m_timerSource(slide.timerName) : std::nullopt;
+    if (slide.elements.isEmpty() && !timer && view.style) {
+        Content text = Content::styledText(slide.text, styleWithSize(*view.style, slide.fontSize), slide.footer);
+        text.emphasis = slide.emphasis; // words the operator emphasised
+        return text;
+    }
     return !slide.elements.isEmpty() ? Content::composed(resolveTimers(slide.elements))
            : timer                   ? Content::timerContent(*timer, slide.text)
-           : view.style              ? Content::styledText(slide.text, styleWithSize(*view.style, slide.fontSize), slide.footer)
                                      : Content::textContent(slide.text);
 }
 
@@ -3062,6 +3283,8 @@ QJsonObject OperatorController::stageState() const
         else if (now.isEmpty() && slide.mediaKind == QLatin1String("image"))
             now = tr("[Picture] %1").arg(live->title);
         state.insert("now", now);
+        if (!slide.emphasis.isEmpty() && now == slide.text)
+            state.insert("nowEmphasis", slide.emphasis);
         // A countdown on the slide (a timer element) counts on the stage too.
         if (slide.hasTimer && m_timerSource) {
             if (const auto timer = m_timerSource(slide.timerName))

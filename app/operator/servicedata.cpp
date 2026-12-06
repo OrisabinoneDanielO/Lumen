@@ -8,6 +8,7 @@
 #include "themes.h"
 
 #include "lumen/core/data/repository.h"
+#include "lumen/core/show/emphasis.h"
 #include "lumen/core/show/layouts.h"
 
 #include <QRegularExpression>
@@ -179,6 +180,8 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
                 made.chords = slide.chords;
             made.trimInMs = p.metadata.value(QStringLiteral("trimInMs")).toInteger();
             made.trimOutMs = p.metadata.value(QStringLiteral("trimOutMs")).toInteger();
+            made.emphasis = core::show::normalisedEmphasis(
+                meta.value(QStringLiteral("emphasis")).toObject().value(slide.id).toArray(), int(made.text.size()));
             // Slides made in the editor; scripture with a second translation
             // side by side.
             if ((p.kind == PresentationKind::Slides || p.kind == PresentationKind::Scripture)

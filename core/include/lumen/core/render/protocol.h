@@ -87,7 +87,11 @@ namespace lumen::core::render {
 // v18: more transition kinds in a layer's "transition": "pushLeft",
 //     "pushDown", "wipeLeft", "wipeUp", "wipeDown", "dipBlack", "dipWhite",
 //     "zoomOut", "slideOver" (the older kinds are unchanged).
-inline constexpr int protocolVersion = 18;
+// v19: text content may carry "emphasis": spans over its words, each
+//     {"start", "length", "bold", "underline", "colour": "#RRGGBB"}
+//     (lumen/core/show/emphasis.h), drawn bold, underlined or coloured; the
+//     stage state may carry "nowEmphasis" (the same spans over "now").
+inline constexpr int protocolVersion = 19;
 
 // Longest line either side accepts, to bound memory use.
 inline constexpr qsizetype maxLineBytes = 1024 * 1024;

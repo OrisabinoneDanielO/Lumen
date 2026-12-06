@@ -76,6 +76,7 @@ Item {
                 image: content.image
                 style: content.style
                 footer: content.footer
+                emphasis: content.emphasis
                 video: content.video
                 loop: content.loop
                 trimInMs: content.trimInMs
@@ -128,6 +129,7 @@ Item {
                 image: content.image
                 style: content.style
                 footer: content.footer
+                emphasis: content.emphasis
                 video: content.video
                 loop: content.loop
                 trimInMs: content.trimInMs

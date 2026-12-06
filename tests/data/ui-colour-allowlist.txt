@@ -22,3 +22,8 @@ ThemeEditorPanel.qml #23262D theme background colour offered to pick
 ThemeEditorPanel.qml #2E1F3A theme background colour offered to pick
 ThemeEditorPanel.qml #C9CED6 theme reference / credits line colour offered to pick
 ThemeEditorPanel.qml #F2C38B theme reference / credits line colour offered to pick
+ScripturePanel.qml #FFD24A scripture emphasis colour offered to pick (slide words)
+ScripturePanel.qml #F2C38B scripture emphasis colour offered to pick (slide words)
+ScripturePanel.qml #F08A24 scripture emphasis colour offered to pick (slide words)
+ScripturePanel.qml #7CC4FF scripture emphasis colour offered to pick (slide words)
+ScripturePanel.qml #8FD694 scripture emphasis colour offered to pick (slide words)

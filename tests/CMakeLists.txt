@@ -148,6 +148,16 @@ add_dependencies(tst_scripture_bundled bibles)
 # 44 Bibles: slow under the sanitizers (over 60 s on CI).
 set_tests_properties(tst_scripture_bundled PROPERTIES TIMEOUT 180)
 
+# Scripture emphasis (bold, underline, colour on chosen words, kept with the
+# passage) and verse-by-verse auto-advance.
+lumen_add_test(tst_scripture_extras tst_scripture_extras.cpp operatorharness.h)
+target_link_libraries(tst_scripture_extras PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_scripture_extras PRIVATE
+    LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media"
+    LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}")
+add_dependencies(tst_scripture_extras bibles)
+set_tests_properties(tst_scripture_extras PROPERTIES TIMEOUT 180)
+
 # Themes (batch 8). Done when: long verses fit; diacritics render correctly.
 lumen_add_test(tst_theme_fit tst_theme_fit.cpp)
 target_link_libraries(tst_theme_fit PRIVATE lumen_render_lib Lumen::Operator lumen_test_support Qt6::QuickTest)

@@ -43,6 +43,8 @@ class ContentModel : public QObject
     Q_PROPERTY(QVariantMap timer READ timer NOTIFY changed)
     Q_PROPERTY(QVariantMap prop READ prop NOTIFY changed)
     Q_PROPERTY(QVariantList elements READ elements NOTIFY changed)
+    // Text: emphasis on some words (spans; see lumen/core/show/emphasis.h).
+    Q_PROPERTY(QVariantList emphasis READ emphasis NOTIFY changed)
     // When it was put up, on the render clock (a ticker scrolls from then).
     Q_PROPERTY(qint64 shownMs READ shownMs NOTIFY changed)
 
@@ -70,6 +72,7 @@ public:
     QVariantMap timer() const { return m_content.timer.toVariantMap(); }
     QVariantMap prop() const { return m_content.prop.toVariantMap(); }
     QVariantList elements() const { return m_content.elements.toVariantList(); }
+    QVariantList emphasis() const { return m_content.emphasis.toVariantList(); }
 
 signals:
     void changed();

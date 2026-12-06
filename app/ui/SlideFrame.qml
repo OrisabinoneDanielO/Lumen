@@ -10,6 +10,7 @@ Rectangle {
     property string text
     property var slideStyle: ({})
     property string footer
+    property var emphasis: [] // words emphasised (scripture; see SlideContent)
     property url poster // a picture of the video or image shown
     property string timerText // a countdown slide's timer, e.g. "4:59"
     property var elements: [] // a slide made in the editor (batch 16)
@@ -160,6 +161,7 @@ Rectangle {
         text: root.text
         style: root.slideStyle
         footer: root.footer
+        emphasis: root.emphasis
         layerName: "slide"
     }
 

@@ -78,6 +78,7 @@ Rectangle {
                     text: root.controller.previewText
                     slideStyle: root.controller.previewStyle
                     footer: root.controller.previewFooter
+                    emphasis: root.controller.previewEmphasis
                     poster: root.controller.previewPoster
                     timerText: root.controller.previewTimerText
                     elements: root.controller.previewElements
@@ -173,6 +174,7 @@ Rectangle {
                     text: root.controller.liveText
                     slideStyle: root.controller.liveStyle
                     footer: root.controller.liveFooter
+                    emphasis: root.controller.liveEmphasis
                     poster: root.controller.livePoster
                     timerText: root.controller.liveTimerText
                     elements: root.controller.liveElements

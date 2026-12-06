@@ -5,6 +5,8 @@
 
 #include "lumen/core/scripture/biblestore.h"
 
+#include <QHash>
+#include <QJsonArray>
 #include <QObject>
 #include <QUrl>
 #include <QVariantList>
@@ -65,6 +67,15 @@ class ScriptureController : public QObject
     Q_PROPERTY(QVariantList bookmarks READ bookmarks NOTIFY changed)
     Q_PROPERTY(bool bookmarked READ bookmarked NOTIFY changed)
     Q_PROPERTY(QString completionStep READ completionStep NOTIFY changed)
+    // Emphasis on some words (bold, underline, a colour): on the slide on
+    // air while a scripture passage is on the screen, else on this window's
+    // preview (the first slide) before it is shown. emphasisText is that
+    // slide's words (to select from), emphasisWhere "live", "preview" or ""
+    // (nothing to emphasise), emphasisSpans its emphasis.
+    Q_PROPERTY(QString emphasisText READ emphasisText NOTIFY emphasisChanged)
+    Q_PROPERTY(QString emphasisWhere READ emphasisWhere NOTIFY emphasisChanged)
+    Q_PROPERTY(QString emphasisLabel READ emphasisLabel NOTIFY emphasisChanged)
+    Q_PROPERTY(QVariantList emphasisSpans READ emphasisSpans NOTIFY emphasisChanged)
 
 public:
     explicit ScriptureController(OperatorController &op, QObject *parent = nullptr);
@@ -148,8 +159,20 @@ public:
     // Adds a Bible from a folder of USFM files or a USFX file.
     Q_INVOKABLE QString addBible(const QUrl &location);
 
+    QString emphasisText() const;
+    QString emphasisWhere() const;
+    QString emphasisLabel() const;
+    QVariantList emphasisSpans() const;
+    // how: "bold", "underline" (each on, or off if all of it has it),
+    // "colour" (with a colour "#RRGGBB"), or "clear" (length 0: the whole
+    // slide). start and length are in emphasisText. Kept with the passage:
+    // shown again (or stepped back to) it comes back; added to the plan it
+    // is stored with it. False if nothing could take it.
+    Q_INVOKABLE bool emphasise(int start, int length, const QString &how, const QString &colour = {});
+
 signals:
     void changed();
+    void emphasisChanged();
 
 private:
     core::scripture::Completion m_completion;
@@ -201,6 +224,11 @@ private:
     ItemView m_item;
     QVariantMap m_uses; // translation id -> times used (settings "scripture/translationUses")
     QString m_addSummary;
+    // Emphasis given in this window, by the slide's words (so a passage
+    // shown again keeps it), for the session.
+    QHash<QString, QJsonArray> m_emphasis;
+    // The slide emphasis goes to: the live scripture slide, else the preview.
+    const SlideView *emphasisSlide(QString *where = nullptr) const;
 };
 
 } // namespace lumen::app

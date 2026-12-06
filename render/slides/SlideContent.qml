@@ -32,6 +32,11 @@ Item {
     property url image
     property var style: ({})      // TextStyle JSON plus "size"
     property string footer
+    // Themed text: emphasis on some of the words (scripture; spans over
+    // text, see lumen/core/show/emphasis.h). Drawn as styled text built by
+    // SlideLayout.emphasised, which escapes the words.
+    property var emphasis: []
+    readonly property bool emphasised: emphasis !== null && emphasis !== undefined && emphasis.length > 0
     property string layerName
     // Video: the renderer plays it; the operator's frames show its poster.
     property url video
@@ -993,7 +998,9 @@ Item {
             y: body.y + themedText.shadowOffset
             width: body.width
             height: body.height
-            text: body.text
+            // Bold and underline as the words (they change the shape), no colours.
+            text: view.emphasised ? SlideLayout.emphasised(view.text, view.emphasis, false) : body.text
+            textFormat: body.textFormat
             color: "#99000000"
             font: body.font
             wrapMode: body.wrapMode
@@ -1014,7 +1021,8 @@ Item {
             y: themedText.bodyRect.y
             width: themedText.bodyRect.width
             height: themedText.bodyRect.height
-            text: view.themed ? view.text : ""
+            text: !view.themed ? "" : view.emphasised ? SlideLayout.emphasised(view.text, view.emphasis) : view.text
+            textFormat: view.themed && view.emphasised ? Text.StyledText : Text.PlainText
             color: themedText.s.colour || "white"
             font.family: themedText.s.font || "Noto Sans"
             font.weight: themedText.s.weight || 600
