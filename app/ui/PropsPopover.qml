@@ -270,7 +270,7 @@ GlassPopup {
                     anchors.fill: parent
                     anchors.margins: thumb.border.width
                     source: String(thumb.modelData.thumbnail) !== "" ? thumb.modelData.thumbnail
-                                                              : (thumb.modelData.path ? "file:" + thumb.modelData.path : "")
+                                                              : (thumb.modelData.path ? root.props.fileUrl(thumb.modelData.path) : "")
                     sourceSize: Qt.size(112, 56)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true

@@ -339,6 +339,7 @@ bool PropsController::addBug(const QUrl &image, const QString &corner, const QSt
     m_message.clear();
     emit messageChanged();
     const QString stored = copyPicture(path);
+    qInfo("corner picture kept as %s", qPrintable(stored));
     auto created = Repository<Prop>(*m_db).create({.name = QFileInfo(path).completeBaseName(),
                                                    .kind = PropKind::Bug,
                                                    .data = {{"image", stored},

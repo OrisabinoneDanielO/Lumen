@@ -2090,8 +2090,20 @@ private slots:
         QVERIFY(ui.click("propCorner-bottomRight"));
         QVERIFY(ui.click("bugSize-l"));
         QCOMPARE(props.props()->property("count").toInt(), 2);
-        QVERIFY(ui.click("propAddBug"));
+        // Step by step, saying where it is (a Windows CI run once stopped here).
+        ui.settle();
+        qInfo("add corner picture: settled");
+        QQuickItem *addBug = ui.item(QStringLiteral("propAddBug"));
+        QVERIFY(addBug);
+        test::OperatorHarness::scrollIntoView(addBug);
+        qInfo("add corner picture: in view");
+        const QPoint addAt = addBug->mapToScene(QPointF(addBug->width() / 2, addBug->height() / 2)).toPoint();
+        QTest::mousePress(ui.window, Qt::LeftButton, {}, addAt);
+        qInfo("add corner picture: pressed");
+        QTest::mouseRelease(ui.window, Qt::LeftButton, {}, addAt);
+        qInfo("add corner picture: released");
         QTRY_COMPARE(props.props()->property("count").toInt(), 3);
+        qInfo("add corner picture: added");
         auto stored = core::data::Repository<core::data::Prop>(ui.database()).list();
         QVERIFY(stored.ok());
         const auto added = std::find_if(stored.value().begin(), stored.value().end(), [](const core::data::Prop &p) {
