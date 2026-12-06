@@ -1450,6 +1450,106 @@
         <source>No songs or scripture in this plan.</source>
         <translation>No hay canciones ni pasajes bíblicos en este plan.</translation>
     </message>
+    <message>
+        <source>Song</source>
+        <translation>Canción</translation>
+    </message>
+    <message>
+        <source>Scripture</source>
+        <translation>Biblia</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>Presentación</translation>
+    </message>
+    <message>
+        <source>Video or picture</source>
+        <translation>Video o imagen</translation>
+    </message>
+    <message>
+        <source>Countdown</source>
+        <translation>Cuenta regresiva</translation>
+    </message>
+    <message>
+        <source>Run sheet</source>
+        <translation>Orden del culto</translation>
+    </message>
+    <message>
+        <source>Starts %1</source>
+        <translation>Empieza %1</translation>
+    </message>
+    <message>
+        <source>Total %1</source>
+        <translation>Total %1</translation>
+    </message>
+    <message>
+        <source>Order: %1</source>
+        <translation>Orden: %1</translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Note: %1</source>
+        <translation>Nota: %1</translation>
+    </message>
+    <message>
+        <source>This plan is empty.</source>
+        <translation>Este plan está vacío.</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Inicio</translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <translation>Elemento</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Duración</translation>
+    </message>
+    <message>
+        <source>Custom slides</source>
+        <translation>Diapositivas personalizadas</translation>
+    </message>
+    <message>
+        <source>Pictures</source>
+        <translation>Imágenes</translation>
+    </message>
+    <message>
+        <source>Video or sound</source>
+        <translation>Video o sonido</translation>
+    </message>
+    <message>
+        <source>%1 in OpenLP: add it from the library</source>
+        <translation>%1 en OpenLP: añádelo desde la biblioteca</translation>
+    </message>
+    <message>
+        <source>%1 is not an OpenLP service file</source>
+        <translation>%1 no es un archivo de servicio de OpenLP</translation>
+    </message>
+    <message>
+        <source>%1 was saved by an older OpenLP; open it in OpenLP 3 and save it again</source>
+        <translation>%1 se guardó con un OpenLP antiguo; ábrelo en OpenLP 3 y guárdalo de nuevo</translation>
+    </message>
+    <message>
+        <source>%1 could not be read</source>
+        <translation>No se pudo leer %1</translation>
+    </message>
+    <message>
+        <source>%1 is not a list of items</source>
+        <translation>%1 no es una lista de elementos</translation>
+    </message>
+    <message>
+        <source>%1 has no items</source>
+        <translation>%1 no tiene elementos</translation>
+    </message>
 </context>
 <context>
     <name>RemotePopover</name>
@@ -1719,6 +1819,74 @@
         <translation>La diapositiva aparece aquí cuando se encuentra un pasaje.</translation>
     </message>
     <message>
+        <source>EMPHASIS</source>
+        <translation>ÉNFASIS</translation>
+    </message>
+    <message>
+        <source>Bold</source>
+        <translation>Negrita</translation>
+    </message>
+    <message>
+        <source>Underline</source>
+        <translation>Subrayado</translation>
+    </message>
+    <message>
+        <source>Clear emphasis</source>
+        <translation>Quitar énfasis</translation>
+    </message>
+    <message>
+        <source>Select words above, or click in a word, then choose. Clear emphasis with nothing selected clears the whole slide.</source>
+        <translation>Selecciona palabras arriba, o haz clic en una palabra, y elige. Quitar énfasis sin nada seleccionado lo quita de toda la diapositiva.</translation>
+    </message>
+    <message>
+        <source>AUTO-ADVANCE</source>
+        <translation>AVANCE AUTOMÁTICO</translation>
+    </message>
+    <message>
+        <source>Stop auto-advance</source>
+        <translation>Detener el avance automático</translation>
+    </message>
+    <message>
+        <source>Auto-advance</source>
+        <translation>Avance automático</translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation>Reanudar</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pausa</translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation>Ritmo</translation>
+    </message>
+    <message>
+        <source>By length</source>
+        <translation>Según la longitud</translation>
+    </message>
+    <message>
+        <source>Slower: fewer seconds</source>
+        <translation>Menos segundos</translation>
+    </message>
+    <message>
+        <source>%1 s a slide</source>
+        <translation>%1 s por diapositiva</translation>
+    </message>
+    <message>
+        <source>More seconds a slide</source>
+        <translation>Más segundos por diapositiva</translation>
+    </message>
+    <message>
+        <source>Moves the passage on the screen to its next slide by itself and stops at the last. Next, Previous, Black or another item stops it.</source>
+        <translation>Pasa solo a la siguiente diapositiva del pasaje en pantalla y se detiene en la última. Siguiente, Anterior, Negro u otro elemento lo detiene.</translation>
+    </message>
+    <message>
+        <source>Show a passage of more than one slide to use it.</source>
+        <translation>Muestra un pasaje de más de una diapositiva para usarlo.</translation>
+    </message>
+    <message>
         <source>Show now (Enter again)</source>
         <translation>Mostrar ahora (Intro otra vez)</translation>
     </message>
@@ -1846,6 +2014,10 @@
         <translation>+ Añadir</translation>
     </message>
     <message>
+        <source>Undo</source>
+        <translation>Deshacer</translation>
+    </message>
+    <message>
         <source>Plan ▾</source>
         <translation>Plan ▾</translation>
     </message>
@@ -1922,6 +2094,18 @@
         <translation>Duplicar plan</translation>
     </message>
     <message>
+        <source>Save as template…</source>
+        <translation>Guardar como plantilla…</translation>
+    </message>
+    <message>
+        <source>Name of the template</source>
+        <translation>Nombre de la plantilla</translation>
+    </message>
+    <message>
+        <source>New from template</source>
+        <translation>Nuevo desde plantilla</translation>
+    </message>
+    <message>
         <source>Add header…</source>
         <translation>Añadir encabezado…</translation>
     </message>
@@ -1934,8 +2118,20 @@
         <translation>Importar plan…</translation>
     </message>
     <message>
+        <source>.lumen, OpenLP, list</source>
+        <translation>.lumen, OpenLP, lista</translation>
+    </message>
+    <message>
         <source>Print…</source>
         <translation>Imprimir…</translation>
+    </message>
+    <message>
+        <source>Run sheet…</source>
+        <translation>Orden del culto…</translation>
+    </message>
+    <message>
+        <source>PDF or text</source>
+        <translation>PDF o texto</translation>
     </message>
     <message>
         <source>Song usage (CCLI)…</source>
@@ -2042,6 +2238,69 @@
         <translation>Hojas de acordes</translation>
     </message>
     <message>
+        <source>Each item in order with its kind, key, length and notes, for the team. Give items a length from their menu (right-click).</source>
+        <translation>Cada elemento en orden con su tipo, tono, duración y notas, para el equipo. Da una duración a los elementos desde su menú (clic derecho).</translation>
+    </message>
+    <message>
+        <source>Service starts at (optional)</source>
+        <translation>El culto empieza a las (opcional)</translation>
+    </message>
+    <message>
+        <source>e.g. 10:30</source>
+        <translation>p. ej. 10:30</translation>
+    </message>
+    <message>
+        <source>Save as PDF…</source>
+        <translation>Guardar como PDF…</translation>
+    </message>
+    <message>
+        <source>to print</source>
+        <translation>para imprimir</translation>
+    </message>
+    <message>
+        <source>Save as text…</source>
+        <translation>Guardar como texto…</translation>
+    </message>
+    <message>
+        <source>No templates yet. Open a plan and choose Save as template.</source>
+        <translation>Aún no hay plantillas. Abre un plan y elige Guardar como plantilla.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n items</source>
+        <translation>
+            <numerusform>%n elemento</numerusform>
+            <numerusform>%n elementos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>◂ Templates</source>
+        <translation>◂ Plantillas</translation>
+    </message>
+    <message>
+        <source>New plan from this template</source>
+        <translation>Nuevo plan desde esta plantilla</translation>
+    </message>
+    <message>
+        <source>Rename template…</source>
+        <translation>Renombrar plantilla…</translation>
+    </message>
+    <message>
+        <source>Template name</source>
+        <translation>Nombre de la plantilla</translation>
+    </message>
+    <message>
+        <source>Delete template…</source>
+        <translation>Eliminar plantilla…</translation>
+    </message>
+    <message>
+        <source>Delete the template &quot;%1&quot;? Plans made from it stay as they are.</source>
+        <translation>¿Eliminar la plantilla «%1»? Los planes hechos con ella quedan como están.</translation>
+    </message>
+    <message>
+        <source>Delete template</source>
+        <translation>Eliminar plantilla</translation>
+    </message>
+    <message>
         <source>Songs shown live, each counted once a day, for your CCLI report. Kept on this computer only.</source>
         <translation>Canciones mostradas en vivo, contadas una vez al día, para tu informe CCLI. Se guarda solo en esta computadora.</translation>
     </message>
@@ -2072,6 +2331,14 @@
     <message>
         <source>Delete plan</source>
         <translation>Eliminar plan</translation>
+    </message>
+    <message>
+        <source>OpenLP services (*.osz *.osj)</source>
+        <translation>Servicios de OpenLP (*.osz *.osj)</translation>
+    </message>
+    <message>
+        <source>Lists (*.txt *.csv)</source>
+        <translation>Listas (*.txt *.csv)</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -2110,6 +2377,14 @@
         <translation>Notas para este elemento</translation>
     </message>
     <message>
+        <source>Length…</source>
+        <translation>Duración…</translation>
+    </message>
+    <message>
+        <source>Length, for the run sheet (e.g. 5 or 4:30)</source>
+        <translation>Duración, para el orden del culto (p. ej. 5 o 4:30)</translation>
+    </message>
+    <message>
         <source>Remove from plan</source>
         <translation>Quitar del plan</translation>
     </message>
@@ -2130,6 +2405,14 @@
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
+        <source>Save the run sheet</source>
+        <translation>Guardar el orden del culto</translation>
+    </message>
+    <message>
+        <source>Text (*.txt)</source>
+        <translation>Texto (*.txt)</translation>
+    </message>
+    <message>
         <source>Save song usage</source>
         <translation>Guardar uso de canciones</translation>
     </message>
@@ -2140,6 +2423,10 @@
     <message>
         <source>Import plan</source>
         <translation>Importar plan</translation>
+    </message>
+    <message>
+        <source>Plans (*.lumen *.osz *.osj *.txt *.csv)</source>
+        <translation>Planes (*.lumen *.osz *.osj *.txt *.csv)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -3879,6 +4166,14 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>%1 · diapositiva %2</translation>
     </message>
     <message>
+        <source>Paused on slide %1 of %2</source>
+        <translation>En pausa en la diapositiva %1 de %2</translation>
+    </message>
+    <message>
+        <source>Slide %1 of %2: next in %3 s</source>
+        <translation>Diapositiva %1 de %2: siguiente en %3 s</translation>
+    </message>
+    <message>
         <source>The plan could not be loaded</source>
         <translation>No se pudo cargar el plan</translation>
     </message>
@@ -3993,6 +4288,76 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>Import failed</source>
         <translation>Error al importar</translation>
+    </message>
+    <message>
+        <source>Imported plan</source>
+        <translation>Plan importado</translation>
+    </message>
+    <message numerus="yes">
+        <source>Imported &quot;%1&quot;: %n items found</source>
+        <translation>
+            <numerusform>«%1» importado: %n elemento encontrado</numerusform>
+            <numerusform>«%1» importado: %n elementos encontrados</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not in the library (added as headers): %1</source>
+        <translation>No está en la biblioteca (añadido como encabezados): %1</translation>
+    </message>
+    <message>
+        <source>Scripture not found (added as headers): %1</source>
+        <translation>Pasaje no encontrado (añadido como encabezados): %1</translation>
+    </message>
+    <message>
+        <source>Add from the library: %1</source>
+        <translation>Añadir desde la biblioteca: %1</translation>
+    </message>
+    <message>
+        <source>The template could not be saved</source>
+        <translation>No se pudo guardar la plantilla</translation>
+    </message>
+    <message>
+        <source>Saved as the template &quot;%1&quot;</source>
+        <translation>Guardado como la plantilla «%1»</translation>
+    </message>
+    <message>
+        <source>The plan could not be made</source>
+        <translation>No se pudo crear el plan</translation>
+    </message>
+    <message numerus="yes">
+        <source>New plan from &quot;%1&quot;; %n items are no longer in the library</source>
+        <translation>
+            <numerusform>Nuevo plan desde «%1»; %n elemento ya no está en la biblioteca</numerusform>
+            <numerusform>Nuevo plan desde «%1»; %n elementos ya no están en la biblioteca</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>New plan from &quot;%1&quot;</source>
+        <translation>Nuevo plan desde «%1»</translation>
+    </message>
+    <message>
+        <source>The template could not be renamed</source>
+        <translation>No se pudo renombrar la plantilla</translation>
+    </message>
+    <message>
+        <source>The template could not be deleted</source>
+        <translation>No se pudo eliminar la plantilla</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a length: type minutes (5) or minutes and seconds (4:30)</source>
+        <translation>«%1» no es una duración: escribe minutos (5) o minutos y segundos (4:30)</translation>
+    </message>
+    <message>
+        <source>The length could not be saved</source>
+        <translation>No se pudo guardar la duración</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a time: type it like 10:30</source>
+        <translation>«%1» no es una hora: escríbela como 10:30</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>Guardado %1</translation>
     </message>
     <message numerus="yes">
         <source>%n items</source>
@@ -4237,6 +4602,22 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>Added from a file</source>
         <translation>Añadida desde un archivo</translation>
+    </message>
+    <message>
+        <source>Find a passage to emphasise its words.</source>
+        <translation>Busca un pasaje para dar énfasis a sus palabras.</translation>
+    </message>
+    <message>
+        <source>Side by side slides cannot be emphasised.</source>
+        <translation>Las diapositivas lado a lado no admiten énfasis.</translation>
+    </message>
+    <message>
+        <source>On the screen: %1, slide %2 of %3</source>
+        <translation>En pantalla: %1, diapositiva %2 de %3</translation>
+    </message>
+    <message>
+        <source>First slide, before it is shown</source>
+        <translation>Primera diapositiva, antes de mostrarse</translation>
     </message>
     <message>
         <source>%1. Added from a file: check its licence before public use.</source>

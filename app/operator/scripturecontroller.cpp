@@ -69,6 +69,13 @@ ScriptureController::ScriptureController(OperatorController &op, QObject *parent
     connect(&m_op, &OperatorController::stateChanged, this, &ScriptureController::emphasisChanged);
     connect(this, &ScriptureController::changed, this, &ScriptureController::emphasisChanged);
     m_translationId = settings.value(QStringLiteral("scripture/translation")).toString();
+    // The window's other choices come back too (2026-12-06).
+    m_versesPerSlide = qBound(0, settings.value(QStringLiteral("scripture/versesPerSlide"), 1).toInt(), 2);
+    const QString position = settings.value(QStringLiteral("scripture/referencePosition")).toString();
+    if (position == QLatin1String("below") || position == QLatin1String("above") || position == QLatin1String("lowerThird"))
+        m_referencePosition = position;
+    m_secondId = settings.value(QStringLiteral("scripture/secondTranslation")).toString();
+    m_showCopyright = settings.value(QStringLiteral("scripture/showCopyright"), true).toBool();
 }
 
 void ScriptureController::setStores(BibleStore *bundled, BibleStore *user)
@@ -101,6 +108,13 @@ void ScriptureController::reload()
             m_translation = int(i);
     if (m_second >= int(m_sources.size()))
         m_second = -1;
+    // The second translation of side by side, by id (as the first).
+    if (!m_secondId.isEmpty()) {
+        m_second = -1;
+        for (size_t i = 0; i < m_sources.size(); ++i)
+            if (m_sources[i].translation.id == m_secondId)
+                m_second = int(i);
+    }
     refresh();
 }
 
@@ -136,6 +150,7 @@ void ScriptureController::setReferencePosition(const QString &position)
     if (!known.contains(position) || position == m_referencePosition)
         return;
     m_referencePosition = position;
+    QSettings().setValue(QStringLiteral("scripture/referencePosition"), position);
     rebuild();
     emit changed();
 }
@@ -147,6 +162,8 @@ void ScriptureController::setSecondTranslation(int index)
     if (index == m_second)
         return;
     m_second = index;
+    m_secondId = index < 0 ? QString() : m_sources[size_t(index)].translation.id;
+    QSettings().setValue(QStringLiteral("scripture/secondTranslation"), m_secondId);
     refresh();
 }
 
@@ -182,6 +199,7 @@ void ScriptureController::setShowCopyright(bool show)
     if (show == m_showCopyright)
         return;
     m_showCopyright = show;
+    QSettings().setValue(QStringLiteral("scripture/showCopyright"), show);
     rebuild();
     emit changed();
 }
@@ -261,6 +279,7 @@ void ScriptureController::setVersesPerSlide(int count)
     if (count == m_versesPerSlide)
         return;
     m_versesPerSlide = count;
+    QSettings().setValue(QStringLiteral("scripture/versesPerSlide"), count);
     rebuild();
     emit changed();
 }

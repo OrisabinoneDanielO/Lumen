@@ -201,6 +201,7 @@ private:
     int m_versesPerSlide = 1;
     QString m_referencePosition = QStringLiteral("below");
     int m_second = -1;
+    QString m_secondId; // settings scripture/secondTranslation; empty: not side by side
     int m_firstSlideVerses = 0;
     bool m_showCopyright = true;
     QString m_wordQuery;

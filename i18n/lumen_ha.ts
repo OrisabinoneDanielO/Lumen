@@ -1450,6 +1450,106 @@
         <source>No songs or scripture in this plan.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Song</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scripture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Video or picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Countdown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starts %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Total %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Order: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Note: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This plan is empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kind</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pictures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Video or sound</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 in OpenLP: add it from the library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not an OpenLP service file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 was saved by an older OpenLP; open it in OpenLP 3 and save it again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 could not be read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not a list of items</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 has no items</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RemotePopover</name>
@@ -1719,6 +1819,74 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>EMPHASIS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Underline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear emphasis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select words above, or click in a word, then choose. Clear emphasis with nothing selected clears the whole slide.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AUTO-ADVANCE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop auto-advance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Auto-advance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>By length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slower: fewer seconds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s a slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More seconds a slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moves the passage on the screen to its next slide by itself and stops at the last. Next, Previous, Black or another item stops it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show a passage of more than one slide to use it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Show now (Enter again)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1846,6 +2014,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Plan ▾</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1922,6 +2094,18 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Save as template…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name of the template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New from template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add header…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1934,7 +2118,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>.lumen, OpenLP, list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Print…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Run sheet…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PDF or text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2042,6 +2238,69 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Each item in order with its kind, key, length and notes, for the team. Give items a length from their menu (right-click).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Service starts at (optional)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. 10:30</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as PDF…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>to print</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as text…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No templates yet. Open a plan and choose Save as template.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n items</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>◂ Templates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New plan from this template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename template…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Template name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete template…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete the template &quot;%1&quot;? Plans made from it stay as they are.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete template</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Songs shown live, each counted once a day, for your CCLI report. Kept on this computer only.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2071,6 +2330,14 @@
     </message>
     <message>
         <source>Delete plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OpenLP services (*.osz *.osj)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lists (*.txt *.csv)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2110,6 +2377,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Length…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Length, for the run sheet (e.g. 5 or 4:30)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Remove from plan</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2130,6 +2405,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Save the run sheet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text (*.txt)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Save song usage</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2139,6 +2422,10 @@
     </message>
     <message>
         <source>Import plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plans (*.lumen *.osz *.osj *.txt *.csv)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3876,6 +4163,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Paused on slide %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slide %1 of %2: next in %3 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The plan could not be loaded</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3989,6 +4284,76 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Import failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Imported plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Imported &quot;%1&quot;: %n items found</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Not in the library (added as headers): %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scripture not found (added as headers): %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add from the library: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The template could not be saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved as the template &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The plan could not be made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>New plan from &quot;%1&quot;; %n items are no longer in the library</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>New plan from &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The template could not be renamed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The template could not be deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a length: type minutes (5) or minutes and seconds (4:30)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The length could not be saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not a time: type it like 10:30</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
@@ -4233,6 +4598,22 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Added from a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find a passage to emphasise its words.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Side by side slides cannot be emphasised.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the screen: %1, slide %2 of %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First slide, before it is shown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

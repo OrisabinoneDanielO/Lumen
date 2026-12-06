@@ -308,7 +308,59 @@ private slots:
     // each time one is shown, previewed or added, and kept), taken when the
     // window opens so buttons do not move under the pointer.
     // Each test starts with the bundled order's first translation chosen.
-    void init() { QSettings().remove(QStringLiteral("scripture/translation")); }
+    // (And with the window's other choices at their defaults.)
+    void init()
+    {
+        for (const char *key : {"translation", "versesPerSlide", "referencePosition", "secondTranslation", "showCopyright"})
+            QSettings().remove(QStringLiteral("scripture/") + QLatin1String(key));
+    }
+
+    // Verses per slide, the reference's place, side by side (and its second
+    // translation) and the copyright choice are kept for the next start, too.
+    void windowChoicesKeptForNextStart()
+    {
+        const QString kjvId = QStringLiteral("eng-kjv2006");
+        int kjv = -1;
+        {
+            OperatorHarness ui;
+            ui.bibles = m_store.get();
+            QString error;
+            QVERIFY2(ui.load(false, &error), qPrintable(error));
+            const QVariantList list = ui.scripture->translations();
+            for (int i = 0; i < list.size(); ++i)
+                if (list[i].toMap().value("id").toString() == kjvId)
+                    kjv = i;
+            QVERIFY(kjv > 0);
+            QCOMPARE(ui.scripture->versesPerSlide(), 1);
+            QCOMPARE(ui.scripture->referencePosition(), QStringLiteral("below"));
+            QCOMPARE(ui.scripture->secondTranslation(), -1);
+            QVERIFY(ui.scripture->showCopyright());
+            ui.scripture->setVersesPerSlide(2);
+            ui.scripture->setReferencePosition(QStringLiteral("lowerThird"));
+            ui.scripture->setSecondTranslation(kjv);
+            ui.scripture->setShowCopyright(false);
+        }
+        {
+            OperatorHarness ui;
+            ui.bibles = m_store.get();
+            QString error;
+            QVERIFY2(ui.load(false, &error), qPrintable(error));
+            QCOMPARE(ui.scripture->versesPerSlide(), 2);
+            QCOMPARE(ui.scripture->referencePosition(), QStringLiteral("lowerThird"));
+            QCOMPARE(ui.scripture->secondTranslation(), kjv);
+            QVERIFY(!ui.scripture->showCopyright());
+            ui.scripture->lookup(QStringLiteral("John 3:16"));
+            QVERIFY(ui.scripture->preview());
+            // Side by side off again is kept as off.
+            ui.scripture->setSecondTranslation(-1);
+        }
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QCOMPARE(ui.scripture->secondTranslation(), -1);
+        QCOMPARE(ui.scripture->versesPerSlide(), 2);
+    }
 
     // The translation chosen last is chosen again at the next start (found
     // in the feature audit, 2026-12-03: KJV was the first button, as the most

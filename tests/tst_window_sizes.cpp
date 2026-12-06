@@ -1,3 +1,4 @@
+#include "appearance.h"
 #include "operatorharness.h"
 
 #include <QRegularExpression>
@@ -64,7 +65,9 @@ private slots:
         QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
         QCoreApplication::setApplicationName(QStringLiteral("tst_window_sizes"));
         QSettings().remove(QStringLiteral("view"));
+        QSettings().remove(QLatin1String(lumen::app::Appearance::panelsGroup));
     }
+    void cleanup() { QSettings().remove(QLatin1String(lumen::app::Appearance::panelsGroup)); }
 
     void init()
     {
@@ -265,6 +268,111 @@ private slots:
             ui.settle();
             ui.window->grabWindow().save(QStringLiteral("%1/size-%2x%3.png").arg(dir).arg(size.width()).arg(size.height()));
         }
+    }
+
+    // Panel sizes the operator drags are kept for the next start (2026-12-06).
+    void draggedPanelSizesKept()
+    {
+        const auto drag = [](OperatorHarness &ui, const char *handleName, QPointF by) {
+            QQuickItem *handle = ui.item(QLatin1String(handleName));
+            QVERIFY(handle);
+            const QPointF start = handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2));
+            QTest::mousePress(ui.window, Qt::LeftButton, {}, start.toPoint());
+            for (int step = 1; step <= 10; ++step)
+                QTest::mouseMove(ui.window, (start + by * step / 10).toPoint());
+            QTest::mouseRelease(ui.window, Qt::LeftButton, {}, (start + by).toPoint());
+        };
+        qreal plan = 0, preview = 0, library = 0;
+        {
+            lumen::app::Appearance appearance;
+            OperatorHarness ui;
+            ui.appearance = &appearance;
+            QString error;
+            QVERIFY2(ui.load(false, &error), qPrintable(error));
+            ui.window->resize(1440, 900);
+            QTRY_COMPARE(ui.window->size(), QSize(1440, 900));
+            ui.settle();
+            const qreal planBefore = ui.item(QStringLiteral("servicePlan"))->width();
+            const qreal previewBefore = ui.item(QStringLiteral("previewLive"))->width();
+            const qreal libraryBefore = ui.item(QStringLiteral("library"))->height();
+            drag(ui, "planHandle", QPointF(60, 0));
+            ui.settle();
+            drag(ui, "previewHandle", QPointF(-50, 0));
+            ui.settle();
+            drag(ui, "libraryHandle", QPointF(0, -40));
+            ui.settle();
+            plan = ui.item(QStringLiteral("servicePlan"))->width();
+            preview = ui.item(QStringLiteral("previewLive"))->width();
+            library = ui.item(QStringLiteral("library"))->height();
+            QVERIFY2(std::abs(plan - (planBefore + 60)) <= 2, qPrintable(QString::number(plan)));
+            QVERIFY2(std::abs(preview - (previewBefore + 50)) <= 2, qPrintable(QString::number(preview)));
+            QVERIFY2(std::abs(library - (libraryBefore + 40)) <= 2, qPrintable(QString::number(library)));
+        }
+        lumen::app::Appearance appearance;
+        OperatorHarness ui;
+        ui.appearance = &appearance;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(1440, 900);
+        QTRY_COMPARE(ui.window->size(), QSize(1440, 900));
+        ui.settle();
+        QTRY_VERIFY(std::abs(ui.item(QStringLiteral("servicePlan"))->width() - plan) <= 2);
+        QTRY_VERIFY(std::abs(ui.item(QStringLiteral("previewLive"))->width() - preview) <= 2);
+        QTRY_VERIFY(std::abs(ui.item(QStringLiteral("library"))->height() - library) <= 2);
+    }
+
+    // The biggest shares saved (or a broken settings file's too-big ones) on
+    // the smallest windows: every region and its main controls still fit.
+    void savedPanelSizesFitSmallWindows_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::addColumn<double>("share");
+        QTest::newRow("1024x697, biggest") << QSize(1024, 697) << 1.0;
+        QTest::newRow("1280x650, biggest") << QSize(1280, 650) << 1.0;
+        QTest::newRow("1024x640, biggest") << QSize(1024, 640) << 1.0;
+        QTest::newRow("1024x697, out of range") << QSize(1024, 697) << 0.9;
+    }
+    void savedPanelSizesFitSmallWindows()
+    {
+        QFETCH(QSize, size);
+        QFETCH(double, share);
+        const QString group = QLatin1String(lumen::app::Appearance::panelsGroup);
+        // 1.0: each at the biggest share its border allows.
+        QSettings().setValue(group + QStringLiteral("/plan"), share == 1.0 ? 0.32 : share);
+        QSettings().setValue(group + QStringLiteral("/preview"), share == 1.0 ? 0.45 : share);
+        QSettings().setValue(group + QStringLiteral("/library"), share == 1.0 ? 0.5 : share);
+        lumen::app::Appearance appearance;
+        OperatorHarness ui;
+        ui.appearance = &appearance;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(size);
+        QTRY_COMPARE(ui.window->size(), size);
+        QVERIFY(ui.click(QStringLiteral("planItem-2")));
+        ui.settle();
+
+        const QRectF window(0, 0, ui.window->width(), ui.window->height());
+        QString problem;
+        const QRectF plan = rectOf(ui.item(QStringLiteral("servicePlan")));
+        QVERIFY2(checkBar(ui, {"planMenuButton", "planItem-0"}, plan, false, &problem), qPrintable(problem));
+        const QRectF grid = rectOf(ui.item(QStringLiteral("slideGrid")));
+        QVERIFY2(checkBar(ui, {"tileSizeRow", "slide-0"}, grid, false, &problem), qPrintable(problem));
+        const QRectF column = rectOf(ui.item(QStringLiteral("previewLive")));
+        QVERIFY2(checkBar(ui, {"previewFrame", "liveFrame", "previousSlide", "nextSlide"}, column, false, &problem),
+                 qPrintable(problem));
+        for (const QRectF &region : {plan, grid, column})
+            QVERIFY(window.contains(region));
+        QVERIFY2(grid.width() >= 280, qPrintable(QString::number(grid.width())));
+        QQuickItem *library = ui.item(QStringLiteral("library"));
+        const QRectF libraryArea = rectOf(library);
+        QVERIFY(window.contains(libraryArea));
+        QVERIFY2(libraryArea.height() >= 120, qPrintable(QString::number(libraryArea.height())));
+        library->setProperty("page", 0);
+        ui.settle();
+        QVERIFY2(checkBar(ui, {"libraryTab-0", "libraryTab-1", "libraryTab-2", "libraryTab-3", "libraryTab-4",
+                               "addToPlan", "importSongs", "importFolder", "librarySearch"},
+                          libraryArea, true, &problem),
+                 qPrintable(problem));
     }
 };
 

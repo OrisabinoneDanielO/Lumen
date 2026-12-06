@@ -140,6 +140,18 @@ void Appearance::setMode(const QString &mode)
     emit modeChanged();
 }
 
+double Appearance::panelShare(const QString &name, double fallback) const
+{
+    bool ok = false;
+    const double share = QSettings().value(QLatin1String(panelsGroup) + u'/' + name).toDouble(&ok);
+    return ok && share > 0 && share < 1 ? share : fallback;
+}
+
+void Appearance::setPanelShare(const QString &name, double share)
+{
+    QSettings().setValue(QLatin1String(panelsGroup) + u'/' + name, share);
+}
+
 void Appearance::setGlass(bool on)
 {
     if (on == m_glass)
