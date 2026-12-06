@@ -59,6 +59,17 @@ Rectangle {
     // The plan menu's page: "" (closed), "main", "add", "open", "restore",
     // or "input" (a name, header or notes, for inputAction).
     property string menuPage: ""
+    // The bar over the plan is short of room (the window at 1024 wide with
+    // Undo showing, or a long translation): + Add shows just "+".
+    TextMetrics {
+        id: addMetrics
+        font.family: Theme.fontFamily
+        font.pixelSize: 12
+        text: qsTr("+ Add")
+    }
+    // (The row's parts at their own widths, 5 apart, inside its 16 + 16 margins.)
+    readonly property bool planBarTight: planLabel.implicitWidth + (undoButton.visible ? undoButton.implicitWidth + 5 : 0)
+                                         + addMetrics.width + 24 + 5 + menuButton.implicitWidth + 5 > root.width - 33
     property int restoreRow: -1 // the backup waiting for confirmation
     property string inputAction: ""
     property int inputItem: -1
@@ -202,15 +213,26 @@ Rectangle {
             Layout.bottomMargin: 4
 
             SectionLabel {
+                id: planLabel
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                // Short of room, the buttons keep it (not "PL…").
+                opacity: root.planBarTight ? 0 : 1
                 // Narrow (the window at 1024 wide): the buttons keep their room.
                 text: root.width < 260 ? qsTr("PLAN") : qsTr("SERVICE PLAN")
             }
             // Undo the last change to the plan (Ctrl+Z).
             LButton {
+                id: undoButton
                 objectName: "planUndo"
                 visible: root.controller.canUndoPlan
-                text: qsTr("↶ Undo")
+                // Narrow, just the arrow: Undo, + Add and Plan ▾ then fit
+                // beside each other (Plan ▾ was pushed past the panel).
+                text: root.width < 260 ? "↶" : qsTr("↶ Undo")
+                Accessible.name: qsTr("Undo")
+                Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+                Layout.minimumWidth: Math.min(implicitWidth, 30)
                 variant: "ghost"
                 implicitHeight: 32
                 radius: 6
@@ -223,7 +245,12 @@ Rectangle {
             }
             LButton {
                 objectName: "planAddButton"
-                text: qsTr("+ Add")
+                // A long translation: the words shrink a little (LButton).
+                Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+                Layout.minimumWidth: Math.min(implicitWidth, 30)
+                text: root.planBarTight ? "+" : qsTr("+ Add")
+                Accessible.name: qsTr("+ Add")
                 variant: "ghost"
                 implicitHeight: 32
                 radius: 6
@@ -232,6 +259,10 @@ Rectangle {
             LButton {
                 id: menuButton
                 objectName: "planMenuButton"
+                // A long translation: the words shrink a little (LButton).
+                Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+                Layout.minimumWidth: Math.min(implicitWidth, 48)
                 text: qsTr("Plan ▾")
                 variant: "ghost"
                 implicitHeight: 32

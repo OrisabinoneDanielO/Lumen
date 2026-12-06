@@ -68,6 +68,7 @@ ScriptureController::ScriptureController(OperatorController &op, QObject *parent
     // What is on air changes what emphasis goes to.
     connect(&m_op, &OperatorController::stateChanged, this, &ScriptureController::emphasisChanged);
     connect(this, &ScriptureController::changed, this, &ScriptureController::emphasisChanged);
+    m_translationId = settings.value(QStringLiteral("scripture/translation")).toString();
 }
 
 void ScriptureController::setStores(BibleStore *bundled, BibleStore *user)
@@ -94,6 +95,10 @@ void ScriptureController::reload()
         (void)store->addBookNames(m_names);
     }
     m_translation = qBound(0, m_translation, qMax(0, int(m_sources.size()) - 1));
+    // The translation chosen last (in an earlier run, too) stays chosen.
+    for (size_t i = 0; i < m_sources.size(); ++i)
+        if (!m_translationId.isEmpty() && m_sources[i].translation.id == m_translationId)
+            m_translation = int(i);
     if (m_second >= int(m_sources.size()))
         m_second = -1;
     refresh();
@@ -118,6 +123,8 @@ void ScriptureController::setTranslation(int index)
     if (index < 0 || index >= int(m_sources.size()) || index == m_translation)
         return;
     m_translation = index;
+    m_translationId = m_sources[size_t(index)].translation.id;
+    QSettings().setValue(QStringLiteral("scripture/translation"), m_translationId);
     refresh();
     if (!m_wordQuery.trimmed().isEmpty())
         findWords(m_wordQuery); // the same words in the new translation

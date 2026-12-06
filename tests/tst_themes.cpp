@@ -172,9 +172,9 @@ private slots:
     {
         QSettings().remove(QStringLiteral("themes/noDefaultBackground"));
         auto db = emptyLibrary();
-        Repository<Theme>(*db).create({.name = "Lyrics, centred", .appliesTo = ThemeTarget::Song, .background = {{"colour", "#14213D"}}, .isDefault = true});
-        Repository<Theme>(*db).create({.name = "Scripture", .appliesTo = ThemeTarget::Scripture, .background = {{"colour", "#1B1F2B"}}, .isDefault = true});
-        Repository<Theme>(*db).create({.name = "Red", .appliesTo = ThemeTarget::Song, .background = {{"colour", "#AA0000"}}});
+        QVERIFY(Repository<Theme>(*db).create({.name = "Lyrics, centred", .appliesTo = ThemeTarget::Song, .background = {{"colour", "#14213D"}}, .isDefault = true}).ok());
+        QVERIFY(Repository<Theme>(*db).create({.name = "Scripture", .appliesTo = ThemeTarget::Scripture, .background = {{"colour", "#1B1F2B"}}, .isDefault = true}).ok());
+        QVERIFY(Repository<Theme>(*db).create({.name = "Red", .appliesTo = ThemeTarget::Song, .background = {{"colour", "#AA0000"}}}).ok());
         QVERIFY(app::ensureDefaultThemes(*db).ok());
         QVERIFY(app::defaultTheme(*db, ThemeTarget::Song)->background.isEmpty());
         QVERIFY(app::defaultTheme(*db, ThemeTarget::Scripture)->background.isEmpty());
@@ -185,7 +185,7 @@ private slots:
         QVERIFY(redKept); // a colour someone chose stays
         // Only once: navy chosen afterwards is kept.
         auto db2 = emptyLibrary();
-        Repository<Theme>(*db2).create({.name = "Navy", .appliesTo = ThemeTarget::Song, .background = {{"colour", "#14213D"}}, .isDefault = true});
+        QVERIFY(Repository<Theme>(*db2).create({.name = "Navy", .appliesTo = ThemeTarget::Song, .background = {{"colour", "#14213D"}}, .isDefault = true}).ok());
         QVERIFY(app::ensureDefaultThemes(*db2).ok());
         QCOMPARE(app::defaultTheme(*db2, ThemeTarget::Song)->background.value("colour").toString(), QStringLiteral("#14213D"));
     }
