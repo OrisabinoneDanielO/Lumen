@@ -347,7 +347,9 @@ bool PropsController::addBug(const QUrl &image, const QString &corner, const QSt
                                                             {"size", size}}});
     if (!created.ok())
         return false;
+    qInfo("corner picture stored");
     load();
+    qInfo("corner picture listed");
     return true;
 }
 

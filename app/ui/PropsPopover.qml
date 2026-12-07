@@ -841,8 +841,11 @@ GlassPopup {
                     text: qsTr("Add corner picture")
                     variant: "primary"
                     onClicked: {
-                        if (root.props.addBug(root.props.fileUrl(root.bugPicture), root.bugCorner, root.bugSize))
+                        if (root.props.addBug(root.props.fileUrl(root.bugPicture), root.bugCorner, root.bugSize)) {
+                            console.info("corner picture added; clearing the form")
                             root.bugPicture = ""
+                            console.info("corner picture form cleared")
+                        }
                     }
                 }
             }
