@@ -108,7 +108,7 @@ private slots:
         QVERIFY(!plans::moveItem(db, id, 0, 5).ok());
         QVERIFY(!plans::addHeader(db, id, 0, QStringLiteral("  ")).ok());
 
-        auto copy = plans::duplicate(db, id, QStringLiteral("Evening (copy)"), QDate(2026, 12, 6));
+        auto copy = plans::duplicate(db, id, QStringLiteral("Evening (copy)"), QDate::currentDate().addDays(7));
         QVERIFY(copy.ok());
         const PlanView copied = loadPlan(db, copy.value().id).value();
         QCOMPARE(titles(copied), titles(edited));
