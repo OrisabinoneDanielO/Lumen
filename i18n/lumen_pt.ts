@@ -2325,7 +2325,7 @@
         <translation>Nenhum modelo ainda. Abra um roteiro e escolha Salvar como modelo.</translation>
     </message>
     <message numerus="yes">
-        <source>%n items</source>
+        <source>%n item(s)</source>
         <translation>
             <numerusform>%n item</numerusform>
             <numerusform>%n itens</numerusform>
@@ -3895,7 +3895,7 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Gravando: envie cada slide ao vivo quando chegar o momento</translation>
     </message>
     <message numerus="yes">
-        <source>%n cues recorded</source>
+        <source>%n cue(s) recorded</source>
         <translation>
             <numerusform>%n marcação gravada</numerusform>
             <numerusform>%n marcações gravadas</numerusform>
@@ -4278,11 +4278,11 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     </message>
     <message>
         <source>Wipe left to right</source>
-        <translation>Varrer da esquerda para a direita</translation>
+        <translation>Varrer para a direita</translation>
     </message>
     <message>
         <source>Wipe right to left</source>
-        <translation>Varrer da direita para a esquerda</translation>
+        <translation>Varrer para a esquerda</translation>
     </message>
     <message>
         <source>Wipe up</source>
@@ -4353,7 +4353,7 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Roteiro importado</translation>
     </message>
     <message numerus="yes">
-        <source>Imported &quot;%1&quot;: %n items found</source>
+        <source>Imported &quot;%1&quot;: %n item(s) found</source>
         <translation>
             <numerusform>&quot;%1&quot; importado: %n item encontrado</numerusform>
             <numerusform>&quot;%1&quot; importado: %n itens encontrados</numerusform>
@@ -4384,7 +4384,7 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Não foi possível criar o roteiro</translation>
     </message>
     <message numerus="yes">
-        <source>New plan from &quot;%1&quot;; %n items are no longer in the library</source>
+        <source>New plan from &quot;%1&quot;; %n item(s) no longer in the library</source>
         <translation>
             <numerusform>Novo roteiro a partir de &quot;%1&quot;; %n item não está mais na biblioteca</numerusform>
             <numerusform>Novo roteiro a partir de &quot;%1&quot;; %n itens não estão mais na biblioteca</numerusform>
@@ -4419,14 +4419,14 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>%1 salvo</translation>
     </message>
     <message numerus="yes">
-        <source>%n items</source>
+        <source>%n item(s)</source>
         <translation>
             <numerusform>%n item</numerusform>
             <numerusform>%n itens</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n plans</source>
+        <source>%n plan(s)</source>
         <translation>
             <numerusform>%n roteiro</numerusform>
             <numerusform>%n roteiros</numerusform>

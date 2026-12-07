@@ -356,7 +356,7 @@ private slots:
         QCOMPARE(titles(c)[4], QStringLiteral("Missing Song"));
         QCOMPARE(c.planItemView(3)->notes, QStringLiteral("Read slowly"));
         QVERIFY2(c.planMessage().contains(QStringLiteral("Missing Song")), qPrintable(c.planMessage()));
-        QVERIFY2(c.planMessage().contains(QStringLiteral("3 items")), qPrintable(c.planMessage()));
+        QVERIFY2(c.planMessage().contains(QStringLiteral("3 item(s)")), qPrintable(c.planMessage()));
 
         // A Planning Center plan exported as CSV (a header row names the columns).
         QVERIFY(c.importPlanFile(write(dir.filePath(QStringLiteral("pco.csv")),

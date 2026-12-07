@@ -679,7 +679,7 @@ Rectangle {
                     required property var modelData
                     objectName: "transition-" + modelData.key
                     width: (transitionGrid.width - transitionGrid.columnSpacing) / 2
-                    height: 30
+                    height: 34 // long names (French) take two lines
                     radius: 6
                     color: modelData.key === root.controller.transition ? Theme.selected
                            : optionArea.containsMouse ? Theme.raised : "transparent"
@@ -689,6 +689,8 @@ Rectangle {
                         anchors.right: parent.right
                         anchors.rightMargin: 6
                         anchors.verticalCenter: parent.verticalCenter
+                        wrapMode: Text.WordWrap
+                        maximumLineCount: 2
                         elide: Text.ElideRight
                         text: parent.modelData.name
                         font.weight: parent.modelData.key === root.controller.transition ? Font.DemiBold : Font.Normal

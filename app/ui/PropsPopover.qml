@@ -601,7 +601,9 @@ GlassPopup {
                                         preventStealing: true
                                         property int value: 100
                                         function at(mx) {
-                                            const share = Math.max(0, Math.min(1, (mx - 11) / Math.max(1, width - 22)))
+                                            // This area reaches 11 px past the track on each side, and the
+                                            // thumb's middle moves from 11 px in to 11 px short of the end.
+                                            const share = Math.max(0, Math.min(1, (mx - 22) / Math.max(1, width - 44)))
                                             return 50 + Math.round(share * 15) * 10
                                         }
                                         onPressed: mouse => value = at(mouse.x)

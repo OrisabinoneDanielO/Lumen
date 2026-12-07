@@ -2846,7 +2846,7 @@ bool OperatorController::importPlanList(const QString &path)
     }
     reloadPlan(0);
 
-    QStringList message{tr("Imported \"%1\": %n items found", nullptr, brought).arg(name)};
+    QStringList message{tr("Imported \"%1\": %n item(s) found", nullptr, brought).arg(name)};
     if (!missingSongs.isEmpty())
         message << tr("Not in the library (added as headers): %1").arg(missingSongs.join(QStringLiteral(", ")));
     if (!missingScripture.isEmpty())
@@ -2896,7 +2896,7 @@ bool OperatorController::newFromTemplate(int row)
     if (!openPlanById(made.value().plan.id))
         return false;
     m_planMessage = made.value().skipped > 0
-                        ? tr("New plan from \"%1\"; %n items are no longer in the library", nullptr, made.value().skipped)
+                        ? tr("New plan from \"%1\"; %n item(s) no longer in the library", nullptr, made.value().skipped)
                               .arg(t.value(QStringLiteral("name")).toString())
                         : tr("New plan from \"%1\"").arg(t.value(QStringLiteral("name")).toString());
     emit stateChanged();
@@ -3004,8 +3004,8 @@ QString OperatorController::libraryContents(const QString &path)
             const auto count = [&q](const QString &table) {
                 return q.exec(QStringLiteral("SELECT COUNT(*) FROM ") + table) && q.next() ? q.value(0).toInt() : 0;
             };
-            text = tr("%n items", nullptr, count(QStringLiteral("presentations"))) + QStringLiteral(" · ")
-                   + tr("%n plans", nullptr, count(QStringLiteral("plans")));
+            text = tr("%n item(s)", nullptr, count(QStringLiteral("presentations"))) + QStringLiteral(" · ")
+                   + tr("%n plan(s)", nullptr, count(QStringLiteral("plans")));
             db.close();
         }
     }

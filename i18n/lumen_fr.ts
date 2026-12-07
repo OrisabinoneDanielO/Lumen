@@ -2154,7 +2154,7 @@
     </message>
     <message>
         <source>Save as template…</source>
-        <translation>Enregistrer comme modèle…</translation>
+        <translation>Créer un modèle…</translation>
     </message>
     <message>
         <source>Name of the template</source>
@@ -2162,7 +2162,7 @@
     </message>
     <message>
         <source>New from template</source>
-        <translation>Nouveau d&apos;après un modèle</translation>
+        <translation>Depuis un modèle</translation>
     </message>
     <message>
         <source>Add header…</source>
@@ -2325,7 +2325,7 @@
         <translation>Aucun modèle pour l&apos;instant. Ouvrez un plan et choisissez Enregistrer comme modèle.</translation>
     </message>
     <message numerus="yes">
-        <source>%n items</source>
+        <source>%n item(s)</source>
         <translation>
             <numerusform>%n élément</numerusform>
             <numerusform>%n éléments</numerusform>
@@ -3895,7 +3895,7 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Enregistrement : envoyez chaque diapo en direct au bon moment</translation>
     </message>
     <message numerus="yes">
-        <source>%n cues recorded</source>
+        <source>%n cue(s) recorded</source>
         <translation>
             <numerusform>%n repère enregistré</numerusform>
             <numerusform>%n repères enregistrés</numerusform>
@@ -4353,7 +4353,7 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Plan importé</translation>
     </message>
     <message numerus="yes">
-        <source>Imported &quot;%1&quot;: %n items found</source>
+        <source>Imported &quot;%1&quot;: %n item(s) found</source>
         <translation>
             <numerusform>« %1 » importé : %n élément trouvé</numerusform>
             <numerusform>« %1 » importé : %n éléments trouvés</numerusform>
@@ -4384,7 +4384,7 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Le plan n&apos;a pas pu être créé</translation>
     </message>
     <message numerus="yes">
-        <source>New plan from &quot;%1&quot;; %n items are no longer in the library</source>
+        <source>New plan from &quot;%1&quot;; %n item(s) no longer in the library</source>
         <translation>
             <numerusform>Nouveau plan d&apos;après « %1 » ; %n élément n&apos;est plus dans la bibliothèque</numerusform>
             <numerusform>Nouveau plan d&apos;après « %1 » ; %n éléments ne sont plus dans la bibliothèque</numerusform>
@@ -4419,17 +4419,17 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>%1 enregistré</translation>
     </message>
     <message numerus="yes">
-        <source>%n items</source>
+        <source>%n item(s)</source>
         <translation>
             <numerusform>%n élément</numerusform>
             <numerusform>%n éléments</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n plans</source>
+        <source>%n plan(s)</source>
         <translation>
             <numerusform>%n plan</numerusform>
-            <numerusform>%n plans</numerusform>
+            <numerusform>%n plan(s)</numerusform>
         </translation>
     </message>
     <message>

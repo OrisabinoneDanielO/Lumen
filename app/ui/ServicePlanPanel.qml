@@ -699,7 +699,6 @@ Rectangle {
                     MenuEntry {
                         objectName: "planImport"
                         text: qsTr("Import plan…")
-                        detail: qsTr(".lumen, OpenLP, list")
                         onTriggered: {
                             root.menuPage = ""
                             if (root.fileWindows)
@@ -717,7 +716,6 @@ Rectangle {
                         objectName: "planRunSheet"
                         enabled: root.controller.planId !== ""
                         text: qsTr("Run sheet…")
-                        detail: qsTr("PDF or text")
                         onTriggered: root.menuPage = "runSheet"
                     }
                     MenuEntry {
@@ -1052,7 +1050,7 @@ Rectangle {
                             required property int items
                             objectName: "template-" + index
                             text: name
-                            detail: qsTr("%n items", "", items)
+                            detail: qsTr("%n item(s)", "", items)
                             onTriggered: {
                                 root.templateRow = index
                                 root.menuPage = "template"
@@ -1292,6 +1290,9 @@ Rectangle {
                     LText {
                         id: inputLabel
                         x: 4
+                        width: parent.width - 8
+                        wrapMode: Text.WordWrap
+                        elide: Text.ElideNone
                         font.pixelSize: 12
                     }
                     SearchField {
