@@ -1679,7 +1679,7 @@ QString OperatorController::planDetail() const
     const int items = int(m_plan->items.size());
     if (items == 1)
         return tr("%1 · 1 item").arg(date);
-    return tr("%1 · %2 items").arg(date).arg(items);
+    return tr("%1 · %n item(s)", nullptr, int(items)).arg(date);
 }
 
 QString OperatorController::itemTitle() const

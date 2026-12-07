@@ -277,7 +277,7 @@ GlassPopup {
                         text: planRow.name
                     }
                     LText {
-                        text: qsTr("%1 · %2 items").arg(planRow.date).arg(planRow.items)
+                        text: qsTr("%1 · %n item(s)", "", planRow.items).arg(planRow.date)
                         font.pixelSize: 11
                         color: Theme.textMuted
                     }

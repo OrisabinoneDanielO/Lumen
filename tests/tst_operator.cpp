@@ -467,7 +467,7 @@ private slots:
     void planDetail()
     {
         QCOMPARE(m_op->planName(), QStringLiteral("Test plan"));
-        QVERIFY2(m_op->planDetail().endsWith(QStringLiteral(" · 3 items")), qPrintable(m_op->planDetail()));
+        QVERIFY2(m_op->planDetail().endsWith(QStringLiteral(" · 3 item(s)")), qPrintable(m_op->planDetail()));
         m_op->setPlan(std::nullopt);
         QCOMPARE(m_op->planName(), QStringLiteral("No service plan"));
         QCOMPARE(m_op->currentItem(), -1);
