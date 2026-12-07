@@ -965,6 +965,26 @@
         <translation>PRÉVIA (PRÓXIMO)</translation>
     </message>
     <message>
+        <source>MOVE &amp; RESIZE</source>
+        <translation>MOVER</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Repor</translation>
+    </message>
+    <message>
+        <source>Put the chosen prop back in its preset place</source>
+        <translation>Devolver o extra escolhido ao seu lugar predefinido</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Concluído</translation>
+    </message>
+    <message>
         <source>Drop to use as this item&apos;s background</source>
         <translation>Solte para usar como fundo deste item</translation>
     </message>
@@ -1083,6 +1103,17 @@
     <message>
         <source>Slow</source>
         <translation>Lenta</translation>
+    </message>
+</context>
+<context>
+    <name>PropsArranger</name>
+    <message>
+        <source>No props yet: make one in Props first.</source>
+        <translation>Ainda não há extras: crie um primeiro em Extras.</translation>
+    </message>
+    <message>
+        <source>Drag a prop to move it; drag its corner to resize it.</source>
+        <translation>Arraste um extra para movê-lo; arraste o canto para redimensioná-lo.</translation>
     </message>
 </context>
 <context>
@@ -1296,6 +1327,10 @@
         <translation>Escolher um logótipo para a legenda</translation>
     </message>
     <message>
+        <source>Move &amp; resize</source>
+        <translation>Mover</translation>
+    </message>
+    <message>
         <source>Back to props</source>
         <translation>Voltar aos extras</translation>
     </message>
@@ -1310,6 +1345,30 @@
     <message>
         <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows. Full screen shows a centre text (the sermon) and a lower third (the minister) together across the screen.</source>
         <translation>Ficam na tela sobre os slides. Mostre ou oculte cada um; Editar o altera, mesmo enquanto aparece. Tela cheia mostra juntos um texto central (o sermão) e uma tarja (o pregador) na tela inteira.</translation>
+    </message>
+    <message>
+        <source>Size %</source>
+        <translation>Tamanho %</translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation>Letra</translation>
+    </message>
+    <message>
+        <source>Stay put</source>
+        <translation>Fixo</translation>
+    </message>
+    <message>
+        <source>Stay put: never move aside from the words</source>
+        <translation>Fixo: nunca se afastar da letra</translation>
+    </message>
+    <message>
+        <source>Preset place</source>
+        <translation>Lugar predefinido</translation>
+    </message>
+    <message>
+        <source>Back to its preset place</source>
+        <translation>Voltar ao seu lugar predefinido</translation>
     </message>
     <message>
         <source>Choose a corner picture</source>

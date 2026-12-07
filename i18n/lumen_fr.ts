@@ -965,6 +965,26 @@
         <translation>APERÇU (SUIVANT)</translation>
     </message>
     <message>
+        <source>MOVE &amp; RESIZE</source>
+        <translation>DÉPLACER</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Rétablir</translation>
+    </message>
+    <message>
+        <source>Put the chosen prop back in its preset place</source>
+        <translation>Remettre l&apos;habillage choisi à sa place prédéfinie</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Terminé</translation>
+    </message>
+    <message>
         <source>Drop to use as this item&apos;s background</source>
         <translation>Déposer pour en faire le fond de cet élément</translation>
     </message>
@@ -1083,6 +1103,17 @@
     <message>
         <source>Slow</source>
         <translation>Lente</translation>
+    </message>
+</context>
+<context>
+    <name>PropsArranger</name>
+    <message>
+        <source>No props yet: make one in Props first.</source>
+        <translation>Aucun habillage : créez-en un dans Habillage d&apos;abord.</translation>
+    </message>
+    <message>
+        <source>Drag a prop to move it; drag its corner to resize it.</source>
+        <translation>Faites glisser un habillage pour le déplacer, son coin pour le redimensionner.</translation>
     </message>
 </context>
 <context>
@@ -1296,6 +1327,10 @@
         <translation>Choisir un logo pour le bandeau</translation>
     </message>
     <message>
+        <source>Move &amp; resize</source>
+        <translation>Déplacer</translation>
+    </message>
+    <message>
         <source>Back to props</source>
         <translation>Retour à l&apos;habillage</translation>
     </message>
@@ -1310,6 +1345,30 @@
     <message>
         <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows. Full screen shows a centre text (the sermon) and a lower third (the minister) together across the screen.</source>
         <translation>Restent à l&apos;écran par-dessus les diapositives. Affichez ou masquez chacun ; Modifier le change, même affiché. Plein écran montre ensemble un texte central (la prédication) et un bandeau (le prédicateur) sur tout l&apos;écran.</translation>
+    </message>
+    <message>
+        <source>Size %</source>
+        <translation>Taille %</translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation>Paroles</translation>
+    </message>
+    <message>
+        <source>Stay put</source>
+        <translation>Fixe</translation>
+    </message>
+    <message>
+        <source>Stay put: never move aside from the words</source>
+        <translation>Fixe : ne jamais s&apos;écarter des paroles</translation>
+    </message>
+    <message>
+        <source>Preset place</source>
+        <translation>Place prédéfinie</translation>
+    </message>
+    <message>
+        <source>Back to its preset place</source>
+        <translation>Revenir à sa place prédéfinie</translation>
     </message>
     <message>
         <source>Choose a corner picture</source>
@@ -1532,7 +1591,7 @@
     </message>
     <message>
         <source>%1 is not an OpenLP service file</source>
-        <translation>%1 n'est pas un fichier de service OpenLP</translation>
+        <translation>%1 n&apos;est pas un fichier de service OpenLP</translation>
     </message>
     <message>
         <source>%1 was saved by an older OpenLP; open it in OpenLP 3 and save it again</source>
@@ -1540,15 +1599,15 @@
     </message>
     <message>
         <source>%1 could not be read</source>
-        <translation>%1 n'a pas pu être lu</translation>
+        <translation>%1 n&apos;a pas pu être lu</translation>
     </message>
     <message>
         <source>%1 is not a list of items</source>
-        <translation>%1 n'est pas une liste d'éléments</translation>
+        <translation>%1 n&apos;est pas une liste d&apos;éléments</translation>
     </message>
     <message>
         <source>%1 has no items</source>
-        <translation>%1 n'a aucun élément</translation>
+        <translation>%1 n&apos;a aucun élément</translation>
     </message>
 </context>
 <context>
@@ -1844,7 +1903,7 @@
     </message>
     <message>
         <source>Stop auto-advance</source>
-        <translation>Arrêter l'avance auto</translation>
+        <translation>Arrêter l&apos;avance auto</translation>
     </message>
     <message>
         <source>Auto-advance</source>
@@ -1880,11 +1939,11 @@
     </message>
     <message>
         <source>Moves the passage on the screen to its next slide by itself and stops at the last. Next, Previous, Black or another item stops it.</source>
-        <translation>Passe seul à la diapo suivante du passage à l'écran et s'arrête à la dernière. Suivant, Précédent, Noir ou un autre élément l'arrête.</translation>
+        <translation>Passe seul à la diapo suivante du passage à l&apos;écran et s&apos;arrête à la dernière. Suivant, Précédent, Noir ou un autre élément l&apos;arrête.</translation>
     </message>
     <message>
         <source>Show a passage of more than one slide to use it.</source>
-        <translation>Affichez un passage de plus d'une diapo pour l'utiliser.</translation>
+        <translation>Affichez un passage de plus d&apos;une diapo pour l&apos;utiliser.</translation>
     </message>
     <message>
         <source>Show now (Enter again)</source>
@@ -2103,7 +2162,7 @@
     </message>
     <message>
         <source>New from template</source>
-        <translation>Nouveau d'après un modèle</translation>
+        <translation>Nouveau d&apos;après un modèle</translation>
     </message>
     <message>
         <source>Add header…</source>
@@ -2239,7 +2298,7 @@
     </message>
     <message>
         <source>Each item in order with its kind, key, length and notes, for the team. Give items a length from their menu (right-click).</source>
-        <translation>Chaque élément dans l'ordre avec son type, sa tonalité, sa durée et ses notes, pour l'équipe. Donnez une durée aux éléments depuis leur menu (clic droit).</translation>
+        <translation>Chaque élément dans l&apos;ordre avec son type, sa tonalité, sa durée et ses notes, pour l&apos;équipe. Donnez une durée aux éléments depuis leur menu (clic droit).</translation>
     </message>
     <message>
         <source>Service starts at (optional)</source>
@@ -2263,7 +2322,7 @@
     </message>
     <message>
         <source>No templates yet. Open a plan and choose Save as template.</source>
-        <translation>Aucun modèle pour l'instant. Ouvrez un plan et choisissez Enregistrer comme modèle.</translation>
+        <translation>Aucun modèle pour l&apos;instant. Ouvrez un plan et choisissez Enregistrer comme modèle.</translation>
     </message>
     <message numerus="yes">
         <source>%n items</source>
@@ -2278,7 +2337,7 @@
     </message>
     <message>
         <source>New plan from this template</source>
-        <translation>Nouveau plan d'après ce modèle</translation>
+        <translation>Nouveau plan d&apos;après ce modèle</translation>
     </message>
     <message>
         <source>Rename template…</source>
@@ -4314,7 +4373,7 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
     </message>
     <message>
         <source>The template could not be saved</source>
-        <translation>Le modèle n'a pas pu être enregistré</translation>
+        <translation>Le modèle n&apos;a pas pu être enregistré</translation>
     </message>
     <message>
         <source>Saved as the template &quot;%1&quot;</source>
@@ -4322,38 +4381,38 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
     </message>
     <message>
         <source>The plan could not be made</source>
-        <translation>Le plan n'a pas pu être créé</translation>
+        <translation>Le plan n&apos;a pas pu être créé</translation>
     </message>
     <message numerus="yes">
         <source>New plan from &quot;%1&quot;; %n items are no longer in the library</source>
         <translation>
-            <numerusform>Nouveau plan d'après « %1 » ; %n élément n'est plus dans la bibliothèque</numerusform>
-            <numerusform>Nouveau plan d'après « %1 » ; %n éléments ne sont plus dans la bibliothèque</numerusform>
+            <numerusform>Nouveau plan d&apos;après « %1 » ; %n élément n&apos;est plus dans la bibliothèque</numerusform>
+            <numerusform>Nouveau plan d&apos;après « %1 » ; %n éléments ne sont plus dans la bibliothèque</numerusform>
         </translation>
     </message>
     <message>
         <source>New plan from &quot;%1&quot;</source>
-        <translation>Nouveau plan d'après « %1 »</translation>
+        <translation>Nouveau plan d&apos;après « %1 »</translation>
     </message>
     <message>
         <source>The template could not be renamed</source>
-        <translation>Le modèle n'a pas pu être renommé</translation>
+        <translation>Le modèle n&apos;a pas pu être renommé</translation>
     </message>
     <message>
         <source>The template could not be deleted</source>
-        <translation>Le modèle n'a pas pu être supprimé</translation>
+        <translation>Le modèle n&apos;a pas pu être supprimé</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is not a length: type minutes (5) or minutes and seconds (4:30)</source>
-        <translation>« %1 » n'est pas une durée : tapez des minutes (5) ou des minutes et secondes (4:30)</translation>
+        <translation>« %1 » n&apos;est pas une durée : tapez des minutes (5) ou des minutes et secondes (4:30)</translation>
     </message>
     <message>
         <source>The length could not be saved</source>
-        <translation>La durée n'a pas pu être enregistrée</translation>
+        <translation>La durée n&apos;a pas pu être enregistrée</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is not a time: type it like 10:30</source>
-        <translation>« %1 » n'est pas une heure : tapez-la comme 10:30</translation>
+        <translation>« %1 » n&apos;est pas une heure : tapez-la comme 10:30</translation>
     </message>
     <message>
         <source>Saved %1</source>
@@ -4613,11 +4672,11 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
     </message>
     <message>
         <source>On the screen: %1, slide %2 of %3</source>
-        <translation>À l'écran : %1, diapo %2 sur %3</translation>
+        <translation>À l&apos;écran : %1, diapo %2 sur %3</translation>
     </message>
     <message>
         <source>First slide, before it is shown</source>
-        <translation>Première diapo, avant qu'elle soit affichée</translation>
+        <translation>Première diapo, avant qu&apos;elle soit affichée</translation>
     </message>
     <message>
         <source>%1. Added from a file: check its licence before public use.</source>

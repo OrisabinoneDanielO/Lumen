@@ -5,6 +5,7 @@
 #include "lumen/core/data/repository.h"
 
 #include <QDateTime>
+#include <QJsonDocument>
 #include <QFont>
 #include <QFileInfo>
 #include <QQuickItem>
@@ -2289,6 +2290,294 @@ private slots:
         if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
             frame.save(QStringLiteral("%1/full-screen-%2x%3%4.png").arg(dir).arg(size.width()).arg(size.height())
                            .arg(overscan > 0 ? QStringLiteral("-overscan") : QString()));
+    }
+
+    // Move & resize (0.3.1): a custom place and size per prop, kept in its
+    // data, clamped, cleared by a preset; Stay put.
+    void customLayoutIsKeptClampedAndClearedByPresets()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade Johnson"), QStringLiteral("Lead pastor")));
+        const auto row = [&] { return rowOf(props.props(), "Pastor Ade Johnson"); };
+        const auto value = [&](const char *key) { return qobject_cast<RowModel *>(props.props())->get(row()).value(key); };
+        const auto up = [&] { return ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject(); };
+        QVERIFY(props.show(row()));
+        QVERIFY(!up().contains("layout"));
+        QCOMPARE(value("custom").toBool(), false);
+        QCOMPARE(value("scale").toInt(), 100);
+
+        // Stored and sent to the output at once.
+        QVERIFY(props.setLayout(row(), 0.25, 0.5, 0.3));
+        QJsonObject layout = up().value("layout").toObject();
+        QCOMPARE(layout.value("x").toDouble(), 0.25);
+        QCOMPARE(layout.value("y").toDouble(), 0.5);
+        QCOMPARE(layout.value("w").toDouble(), 0.3);
+        QCOMPARE(value("custom").toBool(), true);
+        // Clamped to the output.
+        QVERIFY(props.setLayout(row(), -0.5, 1.7, 4.0));
+        layout = up().value("layout").toObject();
+        QCOMPARE(layout.value("x").toDouble(), 0.0);
+        QCOMPARE(layout.value("y").toDouble(), 1.0);
+        QCOMPARE(layout.value("w").toDouble(), 1.0);
+        QVERIFY(props.setLayout(row(), 0.1, 0.1, 0.0));
+        QVERIFY(up().value("layout").toObject().value("w").toDouble() > 0);
+
+        // Size: 50 to 200%, a custom width following it; 100% is not stored.
+        QVERIFY(props.setLayout(row(), 0.1, 0.1, 0.3));
+        QVERIFY(props.setScale(row(), 150));
+        QCOMPARE(up().value("scale").toDouble(), 1.5);
+        QVERIFY(qAbs(up().value("layout").toObject().value("w").toDouble() - 0.45) < 1e-9);
+        QCOMPARE(value("scale").toInt(), 150);
+        QVERIFY(props.setScale(row(), 900));
+        QCOMPARE(up().value("scale").toDouble(), 2.0);
+        QVERIFY(props.setScale(row(), 5));
+        QCOMPARE(up().value("scale").toDouble(), 0.5);
+        QVERIFY(props.setScale(row(), 100));
+        QVERIFY(!up().contains("scale"));
+
+        // Stay put.
+        QVERIFY(props.setStayPut(row(), true));
+        QCOMPARE(up().value("stayPut").toBool(), true);
+        QCOMPARE(value("stayPut").toBool(), true);
+        QVERIFY(props.setStayPut(row(), false));
+        QVERIFY(!up().contains("stayPut"));
+
+        // A preset (side, size, place, corner) puts it back in its preset place.
+        QVERIFY(props.setLayout(row(), 0.2, 0.2, 0.3));
+        QVERIFY(props.setSide(row(), QStringLiteral("right")));
+        QVERIFY(!up().contains("layout"));
+        QVERIFY(props.setLayout(row(), 0.2, 0.2, 0.3));
+        QVERIFY(props.setScale(row(), 120));
+        QVERIFY(props.setSize(row(), QStringLiteral("l")));
+        QVERIFY(!up().contains("layout"));
+        QVERIFY(!up().contains("scale"));
+        QVERIFY(props.setLayout(row(), 0.2, 0.2, 0.3));
+        QVERIFY(props.clearLayout(row()));
+        QVERIFY(!up().contains("layout"));
+        QVERIFY(!props.setLayout(-1, 0.1, 0.1, 0.1));
+        QVERIFY(!props.setScale(99, 100));
+
+        QVERIFY(props.addCentre(QStringLiteral("Sermon"), QStringLiteral("Walking in faith"), QStringLiteral("top"), QStringLiteral("m")));
+        const int centre = rowOf(props.props(), "Sermon");
+        QVERIFY(props.setLayout(centre, 0.3, 0.3, 0.4));
+        QVERIFY(props.setPlace(centre, QStringLiteral("middle")));
+        QCOMPARE(qobject_cast<RowModel *>(props.props())->get(centre).value("custom").toBool(), false);
+        QVERIFY(props.addBug(QUrl::fromLocalFile(logo), QStringLiteral("topRight")));
+        const int bug = rowOf(props.props(), QFileInfo(logo).completeBaseName());
+        QVERIFY(props.setLayout(bug, 0.3, 0.3, 0.1));
+        QVERIFY(props.setCorner(bug, QStringLiteral("topLeft")));
+        QCOMPARE(qobject_cast<RowModel *>(props.props())->get(bug).value("custom").toBool(), false);
+
+        // Kept in the library.
+        QVERIFY(props.setLayout(row(), 0.4, 0.6, 0.35));
+        PropsController again(ui.show);
+        again.attach(ui.database());
+        const QVariantMap kept = qobject_cast<RowModel *>(again.props())->get(rowOf(again.props(), "Pastor Ade Johnson"));
+        QCOMPARE(kept.value("custom").toBool(), true);
+    }
+
+    // Move & resize in the operator window: the Preview becomes a canvas;
+    // a prop dragged there moves on the live scene once Done is clicked; it
+    // snaps to the middle with a guide showing; Reset puts it back in its
+    // preset place; Escape leaves it as it was.
+    void moveAndResizeInThePreview()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade Johnson"), QStringLiteral("Lead pastor")));
+        const auto row = [&] { return rowOf(props.props(), "Pastor Ade Johnson"); };
+        QVERIFY(props.show(row()));
+        const auto up = [&] { return ui.show.scene().layer(Layer::Props).content.prop.value("lowerThird").toObject(); };
+
+        QVERIFY(ui.click("propsButton"));
+        ui.settle();
+        QVERIFY(ui.click("propArrange"));
+        ui.settle();
+        QVERIFY(props.arranging());
+        QTRY_VERIFY(!ui.item("propsPopover")->property("active").toBool());
+        QQuickItem *arranger = ui.item("propsArranger");
+        QVERIFY(arranger && arranger->isVisible());
+        QQuickItem *box = ui.item("arrangeBox-lowerThird");
+        QTRY_VERIFY(box && box->isVisible() && box->width() > 10);
+        const double W = arranger->width(), H = arranger->height();
+
+        // Presses on a point of an item and moves by `by` in steps.
+        const auto drag = [&](QQuickItem *from, QPointF at, QPointF by, bool release = true) {
+            ui.settle();
+            const QPointF start = from->mapToScene(at);
+            QTest::mousePress(ui.window, Qt::LeftButton, {}, start.toPoint());
+            for (int step = 1; step <= 10; ++step)
+                QTest::mouseMove(ui.window, (start + by * step / 10.0).toPoint(), 10);
+            if (release)
+                QTest::mouseRelease(ui.window, Qt::LeftButton, {}, (start + by).toPoint());
+            ui.settle();
+        };
+        const auto middle = [](QQuickItem *item) { return QPointF(item->width() / 2, item->height() / 2); };
+        const QRectF before = box->mapRectToItem(arranger, QRectF(0, 0, box->width(), box->height()));
+        drag(box, middle(box), QPointF(W * 0.13, -H * 0.3));
+        QVERIFY(ui.item("arrangeResize-lowerThird")->isVisible()); // chosen: its corner handle shows
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            QVERIFY(ui.window->grabWindow().save(dir + QStringLiteral("/move-and-resize.png")));
+        QVERIFY(ui.click("arrangeDone"));
+        QTRY_VERIFY(!props.arranging());
+        QJsonObject layout = up().value("layout").toObject();
+        QVERIFY2(qAbs(layout.value("x").toDouble() - (before.x() / W + 0.13)) < 0.02, QJsonDocument(layout).toJson().constData());
+        QVERIFY2(qAbs(layout.value("y").toDouble() - (before.y() / H - 0.3)) < 0.03, QJsonDocument(layout).toJson().constData());
+        QVERIFY(qAbs(layout.value("w").toDouble() - before.width() / W) < 0.01);
+        // The Live frame draws it there too.
+        QVERIFY(ui.item("liveFrame")->property("props").toMap().value("lowerThird").toMap().contains("layout"));
+
+        // Snapping: dragged with its middle a few pixels off the screen's middle.
+        props.setArranging(true);
+        ui.settle();
+        box = ui.item("arrangeBox-lowerThird");
+        QTRY_VERIFY(box->isVisible());
+        const QRectF r = box->mapRectToItem(arranger, QRectF(0, 0, box->width(), box->height()));
+        drag(box, middle(box), QPointF(W / 2 - r.center().x() + 4, 0), false);
+        QVERIFY(ui.item("arrangeGuideV")->isVisible());
+        QTest::mouseRelease(ui.window, Qt::LeftButton, {}, box->mapToScene(middle(box)).toPoint());
+        ui.settle();
+        QVERIFY(!ui.item("arrangeGuideV")->isVisible());
+        QVERIFY(ui.click("arrangeDone"));
+        layout = up().value("layout").toObject();
+        QVERIFY2(qAbs(layout.value("x").toDouble() + layout.value("w").toDouble() / 2 - 0.5) < 1e-6,
+                 QJsonDocument(layout).toJson().constData());
+
+        // Resize: the corner handle makes it bigger, width and size together.
+        props.setArranging(true);
+        ui.settle();
+        box = ui.item("arrangeBox-lowerThird");
+        QTRY_VERIFY(box->isVisible());
+        drag(box, middle(box), QPointF(0, 0)); // choose it
+        QQuickItem *handle = ui.item("arrangeResize-lowerThird");
+        QVERIFY(handle->isVisible());
+        QVERIFY2(handle->width() >= 20, "a handle big enough for a touchpad");
+        const double w0 = layout.value("w").toDouble();
+        drag(handle, middle(handle), QPointF(W * w0 * 0.25, 0));
+        QVERIFY(ui.click("arrangeDone"));
+        QVERIFY2(up().value("scale").toDouble() > 1.1, QJsonDocument(up()).toJson().constData());
+        QVERIFY(up().value("layout").toObject().value("w").toDouble() > w0 * 1.1);
+
+        // Escape: nothing changes.
+        layout = up().value("layout").toObject();
+        props.setArranging(true);
+        ui.settle();
+        box = ui.item("arrangeBox-lowerThird");
+        QTRY_VERIFY(box->isVisible());
+        drag(box, middle(box), QPointF(W * 0.1, H * 0.1));
+        QTest::keyClick(ui.window, Qt::Key_Escape);
+        QTRY_VERIFY(!props.arranging());
+        QCOMPARE(up().value("layout").toObject(), layout);
+
+        // Reset: back to the preset place.
+        props.setArranging(true);
+        ui.settle();
+        box = ui.item("arrangeBox-lowerThird");
+        QTRY_VERIFY(box->isVisible());
+        QVERIFY(!ui.item("arrangeReset")->isEnabled()); // nothing chosen yet
+        drag(box, middle(box), QPointF(0, 0));
+        QVERIFY(ui.click("arrangeReset"));
+        QVERIFY(ui.click("arrangeDone"));
+        QVERIFY(!up().contains("layout"));
+        QVERIFY(!qobject_cast<RowModel *>(props.props())->get(row()).value("custom").toBool());
+
+        // The Edit panel: the size slider and Stay put.
+        QVERIFY(ui.click("propsButton"));
+        ui.settle();
+        QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(row())));
+        ui.settle();
+        QQuickItem *track = ui.item(QStringLiteral("propScale-%1").arg(row()));
+        QVERIFY(track && track->isVisible());
+        ui.scrollIntoView(track);
+        ui.settle();
+        QTest::mouseClick(ui.window, Qt::LeftButton, {}, track->mapToScene(QPointF(track->width() - 1, track->height() / 2)).toPoint());
+        QTRY_COMPARE(up().value("scale").toDouble(), 2.0);
+        QTest::mouseClick(ui.window, Qt::LeftButton, {}, track->mapToScene(QPointF(1, track->height() / 2)).toPoint());
+        QTRY_COMPARE(up().value("scale").toDouble(), 0.5);
+        QVERIFY(ui.click(QStringLiteral("propStayPut-%1").arg(row())));
+        QTRY_VERIFY(up().value("stayPut").toBool());
+    }
+
+    // On the output: a lower third with a custom place draws there at any
+    // resolution; it still steps aside from the words unless it stays put;
+    // with one custom, a centre text and lower third are no longer a pair.
+    void rendererDrawsCustomPlace_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::newRow("1920x1080") << QSize(1920, 1080);
+        QTest::newRow("1280x720") << QSize(1280, 720);
+    }
+    void rendererDrawsCustomPlace()
+    {
+        QFETCH(QSize, size);
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, size);
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        const QColor background(0x14, 0x21, 0x3D);
+        const QColor band(0xC0, 0x10, 0x10);
+        static quint64 sequence = 1;
+        const auto show = [&](const QJsonObject &prop, const Content &slide = Content()) {
+            Scene scene;
+            scene.sequence = sequence++;
+            scene.layer(Layer::Background).content = Content::fill(background);
+            scene.layer(Layer::Slide).content = slide;
+            scene.layer(Layer::Props).content = Content::propContent(prop);
+            output.setScene(scene);
+            QTest::qWait(300);
+            (void)output.grab();
+        };
+        QJsonObject lower{{"id", "a"}, {"line1", "Pastor Ade"}, {"line2", "Lead pastor"}, {"boxColour", band.name()},
+                          {"layout", QJsonObject{{"x", 0.3}, {"y", 0.2}, {"w", 0.4}}}};
+        show(QJsonObject{{"lowerThird", lower}});
+        QTRY_VERIFY(onLayer(output, "props", "lowerThird"));
+        const QRectF r = sceneRect(onLayer(output, "props", "lowerThird"));
+        QVERIFY2(qAbs(r.x() - size.width() * 0.3) <= 1 && qAbs(r.y() - size.height() * 0.2) <= 1
+                     && qAbs(r.width() - size.width() * 0.4) <= 1,
+                 qPrintable(rectText(r)));
+        QImage frame;
+        QTRY_VERIFY((frame = output.grab(), test::near(frame.pixelColor(int(r.right() - 6), int(r.top() + 4)), band, 30)));
+        // The band's pixels are where it was placed, none at its preset place
+        // (bottom left).
+        QVERIFY(pixelsNear(frame, QRect(int(r.right()) - 30, int(r.top()) + 2, 24, 8), band) > 150);
+        QVERIFY(test::near(frame.pixelColor(int(r.left()) - 6, int(r.center().y())), background, 6));
+        QVERIFY(pixelsNear(frame, QRect(0, int(size.height() * 0.7), int(size.width() * 0.25), int(size.height() * 0.25)), band) == 0);
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            frame.save(QStringLiteral("%1/custom-lower-third-%2x%3.png").arg(dir).arg(size.width()).arg(size.height()));
+
+        // Words over it: it steps aside; set to stay put, it stays.
+        Content words = Content::textContent(QStringLiteral("For God so loved the world\nthat he gave his only Son\nthat whosoever believeth"));
+        words.style = QJsonObject{{"size", 72}, {"minSize", 72}, {"maxSize", 72}, {"align", "center"}, {"valign", "top"},
+                                  {"safeArea", QJsonObject{{"x", 0.05}, {"y", 0.15}, {"w", 0.9}, {"h", 0.5}}}};
+        show(QJsonObject{{"lowerThird", lower}}, words);
+        QTRY_COMPARE(onLayer(output, "props", "lowerThird")->opacity(), 0.0);
+        lower.insert("stayPut", true);
+        show(QJsonObject{{"lowerThird", lower}}, words);
+        QTRY_COMPARE(onLayer(output, "props", "lowerThird")->opacity(), 1.0);
+        QCOMPARE(onLayer(output, "props", "lowerThird")->scale(), 1.0);
+
+        // A centre text at the bottom beside a custom lower third: not paired.
+        lower.remove("stayPut");
+        const QJsonObject centre{{"id", "t"}, {"heading", "Sermon"}, {"text", "Walking in faith"}, {"place", "bottom"}, {"size", "m"}};
+        show(QJsonObject{{"lowerThird", lower}, {"centre", centre}});
+        QTRY_VERIFY(onLayer(output, "props", "centreBox"));
+        QCOMPARE(onLayer(output, "props", "centreBox")->property("pairedWithLower").toBool(), false);
+        // Both in preset places: paired, as before.
+        lower.remove("layout");
+        show(QJsonObject{{"lowerThird", lower}, {"centre", centre}});
+        QTRY_COMPARE(onLayer(output, "props", "centreBox")->property("pairedWithLower").toBool(), true);
+        // A size of 150% draws it bigger in its preset place.
+        show(QJsonObject{{"lowerThird", lower}});
+        const qreal plain = sceneRect(onLayer(output, "props", "lowerThird")).height();
+        lower.insert("scale", 1.5);
+        show(QJsonObject{{"lowerThird", lower}});
+        QTRY_VERIFY(sceneRect(onLayer(output, "props", "lowerThird")).height() > plain * 1.3);
     }
 };
 

@@ -91,7 +91,11 @@ namespace lumen::core::render {
 //     {"start", "length", "bold", "underline", "colour": "#RRGGBB"}
 //     (lumen/core/show/emphasis.h), drawn bold, underlined or coloured; the
 //     stage state may carry "nowEmphasis" (the same spans over "now").
-inline constexpr int protocolVersion = 19;
+// v20: a prop part may carry "layout" {"x", "y", "w"} (its top-left and
+//     width as shares of the output; drawn there instead of its preset
+//     place), "scale" (0.5 to 2) and "stayPut" (never steps aside from
+//     the words).
+inline constexpr int protocolVersion = 20;
 
 // Longest line either side accepts, to bound memory use.
 inline constexpr qsizetype maxLineBytes = 1024 * 1024;

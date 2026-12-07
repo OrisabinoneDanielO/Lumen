@@ -8,6 +8,12 @@ Rectangle {
     id: root
 
     required property QtObject controller
+    // Props, for Move & resize (may be null): while arranging, the Preview
+    // frame shows the live slide with the props over it, to drag into place.
+    property QtObject propsController: null
+    readonly property bool arranging: propsController !== null && propsController.arranging
+    onArrangingChanged: if (arranging) arranger.begin()
+    function cancelArrange() { arranger.cancel() }
     readonly property string transitionName: {
         const list = root.controller.transitions
         for (let i = 0; i < list.length; ++i)
@@ -68,23 +74,79 @@ Rectangle {
                 spacing: 6
 
                 SectionLabel {
+                    visible: !root.arranging
                     text: qsTr("PREVIEW (NEXT)")
                     color: Theme.link
                 }
+                // Move & resize: Reset (the chosen prop back to its preset
+                // place), Cancel (also Escape) and Done (saves).
+                Flow {
+                    objectName: "arrangeBar"
+                    visible: root.arranging
+                    width: parent.width
+                    spacing: 6
+                    SectionLabel {
+                        height: 28
+                        verticalAlignment: Text.AlignVCenter
+                        text: qsTr("MOVE & RESIZE")
+                        color: Theme.link
+                    }
+                    LButton {
+                        objectName: "arrangeReset"
+                        implicitHeight: 28
+                        fontSize: 11
+                        enabled: arranger.selected !== ""
+                        text: qsTr("Reset")
+                        Accessible.name: qsTr("Put the chosen prop back in its preset place")
+                        onClicked: arranger.reset()
+                    }
+                    LButton {
+                        objectName: "arrangeCancel"
+                        implicitHeight: 28
+                        fontSize: 11
+                        text: qsTr("Cancel")
+                        onClicked: arranger.cancel()
+                    }
+                    LButton {
+                        objectName: "arrangeDone"
+                        implicitHeight: 28
+                        fontSize: 11
+                        variant: "primary"
+                        text: qsTr("Done")
+                        onClicked: arranger.done()
+                    }
+                }
                 SlideFrame {
+                    id: previewFrame
                     objectName: "previewFrame"
                     width: root.frameWidth
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: root.controller.previewText
-                    slideStyle: root.controller.previewStyle
-                    footer: root.controller.previewFooter
-                    emphasis: root.controller.previewEmphasis
-                    poster: root.controller.previewPoster
-                    timerText: root.controller.previewTimerText
-                    elements: root.controller.previewElements
-                    background: root.controller.previewBackground
-                    backgroundContent: root.controller.previewBackgroundContent
+                    // While arranging: the live slide, with the props being moved.
+                    readonly property bool live: root.arranging
+                    text: live ? root.controller.liveText : root.controller.previewText
+                    slideStyle: live ? root.controller.liveStyle : root.controller.previewStyle
+                    footer: live ? root.controller.liveFooter : root.controller.previewFooter
+                    emphasis: live ? root.controller.liveEmphasis : root.controller.previewEmphasis
+                    poster: live ? root.controller.livePoster : root.controller.previewPoster
+                    timerText: live ? root.controller.liveTimerText : root.controller.previewTimerText
+                    elements: live ? root.controller.liveElements : root.controller.previewElements
+                    background: live ? root.controller.liveBackground : root.controller.previewBackground
+                    backgroundContent: live ? root.controller.liveBackgroundContent : root.controller.previewBackgroundContent
+                    props: live ? arranger.scene : null
+                    arranging: live
                     frameColor: Theme.next
+
+                    PropsArranger {
+                        id: arranger
+                        objectName: "propsArranger"
+                        z: 10
+                        anchors.fill: parent
+                        anchors.margins: previewFrame.frameWidth
+                        visible: root.arranging
+                        enabled: root.arranging
+                        props: root.propsController
+                        frame: previewFrame
+                    }
 
                     BackgroundDrop {
                         objectName: "previewBackgroundDrop"

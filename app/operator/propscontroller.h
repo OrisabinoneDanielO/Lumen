@@ -39,6 +39,9 @@ class PropsController : public QObject
     // fullScreenShown: the card is up.
     Q_PROPERTY(bool canFullScreen READ canFullScreen NOTIFY fullScreenChanged)
     Q_PROPERTY(bool fullScreenShown READ fullScreenShown NOTIFY fullScreenChanged)
+    // Move & resize (0.3.1): the operator's Preview is a canvas where props
+    // are dragged into place and resized (see PropsArranger.qml).
+    Q_PROPERTY(bool arranging READ arranging WRITE setArranging NOTIFY arrangingChanged)
 
 public:
     explicit PropsController(core::show::ShowController &show, QObject *parent = nullptr);
@@ -109,7 +112,27 @@ public:
     // How solid a prop's box is: 100 (solid), 75, 50 or 25 percent.
     Q_INVOKABLE bool setBoxOpacity(int row, int percent);
     // S, M or L for any prop (a corner picture too).
+    // (Choosing S/M/L, a side, a corner or a place goes back to the preset
+    // placement: any custom layout and size are cleared.)
     Q_INVOKABLE bool setSize(int row, const QString &size);
+
+    // A custom place (data "layout"): x, y the box's top-left and w its
+    // width, as shares of the output (0..1; its height follows what is in
+    // it), so it sits there on every output whatever its resolution.
+    Q_INVOKABLE bool setLayout(int row, double x, double y, double w);
+    Q_INVOKABLE bool clearLayout(int row); // back to the preset placement
+    // How big it is drawn (data "scale"): 50 to 200 percent, clamped. A custom
+    // width grows or shrinks with it.
+    Q_INVOKABLE bool setScale(int row, int percent);
+    // Stay put (data "stayPut"): it never shrinks or steps aside from the words.
+    Q_INVOKABLE bool setStayPut(int row, bool stayPut);
+    // The row of a prop by its id; -1 if there is none.
+    Q_INVOKABLE int rowOf(const QString &id) const;
+    // What Move & resize lays out: the parts of the props that are up (as
+    // on the Props layer), else the first prop of each kind.
+    Q_INVOKABLE QVariantMap arrangeParts() const;
+    bool arranging() const { return m_arranging; }
+    void setArranging(bool on);
     static QStringList colourKeys(core::data::PropKind kind);
 
     // Full screen: the sermon (a centre text's topic and text) first, then
@@ -128,6 +151,7 @@ signals:
     void messageChanged();
     void timerChoicesChanged();
     void fullScreenChanged();
+    void arrangingChanged();
 
 private:
     bool store(const core::data::Prop &prop);
@@ -149,7 +173,9 @@ private:
     TimerController *m_timers = nullptr;
     std::vector<core::data::Prop> m_props;
     RowModel m_model{{"name", "kind", "summary", "shown", "textColour", "titleColour", "boxColour", "accentColour", "boxOpacity", "size", "side", "logo", "timerId",
-                            "line1", "line2", "heading", "text", "corner", "place", "picture", "propId"}};
+                            "line1", "line2", "heading", "text", "corner", "place", "picture", "propId",
+                            "scale", "stayPut", "custom"}};
+    bool m_arranging = false;
     QString m_message;
     QJsonObject m_beforeFullScreen; // the props up before the card, put back after it
     QJsonObject fullScreenPart(const QString &centreId, const QString &lowerId) const;

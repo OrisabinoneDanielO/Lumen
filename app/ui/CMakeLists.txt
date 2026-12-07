@@ -36,6 +36,7 @@ qt_add_qml_module(lumen_ui
         TimersPopover.qml
         MessagePopover.qml
         StagePopover.qml
+        PropsArranger.qml
         PropsPopover.qml
         ColourSwatches.qml
         StreamPopover.qml

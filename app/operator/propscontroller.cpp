@@ -13,6 +13,8 @@
 #include <QDir>
 #include <QUrl>
 
+#include <algorithm>
+#include <cmath>
 #include <tuple>
 
 namespace lumen::app {
@@ -180,7 +182,12 @@ void PropsController::refresh()
                             {"place", p.data.value("place").toString(QStringLiteral("bottom"))},
                             {"picture", QFileInfo(p.data.value("image").toString()).fileName()},
                             // Which prop (the list is in name order: renaming one can move it).
-                            {"propId", p.id}};
+                            {"propId", p.id},
+                            // Its size in percent, whether it stays put, and
+                            // whether it has a custom place (Move & resize).
+                            {"scale", qRound(p.data.value("scale").toDouble(1.0) * 100)},
+                            {"stayPut", p.data.value("stayPut").toBool()},
+                            {"custom", p.data.value("layout").isObject()}};
     }
     m_model.updateRows(rows);
     // Clear Props (or anything else) took the card down: nothing to put back.
@@ -287,6 +294,7 @@ bool PropsController::setSide(int row, const QString &side)
     Prop prop = m_props[size_t(row)];
     if (prop.kind != PropKind::LowerThird)
         return false;
+    prop.data.remove(QStringLiteral("layout"));
     if (side == QLatin1String("left"))
         prop.data.remove(QStringLiteral("side"));
     else
@@ -424,7 +432,98 @@ bool PropsController::setSize(int row, const QString &size)
         return false;
     Prop prop = m_props[size_t(row)];
     prop.data.insert(QStringLiteral("size"), size); // a corner picture's old number goes
+    prop.data.remove(QStringLiteral("layout"));
+    prop.data.remove(QStringLiteral("scale"));
     return store(prop);
+}
+
+bool PropsController::setLayout(int row, double x, double y, double w)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()) || !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(w))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    prop.data.insert(QStringLiteral("layout"), QJsonObject{{"x", std::clamp(x, 0.0, 1.0)},
+                                                           {"y", std::clamp(y, 0.0, 1.0)},
+                                                           {"w", std::clamp(w, 0.01, 1.0)}});
+    return store(prop);
+}
+
+bool PropsController::clearLayout(int row)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (!prop.data.contains(QStringLiteral("layout")))
+        return true;
+    prop.data.remove(QStringLiteral("layout"));
+    return store(prop);
+}
+
+bool PropsController::setScale(int row, int percent)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    const double before = prop.data.value("scale").toDouble(1.0);
+    const double scale = std::clamp(percent, 50, 200) / 100.0;
+    if (qFuzzyCompare(before, scale))
+        return true;
+    if (qFuzzyCompare(scale, 1.0))
+        prop.data.remove(QStringLiteral("scale"));
+    else
+        prop.data.insert(QStringLiteral("scale"), scale);
+    // A custom width follows the size, so the words keep their room.
+    QJsonObject layout = prop.data.value("layout").toObject();
+    if (!layout.isEmpty() && before > 0) {
+        layout.insert("w", std::clamp(layout.value("w").toDouble(0.3) * scale / before, 0.01, 1.0));
+        prop.data.insert(QStringLiteral("layout"), layout);
+    }
+    return store(prop);
+}
+
+bool PropsController::setStayPut(int row, bool stayPut)
+{
+    if (!m_db || row < 0 || row >= int(m_props.size()))
+        return false;
+    Prop prop = m_props[size_t(row)];
+    if (stayPut)
+        prop.data.insert(QStringLiteral("stayPut"), true);
+    else
+        prop.data.remove(QStringLiteral("stayPut"));
+    return store(prop);
+}
+
+int PropsController::rowOf(const QString &id) const
+{
+    for (size_t i = 0; i < m_props.size(); ++i)
+        if (m_props[i].id == id)
+            return int(i);
+    return -1;
+}
+
+QVariantMap PropsController::arrangeParts() const
+{
+    const Content &layer = m_show.scene().layer(Layer::Props).content;
+    QVariantMap parts;
+    if (layer.kind == Content::Kind::Prop && !layer.prop.contains(QStringLiteral("fullScreen"))) {
+        for (const Prop &p : m_props)
+            if (layer.prop.value(partName(p.kind)).toObject().value("id").toString() == p.id)
+                parts.insert(partName(p.kind), partFor(p).toVariantMap());
+    }
+    if (parts.isEmpty()) {
+        for (const Prop &p : m_props)
+            if (!parts.contains(partName(p.kind)))
+                parts.insert(partName(p.kind), partFor(p).toVariantMap());
+    }
+    return parts;
+}
+
+void PropsController::setArranging(bool on)
+{
+    if (m_arranging == on)
+        return;
+    m_arranging = on;
+    emit arrangingChanged();
 }
 
 bool PropsController::fail(const QString &why)
@@ -490,6 +589,7 @@ bool PropsController::setCorner(int row, const QString &corner)
     if (prop.kind != PropKind::Bug && prop.kind != PropKind::Countdown)
         return false;
     prop.data.insert(QStringLiteral("corner"), corner);
+    prop.data.remove(QStringLiteral("layout"));
     return store(prop);
 }
 
@@ -502,6 +602,7 @@ bool PropsController::setPlace(int row, const QString &place)
     if (prop.kind != PropKind::Centre)
         return false;
     prop.data.insert(QStringLiteral("place"), place);
+    prop.data.remove(QStringLiteral("layout"));
     return store(prop);
 }
 

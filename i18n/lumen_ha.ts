@@ -965,6 +965,26 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>MOVE &amp; RESIZE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the chosen prop back in its preset place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Drop to use as this item&apos;s background</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1082,6 +1102,17 @@
     </message>
     <message>
         <source>Slow</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PropsArranger</name>
+    <message>
+        <source>No props yet: make one in Props first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag a prop to move it; drag its corner to resize it.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1296,6 +1327,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Move &amp; resize</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Back to props</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1309,6 +1344,30 @@
     </message>
     <message>
         <source>Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows. Full screen shows a centre text (the sermon) and a lower third (the minister) together across the screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Size %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stay put</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stay put: never move aside from the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to its preset place</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -351,6 +351,16 @@ GlassPopup {
                 }
                 // The sermon (a centre text) and the minister (a lower
                 // third) as one card over the whole screen; again: back.
+                // Move & resize: the Preview becomes a canvas to drag props on.
+                Small {
+                    objectName: "propArrange"
+                    enabled: root.props.props.count > 0
+                    text: qsTr("Move & resize")
+                    onClicked: {
+                        root.props.arranging = true
+                        root.closeRequested()
+                    }
+                }
                 Small {
                     objectName: "propFullScreen"
                     enabled: root.props.canFullScreen
@@ -403,6 +413,9 @@ GlassPopup {
                     required property string place
                     required property string picture
                     required property string propId
+                    required property int scale
+                    required property bool stayPut
+                    required property bool custom
                     // Its Edit panel, opened from the row's Edit button (kept
                     // by the prop's id: renaming one can move it in the list).
                     readonly property bool editing: root.openEdits.indexOf(propId) >= 0
@@ -548,8 +561,83 @@ GlassPopup {
                         }
                         SizeChoice {
                             namePrefix: "propSize-" + row.index + "-"
-                            current: row.size
+                            current: row.custom || row.scale !== 100 ? "" : row.size
                             onPicked: size => root.props.setSize(row.index, size)
+                        }
+                        // Finer than S/M/L: 50 to 200%, in steps of 10.
+                        Choices {
+                            label: qsTr("Size %")
+                            Item {
+                                width: parent.width
+                                height: 28
+                                Rectangle {
+                                    id: scaleTrack
+                                    objectName: "propScale-" + row.index
+                                    anchors.left: parent.left
+                                    anchors.right: scaleLabel.left
+                                    anchors.rightMargin: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    height: 6
+                                    radius: 3
+                                    color: Theme.sunken
+                                    border.color: Theme.border
+                                    readonly property int shown: scaleMouse.pressed ? scaleMouse.value : row.scale
+                                    Accessible.role: Accessible.Slider
+                                    Accessible.name: qsTr("Size")
+                                    Rectangle {
+                                        width: 22
+                                        height: 22
+                                        radius: 11
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        x: (scaleTrack.width - width) * (scaleTrack.shown - 50) / 150
+                                        color: Theme.link
+                                        border.color: Theme.window
+                                        border.width: 2
+                                    }
+                                    MouseArea {
+                                        id: scaleMouse
+                                        anchors.fill: parent
+                                        anchors.margins: -11
+                                        preventStealing: true
+                                        property int value: 100
+                                        function at(mx) {
+                                            const share = Math.max(0, Math.min(1, (mx - 11) / Math.max(1, width - 22)))
+                                            return 50 + Math.round(share * 15) * 10
+                                        }
+                                        onPressed: mouse => value = at(mouse.x)
+                                        onPositionChanged: mouse => value = at(mouse.x)
+                                        onReleased: root.props.setScale(row.index, value)
+                                    }
+                                }
+                                LText {
+                                    id: scaleLabel
+                                    objectName: "propScaleValue-" + row.index
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 40
+                                    horizontalAlignment: Text.AlignRight
+                                    font.pixelSize: 11
+                                    text: scaleTrack.shown + "%"
+                                }
+                            }
+                        }
+                        // Stay put: it never shrinks or steps aside from the words.
+                        Choices {
+                            label: qsTr("Words")
+                            Small {
+                                objectName: "propStayPut-" + row.index
+                                text: qsTr("Stay put")
+                                variant: row.stayPut ? "primary" : "default"
+                                Accessible.name: qsTr("Stay put: never move aside from the words")
+                                onClicked: root.props.setStayPut(row.index, !row.stayPut)
+                            }
+                            Small {
+                                objectName: "propCustomReset-" + row.index
+                                visible: row.custom
+                                text: qsTr("Preset place")
+                                Accessible.name: qsTr("Back to its preset place")
+                                onClicked: root.props.clearLayout(row.index)
+                            }
                         }
                         // A corner countdown: its timer (also to give it a new one).
                         TimerChoice {

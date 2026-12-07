@@ -109,10 +109,39 @@ Item {
         }
         return 0
     }
+    // Move & resize: a prop's custom place (data "layout": x, y its top-left
+    // and w its width, shares of the output; its height follows what is in
+    // it) or null for its preset place; its size (data "scale", 0.5 to 2);
+    // and whether it stays put (data "stayPut": never shrinks or steps
+    // aside from the words). A custom one shrinks towards its top-left.
+    function layoutOf(part) {
+        return part && part.layout && typeof part.layout.x === "number" && typeof part.layout.y === "number"
+               && typeof part.layout.w === "number" ? part.layout : null
+    }
+    function scaleOf(part) {
+        return part && typeof part.scale === "number" ? Math.max(0.5, Math.min(2, part.scale)) : 1
+    }
+    function fitFor(item, part, corner) {
+        return part && part.stayPut === true ? 1 : fitScale(item, layoutOf(part) ? "topLeft" : corner)
+    }
+    // A custom place on this output: top-left and width in pixels, kept on
+    // the screen.
+    function customX(l) { return Math.round(Math.max(0, Math.min(1, l.x)) * width) }
+    function customY(l, h) { return Math.round(Math.max(0, Math.min(height - h, Math.max(0, Math.min(1, l.y)) * height))) }
+    function customW(l) { return Math.max(1, Math.min(Math.max(0.01, l.w) * width, width - customX(l))) }
+    // The item drawing a prop part ("lowerThird", "centre", "bug",
+    // "countdown"), for Move & resize; null if it is not shown.
+    function propItem(part) {
+        const item = part === "lowerThird" ? lowerThirdBand : part === "centre" ? centreBox
+                   : part === "bug" ? bugImage : part === "countdown" ? countdownBox : null
+        return item && item.visible ? item : null
+    }
+
     // The bottom row's line: a lower third's bottom edge (where a centre text
     // at the bottom lines up too); bottom corner props sit on it when one of
     // those is up, so all of them stand on one line.
-    readonly property bool bottomRowUsed: lowerThird !== null || (centre !== null && (centre.place || "bottom") === "bottom")
+    readonly property bool bottomRowUsed: (lowerThird !== null && !layoutOf(lowerThird))
+                                          || (centre !== null && !layoutOf(centre) && (centre.place || "bottom") === "bottom")
     readonly property real bottomRowLine: Math.round(height * 0.895)
 
     function originOf(corner) {
@@ -520,31 +549,34 @@ Item {
         visible: view.lowerThird !== null
         // Left (default) or right (data "side").
         readonly property bool atRight: view.lowerThird !== null && view.lowerThird.side === "right"
-        readonly property real fit: view.fitScale(lowerThirdBand, atRight ? "bottomRight" : "bottomLeft")
-        transformOrigin: atRight ? Item.BottomRight : Item.BottomLeft
+        readonly property var custom: view.layoutOf(view.lowerThird)
+        readonly property real fit: view.fitFor(lowerThirdBand, view.lowerThird, atRight ? "bottomRight" : "bottomLeft")
+        transformOrigin: custom ? Item.TopLeft : atRight ? Item.BottomRight : Item.BottomLeft
         scale: fit > 0 ? fit : 1
         opacity: fit > 0 ? 1 : 0
         Behavior on scale { NumberAnimation { duration: 200 } }
         Behavior on opacity { NumberAnimation { duration: 200 } }
         // S, M or L (data "size"): everything in it scales; its bottom edge
         // stays where a medium one's is, so a large one grows upwards.
-        readonly property real k: view.lowerThird && view.lowerThird.size === "s" ? 0.8
-                                  : view.lowerThird && view.lowerThird.size === "l" ? 1.3 : 1.0
+        readonly property real k: (view.lowerThird && view.lowerThird.size === "s" ? 0.8
+                                   : view.lowerThird && view.lowerThird.size === "l" ? 1.3 : 1.0) * view.scaleOf(view.lowerThird)
         // Its full-size text (for measuring), and its size now: smaller by
         // the pair's shared scale when shown beside a centre text.
         readonly property int fullName: Math.max(1, Math.round(view.height * k * 0.05))
         readonly property int fullTitle: Math.max(1, Math.round(view.height * k * 0.032))
         readonly property real u: view.height * k * (view.centre !== null && centreBox.withLower ? centreBox.pairScale : 1)
         readonly property real pad: Math.round(u * 0.04)
-        x: atRight ? view.width - view.margin - width : view.margin
-        y: Math.round(view.height * 0.895) - height
+        x: custom ? view.customX(custom) : atRight ? view.width - view.margin - width : view.margin
+        y: custom ? view.customY(custom, height) : Math.round(view.height * 0.895) - height
         // As wide as its words, never past the screen, and beside a centre
         // text shown with it no wider than the room it leaves.
         readonly property real logoRoom: lowerThirdLogo.visible ? lowerThirdLogo.width + pad * 1.2 : 0
-        readonly property real maxWidth: centreBox.pairedWithLower ? Math.min(view.width - 2 * view.margin, centreBox.lowerRoom)
-                                                                   : view.width - 2 * view.margin
+        // With a custom place: the width chosen.
+        readonly property real maxWidth: custom ? view.customW(custom)
+                                         : centreBox.pairedWithLower ? Math.min(view.width - 2 * view.margin, centreBox.lowerRoom)
+                                         : view.width - 2 * view.margin
         readonly property real wordsRoom: Math.max(1, maxWidth - 2 * pad - logoRoom)
-        width: Math.min(maxWidth, lowerThirdColumn.implicitWidth + 2 * pad + logoRoom)
+        width: custom ? maxWidth : Math.min(maxWidth, lowerThirdColumn.implicitWidth + 2 * pad + logoRoom)
         // Next to a centre text on its row, both are as tall as the taller.
         readonly property real naturalHeight: lowerThirdColumn.implicitHeight + Math.round(u * 0.04)
         height: centreBox.pairedWithLower ? Math.max(naturalHeight, centreBox.naturalHeight) : naturalHeight
@@ -631,8 +663,9 @@ Item {
         id: bugImage
         objectName: "bug"
         visible: view.bug !== null
-        readonly property real fit: view.fitScale(bugImage, corner)
-        transformOrigin: view.originOf(corner)
+        readonly property var custom: view.layoutOf(view.bug)
+        readonly property real fit: view.fitFor(bugImage, view.bug, corner)
+        transformOrigin: custom ? Item.TopLeft : view.originOf(corner)
         scale: fit > 0 ? fit : 1
         opacity: fit > 0 ? 1 : 0
         Behavior on scale { NumberAnimation { duration: 200 } }
@@ -647,10 +680,13 @@ Item {
                 return size
             return size === "s" ? 0.08 : size === "l" ? 0.18 : 0.12
         }
-        height: Math.round(view.height * share)
-        width: height * Math.max(0.2, sourceSize.width > 0 ? sourceSize.width / Math.max(1, sourceSize.height) : 1)
-        x: corner.endsWith("Left") ? inset : view.width - width - inset
-        y: corner.startsWith("top") ? inset : (view.bottomRowUsed ? Math.min(view.height - inset, view.bottomRowLine) : view.height - inset) - height
+        readonly property real aspect: Math.max(0.2, sourceSize.width > 0 ? sourceSize.width / Math.max(1, sourceSize.height) : 1)
+        // With a custom place its width is the one chosen.
+        height: custom ? Math.round(view.customW(custom) / aspect) : Math.round(view.height * share * view.scaleOf(view.bug))
+        width: height * aspect
+        x: custom ? view.customX(custom) : corner.endsWith("Left") ? inset : view.width - width - inset
+        y: custom ? view.customY(custom, height)
+           : corner.startsWith("top") ? inset : (view.bottomRowUsed ? Math.min(view.height - inset, view.bottomRowLine) : view.height - inset) - height
         source: view.bug && view.bug.image ? view.bug.image : "" // a file:// URL
         fillMode: Image.PreserveAspectFit
         smooth: true
@@ -668,8 +704,9 @@ Item {
         id: countdownBox
         objectName: "countdownBox"
         visible: view.countdown !== null
-        readonly property real fit: view.fitScale(countdownBox, corner)
-        transformOrigin: view.originOf(corner)
+        readonly property var custom: view.layoutOf(view.countdown)
+        readonly property real fit: view.fitFor(countdownBox, view.countdown, corner)
+        transformOrigin: custom ? Item.TopLeft : view.originOf(corner)
         scale: fit > 0 ? fit : 1
         opacity: fit > 0 ? 1 : 0
         Behavior on scale { NumberAnimation { duration: 200 } }
@@ -677,16 +714,17 @@ Item {
         // Sized as on a 16:9 screen of this width or height, whichever is
         // smaller: on a 5:4 projector it takes the same share of the width.
         readonly property real unit: Math.min(view.height, view.width * 9 / 16)
-        readonly property real k: view.countdown && view.countdown.size === "s" ? 0.75
-                                  : view.countdown && view.countdown.size === "l" ? 1.35 : 1.0
+        readonly property real k: (view.countdown && view.countdown.size === "s" ? 0.75
+                                   : view.countdown && view.countdown.size === "l" ? 1.35 : 1.0) * view.scaleOf(view.countdown)
         readonly property real inset: Math.round(countdownBox.unit * 0.04)
         readonly property real pad: Math.round(countdownBox.unit * 0.016 * k)
         readonly property string corner: view.countdown ? (view.countdown.corner || "topRight") : "topRight"
         readonly property bool hasPicture: view.countdown !== null && (view.countdown.image || "") !== ""
-        width: Math.min(view.width - 2 * inset, countdownRow.implicitWidth + 2 * pad)
+        width: custom ? view.customW(custom) : Math.min(view.width - 2 * inset, countdownRow.implicitWidth + 2 * pad)
         height: countdownRow.implicitHeight + 2 * pad
-        x: corner.endsWith("Left") ? inset : view.width - width - inset
-        y: corner.startsWith("top") ? inset : (view.bottomRowUsed ? Math.min(view.height - inset, view.bottomRowLine) : view.height - inset) - height
+        x: custom ? view.customX(custom) : corner.endsWith("Left") ? inset : view.width - width - inset
+        y: custom ? view.customY(custom, height)
+           : corner.startsWith("top") ? inset : (view.bottomRowUsed ? Math.min(view.height - inset, view.bottomRowLine) : view.height - inset) - height
         radius: pad
         color: view.boxFill(view.countdown, "#D9171A20")
         Row {
@@ -710,7 +748,7 @@ Item {
             }
             Column {
                 id: countdownColumn
-                readonly property real room: view.width - 2 * countdownBox.inset - 2 * countdownBox.pad
+                readonly property real room: (countdownBox.custom ? countdownBox.width : view.width - 2 * countdownBox.inset) - 2 * countdownBox.pad
                                              - (countdownBox.hasPicture ? countdownColumn.implicitHeight * 0.8 * 1.6 + countdownBox.pad : 0)
                 spacing: Math.round(countdownBox.unit * 0.004 * countdownBox.k)
                 Text {
@@ -756,8 +794,9 @@ Item {
         visible: view.centre !== null
         // Gets smaller first, kept centred at its edge, then steps aside.
         readonly property string anchor: place + "Centre"
-        readonly property real fit: view.fitScale(centreBox, anchor)
-        transformOrigin: view.originOf(anchor)
+        readonly property var custom: view.layoutOf(view.centre)
+        readonly property real fit: view.fitFor(centreBox, view.centre, anchor)
+        transformOrigin: custom ? Item.TopLeft : view.originOf(anchor)
         scale: fit > 0 ? fit : 1
         opacity: fit > 0 ? 1 : 0
         Behavior on scale { NumberAnimation { duration: 200 } }
@@ -769,7 +808,8 @@ Item {
         // same height, the lower third narrowed beside it (its words shrinking
         // a little if they must). Only when the lower third would be left too
         // little room does the centre text sit above it instead.
-        readonly property bool withLower: place === "bottom" && lowerThirdBand.visible
+        // (Only when both are in their preset places.)
+        readonly property bool withLower: place === "bottom" && lowerThirdBand.visible && !custom && !lowerThirdBand.custom
         // Measured at full size: when the pair does not fit side by side, both
         // shrink by the same amount (down to 75%) so nothing is cut short.
         TextMetrics { id: nameAtFull; font.family: "Noto Sans"; font.weight: Font.Bold; font.pixelSize: lowerThirdBand.fullName; text: view.lowerThird ? (view.lowerThird.line1 || "") : "" }
@@ -789,8 +829,8 @@ Item {
             const room = view.width / 2 - gap - view.margin
             return Math.max(0.75, Math.min(1, room / Math.max(1, lowerW + centreW / 2)))
         }
-        readonly property real ownK: view.centre && view.centre.size === "s" ? 0.8
-                                     : view.centre && view.centre.size === "l" ? 1.3 : 1.0
+        readonly property real ownK: (view.centre && view.centre.size === "s" ? 0.8
+                                      : view.centre && view.centre.size === "l" ? 1.3 : 1.0) * view.scaleOf(view.centre)
         readonly property real k: withLower ? lowerThirdBand.k : ownK
         readonly property real inset: Math.round(unit * 0.04)
         readonly property real gap: Math.round(unit * 0.02)
@@ -816,16 +856,16 @@ Item {
         // Without a lower third, at the bottom: centred in the room left by a
         // corner prop.
         readonly property bool sameRow: place === "bottom" && !withLower && clearRight - clearLeft >= unit * 0.3
-        readonly property real maxWidth: withLower ? Math.max(unit * 0.3, Math.min(cap, 2 * (view.width / 2 - clearLeft), 2 * (clearRight - view.width / 2)))
+        readonly property real maxWidth: custom ? view.customW(custom) : withLower ? Math.max(unit * 0.3, Math.min(cap, 2 * (view.width / 2 - clearLeft), 2 * (clearRight - view.width / 2)))
                                        : sameRow ? Math.min(cap, clearRight - clearLeft) : cap
         readonly property real textRoom: Math.max(1, maxWidth - 2 * pad)
-        width: Math.min(maxWidth, Math.max(centreHeading.width, centreText.width) + 2 * pad)
+        width: custom ? maxWidth : Math.min(maxWidth, Math.max(centreHeading.width, centreText.width) + 2 * pad)
         // The room the lower third has beside it.
         readonly property real lowerRoom: (view.width - width) / 2 - gap - view.margin
         readonly property bool pairedWithLower: visible && withLower && lowerRoom >= unit * 0.2
         readonly property real naturalHeight: centreColumn.implicitHeight + 2 * pad + bar
         height: pairedWithLower ? Math.max(naturalHeight, lowerThirdBand.naturalHeight) : naturalHeight
-        x: pairedWithLower ? Math.round((view.width - width) / 2)
+        x: custom ? view.customX(custom) : pairedWithLower ? Math.round((view.width - width) / 2)
            : sameRow ? Math.round(Math.max(clearLeft, Math.min(clearRight - width, (view.width - width) / 2)))
            : Math.round((view.width - width) / 2)
         // Whether another prop shows across the same columns as this box.
@@ -833,6 +873,8 @@ Item {
             return item.visible && item.x < x + width && x < item.x + item.width
         }
         y: {
+            if (custom)
+                return view.customY(custom, height)
             if (place === "middle")
                 return Math.round((view.height - height) / 2)
             if (place === "top") {

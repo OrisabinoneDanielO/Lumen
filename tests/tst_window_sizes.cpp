@@ -197,7 +197,7 @@ private slots:
         // The Props popover's + New prop forms, one tab at a time (2026-12-03).
         const QStringList propTabs{"newPropTab-lowerThird", "newPropTab-centre", "newPropTab-bug", "newPropTab-countdown"};
         popoverRows(QStringLiteral("propsButton"), QStringLiteral("propsPopover"), {QStringLiteral("newPropTab-lowerThird")},
-                    {{"propFullScreen"}, propTabs, {"propLine1"}, {"propLine2"}, {"lowerLogo"}, {"lowerSide-left", "lowerSide-right"},
+                    {{"propArrange", "propFullScreen"}, propTabs, {"propLine1"}, {"propLine2"}, {"lowerLogo"}, {"lowerSide-left", "lowerSide-right"},
                      {"lowerSize-s", "lowerSize-m", "lowerSize-l"}, {"propAddLowerThird"}});
         popoverRows(QStringLiteral("propsButton"), QStringLiteral("propsPopover"), {QStringLiteral("newPropTab-centre")},
                     {propTabs, {"centreHeadingField"}, {"centreTextField"},
@@ -212,6 +212,24 @@ private slots:
                      {"countdownCorner-topLeft", "countdownCorner-topRight", "countdownCorner-bottomLeft",
                       "countdownCorner-bottomRight"},
                      {"countdownSize-s", "countdownSize-m", "countdownSize-l"}, {"propAddCountdown"}});
+        // Move & resize (0.3.1): a prop's Edit panel (size slider, Stay put)
+        // fits the popover; the Preview's Reset, Cancel and Done fit the column.
+        QVERIFY(ui.props->addLowerThird(QStringLiteral("Pastor Ade Johnson"), QStringLiteral("Lead pastor")));
+        int lowerRow = -1;
+        if (auto *rows = qobject_cast<lumen::app::RowModel *>(ui.props->props()))
+            for (int i = 0; i < rows->rowCount() && lowerRow < 0; ++i)
+                if (rows->get(i).value("name") == QLatin1String("Pastor Ade Johnson"))
+                    lowerRow = i;
+        QVERIFY(lowerRow >= 0);
+        const auto ofRow = [lowerRow](const char *name) { return QStringLiteral("%1-%2").arg(QLatin1String(name)).arg(lowerRow); };
+        popoverRows(QStringLiteral("propsButton"), QStringLiteral("propsPopover"), {ofRow("propColours")},
+                    {{"propArrange", "propFullScreen"}, {ofRow("propScale"), ofRow("propScaleValue")}, {ofRow("propStayPut")}});
+        ui.props->setArranging(true);
+        ui.settle();
+        QVERIFY2(checkBar(ui, {"arrangeReset", "arrangeCancel", "arrangeDone"}, column, true, &problem), qPrintable(problem));
+        QVERIFY2(checkBar(ui, {"previewFrame", "arrangeBox-lowerThird"}, column, false, &problem), qPrintable(problem));
+        QTest::keyClick(ui.window, Qt::Key_Escape);
+        QTRY_VERIFY(!ui.props->arranging());
         // The Timers popover: a timer's buttons (they wrap under its name and time).
         int sermon = -1;
         if (auto *rows = qobject_cast<lumen::app::RowModel *>(ui.timers->timers()))
