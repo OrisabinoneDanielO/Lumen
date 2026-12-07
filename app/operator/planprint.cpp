@@ -224,6 +224,7 @@ Sheet sheetOf(const PlanView &plan, const QTime &start)
 
     int number = 0;
     int elapsed = 0;
+    bool known = true; // false from the first item with no length onwards
     for (const ItemView &item : plan.items) {
         SheetRow row;
         row.header = item.presentationId.isEmpty();
@@ -231,8 +232,10 @@ Sheet sheetOf(const PlanView &plan, const QTime &start)
         row.notes = item.notes;
         row.length = lengthText(item.durationSeconds);
         if (start.isValid() && total > 0)
-            row.start = QLocale().toString(start.addSecs(elapsed), QLocale::ShortFormat);
+            row.start = known ? QLocale().toString(start.addSecs(elapsed), QLocale::ShortFormat) : QString(QChar(0x2013));
         elapsed += item.durationSeconds;
+        if (!row.header && item.durationSeconds <= 0)
+            known = false;
         if (!row.header) {
             row.number = ++number;
             row.kind = kindLabel(item.kind);
@@ -358,7 +361,7 @@ QString runSheetHtml(const PlanView &plan, const QTime &start)
                                               : QStringLiteral("<br><span style=\"color:#555;font-size:9pt\">%1</span>").arg(esc(row.detail)),
                          notes);
         if (lengths)
-            html += QStringLiteral("<td align=\"right\">%1</td>").arg(esc(row.length));
+            html += QStringLiteral("<td align=\"right\">%1</td>").arg(row.length.isEmpty() ? QString(QChar(0x2013)) : esc(row.length));
         html += QStringLiteral("</tr>");
     }
     html += QStringLiteral("</table>");

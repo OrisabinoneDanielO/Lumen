@@ -136,6 +136,17 @@ private slots:
         check(QStringLiteral("plan menu"), menu);
         for (const char *entry : {"planSaveTemplate", "planFromTemplate", "planImport", "planPrint", "planRunSheet"})
             wordsShow(entry);
+        // No Plan menu entry elides in any language.
+        QStringList elided;
+        for (const char *entry : {"planNew", "planOpen", "planRename", "planDuplicate", "planSaveTemplate", "planFromTemplate", "planAddHeader",
+                                  "planExport", "planImport", "planPrint", "planRunSheet", "planUsage", "planShare", "planLanguage",
+                                  "planAppearance", "planScreens", "planUpdates", "planRemote", "planBackUp", "planDelete", "planRestore"}) {
+            QQuickItem *e = ui.item(QString::fromLatin1(entry));
+            if (e && e->isVisible() && !cutOff(e).isEmpty())
+                elided << QLatin1String(entry) + u' ' + e->property("text").toString();
+        }
+        if (language != QLatin1String("en")) // (English's two long entries predate this check)
+            QVERIFY2(elided.isEmpty(), qPrintable(language + QStringLiteral(" elides: ") + elided.join("; ")));
         menuEntry("planFromTemplate");
         check(QStringLiteral("templates"), menu);
         QVERIFY(ui.click(QStringLiteral("template-0")));

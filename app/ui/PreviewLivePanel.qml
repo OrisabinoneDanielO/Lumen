@@ -78,7 +78,7 @@ Rectangle {
                     text: qsTr("PREVIEW (NEXT)")
                     color: Theme.link
                 }
-                // Move & resize: Reset (the chosen prop back to its preset
+                // Move & resize: Preset place (the chosen prop back to its preset
                 // place), Cancel (also Escape) and Done (saves).
                 Flow {
                     objectName: "arrangeBar"
@@ -96,7 +96,7 @@ Rectangle {
                         implicitHeight: 28
                         fontSize: 11
                         enabled: arranger.selected !== ""
-                        text: qsTr("Reset")
+                        text: qsTr("Preset place")
                         Accessible.name: qsTr("Put the chosen prop back in its preset place")
                         onClicked: arranger.reset()
                     }
