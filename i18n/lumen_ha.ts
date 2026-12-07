@@ -2325,7 +2325,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <source>%n items</source>
+        <source>%n item(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
@@ -3892,7 +3892,7 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <source>%n cues recorded</source>
+        <source>%n cue(s) recorded</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
@@ -4350,7 +4350,7 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <source>Imported &quot;%1&quot;: %n items found</source>
+        <source>Imported &quot;%1&quot;: %n item(s) found</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
@@ -4381,7 +4381,7 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <source>New plan from &quot;%1&quot;; %n items are no longer in the library</source>
+        <source>New plan from &quot;%1&quot;; %n item(s) no longer in the library</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
@@ -4416,14 +4416,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <source>%n items</source>
+        <source>%n item(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n plans</source>
+        <source>%n plan(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>

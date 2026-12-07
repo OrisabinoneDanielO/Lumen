@@ -441,3 +441,14 @@ target_compile_definitions(tst_feature_audit PRIVATE
     LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 add_dependencies(tst_feature_audit lumen-render bibles)
 set_tests_properties(tst_feature_audit PROPERTIES TIMEOUT 120)
+
+# The second feature audit (2026-12-07): Move & resize, plan templates, run
+# sheet, scripture emphasis and the transitions menu, as an operator uses them.
+lumen_add_test(tst_audit2 tst_audit2.cpp operatorharness.h)
+target_link_libraries(tst_audit2 PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_audit2 PRIVATE
+    LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}"
+    LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>"
+    LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+add_dependencies(tst_audit2 lumen-render bibles)
+set_tests_properties(tst_audit2 PROPERTIES TIMEOUT 120)

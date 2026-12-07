@@ -2325,7 +2325,7 @@
         <translation>Aún no hay plantillas. Abre un plan y elige Guardar como plantilla.</translation>
     </message>
     <message numerus="yes">
-        <source>%n items</source>
+        <source>%n item(s)</source>
         <translation>
             <numerusform>%n elemento</numerusform>
             <numerusform>%n elementos</numerusform>
@@ -3895,7 +3895,7 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>Grabando: envía cada diapositiva en vivo cuando llegue su momento</translation>
     </message>
     <message numerus="yes">
-        <source>%n cues recorded</source>
+        <source>%n cue(s) recorded</source>
         <translation>
             <numerusform>%n marca grabada</numerusform>
             <numerusform>%n marcas grabadas</numerusform>
@@ -4278,11 +4278,11 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     </message>
     <message>
         <source>Wipe left to right</source>
-        <translation>Barrido de izquierda a derecha</translation>
+        <translation>Barrido a la derecha</translation>
     </message>
     <message>
         <source>Wipe right to left</source>
-        <translation>Barrido de derecha a izquierda</translation>
+        <translation>Barrido a la izquierda</translation>
     </message>
     <message>
         <source>Wipe up</source>
@@ -4353,7 +4353,7 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>Plan importado</translation>
     </message>
     <message numerus="yes">
-        <source>Imported &quot;%1&quot;: %n items found</source>
+        <source>Imported &quot;%1&quot;: %n item(s) found</source>
         <translation>
             <numerusform>«%1» importado: %n elemento encontrado</numerusform>
             <numerusform>«%1» importado: %n elementos encontrados</numerusform>
@@ -4384,7 +4384,7 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>No se pudo crear el plan</translation>
     </message>
     <message numerus="yes">
-        <source>New plan from &quot;%1&quot;; %n items are no longer in the library</source>
+        <source>New plan from &quot;%1&quot;; %n item(s) no longer in the library</source>
         <translation>
             <numerusform>Nuevo plan desde «%1»; %n elemento ya no está en la biblioteca</numerusform>
             <numerusform>Nuevo plan desde «%1»; %n elementos ya no están en la biblioteca</numerusform>
@@ -4419,14 +4419,14 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>Guardado %1</translation>
     </message>
     <message numerus="yes">
-        <source>%n items</source>
+        <source>%n item(s)</source>
         <translation>
             <numerusform>%n elemento</numerusform>
             <numerusform>%n elementos</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n plans</source>
+        <source>%n plan(s)</source>
         <translation>
             <numerusform>%n plan</numerusform>
             <numerusform>%n planes</numerusform>

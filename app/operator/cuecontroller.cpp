@@ -295,7 +295,7 @@ void CueController::stopRecording()
         m_player->stop();
     m_player.reset();
     m_output.reset();
-    m_message = tr("%n cues recorded", nullptr, int(m_timeline.value("cues").toArray().size()));
+    m_message = tr("%n cue(s) recorded", nullptr, int(m_timeline.value("cues").toArray().size()));
     save();
 }
 
