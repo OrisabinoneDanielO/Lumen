@@ -145,8 +145,8 @@ private slots:
             if (e && e->isVisible() && !cutOff(e).isEmpty())
                 elided << QLatin1String(entry) + u' ' + e->property("text").toString();
         }
-        if (language != QLatin1String("en")) // (English's two long entries predate this check)
-            QVERIFY2(elided.isEmpty(), qPrintable(language + QStringLiteral(" elides: ") + elided.join("; ")));
+        // Every language, English too: a long name wraps (2026-12-07).
+        QVERIFY2(elided.isEmpty(), qPrintable(language + QStringLiteral(" elides: ") + elided.join("; ")));
         menuEntry("planFromTemplate");
         check(QStringLiteral("templates"), menu);
         QVERIFY(ui.click(QStringLiteral("template-0")));

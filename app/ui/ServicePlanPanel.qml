@@ -136,7 +136,9 @@ Rectangle {
         property bool danger: false
         signal triggered()
         width: parent ? parent.width : 0
-        height: 30 // 32 before Appearance was added: the menu keeps its length
+        // 30 (32 before Appearance was added: the menu keeps its length);
+        // a name too long for a narrow panel wraps onto a second line.
+        height: Math.max(30, entryLabel.implicitHeight + 10)
         radius: 6
         color: entryMouse.containsMouse ? Theme.raised : "transparent"
         opacity: enabled ? 1 : 0.4 // e.g. Rename with no plan open
@@ -156,10 +158,13 @@ Rectangle {
             border.color: Theme.focusRing
         }
         LText {
+            id: entryLabel
             anchors.left: parent.left
             anchors.leftMargin: 10
             anchors.right: entryDetail.left
             anchors.verticalCenter: parent.verticalCenter
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
             text: entry.text
             font.pixelSize: 12
             color: entry.danger ? Theme.liveText : Theme.text
