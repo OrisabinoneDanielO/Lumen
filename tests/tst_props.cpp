@@ -2113,6 +2113,37 @@ private slots:
         QCOMPARE(added->data.value("size").toString(), QStringLiteral("l"));
     }
 
+    // The sermon's colours (2026-12-07): picked in its Edit panel, on the
+    // output at once, normally and on the full-screen card.
+    void sermonColoursFromTheEditPanel()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        PropsController &props = *ui.props;
+        QVERIFY(props.addCentre(QStringLiteral("Walking in faith"), QStringLiteral("Hebrews 11:1-6"), "bottom", "m"));
+        QVERIFY(props.addLowerThird(QStringLiteral("Pastor Ade"), QStringLiteral("Lead pastor")));
+        const int centre = rowOf(props.props(), "Walking in faith");
+        const auto part = [&](const char *name) {
+            return ui.show.scene().layer(Layer::Props).content.prop.value(QLatin1String(name)).toObject();
+        };
+        QVERIFY(props.show(centre));
+        QVERIFY(ui.click("propsButton"));
+        ui.settle();
+        QVERIFY(ui.click(QStringLiteral("propColours-%1").arg(centre)));
+        ui.settle();
+        QVERIFY(ui.click(QStringLiteral("propColour-%1-textColour-E5484D").arg(centre)));
+        QTRY_COMPARE(part("centre").value("textColour").toString(), QStringLiteral("#E5484D"));
+        QVERIFY(ui.click(QStringLiteral("propColour-%1-titleColour-5B8DEF").arg(centre)));
+        QTRY_COMPARE(part("centre").value("titleColour").toString(), QStringLiteral("#5B8DEF"));
+        // On the full-screen card, and changed while it is up.
+        QVERIFY(ui.click("propFullScreen"));
+        QTRY_VERIFY(props.fullScreenShown());
+        QCOMPARE(part("fullScreen").value("textColour").toString(), QStringLiteral("#E5484D"));
+        QVERIFY(ui.click(QStringLiteral("propColour-%1-textColour-70AD47").arg(centre)));
+        QTRY_COMPARE(part("fullScreen").value("textColour").toString(), QStringLiteral("#70AD47"));
+    }
+
     // Full screen (2026-12-03): the sermon (a centre text) and the minister
     // (a lower third) as one card over the whole picture; again puts back the
     // props that were up; Clear Props takes it down; showing a prop ends it.

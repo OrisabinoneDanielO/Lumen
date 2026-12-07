@@ -114,7 +114,11 @@ GlassPopup {
         }
         Flow {
             id: choicesFlow
+            // Its width comes from the popover only, never from what is in
+            // it (a line in it is as wide as the Flow: without this the two
+            // could keep resizing each other, as on Windows CI).
             Layout.fillWidth: true
+            Layout.preferredWidth: 1
             spacing: 4
         }
     }
