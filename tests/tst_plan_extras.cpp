@@ -266,6 +266,18 @@ private slots:
         QVERIFY2(sheet.contains(QStringLiteral("(5 min)")), qPrintable(sheet));
         QVERIFY(!c.exportRunSheetTo(dir.filePath(QStringLiteral("bad.txt")), QStringLiteral("text"), QStringLiteral("soon")));
 
+        // An item with no length: later start times are unknown ("-").
+        QVERIFY(c.setItemLength(song, QStringLiteral("0")));
+        QVERIFY(c.exportRunSheetTo(dir.filePath(QStringLiteral("gap")), QStringLiteral("text"), QStringLiteral("10:30")));
+        QFile gap(dir.filePath(QStringLiteral("gap.txt")));
+        QVERIFY(gap.open(QIODevice::ReadOnly));
+        const QString gapText = QString::fromUtf8(gap.readAll());
+        const QString dash(QChar(0x2013));
+        QVERIFY2(gapText.contains(dash + QStringLiteral("  ")), qPrintable(gapText));
+        QVERIFY2(!gapText.contains(QStringLiteral("(0")), qPrintable(gapText));
+        for (int i = 0; i < c.planCount(); ++i)
+            QVERIFY(c.setItemLength(i, QStringLiteral("5")));
+
         // PDF: written, and its text has the titles in order.
         const QString pdfPath = dir.filePath(QStringLiteral("sheet.pdf"));
         QVERIFY(c.exportRunSheetTo(pdfPath, QStringLiteral("pdf")));

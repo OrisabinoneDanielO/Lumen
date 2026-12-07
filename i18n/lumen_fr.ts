@@ -969,8 +969,8 @@
         <translation>DÉPLACER</translation>
     </message>
     <message>
-        <source>Reset</source>
-        <translation>Rétablir</translation>
+        <source>Preset place</source>
+        <translation>Place prédéfinie</translation>
     </message>
     <message>
         <source>Put the chosen prop back in its preset place</source>
@@ -2194,11 +2194,11 @@
     </message>
     <message>
         <source>Song usage (CCLI)…</source>
-        <translation>Utilisation des chants (CCLI)…</translation>
+        <translation>Chants (CCLI)…</translation>
     </message>
     <message>
         <source>Share with other computers…</source>
-        <translation>Partager avec d&apos;autres ordinateurs…</translation>
+        <translation>Partager en réseau…</translation>
     </message>
     <message>
         <source>Language…</source>
@@ -2230,7 +2230,7 @@
     </message>
     <message>
         <source>Check for updates…</source>
-        <translation>Rechercher des mises à jour…</translation>
+        <translation>Mises à jour…</translation>
     </message>
     <message>
         <source>Remote control and MIDI…</source>

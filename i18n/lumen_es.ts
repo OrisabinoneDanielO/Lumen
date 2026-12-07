@@ -969,8 +969,8 @@
         <translation>MOVER</translation>
     </message>
     <message>
-        <source>Reset</source>
-        <translation>Restablecer</translation>
+        <source>Preset place</source>
+        <translation>Lugar predefinido</translation>
     </message>
     <message>
         <source>Put the chosen prop back in its preset place</source>
@@ -2194,11 +2194,11 @@
     </message>
     <message>
         <source>Song usage (CCLI)…</source>
-        <translation>Uso de canciones (CCLI)…</translation>
+        <translation>Canciones (CCLI)…</translation>
     </message>
     <message>
         <source>Share with other computers…</source>
-        <translation>Compartir con otras computadoras…</translation>
+        <translation>Compartir en red…</translation>
     </message>
     <message>
         <source>Language…</source>

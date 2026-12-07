@@ -2474,13 +2474,14 @@ private slots:
         QTRY_VERIFY(!props.arranging());
         QCOMPARE(up().value("layout").toObject(), layout);
 
-        // Reset: back to the preset place.
+        // Preset place: back to the preset place (clears layout and scale).
         props.setArranging(true);
         ui.settle();
         box = ui.item("arrangeBox-lowerThird");
         QTRY_VERIFY(box->isVisible());
         QVERIFY(!ui.item("arrangeReset")->isEnabled()); // nothing chosen yet
         drag(box, middle(box), QPointF(0, 0));
+        QCOMPARE(ui.item("arrangeReset")->property("text").toString(), QStringLiteral("Preset place"));
         QVERIFY(ui.click("arrangeReset"));
         QVERIFY(ui.click("arrangeDone"));
         QVERIFY(!up().contains("layout"));
