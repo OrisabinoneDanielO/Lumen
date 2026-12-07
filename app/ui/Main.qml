@@ -243,6 +243,12 @@ Window {
                 event.accepted = true
                 return;
             }
+            // Escape leaves Move & resize as it was.
+            if (event.key === Qt.Key_Escape && window.propsController && window.propsController.arranging) {
+                previewLivePanel.cancelArrange()
+                event.accepted = true
+                return;
+            }
             if (event.key === Qt.Key_Escape && window.closePopovers()) {
                 window.focusShow()
                 event.accepted = true
@@ -405,6 +411,7 @@ Window {
                     }
                     Layout.fillHeight: true
                     controller: window.controller
+                    propsController: window.propsController
                 }
             }
 

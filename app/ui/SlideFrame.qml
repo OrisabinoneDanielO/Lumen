@@ -27,6 +27,13 @@ Rectangle {
     property var backgroundContent: null
     property var mediaContent: null
     property var props: null
+    // Move & resize: props never step aside here.
+    property bool arranging: false
+    // Where a prop part is drawn, inside the frame's border (null: not shown).
+    function propRect(part) {
+        const item = propsView.propItem(part)
+        return item ? Qt.rect(item.x, item.y, item.width, item.height) : null
+    }
     // Videos play here, silent; otherwise their posters show.
     property bool playVideos: false
     // Where the output's video is and whether it plays: this frame's copy
@@ -191,8 +198,9 @@ Rectangle {
         id: propsView
         anchors.fill: parent
         layerName: "props"
-        // As on the output: a prop that would cover the words steps aside.
-        avoid: root.composed ? composedView.wordsAreas : root.themed ? themedView.wordsAreas : []
+        // As on the output: a prop that would cover the words steps aside
+        // (not while Move & resize lays them out: all show, full size).
+        avoid: root.arranging ? [] : root.composed ? composedView.wordsAreas : root.themed ? themedView.wordsAreas : []
         kind: root.hasProps ? "prop" : "empty"
         prop: root.hasProps ? root.props : ({})
         // A corner countdown ticks here as on the output.
