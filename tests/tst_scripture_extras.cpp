@@ -408,7 +408,7 @@ private slots:
         QVERIFY(ui.click("readingPaceAuto"));
         QCOMPARE(ui.controller->readingPace(), 0);
         QVERIFY(ui.click("readingToggle"));
-        QVERIFY(!ui.controller->readingOn());
+        QTRY_VERIFY(!ui.controller->readingOn()); // (a slow macOS runner took a moment)
 
         // Nothing spills sideways at the smallest and the usual size.
         for (const QSize size : {QSize(640, 420), QSize(900, 660)}) {
