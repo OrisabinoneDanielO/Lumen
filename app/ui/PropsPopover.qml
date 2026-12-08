@@ -1007,7 +1007,7 @@ GlassPopup {
         active: false
         sourceComponent: FileDialog {
             title: root.pictureTitle
-            nameFilters: [qsTr("Pictures (*.png *.svg *.jpg *.jpeg *.webp)")]
+            nameFilters: [qsTr("Pictures (*.png *.svg *.jpg *.jpeg *.webp *.gif)")]
             Component.onCompleted: open()
             onAccepted: {
                 const done = root.pictureChosen

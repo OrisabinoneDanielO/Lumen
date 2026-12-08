@@ -1447,8 +1447,8 @@
         <translation>Adicionar contagem regressiva</translation>
     </message>
     <message>
-        <source>Pictures (*.png *.svg *.jpg *.jpeg *.webp)</source>
-        <translation>Imagens (*.png *.svg *.jpg *.jpeg *.webp)</translation>
+        <source>Pictures (*.png *.svg *.jpg *.jpeg *.webp *.gif)</source>
+        <translation>Imagens (*.png *.svg *.jpg *.jpeg *.webp *.gif)</translation>
     </message>
 </context>
 <context>

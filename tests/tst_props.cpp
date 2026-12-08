@@ -832,6 +832,30 @@ private slots:
         Q_UNUSED(column);
     }
 
+    // A looping GIF as a corner countdown's or corner picture (2026-12-08):
+    // it plays on the output.
+    void cornerPicturesPlayGifs()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(1280, 720));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        const QString gif = QUrl::fromLocalFile(QStringLiteral(LUMEN_MEDIA_DIR "/two-frames.gif")).toString();
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Props).content = Content::propContent(QJsonObject{
+            {"countdown", QJsonObject{{"id", "c"}, {"heading", "Happy New Year"}, {"corner", "topRight"}, {"size", "m"}, {"image", gif},
+                                      {"timer", QJsonObject{{"mode", "countdown"}, {"durationMs", 60000}}}}},
+            {"bug", QJsonObject{{"id", "b"}, {"image", gif}, {"corner", "topLeft"}, {"size", "s"}}}});
+        output.setScene(scene);
+        for (const char *name : {"countdownImage", "bug"}) {
+            QTRY_VERIFY(onLayer(output, "props", name));
+            QQuickItem *image = onLayer(output, "props", name);
+            QTRY_COMPARE(image->property("frameCount").toInt(), 2);
+            QVERIFY(image->property("playing").toBool());
+        }
+    }
+
     void rendererDrawsCornerCountdown_data()
     {
         QTest::addColumn<QSize>("size");

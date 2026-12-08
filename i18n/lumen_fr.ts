@@ -1447,8 +1447,8 @@
         <translation>Ajouter le compte à rebours</translation>
     </message>
     <message>
-        <source>Pictures (*.png *.svg *.jpg *.jpeg *.webp)</source>
-        <translation>Images (*.png *.svg *.jpg *.jpeg *.webp)</translation>
+        <source>Pictures (*.png *.svg *.jpg *.jpeg *.webp *.gif)</source>
+        <translation>Images (*.png *.svg *.jpg *.jpeg *.webp *.gif)</translation>
     </message>
 </context>
 <context>

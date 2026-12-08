@@ -659,7 +659,7 @@ Item {
         radius: pad
         color: view.bug && view.bug.boxColour ? view.boxFill(view.bug, "transparent") : "transparent"
     }
-    Image {
+    AnimatedImage { // a still picture, or a looping GIF
         id: bugImage
         objectName: "bug"
         visible: view.bug !== null
@@ -732,7 +732,7 @@ Item {
             x: countdownBox.pad
             y: countdownBox.pad
             spacing: countdownBox.hasPicture ? countdownBox.pad : 0
-            Image {
+            AnimatedImage { // a still picture, or a looping GIF
                 objectName: "countdownImage"
                 visible: countdownBox.hasPicture
                 // A little shorter than the heading and time, centred beside

@@ -1447,7 +1447,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Pictures (*.png *.svg *.jpg *.jpeg *.webp)</source>
+        <source>Pictures (*.png *.svg *.jpg *.jpeg *.webp *.gif)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

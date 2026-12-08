@@ -1447,8 +1447,8 @@
         <translation>Añadir cuenta atrás</translation>
     </message>
     <message>
-        <source>Pictures (*.png *.svg *.jpg *.jpeg *.webp)</source>
-        <translation>Imágenes (*.png *.svg *.jpg *.jpeg *.webp)</translation>
+        <source>Pictures (*.png *.svg *.jpg *.jpeg *.webp *.gif)</source>
+        <translation>Imágenes (*.png *.svg *.jpg *.jpeg *.webp *.gif)</translation>
     </message>
 </context>
 <context>
