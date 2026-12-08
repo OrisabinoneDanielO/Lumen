@@ -519,6 +519,74 @@ private slots:
         QCOMPARE(ui.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image); // stays
     }
 
+    // The operator's steps (2026-12-08): a song with its theme's picture is
+    // live, then a passage whose scripture theme has a video: the video comes.
+    void scriptureThemeVideoAfterASong()
+    {
+        using lumen::core::show::Content;
+        using lumen::core::show::Layer;
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.controller->importMedia({QUrl::fromLocalFile(QStringLiteral(LUMEN_MEDIA_DIR "/bars-720p.png")),
+                                    QUrl::fromLocalFile(QStringLiteral(LUMEN_MEDIA_DIR "/loop-1080p-vp9.webm"))});
+        app::ThemeController &themes = *ui.themes;
+        int picture = -1, video = -1;
+        for (const QVariant &v : themes.mediaChoices()) {
+            if (v.toMap().value("title") == QLatin1String("bars-720p"))
+                picture = v.toMap().value("row").toInt();
+            if (v.toMap().value("title") == QLatin1String("loop-1080p-vp9"))
+                video = v.toMap().value("row").toInt();
+        }
+        QVERIFY(picture >= 0 && video >= 0);
+        for (int i = 0; i < int(themes.themes().size()); ++i) {
+            themes.select(i);
+            if (!themes.isDefault())
+                continue;
+            if (themes.appliesTo() == QLatin1String("song"))
+                QVERIFY(themes.setBackgroundMedia(picture));
+            else if (themes.appliesTo() == QLatin1String("scripture"))
+                QVERIFY(themes.setBackgroundMedia(video));
+            else
+                continue;
+            QVERIFY(themes.save());
+        }
+        ui.controller->selectItem(2); // Amazing Grace
+        QVERIFY(ui.controller->goLive(0));
+        QCOMPARE(ui.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image);
+        app::ScriptureController &scripture = *ui.scripture;
+        scripture.lookup(QStringLiteral("John 3:16"));
+        QVERIFY(scripture.preview());
+        QVERIFY(scripture.showNow());
+        QCOMPARE(ui.show.scene().layer(Layer::Background).content.kind, Content::Kind::Video);
+        // A background picked from the media for the song stays with the
+        // song; the next passage brings the scripture theme's video.
+        ui.controller->selectItem(2);
+        QVERIFY(ui.controller->goLive(0));
+        int pictureCard = -1;
+        auto *cards = qobject_cast<app::RowModel *>(ui.controller->media());
+        for (int r = 0; r < cards->count(); ++r)
+            if (cards->get(r).value("title").toString() == QLatin1String("bars-720p"))
+                pictureCard = r;
+        QVERIFY(ui.controller->useAsBackground(pictureCard));
+        QVERIFY(ui.controller->goLive(1)); // the same song: the picked picture stays
+        QCOMPARE(ui.show.scene().layer(Layer::Background).content.kind, Content::Kind::Image);
+        scripture.lookup(QStringLiteral("John 3:17"));
+        QVERIFY(scripture.showNow());
+        QCOMPARE(ui.show.scene().layer(Layer::Background).content.kind, Content::Kind::Video);
+        // And a Bible reading from the plan.
+        ui.controller->selectItem(2);
+        QVERIFY(ui.controller->goLive(0));
+        auto *plan = qobject_cast<app::RowModel *>(ui.controller->plan());
+        for (int r = 0; r < plan->count(); ++r)
+            if (plan->get(r).value("kind").toString() == QLatin1String("BIBLE")) {
+                ui.controller->selectItem(r);
+                QVERIFY(ui.controller->goLive(0));
+                QCOMPARE(ui.show.scene().layer(Layer::Background).content.kind, Content::Kind::Video);
+            }
+    }
+
     void slideOptions()
     {
         using lumen::core::show::Content;

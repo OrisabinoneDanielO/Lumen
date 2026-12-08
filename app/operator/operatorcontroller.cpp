@@ -2030,6 +2030,10 @@ bool OperatorController::goLiveFrom(const ItemView &item, int itemIndex, int ind
     // The operator took over: reading on its own stops.
     if (m_readingOn && !m_readingStep)
         stopReading();
+    // A background picked from the media for the moment lasts while this
+    // item is up; another item brings its own or its theme's (2026-12-08).
+    if (m_manualBackground && m_onAir && keyOf(*view) != m_positionKey)
+        m_manualBackground = false;
     m_positionItem = itemIndex;
     m_positionKey = keyOf(*view);
     m_positionSlide = index;
