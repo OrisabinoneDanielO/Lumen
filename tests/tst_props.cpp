@@ -853,6 +853,8 @@ private slots:
             QQuickItem *image = onLayer(output, "props", name);
             QTRY_COMPARE(image->property("frameCount").toInt(), 2);
             QVERIFY(image->property("playing").toBool());
+            const int first = image->property("currentFrame").toInt();
+            QTRY_VERIFY_WITH_TIMEOUT(image->property("currentFrame").toInt() != first, 3000); // it moves
         }
     }
 
