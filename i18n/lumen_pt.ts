@@ -2177,20 +2177,12 @@
         <translation>Importar roteiro…</translation>
     </message>
     <message>
-        <source>.lumen, OpenLP, list</source>
-        <translation>.lumen, OpenLP, lista</translation>
-    </message>
-    <message>
         <source>Print…</source>
         <translation>Imprimir…</translation>
     </message>
     <message>
         <source>Run sheet…</source>
         <translation>Ordem do culto…</translation>
-    </message>
-    <message>
-        <source>PDF or text</source>
-        <translation>PDF ou texto</translation>
     </message>
     <message>
         <source>Song usage (CCLI)…</source>
@@ -2590,9 +2582,12 @@
         <source>ITS PLANS</source>
         <translation>ROTEIROS DELE</translation>
     </message>
-    <message>
-        <source>%1 · %2 items</source>
-        <translation>%1 · %2 itens</translation>
+    <message numerus="yes">
+        <source>%1 · %n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Copy here</source>
@@ -3435,6 +3430,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>O tema padrão para %1. Salvar atualiza todos os itens que o usam.</translation>
     </message>
     <message>
+        <source>Not used for every %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.</source>
+        <translation>Não é usado para todos os %1: só o tema padrão é. Este só é usado pelos itens a que você o atribui. Para usá-lo em todos, torne-o o padrão.</translation>
+    </message>
+    <message>
         <source>Make default for %1</source>
         <translation>Padrão para %1</translation>
     </message>
@@ -3533,10 +3532,6 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>PREVIEW</source>
         <translation>PRÉVIA</translation>
-    </message>
-    <message>
-        <source>Saving updates every item that uses this theme.</source>
-        <translation>Salvar atualiza todos os itens que usam este tema.</translation>
     </message>
     <message>
         <source>Unsaved changes</source>
@@ -4145,10 +4140,6 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>%1 · 1 item</translation>
     </message>
     <message>
-        <source>%1 · %2 items</source>
-        <translation>%1 · %2 itens</translation>
-    </message>
-    <message>
         <source>Clear</source>
         <translation>Limpar</translation>
     </message>
@@ -4299,6 +4290,13 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Slide over</source>
         <translation>Deslizar por cima</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 · %n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>The plan could not be created</source>

@@ -2177,20 +2177,12 @@
         <translation>Importar plan…</translation>
     </message>
     <message>
-        <source>.lumen, OpenLP, list</source>
-        <translation>.lumen, OpenLP, lista</translation>
-    </message>
-    <message>
         <source>Print…</source>
         <translation>Imprimir…</translation>
     </message>
     <message>
         <source>Run sheet…</source>
         <translation>Orden del culto…</translation>
-    </message>
-    <message>
-        <source>PDF or text</source>
-        <translation>PDF o texto</translation>
     </message>
     <message>
         <source>Song usage (CCLI)…</source>
@@ -2590,9 +2582,12 @@
         <source>ITS PLANS</source>
         <translation>SUS PLANES</translation>
     </message>
-    <message>
-        <source>%1 · %2 items</source>
-        <translation>%1 · %2 elementos</translation>
+    <message numerus="yes">
+        <source>%1 · %n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Copy here</source>
@@ -3435,6 +3430,10 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>El tema predeterminado para %1. Al guardarlo se actualizan todos los elementos que lo usan.</translation>
     </message>
     <message>
+        <source>Not used for every %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.</source>
+        <translation>No se usa para todos los %1: solo el tema predeterminado. Este solo lo usan los elementos a los que se lo asigna. Para usarlo en todos, hágalo predeterminado.</translation>
+    </message>
+    <message>
         <source>Make default for %1</source>
         <translation>Predeterminado para %1</translation>
     </message>
@@ -3533,10 +3532,6 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>PREVIEW</source>
         <translation>VISTA PREVIA</translation>
-    </message>
-    <message>
-        <source>Saving updates every item that uses this theme.</source>
-        <translation>Al guardar se actualizan todos los elementos que usan este tema.</translation>
     </message>
     <message>
         <source>Unsaved changes</source>
@@ -4145,10 +4140,6 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>%1 · 1 elemento</translation>
     </message>
     <message>
-        <source>%1 · %2 items</source>
-        <translation>%1 · %2 elementos</translation>
-    </message>
-    <message>
         <source>Clear</source>
         <translation>Vacío</translation>
     </message>
@@ -4299,6 +4290,13 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>Slide over</source>
         <translation>Deslizar encima</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 · %n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>The plan could not be created</source>

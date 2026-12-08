@@ -866,11 +866,14 @@ Item {
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
                             font.pixelSize: 12
-                            color: Theme.textMuted
+                            color: root.themes.isDefault ? Theme.textMuted : Theme.warnText
                             text: root.themes.isDefault
                                   ? qsTr("The default theme for %1. Saving updates every item that uses it.")
                                     .arg(root.kindName(root.themes.appliesTo).toLowerCase())
-                                  : qsTr("Saving updates every item that uses this theme.")
+                                  : qsTr("Not used for every %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.")
+                                    .arg(root.kindName(root.themes.appliesTo).toLowerCase())
+                            // Plain about who it reaches (a background set on a
+                            // theme that is not the default reached nothing).
                         }
                         LButton {
                             objectName: "makeDefaultTheme"

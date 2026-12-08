@@ -969,7 +969,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Reset</source>
+        <source>Preset place</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2177,19 +2177,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>.lumen, OpenLP, list</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Print…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Run sheet…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>PDF or text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2590,9 +2582,12 @@
         <source>ITS PLANS</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>%1 · %2 items</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <source>%1 · %n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>Copy here</source>
@@ -3432,6 +3427,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Not used for every %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Make default for %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3529,10 +3528,6 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>PREVIEW</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Saving updates every item that uses this theme.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4142,10 +4137,6 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 · %2 items</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4296,6 +4287,13 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     <message>
         <source>Slide over</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 · %n item(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
         <source>The plan could not be created</source>
