@@ -1549,7 +1549,16 @@ void OperatorController::refreshThemes()
     if (!m_db)
         return;
     auto restyle = [this](ItemView &item) {
-        if (item.presentationId.isEmpty() || item.presentationId.startsWith(QLatin1String("scripture:")))
+        // A passage (in the plan or from the Scripture window) without a
+        // background of its own takes the scripture theme's as it is now.
+        if (item.presentationId.startsWith(QLatin1String("scripture:"))) {
+            if (!item.ownBackground) {
+                if (const auto theme = defaultTheme(*m_db, core::data::ThemeTarget::Scripture))
+                    item.background = theme->background;
+            }
+            return;
+        }
+        if (item.presentationId.isEmpty())
             return;
         auto presentation = core::data::Repository<core::data::Presentation>(*m_db).get(item.presentationId);
         if (!presentation.ok())
