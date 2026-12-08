@@ -4269,15 +4269,15 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     </message>
     <message>
         <source>Push from right</source>
-        <translation>Empujar desde la derecha</translation>
+        <translation>Empujar desde dcha.</translation>
     </message>
     <message>
         <source>Push from left</source>
-        <translation>Empujar desde la izquierda</translation>
+        <translation>Empujar desde izq.</translation>
     </message>
     <message>
         <source>Push down</source>
-        <translation>Empujar hacia abajo</translation>
+        <translation>Empujar abajo</translation>
     </message>
     <message>
         <source>Wipe left to right</source>
@@ -4289,11 +4289,11 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     </message>
     <message>
         <source>Wipe up</source>
-        <translation>Barrido hacia arriba</translation>
+        <translation>Barrido arriba</translation>
     </message>
     <message>
         <source>Wipe down</source>
-        <translation>Barrido hacia abajo</translation>
+        <translation>Barrido abajo</translation>
     </message>
     <message>
         <source>Zoom out</source>

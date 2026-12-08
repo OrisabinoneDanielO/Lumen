@@ -4277,15 +4277,15 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     </message>
     <message>
         <source>Push down</source>
-        <translation>Empurrar para baixo</translation>
+        <translation>Empurrar p/ baixo</translation>
     </message>
     <message>
         <source>Wipe left to right</source>
-        <translation>Varrer para a direita</translation>
+        <translation>Varrer à direita</translation>
     </message>
     <message>
         <source>Wipe right to left</source>
-        <translation>Varrer para a esquerda</translation>
+        <translation>Varrer à esquerda</translation>
     </message>
     <message>
         <source>Wipe up</source>

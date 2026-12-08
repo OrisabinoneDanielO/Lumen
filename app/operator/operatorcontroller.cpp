@@ -2032,11 +2032,8 @@ bool OperatorController::goLiveFrom(const ItemView &item, int itemIndex, int ind
         stopReading();
     // A background picked from the media for the moment lasts while this
     // item is up; another item brings its own or its theme's (2026-12-08).
-    bool droppedPicked = false; // the picked background goes with the last item
-    if (m_manualBackground && m_onAir && keyOf(*view) != m_positionKey) {
+    if (m_manualBackground && m_onAir && keyOf(*view) != m_positionKey)
         m_manualBackground = false;
-        droppedPicked = true;
-    }
     m_positionItem = itemIndex;
     m_positionKey = keyOf(*view);
     m_positionSlide = index;
@@ -2063,7 +2060,10 @@ bool OperatorController::goLiveFrom(const ItemView &item, int itemIndex, int ind
             if (background) {
                 changes.push_back({Layer::Background, *background});
                 m_itemBackground = *background;
-            } else if (droppedPicked || (!m_itemBackground.isEmpty() && m_show.scene().layer(Layer::Background).content == m_itemBackground)) {
+            } else if (!m_itemBackground.isEmpty() && m_show.scene().layer(Layer::Background).content == m_itemBackground) {
+                // (A background picked from the media stays behind an item
+                // with none of its own: only another item's own or theme
+                // background replaces it.)
                 changes.push_back({Layer::Background, Content::empty()}); // only what an item brought; never the operator's own
                 m_itemBackground = {};
             }

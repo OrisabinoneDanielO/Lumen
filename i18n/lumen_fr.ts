@@ -4089,7 +4089,7 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
     </message>
     <message>
         <source>Push up</source>
-        <translation>Poussée vers le haut</translation>
+        <translation>Pousser en haut</translation>
     </message>
     <message>
         <source>Zoom</source>
@@ -4269,31 +4269,31 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
     </message>
     <message>
         <source>Push from right</source>
-        <translation>Poussée depuis la droite</translation>
+        <translation>Pousser de droite</translation>
     </message>
     <message>
         <source>Push from left</source>
-        <translation>Poussée depuis la gauche</translation>
+        <translation>Pousser de gauche</translation>
     </message>
     <message>
         <source>Push down</source>
-        <translation>Poussée vers le bas</translation>
+        <translation>Pousser en bas</translation>
     </message>
     <message>
         <source>Wipe left to right</source>
-        <translation>Balayage de gauche à droite</translation>
+        <translation>Balayer à droite</translation>
     </message>
     <message>
         <source>Wipe right to left</source>
-        <translation>Balayage de droite à gauche</translation>
+        <translation>Balayer à gauche</translation>
     </message>
     <message>
         <source>Wipe up</source>
-        <translation>Balayage vers le haut</translation>
+        <translation>Balayer en haut</translation>
     </message>
     <message>
         <source>Wipe down</source>
-        <translation>Balayage vers le bas</translation>
+        <translation>Balayer en bas</translation>
     </message>
     <message>
         <source>Zoom out</source>

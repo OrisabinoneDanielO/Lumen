@@ -470,7 +470,8 @@ private slots:
         QVERIFY2(outputShows(out, Shows::Green, &why), qPrintable(why));
         ui.controller->selectItem(2);
         QVERIFY(ui.controller->goLive(0));
-        QVERIFY2(outputShows(out, Shows::Black, &why), qPrintable(QStringLiteral("none after a picked video: ") + why));
+        // A picked background stays behind an item with none of its own.
+        QVERIFY2(outputShows(out, Shows::Green, &why), qPrintable(QStringLiteral("none after a picked video: ") + why));
     }
 
     // An animated GIF moves as a corner picture and as the background, on
