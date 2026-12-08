@@ -270,10 +270,24 @@ Item {
         color: view.kind === "colour" ? view.colour : "transparent"
     }
 
+    // An animated GIF plays (as a background, full screen or in a frame);
+    // any other picture is a plain Image.
+    readonly property bool imageIsGif: view.image.toString().toLowerCase().endsWith(".gif")
+    AnimatedImage {
+        anchors.fill: parent
+        visible: view.imageIsGif && (view.kind === "image" || (view.kind === "video" && !view.playVideo))
+        playing: visible
+        source: visible ? view.image : ""
+        objectName: "slideGif"
+        fillMode: view.fitMode === "fill" ? Image.PreserveAspectCrop
+                : view.fitMode === "stretch" ? Image.Stretch : Image.PreserveAspectFit
+        clip: view.fitMode === "fill"
+        smooth: true
+    }
     Image {
         anchors.fill: parent
-        visible: view.kind === "image" || (view.kind === "video" && !view.playVideo)
-        source: view.kind === "image" || view.kind === "video" ? view.image : ""
+        visible: !view.imageIsGif && (view.kind === "image" || (view.kind === "video" && !view.playVideo))
+        source: !view.imageIsGif && (view.kind === "image" || view.kind === "video") ? view.image : ""
         objectName: "slideImage"
         fillMode: view.fitMode === "fill" ? Image.PreserveAspectCrop
                 : view.fitMode === "stretch" ? Image.Stretch : Image.PreserveAspectFit
@@ -309,6 +323,19 @@ Item {
         }
         onWantedChanged: refresh()
         Component.onCompleted: refresh()
+
+        // Another video (or the same one with other start and end points)
+        // in this place starts afresh: a player given a new source while it
+        // plays stays stopped, and the screen would go black.
+        readonly property string identity: view.video.toString() + "|" + view.trimInMs + "|" + view.trimOutMs
+        onIdentityChanged: {
+            if (current) {
+                const leaving = current
+                current = null
+                leaving.retire()
+            }
+            refresh()
+        }
 
         Component {
             id: videoComponent
@@ -397,6 +424,11 @@ Item {
                         if (mediaStatus === MediaPlayer.EndOfMedia && view.loop && loops === 1) {
                             position = view.trimInMs
                             play()
+                        } else if (mediaStatus === MediaPlayer.EndOfMedia && !view.loop && !videoItem.live) {
+                            // Play once: the last picture stays (the player
+                            // would otherwise clear it and the screen go black).
+                            position = Math.max(0, duration - 40)
+                            pause()
                         }
                     }
                     onPositionChanged: videoItem.checkEnd()

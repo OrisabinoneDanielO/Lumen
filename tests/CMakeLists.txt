@@ -418,6 +418,23 @@ add_test(NAME tst_send_live_latency_glass COMMAND tst_send_live_latency)
 set_tests_properties(tst_send_live_latency_glass PROPERTIES
     ENVIRONMENT "${lumen_gpu_test_env};LUMEN_TEST_GLASS=1;LUMEN_REDUCE_TRANSPARENCY=0" TIMEOUT 60)
 
+# Moving pictures on the real output (real lumen-render, frames compared over
+# time): every file kind, background switching, loops, trims, GIFs, the Live
+# frame, broken files. Video is only drawn by a GPU renderer (Qt RHI), so these
+# skip where there is none (support/gpuprobe.h). The soak (a minute) is its own entry: `ctest -LE soak`
+# leaves it out.
+lumen_add_test(tst_video_output tst_video_output.cpp operatorharness.h support/gpuprobe.h)
+target_link_libraries(tst_video_output PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_video_output PRIVATE
+    LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>"
+    LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+add_dependencies(tst_video_output lumen-render)
+lumen_uses_gpu_probe(tst_video_output)
+set_tests_properties(tst_video_output PROPERTIES ENVIRONMENT "${lumen_gpu_test_env}" TIMEOUT 400)
+add_test(NAME tst_video_output_soak COMMAND tst_video_output backgroundLoopSoak)
+set_tests_properties(tst_video_output_soak PROPERTIES
+    ENVIRONMENT "${lumen_gpu_test_env};LUMEN_VIDEO_SOAK=1" TIMEOUT 240 LABELS "soak;timing")
+
 # A church-sized library (1,200 songs): the search keeps up with typing and
 # the song list makes rows only for what is on screen (Windows optimisation).
 lumen_add_test(tst_library_scale tst_library_scale.cpp operatorharness.h)

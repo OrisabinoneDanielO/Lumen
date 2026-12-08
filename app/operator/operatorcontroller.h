@@ -770,6 +770,7 @@ private:
     QString m_previewVideo;
     // The operator chose a background (e.g. a motion loop); themes leave it.
     bool m_manualBackground = false;
+    core::show::Content m_itemBackground; // the background the last item or theme brought
 
     RowModel m_planModel{{"kind", "title", "subtitle", "notes", "header"}};
     RowModel m_mediaModel{{"title", "kind", "duration", "thumbnail", "presentationId", "path", "loop", "fit", "missing"}};

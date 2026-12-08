@@ -2032,8 +2032,11 @@ bool OperatorController::goLiveFrom(const ItemView &item, int itemIndex, int ind
         stopReading();
     // A background picked from the media for the moment lasts while this
     // item is up; another item brings its own or its theme's (2026-12-08).
-    if (m_manualBackground && m_onAir && keyOf(*view) != m_positionKey)
+    bool droppedPicked = false; // the picked background goes with the last item
+    if (m_manualBackground && m_onAir && keyOf(*view) != m_positionKey) {
         m_manualBackground = false;
+        droppedPicked = true;
+    }
     m_positionItem = itemIndex;
     m_positionKey = keyOf(*view);
     m_positionSlide = index;
@@ -2053,10 +2056,18 @@ bool OperatorController::goLiveFrom(const ItemView &item, int itemIndex, int ind
         if (!m_show.scene().layer(Layer::Media).content.isEmpty())
             changes.push_back({Layer::Media, Content::empty()});
         // A themed item brings its background, unless the operator chose
-        // one; a song's own background always comes with it.
-        if (const auto background = backgroundContent(view->background);
-            background && (!m_manualBackground || view->ownBackground))
-            changes.push_back({Layer::Background, *background});
+        // one; a song's own background always comes with it. An item with
+        // none (its theme's is cleared) shows none: the last item's
+        // background does not stay behind it.
+        if (const auto background = backgroundContent(view->background); !m_manualBackground || view->ownBackground) {
+            if (background) {
+                changes.push_back({Layer::Background, *background});
+                m_itemBackground = *background;
+            } else if (droppedPicked || (!m_itemBackground.isEmpty() && m_show.scene().layer(Layer::Background).content == m_itemBackground)) {
+                changes.push_back({Layer::Background, Content::empty()}); // only what an item brought; never the operator's own
+                m_itemBackground = {};
+            }
+        }
     }
 
     const quint64 before = m_show.scene().sequence;
