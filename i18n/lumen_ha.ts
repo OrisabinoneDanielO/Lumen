@@ -3427,11 +3427,23 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Not used for every %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.</source>
+        <source>Not used for all %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Make default for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this theme and its background for all %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use for all %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only items I give it</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

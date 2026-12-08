@@ -3430,12 +3430,24 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>El tema predeterminado para %1. Al guardarlo se actualizan todos los elementos que lo usan.</translation>
     </message>
     <message>
-        <source>Not used for every %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.</source>
+        <source>Not used for all %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.</source>
         <translation>No se usa para todos los %1: solo el tema predeterminado. Este solo lo usan los elementos a los que se lo asigna. Para usarlo en todos, hágalo predeterminado.</translation>
     </message>
     <message>
         <source>Make default for %1</source>
         <translation>Predeterminado para %1</translation>
+    </message>
+    <message>
+        <source>Use this theme and its background for all %1?</source>
+        <translation>¿Usar este tema y su fondo para todos los %1?</translation>
+    </message>
+    <message>
+        <source>Use for all %1</source>
+        <translation>Para todos los %1</translation>
+    </message>
+    <message>
+        <source>Only items I give it</source>
+        <translation>Solo los que elija</translation>
     </message>
     <message>
         <source>Choose a picture or video for the background</source>

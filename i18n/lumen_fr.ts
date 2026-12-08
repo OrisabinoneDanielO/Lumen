@@ -3430,12 +3430,24 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Le thème par défaut pour %1. L’enregistrer met à jour chaque élément qui l’utilise.</translation>
     </message>
     <message>
-        <source>Not used for every %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.</source>
+        <source>Not used for all %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.</source>
         <translation>Pas utilisé pour tous les %1 : seul le thème par défaut l’est. Celui-ci ne sert qu’aux éléments auxquels vous le donnez. Pour l’utiliser partout, faites-en le thème par défaut.</translation>
     </message>
     <message>
         <source>Make default for %1</source>
         <translation>Par défaut pour %1</translation>
+    </message>
+    <message>
+        <source>Use this theme and its background for all %1?</source>
+        <translation>Utiliser ce thème et son arrière-plan pour tous les %1 ?</translation>
+    </message>
+    <message>
+        <source>Use for all %1</source>
+        <translation>Pour tous les %1</translation>
+    </message>
+    <message>
+        <source>Only items I give it</source>
+        <translation>Seulement mes choix</translation>
     </message>
     <message>
         <source>Choose a picture or video for the background</source>

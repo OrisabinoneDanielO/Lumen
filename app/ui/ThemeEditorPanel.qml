@@ -51,6 +51,27 @@ Item {
             action()
     }
 
+    // Save on a theme with a background that is not the default asks once
+    // whether to use it for every song or scripture (themes asked about).
+    property bool askingForAll: false
+    property var askedAbout: []
+    function saveTheme() {
+        const kind = root.themes.appliesTo
+        if (!root.themes.isDefault && root.themes.hasBackground && (kind === "song" || kind === "scripture")
+                && root.askedAbout.indexOf(root.themes.name) < 0) {
+            root.askingForAll = true
+            return
+        }
+        root.themes.save()
+    }
+    function answerForAll(forAll) {
+        root.askedAbout = root.askedAbout.concat([root.themes.name])
+        root.askingForAll = false
+        if (forAll)
+            root.themes.makeDefault()
+        root.themes.save()
+    }
+
     // Delete theme asks first.
     property bool confirmingDelete: false
 
@@ -870,7 +891,7 @@ Item {
                             text: root.themes.isDefault
                                   ? qsTr("The default theme for %1. Saving updates every item that uses it.")
                                     .arg(root.kindName(root.themes.appliesTo).toLowerCase())
-                                  : qsTr("Not used for every %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.")
+                                  : qsTr("Not used for all %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.")
                                     .arg(root.kindName(root.themes.appliesTo).toLowerCase())
                             // Plain about who it reaches (a background set on a
                             // theme that is not the default reached nothing).
@@ -889,6 +910,40 @@ Item {
             }
 
             Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
+            // Use this theme (and its background) for every song or scripture?
+            ColumnLayout {
+                objectName: "themeForAllQuestion"
+                Layout.fillWidth: true
+                visible: root.askingForAll
+                spacing: 6
+                LText {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    elide: Text.ElideNone
+                    font.pixelSize: 12
+                    text: qsTr("Use this theme and its background for all %1?").arg(root.kindName(root.themes.appliesTo).toLowerCase())
+                }
+                Flow {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    spacing: 6
+                    LButton {
+                        objectName: "themeForAllYes"
+                        variant: "primary"
+                        radius: 6
+                        implicitHeight: 30
+                        text: qsTr("Use for all %1").arg(root.kindName(root.themes.appliesTo).toLowerCase())
+                        onClicked: root.answerForAll(true)
+                    }
+                    LButton {
+                        objectName: "themeForAllNo"
+                        radius: 6
+                        implicitHeight: 30
+                        text: qsTr("Only items I give it")
+                        onClicked: root.answerForAll(false)
+                    }
+                }
+            }
             RowLayout {
                 Layout.fillWidth: true
                 Layout.margins: 12
@@ -914,7 +969,7 @@ Item {
                     text: qsTr("Save")
                     variant: "primary"
                     opacity: root.themes.dirty ? 1 : 0.5
-                    onClicked: root.themes.save()
+                    onClicked: root.saveTheme()
                 }
             }
         }

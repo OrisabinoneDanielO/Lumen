@@ -550,6 +550,49 @@ private slots:
         QCOMPARE(themes.appliesTo(), QStringLiteral("song"));
     }
 
+    // Saving a background on a scripture theme that is not the default asks
+    // whether to use it for all scripture (2026-12-08); yes makes it the default.
+    void saveAsksToUseForAll()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.controller->importMedia({QUrl::fromLocalFile(media("loop-1080p-vp9.webm"))});
+        QVERIFY(ui.click("libraryTab-4"));
+        QTRY_VERIFY(ui.item("themeDialog")->isVisible());
+        app::ThemeController &themes = *ui.themes;
+        QVERIFY(themes.newTheme(QStringLiteral("scripture")));
+        int videoRow = -1;
+        for (const QVariant &v : themes.mediaChoices())
+            if (v.toMap().value("title") == QLatin1String("loop-1080p-vp9"))
+                videoRow = v.toMap().value("row").toInt();
+        QVERIFY(videoRow >= 0);
+        QVERIFY(themes.setBackgroundMedia(videoRow));
+        ui.settle();
+        QVERIFY(!ui.item("themeForAllQuestion")->isVisible());
+        QVERIFY(ui.click("saveTheme"));
+        QTRY_VERIFY(ui.item("themeForAllQuestion")->isVisible());
+        QVERIFY(themes.dirty()); // not saved until answered
+        QVERIFY(ui.click("themeForAllYes"));
+        QTRY_VERIFY(!ui.item("themeForAllQuestion")->isVisible());
+        QVERIFY(themes.isDefault());
+        QVERIFY(!themes.dirty());
+        QCOMPARE(ui.controller->backgroundForAll(QStringLiteral("scripture")), QStringLiteral("loop-1080p-vp9"));
+
+        // Only items I give it: saved, not the default, asked once.
+        QVERIFY(themes.newTheme(QStringLiteral("scripture")));
+        QVERIFY(themes.setBackgroundMedia(videoRow));
+        QVERIFY(ui.click("saveTheme"));
+        QTRY_VERIFY(ui.item("themeForAllQuestion")->isVisible());
+        QVERIFY(ui.click("themeForAllNo"));
+        QVERIFY(!themes.isDefault());
+        QVERIFY(!themes.dirty());
+        themes.setStyleValue("maxSize", 60);
+        QVERIFY(ui.click("saveTheme"));
+        QVERIFY(!ui.item("themeForAllQuestion")->isVisible());
+        QVERIFY(!themes.dirty());
+    }
+
     // Line spacing, italic, ALL CAPS and the reference / credits line's colour
     // and place: set in the editor, drawn in its preview, used on the output.
     void textOptionsDrawnAndUsed()

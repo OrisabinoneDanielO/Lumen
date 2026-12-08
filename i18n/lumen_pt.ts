@@ -3430,12 +3430,24 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>O tema padrão para %1. Salvar atualiza todos os itens que o usam.</translation>
     </message>
     <message>
-        <source>Not used for every %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.</source>
+        <source>Not used for all %1: only the default theme is. This one is used only by items you give it. To use it for all, make it the default.</source>
         <translation>Não é usado para todos os %1: só o tema padrão é. Este só é usado pelos itens a que você o atribui. Para usá-lo em todos, torne-o o padrão.</translation>
     </message>
     <message>
         <source>Make default for %1</source>
         <translation>Padrão para %1</translation>
+    </message>
+    <message>
+        <source>Use this theme and its background for all %1?</source>
+        <translation>Usar este tema e o seu fundo para todos os %1?</translation>
+    </message>
+    <message>
+        <source>Use for all %1</source>
+        <translation>Para todos os %1</translation>
+    </message>
+    <message>
+        <source>Only items I give it</source>
+        <translation>Só os que eu escolher</translation>
     </message>
     <message>
         <source>Choose a picture or video for the background</source>
