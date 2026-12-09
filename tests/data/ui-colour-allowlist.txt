@@ -27,3 +27,44 @@ ScripturePanel.qml #F2C38B scripture emphasis colour offered to pick (slide word
 ScripturePanel.qml #F08A24 scripture emphasis colour offered to pick (slide words)
 ScripturePanel.qml #7CC4FF scripture emphasis colour offered to pick (slide words)
 ScripturePanel.qml #8FD694 scripture emphasis colour offered to pick (slide words)
+# Colour picker: colours people choose for the output (not UI colours)
+ColourPicker.qml #000000 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #00000000 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #0000FF a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #00FF00 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #00FFFF a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #00FFFFFF a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #0D47A1 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #1E88E5 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #26A69A a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #2E7D32 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #4DD0E1 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #5B8DEF a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #70AD47 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #7E57C2 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #9E9E9E a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #A5D6A7 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #AB47BC a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #BFD3FF a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml black a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #C62828 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #D81B60 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #E5484D a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #F08A24 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #F2C38B a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #F48FB1 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #FF0000 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #FF000000 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #FF00FF a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #FF7043 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #FFD54F a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #FFE7A3 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #FFF8E7 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #FFFF00 a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #FFFFFF a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml #FFFFFFFF a colour to pick, or the picker's shade/hue drawing
+ColourPicker.qml white a colour to pick, or the picker's shade/hue drawing
+ColourSwatches.qml #26A69A a colour to pick for the output
+ColourSwatches.qml #FFD54F a colour to pick for the output
+ColourSwatches.qml white a colour to pick for the output
+ThemeEditorPanel.qml #171A20 a colour to pick for the output

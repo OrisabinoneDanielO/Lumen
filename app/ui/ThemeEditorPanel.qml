@@ -108,6 +108,11 @@ Item {
         fontSize: 12
         variant: on ? "primary" : "default"
     }
+    // "#RRGGBB" from a stored colour ("#AARRGGBB" or a colour value).
+    function rgb(c) {
+        const t = String(c || "").toUpperCase()
+        return t.length === 9 ? "#" + t.substring(3) : t
+    }
     component Swatch: Rectangle {
         property color swatch
         property bool chosen: false
@@ -594,14 +599,21 @@ Item {
                         }
                         Field {
                             label: qsTr("Colour")
-                            Repeater {
-                                model: ["#FFFFFF", "#FFE7A3", "#BFD3FF", "#000000"]
-                                delegate: Swatch {
-                                    required property string modelData
-                                    swatch: modelData
-                                    chosen: String(root.s.colour).toUpperCase().endsWith(modelData.substring(1))
-                                    onPicked: root.themes.setStyleValue("colour", modelData)
-                                }
+                            ColourSwatches {
+                                name: "themeColour"
+                                colours: ["#FFFFFF", "#FFE7A3", "#BFD3FF", "#F2C38B", "#000000"]
+                                current: root.rgb(root.s.colour)
+                                onPicked: c => root.themes.setStyleValue("colour", c)
+                            }
+                        }
+                        Field {
+                            label: qsTr("Outline colour")
+                            visible: (root.s.outline || 0) > 0
+                            ColourSwatches {
+                                name: "themeOutlineColour"
+                                colours: ["#000000", "#171A20", "#FFFFFF"]
+                                current: root.rgb(root.s.outlineColour)
+                                onPicked: c => root.themes.setStyleValue("outlineColour", c)
                             }
                         }
                         Field {
@@ -644,16 +656,11 @@ Item {
                                 selected: root.themes.backgroundKind
                                 onClicked: root.themes.clearBackground()
                             }
-                            Repeater {
-                                model: ["#000000", "#14213D", "#1B1F2B", "#23262D", "#2E1F3A"]
-                                delegate: Swatch {
-                                    required property string modelData
-                                    objectName: "themeBackground-" + modelData.substring(1)
-                                    swatch: modelData
-                                    chosen: root.themes.backgroundKind === "colour"
-                                            && String(root.themes.background).toUpperCase() === modelData.toUpperCase()
-                                    onPicked: root.themes.setBackgroundColour(modelData)
-                                }
+                            ColourSwatches {
+                                name: "themeBackground"
+                                colours: ["#000000", "#14213D", "#1B1F2B", "#23262D", "#2E1F3A"]
+                                current: root.themes.backgroundKind === "colour" ? root.rgb(root.themes.background) : ""
+                                onPicked: c => root.themes.setBackgroundColour(c)
                             }
                         }
                         Field {
@@ -766,15 +773,11 @@ Item {
                         }
                         Field {
                             label: qsTr("Colour")
-                            Repeater {
-                                model: ["#C9CED6", "#F2C38B", "#FFFFFF", "#FFE7A3"]
-                                delegate: Swatch {
-                                    required property string modelData
-                                    objectName: "themeFooterColour-" + modelData.substring(1)
-                                    swatch: modelData
-                                    chosen: String(root.s.footerColour).toUpperCase().endsWith(modelData.substring(1))
-                                    onPicked: root.themes.setStyleValue("footerColour", modelData)
-                                }
+                            ColourSwatches {
+                                name: "themeFooterColour"
+                                colours: ["#C9CED6", "#F2C38B", "#FFFFFF", "#FFE7A3"]
+                                current: root.rgb(root.s.footerColour)
+                                onPicked: c => root.themes.setStyleValue("footerColour", c)
                             }
                         }
                     }

@@ -552,6 +552,40 @@ private slots:
 
     // Saving a background on a scripture theme that is not the default asks
     // whether to use it for all scripture (2026-12-08); yes makes it the default.
+    // Any colour: More colours opens the picker; a ready colour, a typed
+    // #RRGGBB and a recent one each set the theme's text colour.
+    void moreColoursInTheEditor()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.click("libraryTab-4"));
+        QTRY_VERIFY(ui.item("themeDialog")->isVisible());
+        app::ThemeController &themes = *ui.themes;
+        QVERIFY(themes.newTheme(QStringLiteral("songs")));
+        ui.settle();
+        const auto colour = [&] { return QColor(themes.style().value("colour").toString()).name().toUpper(); };
+        QVERIFY(ui.click("themeColour-more"));
+        QTRY_VERIFY(ui.item("colourPicker") && ui.item("colourPicker")->isVisible());
+        QVERIFY(ui.click("colourPreset-AB47BC"));
+        QTRY_COMPARE(colour(), QStringLiteral("#AB47BC"));
+        QTRY_VERIFY(ui.item("themeColour-custom")->isVisible()); // not one of the dots: shown ringed
+        QQuickItem *hex = ui.item("colourHex");
+        QVERIFY(hex);
+        hex->setProperty("text", QStringLiteral("123456"));
+        QMetaObject::invokeMethod(hex, "accepted");
+        QTRY_COMPARE(colour(), QStringLiteral("#123456"));
+        QVERIFY(ui.click("colourRecent-AB47BC"));
+        QTRY_COMPARE(colour(), QStringLiteral("#AB47BC"));
+        QVERIFY(ui.click("colourSave"));
+        QTRY_VERIFY(ui.item("colourSaved-AB47BC"));
+        ui.key(Qt::Key_Escape);
+        QTRY_VERIFY(!ui.item("colourPicker") || !ui.item("colourPicker")->isVisible());
+        QVERIFY(ui.click("themeColour-FFFFFF"));
+        QTRY_COMPARE(colour(), QStringLiteral("#FFFFFF"));
+        QVERIFY(!ui.item("themeColour-custom")->isVisible());
+    }
+
     void saveAsksToUseForAll()
     {
         OperatorHarness ui;

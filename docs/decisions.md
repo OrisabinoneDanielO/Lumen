@@ -766,3 +766,12 @@ Reported: some timers were wrong during a service on Windows.
 - Tests: `tst_timers::timeOfDayTargets` (before, late start, within and after 3 hours, afternoon guess, both sides of midnight, evening), `timeOfDayRollsOver`, `outputClockFollowsSystemTime`.
 - **Run sheet past midnight**: a start time on the next day ends in " +1" (`sheetOf`); an item with no length still makes later times "–" (unknown, as before).
 - **Length hint**: the plan's length input shows what the typed text means ("1:30" is "1 min 30 s"; `OperatorController::lengthHint`, `lengthHint` in planprint). Media lengths from an hour show "1:15:00" (`clockLengthText`). Tests in `tst_plan_extras::runSheet…`.
+
+## 2026-12-09: any colour (for 0.3.2)
+
+Asked for: more text colours (the Edit panel had 8, the theme editor 4).
+
+- **ColourPicker.qml** (new popup, in the window's overlay so clipped panels never cut it): 24 ready colours for projection, a shade square and hue strip, a #RRGGBB box, the last 8 colours used and up to 12 saved colours (QSettings `colours/recent`, `colours/saved`, JSON lists; right-click removes a saved one). Gives "#RRGGBB".
+- **ColourSwatches** ends with a More colours dot (`<name>-more`) that opens it, made on first use; a chosen colour that is not a dot shows as a ringed dot (`<name>-custom`). So every place that used the dots gets it: Edit panel text and shapes, props, messages, scripture emphasis.
+- **Theme editor**: text, footer and background colours use ColourSwatches (dot names unchanged: `themeFooterColour-…`, `themeBackground-…`), and an Outline colour row shows when the outline is on.
+- The picker's colours are in `tests/data/ui-colour-allowlist.txt` (colours to pick, not UI colours). Test: `tst_themes::moreColoursInTheEditor`.
