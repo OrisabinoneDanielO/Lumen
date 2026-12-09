@@ -507,6 +507,8 @@ public:
     // An item's planned length ("5", "4:30", "5 min"; empty: none), for the
     // run sheet. False if it is not a length.
     Q_INVOKABLE bool setItemLength(int index, const QString &length);
+    // What a length being typed means ("1 min 30 s"), for the input's hint.
+    Q_INVOKABLE QString lengthHint(const QString &length) const;
     Q_INVOKABLE QString itemLength(int index) const;
     // The run sheet (planprint.h) as "pdf" or "text" to `file`. startTime:
     // "10:30" or empty. A PDF then opens to print.

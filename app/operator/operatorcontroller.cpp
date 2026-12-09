@@ -446,11 +446,10 @@ void OperatorController::refreshMedia()
     QList<QVariantMap> list;
     if (rows.ok()) {
         for (const MediaRow &row : rows.value()) {
-            const qint64 seconds = (row.durationMs + 500) / 1000;
             list << QVariantMap{{"title", row.title},
                                 {"kind", row.kind},
                                 {"duration", row.kind == QLatin1String("video") || row.kind == QLatin1String("audio")
-                                                 ? QStringLiteral("%1:%2").arg(seconds / 60).arg(seconds % 60, 2, 10, QLatin1Char('0'))
+                                                 ? clockLengthText(row.durationMs)
                                                  : QString()},
                                 {"thumbnail", row.thumbnail.isEmpty() ? QUrl() : QUrl::fromLocalFile(row.thumbnail)},
                                 {"presentationId", row.presentationId},
@@ -2947,6 +2946,11 @@ bool OperatorController::deleteTemplate(int row)
         return false;
     refreshTemplates();
     return true;
+}
+
+QString OperatorController::lengthHint(const QString &length) const
+{
+    return lumen::app::lengthHint(length);
 }
 
 bool OperatorController::setItemLength(int index, const QString &length)

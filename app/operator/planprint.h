@@ -38,5 +38,10 @@ QString lengthText(int seconds);
 // "5" (minutes), "4:30", "1:05:00", "5 min" as seconds; 0 for empty, -1 if
 // not a length.
 int parseLength(const QString &text);
+// What a typed length means, as people read it ("1 min 30 s", "1 h 5 min"),
+// a hint when it is not a length, empty for nothing.
+QString lengthHint(const QString &text);
+// A media length as a clock: "4:05", or "1:15:00" from an hour.
+QString clockLengthText(qint64 ms);
 
 } // namespace lumen::app

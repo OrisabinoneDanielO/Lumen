@@ -248,6 +248,23 @@ private slots:
         QVERIFY(song >= 0);
         for (int i = 0; i < c.planCount(); ++i)
             QVERIFY(c.setItemLength(i, QStringLiteral("5")));
+
+        // Past midnight: the next day's times say "+1".
+        QVERIFY(c.exportRunSheetTo(dir.filePath(QStringLiteral("late")), QStringLiteral("text"), QStringLiteral("23:55")));
+        QFile late(dir.filePath(QStringLiteral("late.txt")));
+        QVERIFY(late.open(QIODevice::ReadOnly));
+        const QString lateText = QString::fromUtf8(late.readAll());
+        QVERIFY2(lateText.contains(QLocale().toString(QTime(0, 0), QLocale::ShortFormat) + QStringLiteral(" +1")), qPrintable(lateText));
+        QVERIFY2(!lateText.contains(QLocale().toString(QTime(23, 55), QLocale::ShortFormat) + QStringLiteral(" +1")), qPrintable(lateText));
+
+        // What a typed length means.
+        QCOMPARE(c.lengthHint(QStringLiteral("1:30")), QStringLiteral("1 min 30 s"));
+        QCOMPARE(c.lengthHint(QStringLiteral("5")), QStringLiteral("5 min"));
+        QCOMPARE(c.lengthHint(QStringLiteral("1:05:00")), QStringLiteral("1 h 5 min"));
+        QCOMPARE(c.lengthHint(QString()), QString());
+        QCOMPARE(lumen::app::clockLengthText(2'000), QStringLiteral("0:02"));
+        QCOMPARE(lumen::app::clockLengthText(75 * 60'000), QStringLiteral("1:15:00"));
+        QVERIFY(c.lengthHint(QStringLiteral("soon")).startsWith(QStringLiteral("Not a length")));
         QStringList items;
         for (int i = 0; i < c.planCount(); ++i)
             items << c.planItemView(i)->title;

@@ -1308,6 +1308,18 @@ Rectangle {
                         onAccepted: root.acceptInput()
                         onEscaped: root.menuPage = ""
                     }
+                    // A length: what it means as typed ("1:30" is 1 min 30 s).
+                    LText {
+                        objectName: "planLengthHint"
+                        x: 4
+                        width: parent.width - 8
+                        visible: root.inputAction === "length" && text !== ""
+                        text: root.inputAction === "length" ? root.controller.lengthHint(input.text) : ""
+                        wrapMode: Text.WordWrap
+                        elide: Text.ElideNone
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                    }
                     RowLayout {
                         width: parent.width
                         Item { Layout.fillWidth: true }

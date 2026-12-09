@@ -764,3 +764,5 @@ Reported: some timers were wrong during a service on Windows.
 - **Output clock**: `SceneModel` reads the system time on every frame and re-anchors when it differs by more than 250 ms (after sleep or a time correction it used to keep the time read at start). `setWallClock` (tests) still fixes it; `setSystemClock` (tests) stands in for the system time.
 - **Stage clock** uses the PC's short time format (12-hour where used) instead of a fixed "hh:mm"; `tst_stage` compares with `QLocale().toString(QTime, ShortFormat)`.
 - Tests: `tst_timers::timeOfDayTargets` (before, late start, within and after 3 hours, afternoon guess, both sides of midnight, evening), `timeOfDayRollsOver`, `outputClockFollowsSystemTime`.
+- **Run sheet past midnight**: a start time on the next day ends in " +1" (`sheetOf`); an item with no length still makes later times "–" (unknown, as before).
+- **Length hint**: the plan's length input shows what the typed text means ("1:30" is "1 min 30 s"; `OperatorController::lengthHint`, `lengthHint` in planprint). Media lengths from an hour show "1:15:00" (`clockLengthText`). Tests in `tst_plan_extras::runSheet…`.

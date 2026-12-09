@@ -231,8 +231,13 @@ Sheet sheetOf(const PlanView &plan, const QTime &start)
         row.title = item.title;
         row.notes = item.notes;
         row.length = lengthText(item.durationSeconds);
-        if (start.isValid() && total > 0)
-            row.start = known ? QLocale().toString(start.addSecs(elapsed), QLocale::ShortFormat) : QString(QChar(0x2013));
+        if (start.isValid() && total > 0) {
+            // Past midnight: "+1" after the time (the next day).
+            const int days = (start.msecsSinceStartOfDay() / 1000 + elapsed) / 86400;
+            row.start = known ? QLocale().toString(start.addSecs(elapsed), QLocale::ShortFormat) +
+                                    (days > 0 ? QStringLiteral(" +%1").arg(days) : QString())
+                              : QString(QChar(0x2013));
+        }
         elapsed += item.durationSeconds;
         if (!row.header && item.durationSeconds <= 0)
             known = false;
@@ -272,6 +277,32 @@ QString lengthText(int seconds)
     if (seconds % 60 == 0)
         return QObject::tr("%1 min").arg(seconds / 60);
     return QStringLiteral("%1:%2").arg(seconds / 60).arg(seconds % 60, 2, 10, zero);
+}
+
+QString clockLengthText(qint64 ms)
+{
+    const qint64 seconds = (ms + 500) / 1000;
+    const QChar zero(u'0');
+    if (seconds >= 3600)
+        return QStringLiteral("%1:%2:%3").arg(seconds / 3600).arg(seconds / 60 % 60, 2, 10, zero).arg(seconds % 60, 2, 10, zero);
+    return QStringLiteral("%1:%2").arg(seconds / 60).arg(seconds % 60, 2, 10, zero);
+}
+
+QString lengthHint(const QString &text)
+{
+    const int seconds = parseLength(text);
+    if (seconds < 0)
+        return QObject::tr("Not a length: type 5 (minutes), 4:30 or 1:05:00");
+    if (seconds == 0)
+        return {};
+    QStringList parts;
+    if (seconds >= 3600)
+        parts << QObject::tr("%1 h").arg(seconds / 3600);
+    if (seconds / 60 % 60)
+        parts << QObject::tr("%1 min").arg(seconds / 60 % 60);
+    if (seconds % 60)
+        parts << QObject::tr("%1 s").arg(seconds % 60);
+    return parts.join(u' ');
 }
 
 int parseLength(const QString &text)
