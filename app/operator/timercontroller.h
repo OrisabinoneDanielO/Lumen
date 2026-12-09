@@ -95,6 +95,11 @@ public:
 
     // Test support: the wall clock (ms since 1970 UTC) used for new states.
     void setClock(std::function<qint64()> clock) { m_now = std::move(clock); }
+    // The moment a countdown to a time of day counts to, seen at now: up to
+    // 3 hours past is that one (it shows 0:00), else the next one.
+    static QDateTime nextTimeOfDay(QTime target, const QDateTime &now);
+    // Sends again what shows a time-of-day countdown when its target moves on.
+    void rollOver();
 
 signals:
     void changed();
@@ -124,6 +129,7 @@ private:
     QString m_summary;
     QTimer m_tick;
     std::function<qint64()> m_now;
+    QString m_timeOfDayTargets; // null until the first rollOver
 };
 
 } // namespace lumen::app

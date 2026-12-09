@@ -199,6 +199,8 @@ public:
     qint64 frameMs() const { return m_frameMs; }
     // Tests: makes the wall clock read wallMs at clock time nowMs.
     void setWallClock(qint64 wallMs, qint64 nowMs);
+    // Tests: the system time the wall clock follows (instead of the real one).
+    void setSystemClock(std::function<qint64()> clock) { m_systemClock = std::move(clock); }
     Q_INVOKABLE QString timerText(const QVariantMap &timer, qint64 wallMs) const;
 
     // The render clock, for cue runners (set by the output window).
@@ -245,6 +247,8 @@ private:
     Fader m_blackFader;
     QList<QUrl> m_preloads;
     qint64 m_wallBaseMs = -1; // wall clock minus render clock
+    bool m_wallFixed = false;  // set by setWallClock (tests)
+    std::function<qint64()> m_systemClock; // tests: stands in for the system time
     qint64 m_wallShownMs = 0;
     qint64 m_frameMs = 0;
     QJsonObject m_identify;

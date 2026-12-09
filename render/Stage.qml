@@ -36,7 +36,9 @@ Window {
     function px(value) { return Math.max(1, Math.round(value * unit)) }
     function clockText(wallMs) {
         const now = new Date(wallMs)
-        return Qt.formatTime(now, "hh:mm")
+        // The PC's own short time format: "14:05", or "2:05 PM" where 12-hour
+        // time is used.
+        return Qt.formatTime(now, Qt.locale().timeFormat(Locale.ShortFormat))
     }
 
     ColumnLayout {

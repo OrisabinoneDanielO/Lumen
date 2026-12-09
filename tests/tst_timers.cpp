@@ -388,13 +388,85 @@ private slots:
         QCOMPARE(TC::parseTimeOfDay(QStringLiteral("9am")), QTime(9, 0));
         QVERIFY(!TC::parseTimeOfDay(QStringLiteral("soon")).isValid());
 
-        // A time already past counts to the next one (never stuck at 0:00):
-        // an hour ago means 11 hours on (or tomorrow), never the past.
+        // A time just past (up to 3 hours) is the service that has started:
+        // it shows 0:00, not a jump to tomorrow (changed in 0.3.2, see
+        // docs/decisions.md). Longer ago counts to the next one.
         const QTime earlier = QTime::currentTime().addSecs(-3600);
         QVERIFY(ui.timers->add(QStringLiteral("Past"), QStringLiteral("countdownToTime"), earlier.toString(QStringLiteral("H:mm"))));
         const auto spec = ui.timers->spec(QStringLiteral("Past"));
         QVERIFY(spec);
-        QVERIFY(spec->value("endsAtMs").toInteger() > QDateTime::currentMSecsSinceEpoch());
+        QVERIFY(spec->value("endsAtMs").toInteger() <= QDateTime::currentMSecsSinceEpoch());
+        QCOMPARE(core::show::timerText(*spec, QDateTime::currentMSecsSinceEpoch()), QStringLiteral("0:00"));
+        const QTime longAgo = QTime::currentTime().addSecs(-4 * 3600);
+        QVERIFY(ui.timers->add(QStringLiteral("Long ago"), QStringLiteral("countdownToTime"), longAgo.toString(QStringLiteral("H:mm"))));
+        QVERIFY(ui.timers->spec(QStringLiteral("Long ago"))->value("endsAtMs").toInteger() > QDateTime::currentMSecsSinceEpoch());
+    }
+
+    // The moment a countdown to a time of day counts to.
+    void timeOfDayTargets()
+    {
+        const QDate day(2026, 12, 13);
+        const auto at = [&](int h, int m, QDate d = {}) { return QDateTime(d.isValid() ? d : day, QTime(h, m)); };
+        const auto next = [&](int th, int tm, int nh, int nm) {
+            return TimerController::nextTimeOfDay(QTime(th, tm), at(nh, nm));
+        };
+        QCOMPARE(next(10, 30, 9, 30), at(10, 30));                    // before the service
+        QCOMPARE(next(10, 30, 10, 35), at(10, 30));                   // starting late: 0:00, not 24 hours
+        QCOMPARE(next(10, 30, 13, 29), at(10, 30));                   // within 3 hours: still 0:00
+        QCOMPARE(next(10, 30, 13, 31), at(10, 30, day.addDays(1)));   // later: next Sunday's morning
+        QCOMPARE(next(3, 30, 15, 9), at(15, 30));                     // "3:30" typed at 3:09 pm
+        QCOMPARE(next(23, 59, 0, 10), at(23, 59, day.addDays(-1)));   // just after midnight: 0:00
+        QCOMPARE(next(0, 30, 23, 50), at(0, 30, day.addDays(1)));     // across midnight: 40 minutes
+        QCOMPARE(next(18, 0, 9, 0), at(18, 0));                       // an evening service
+    }
+
+    // A slide sent again after the time, and the next day's target: the
+    // output, Preview and the stage all count to the same moment.
+    void timeOfDayRollsOver()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        qint64 now = QDateTime(QDate(2026, 12, 13), QTime(10, 0)).toMSecsSinceEpoch();
+        ui.timers->setClock([&] { return now; });
+        QVERIFY(ui.timers->add(QStringLiteral("Morning"), QStringLiteral("countdownToTime"), QStringLiteral("10:30")));
+        const qint64 target = QDateTime(QDate(2026, 12, 13), QTime(10, 30)).toMSecsSinceEpoch();
+        QCOMPARE(ui.timers->spec(QStringLiteral("Morning"))->value("endsAtMs").toInteger(), target);
+        ui.timers->rollOver();
+        QSignalSpy changed(ui.timers.get(), &TimerController::statesChanged);
+        now = target + 10 * 60 * 1000; // 10:40, the slide sent again
+        ui.timers->rollOver();
+        QCOMPARE(ui.timers->spec(QStringLiteral("Morning"))->value("endsAtMs").toInteger(), target);
+        QCOMPARE(changed.count(), 0);
+        now = target + (3 * 60 + 1) * 60 * 1000; // past 1:30 pm: tomorrow's
+        ui.timers->rollOver();
+        QCOMPARE(changed.count(), 1);
+        QCOMPARE(ui.timers->spec(QStringLiteral("Morning"))->value("endsAtMs").toInteger(), target + 24 * 3600 * 1000LL);
+    }
+
+    // After sleep or a time correction the output's clock follows the
+    // system time, so its countdowns match the operator's.
+    void outputClockFollowsSystemTime()
+    {
+        render::OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(480, 270));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        qint64 system = 1'800'000'000'000;
+        output.setSystemClock([&] { return system; });
+        Scene scene;
+        scene.sequence = 1;
+        scene.layer(Layer::Slide).content =
+            Content::timerContent(QJsonObject{{"id", "t"}, {"mode", "countdown"}, {"endsAtMs", system + 5 * 60 * 1000}});
+        output.setScene(scene);
+        output.advanceClock(100);
+        output.grab();
+        QVERIFY(texts(output.window()->contentItem(), "timerText").contains("5:00"));
+        system += 2 * 60 * 1000; // the PC slept 2 minutes: the render clock did not move
+        output.advanceClock(100);
+        output.grab();
+        QVERIFY(texts(output.window()->contentItem(), "timerText").contains("3:00"));
     }
 
     // A date and time as people type them, and the presets: New Year is the

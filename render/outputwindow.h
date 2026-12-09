@@ -71,6 +71,8 @@ public:
     bool advanceClock(qint64 ms); // false if the clock is not manual
     // Test support: what the wall clock (for timers) reads now.
     void setWallClock(qint64 wallMs) { m_model.setWallClock(wallMs, m_clock.now()); }
+    // Tests: the system time the output's wall clock follows.
+    void setSystemClock(std::function<qint64()> clock) { m_model.setSystemClock(std::move(clock)); }
     QJsonObject timelineStatus() const { return m_model.timelineStatus(m_clock.now()); }
     QJsonArray videoErrors() const { return m_model.videoErrors(); }
     // The Media layer's video: "pause", "play" or "seek" (to positionMs);

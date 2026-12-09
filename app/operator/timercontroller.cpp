@@ -46,7 +46,10 @@ TimerController::TimerController(OperatorController &op, core::show::ShowControl
     : QObject(parent), m_op(op), m_show(show), m_now([] { return QDateTime::currentMSecsSinceEpoch(); })
 {
     m_tick.setInterval(250);
-    connect(&m_tick, &QTimer::timeout, this, &TimerController::refresh);
+    connect(&m_tick, &QTimer::timeout, this, [this] {
+        rollOver();
+        refresh();
+    });
     m_tick.start();
 }
 
@@ -112,17 +115,11 @@ QJsonObject TimerController::specFor(const QString &id) const
         return spec;
     }
     if (timer->mode == TimerMode::CountdownToTime) {
-        // The next time it is that time of day (local time): always counting.
-        // A time already past means the next one: the afternoon one if that
-        // is within 3 hours ("3:30" at 3:09 pm is 3:30 pm), else tomorrow's
-        // ("10:00" set in the afternoon is tomorrow morning).
-        const QTime target = timer->targetTime.value_or(QTime(0, 0));
-        const QDateTime now = QDateTime::currentDateTime();
-        QDateTime ends(QDate::currentDate(), target);
-        if (ends <= now)
-            ends = target.hour() < 12 && ends.addSecs(12 * 3600) > now && ends.addSecs(12 * 3600) <= now.addSecs(3 * 3600)
-                       ? ends.addSecs(12 * 3600)
-                       : ends.addDays(1);
+        // The time of day it counts to (nextTimeOfDay): just past shows 0:00,
+        // never a jump to tomorrow, so a late start or a slide sent again
+        // after 10:30 does not show "23:59".
+        const QDateTime ends = nextTimeOfDay(timer->targetTime.value_or(QTime(0, 0)),
+                                             QDateTime::fromMSecsSinceEpoch(m_now()));
         spec.insert("endsAtMs", ends.toMSecsSinceEpoch());
         return spec;
     }
@@ -206,6 +203,28 @@ void TimerController::hide()
     m_shownId.clear();
     refresh();
     emit statesChanged();
+}
+
+QDateTime TimerController::nextTimeOfDay(QTime target, const QDateTime &now)
+{
+    // Local time. The service it counts to may have just started: a time up
+    // to 3 hours ago (yesterday's, just after midnight) is that one, at 0:00.
+    // Otherwise the next one, except that a morning time typed for this
+    // afternoon ("3:30" at 3:09 pm) means the afternoon one within 3 hours.
+    constexpr qint64 window = 3 * 3600;
+    const QDate today = now.date();
+    for (const QDate day : {today.addDays(-1), today, today.addDays(1)}) {
+        const QDateTime at(day, target);
+        if (at.addSecs(window) < now)
+            continue;
+        if (at > now && target.hour() < 12) {
+            const QDateTime afternoon = at.addSecs(-12 * 3600);
+            if (afternoon > now && afternoon <= now.addSecs(window))
+                return afternoon;
+        }
+        return at;
+    }
+    return QDateTime(today.addDays(1), target);
 }
 
 QTime TimerController::parseTimeOfDay(const QString &text)
@@ -421,6 +440,28 @@ void TimerController::updateOnScreen(const QString &id)
             m_show.setContent(layer, Content::timerContent(specFor(id), content.text));
     }
     refresh();
+    emit statesChanged();
+}
+
+// A countdown to a time of day moves to the next day 3 hours after its time:
+// what shows it (banner, countdown slide, stage, corner prop) is sent again.
+void TimerController::rollOver()
+{
+    QString targets;
+    for (const Timer &t : m_timers)
+        if (t.mode == TimerMode::CountdownToTime)
+            targets += QString::number(specFor(t.id).value("endsAtMs").toInteger()) + u' ';
+    const bool changed = !m_timeOfDayTargets.isNull() && targets != m_timeOfDayTargets;
+    m_timeOfDayTargets = targets;
+    if (!changed)
+        return;
+    for (const Timer &t : m_timers)
+        if (t.mode == TimerMode::CountdownToTime)
+            for (Layer layer : {Layer::Messages, Layer::Slide}) {
+                const Content &content = m_show.scene().layer(layer).content;
+                if (content.kind == Content::Kind::Timer && content.timer.value("id").toString() == t.id)
+                    m_show.setContent(layer, Content::timerContent(specFor(t.id), content.text));
+            }
     emit statesChanged();
 }
 

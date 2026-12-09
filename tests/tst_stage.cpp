@@ -4,6 +4,7 @@
 
 #include "lumen/core/render/renderlink.h"
 
+#include <QLocale>
 #include <QDateTime>
 #include <QDeadlineTimer>
 #include <QSignalSpy>
@@ -70,7 +71,8 @@ private slots:
         QCOMPARE(texts.value("stageItem").toString(), QStringLiteral("Amazing Grace · Key of G"));
         QVERIFY(texts.value("stageNow").toString().startsWith(QStringLiteral("'Twas grace")));
         QVERIFY(texts.value("stageNext").toString().startsWith(QStringLiteral("How precious")));
-        QCOMPARE(texts.value("stageClock").toString(), QStringLiteral("10:15"));
+        // The PC's own short time format ("10:15", or "10:15 AM") since 0.3.2.
+        QCOMPARE(texts.value("stageClock").toString(), QLocale().toString(QTime(10, 15), QLocale::ShortFormat));
         QCOMPARE(texts.value("stageTimer").toString(), QStringLiteral("5:00"));
         QCOMPARE(texts.value("stageMessage").toString(), QStringLiteral("Repeat the last verse"));
         QCOMPARE(texts.value("stageChip-1").toString(), QStringLiteral("V2"));
@@ -81,7 +83,7 @@ private slots:
         // The clock and timer run on the stage renderer's own clock.
         stage.advanceClock(65 * 1000);
         texts = stage.visibleTexts("stage");
-        QCOMPARE(texts.value("stageClock").toString(), QStringLiteral("10:16"));
+        QCOMPARE(texts.value("stageClock").toString(), QLocale().toString(QTime(10, 16), QLocale::ShortFormat));
         QCOMPARE(texts.value("stageTimer").toString(), QStringLiteral("3:55"));
 
         // Lyrics: now and next only (and the message).
@@ -242,7 +244,8 @@ private slots:
         }
         QVERIFY(texts.value("stageNow").toString().startsWith(QStringLiteral("'Twas grace")));
         QVERIFY(texts.value("stageNext").toString().startsWith(QStringLiteral("How precious")));
-        QCOMPARE(texts.value("stageClock").toString(), QStringLiteral("10:15"));
+        // The PC's own short time format ("10:15", or "10:15 AM") since 0.3.2.
+        QCOMPARE(texts.value("stageClock").toString(), QLocale().toString(QTime(10, 15), QLocale::ShortFormat));
         QCOMPARE(texts.value("stageMessage").toString(), QStringLiteral("Repeat the last verse"));
         (void)link.quit();
     }

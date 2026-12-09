@@ -1,6 +1,8 @@
 #include "scenemodel.h"
 
 #include <QDateTime>
+
+#include <cstdlib>
 #include <QJsonObject>
 
 #include <algorithm>
@@ -258,6 +260,7 @@ void SceneModel::preload(const QString &path)
 void SceneModel::setWallClock(qint64 wallMs, qint64 nowMs)
 {
     m_wallBaseMs = wallMs - nowMs;
+    m_wallFixed = true;
     update(nowMs);
 }
 
@@ -297,8 +300,14 @@ QString SceneModel::timerText(const QVariantMap &timer, qint64 wallMs) const
 
 void SceneModel::update(qint64 nowMs)
 {
-    if (m_wallBaseMs < 0)
-        m_wallBaseMs = QDateTime::currentMSecsSinceEpoch() - nowMs;
+    // The wall clock follows the system time, read again every frame: after
+    // sleep or a time correction, clocks and countdowns on the output stay
+    // right (a quarter second of jitter is ignored, so seconds tick evenly).
+    if (!m_wallFixed) {
+        const qint64 base = (m_systemClock ? m_systemClock() : QDateTime::currentMSecsSinceEpoch()) - nowMs;
+        if (m_wallBaseMs < 0 || std::abs(base - m_wallBaseMs) > 250)
+            m_wallBaseMs = base;
+    }
     if (nowMs != m_frameMs) {
         m_frameMs = nowMs;
         emit frameChanged();
