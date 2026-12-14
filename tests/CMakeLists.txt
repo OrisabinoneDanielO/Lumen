@@ -126,6 +126,11 @@ target_compile_definitions(tst_theme_fit PRIVATE LUMEN_BIBLES_DB="${LUMEN_BIBLES
 add_dependencies(tst_theme_fit bibles)
 set_tests_properties(tst_theme_fit PROPERTIES TIMEOUT 180)
 
+lumen_add_test(tst_fonts_paths tst_fonts_paths.cpp operatorharness.h)
+target_link_libraries(tst_fonts_paths PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_fonts_paths PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+set_tests_properties(tst_fonts_paths PROPERTIES TIMEOUT 120)
+
 lumen_add_test(tst_themes tst_themes.cpp operatorharness.h)
 target_link_libraries(tst_themes PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 

@@ -71,6 +71,19 @@ Item {
     readonly property bool isProps: layerName === "props"
     readonly property bool isMessage: layerName === "messages"
 
+    // Families on this PC (the output process sees the same fonts as the operator).
+    readonly property var families: Qt.fontFamilies()
+    function installed(family) {
+        if (!family)
+            return false
+        const wanted = family.toLowerCase()
+        for (let i = 0; i < families.length; ++i) {
+            if (families[i].toLowerCase() === wanted)
+                return true
+        }
+        return false
+    }
+
     function hAlign(value) {
         return value === "left" ? Text.AlignLeft : value === "right" ? Text.AlignRight : Text.AlignHCenter
     }
@@ -516,7 +529,8 @@ Item {
             height: themedText.bodyRect.height
             text: view.themed ? view.text : ""
             color: themedText.s.colour || "white"
-            font.family: themedText.s.font || "Noto Sans"
+            // A theme's font this PC lacks (a theme from another PC): Noto Sans.
+            font.family: view.installed(themedText.s.font) ? themedText.s.font : "Noto Sans"
             font.weight: themedText.s.weight || 600
             font.italic: themedText.s.italic === true
             font.pixelSize: Math.max(1, Math.round((themedText.s.size || 72) * view.unit))

@@ -457,3 +457,10 @@ A song is typed or pasted into a window of its own (design/mockups/SongWords.htm
 ## 2026-12-02: the song words preview plays the chorus after every verse
 
 `readSongWords` built its play order from the parts as written, so the dialog's preview and slide list showed a chorus written once only once, while Save stored the song's order (with the chorus after every verse). The preview now follows `ParsedSong::order`; each played entry is tied to the part that wrote it, and an added chorus to the part that wrote the chorus's words. New test `tst_song_words::typedSongPlaysTheChorusAfterEveryVerse`.
+
+## 2026-12-14: fonts on this PC and Windows paths (for 0.3.2)
+
+- **Font list:** `ThemeController::fonts()` is Noto Sans and Noto Serif first, then `QFontDatabase::families()` (no names starting with '.', no symbol-only fonts, no case-insensitive duplicates, sorted). `fontList` gives `{name, group}` rows ("bundled", "On this PC"). The editor's Font field is a search box over a scrolling list (120 px, so it fits small windows; the form already scrolls).
+- **Output process:** it is on the same PC, so `QFontDatabase` there sees the same families. `SlideContent` checks `Qt.fontFamilies()` and uses Noto Sans when the theme's font is not installed; the fit measurement (`styleFont`) does the same, so measuring and drawing agree.
+- **Missing font:** the editor shows "‹Font› is not installed on this PC: Noto Sans is used instead" (`Theme.warnText`); the theme keeps its font name, so it works again on a PC that has it.
+- **Paths:** no `toLatin1`/`toLocal8Bit`/`toStdString` on paths, no string-built URLs and no direct FFmpeg calls were found (video goes through Qt Multimedia, which handles UTF-8 and Windows paths); media URLs all use `QUrl::fromLocalFile`. `tst_fonts_paths` imports a song, a picture and a video from "Música Ñandú/詩篇 23" (native separators), checks thumbnails and length, draws the picture and plays the video on the output.

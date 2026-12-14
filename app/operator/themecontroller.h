@@ -29,6 +29,9 @@ class ThemeController : public QObject
     Q_PROPERTY(QString previewFooter READ previewFooter NOTIFY changed)
     Q_PROPERTY(bool dirty READ dirty NOTIFY changed)
     Q_PROPERTY(QStringList fonts READ fonts CONSTANT)
+    Q_PROPERTY(QVariantList fontList READ fontList CONSTANT)
+    Q_PROPERTY(bool fontMissing READ fontMissing NOTIFY changed)
+    Q_PROPERTY(QString fontName READ fontName NOTIFY changed)
 
 public:
     explicit ThemeController(OperatorController &op, QObject *parent = nullptr);
@@ -48,7 +51,13 @@ public:
     QString previewText() const;
     QString previewFooter() const;
     bool dirty() const { return m_dirty; }
+    // Bundled fonts first, then the families installed on this PC (sorted, no
+    // private or symbol-only fonts, no duplicates). fontList has {name, group}
+    // rows ("bundled" / "system") for the editor's searchable list.
     QStringList fonts() const;
+    QVariantList fontList() const;
+    QString fontName() const { return m_edit.style.font; }
+    bool fontMissing() const; // the theme's font is not installed here
 
     const ThemeView &editing() const { return m_edit; }
 

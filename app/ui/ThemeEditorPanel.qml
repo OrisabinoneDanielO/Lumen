@@ -313,14 +313,92 @@ Item {
                         }
                         Field {
                             label: qsTr("Font")
-                            Repeater {
-                                model: root.themes.fonts
-                                delegate: Choice {
-                                    required property string modelData
-                                    text: modelData
-                                    value: modelData
-                                    selected: root.s.font
-                                    onClicked: root.themes.setStyleValue("font", modelData)
+                            Column {
+                                spacing: 4
+                                Rectangle {
+                                    width: 220
+                                    height: 30
+                                    radius: 6
+                                    color: Theme.window
+                                    border.color: fontSearch.activeFocus ? Theme.next : Theme.border
+                                    TextInput {
+                                        id: fontSearch
+                                        objectName: "themeFontSearch"
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 8
+                                        anchors.rightMargin: 8
+                                        verticalAlignment: TextInput.AlignVCenter
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 12
+                                        clip: true
+                                    }
+                                    LText {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 8
+                                        verticalAlignment: Text.AlignVCenter
+                                        visible: fontSearch.text === "" && !fontSearch.activeFocus
+                                        text: root.themes.fontName
+                                        color: Theme.textMuted
+                                        font.pixelSize: 12
+                                        elide: Text.ElideRight
+                                    }
+                                }
+                                ListView {
+                                    id: fontListView
+                                    objectName: "themeFontList"
+                                    width: 220
+                                    height: 120
+                                    clip: true
+                                    boundsBehavior: Flickable.StopAtBounds
+                                    model: root.themes.fontList.filter(function(row) {
+                                        return row.name.toLowerCase().indexOf(fontSearch.text.toLowerCase()) >= 0
+                                    })
+                                    section.property: "group"
+                                    section.delegate: LText {
+                                        required property string section
+                                        width: fontListView.width
+                                        height: 22
+                                        verticalAlignment: Text.AlignVCenter
+                                        leftPadding: 6
+                                        text: section === "bundled" ? qsTr("Bundled") : qsTr("On this PC")
+                                        font.pixelSize: 11
+                                        font.weight: Font.Medium
+                                        color: Theme.textMuted
+                                    }
+                                    delegate: Rectangle {
+                                        required property var modelData
+                                        objectName: "themeFont-" + modelData.name
+                                        width: fontListView.width
+                                        height: 26
+                                        radius: 4
+                                        color: modelData.name === root.s.font ? Theme.next : (hover.containsMouse ? Theme.border : "transparent")
+                                        LText {
+                                            anchors.fill: parent
+                                            anchors.leftMargin: 6
+                                            verticalAlignment: Text.AlignVCenter
+                                            text: modelData.name
+                                            font.pixelSize: 12
+                                            elide: Text.ElideRight
+                                        }
+                                        MouseArea {
+                                            id: hover
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: root.themes.setStyleValue("font", modelData.name)
+                                        }
+                                    }
+                                }
+                                LText {
+                                    objectName: "themeFontMissing"
+                                    visible: root.themes.fontMissing
+                                    width: 220
+                                    wrapMode: Text.WordWrap
+                                    elide: Text.ElideNone
+                                    text: qsTr("%1 is not installed on this PC: Noto Sans is used instead").arg(root.themes.fontName)
+                                    font.pixelSize: 12
+                                    color: Theme.warnText
                                 }
                             }
                             Choice {

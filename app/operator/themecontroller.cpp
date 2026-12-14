@@ -1,6 +1,9 @@
 #include "themecontroller.h"
 
 #include <QCoreApplication>
+#include <QFontDatabase>
+#include <QSet>
+#include <algorithm>
 
 namespace lumen::app {
 
@@ -222,9 +225,59 @@ QString ThemeController::previewFooter() const
     return sampleFor(m_edit.appliesTo).footer;
 }
 
+namespace {
+
+const QStringList &bundledFonts()
+{
+    static const QStringList list{QStringLiteral("Noto Sans"), QStringLiteral("Noto Serif")};
+    return list;
+}
+
+const QStringList &systemFonts()
+{
+    static const QStringList list = [] {
+        QStringList out;
+        QSet<QString> seen;
+        for (const QString &family : bundledFonts())
+            seen.insert(family.toCaseFolded());
+        for (const QString &family : QFontDatabase::families()) {
+            if (family.isEmpty() || family.startsWith(u'.') || seen.contains(family.toCaseFolded()))
+                continue;
+            const auto systems = QFontDatabase::writingSystems(family);
+            if (systems.size() == 1 && systems.constFirst() == QFontDatabase::Symbol)
+                continue;
+            seen.insert(family.toCaseFolded());
+            out << family;
+        }
+        std::sort(out.begin(), out.end(), [](const QString &a, const QString &b) { return a.localeAwareCompare(b) < 0; });
+        return out;
+    }();
+    return list;
+}
+
+} // namespace
+
 QStringList ThemeController::fonts() const
 {
-    return {QStringLiteral("Noto Sans"), QStringLiteral("Noto Serif")};
+    return bundledFonts() + systemFonts();
+}
+
+QVariantList ThemeController::fontList() const
+{
+    QVariantList rows;
+    for (const QString &family : bundledFonts())
+        rows << QVariantMap{{"name", family}, {"group", QStringLiteral("bundled")}};
+    for (const QString &family : systemFonts())
+        rows << QVariantMap{{"name", family}, {"group", QStringLiteral("system")}};
+    return rows;
+}
+
+bool ThemeController::fontMissing() const
+{
+    const QString font = m_edit.style.font;
+    if (font.isEmpty())
+        return false;
+    return !fonts().contains(font, Qt::CaseInsensitive) && !QFontDatabase::families().contains(font, Qt::CaseInsensitive);
 }
 
 } // namespace lumen::app
