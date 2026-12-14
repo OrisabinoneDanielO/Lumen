@@ -20,6 +20,7 @@
 #include "propscontroller.h"
 #include "screensetup.h"
 #include "updatechecker.h"
+#include "projectorcontroller.h"
 #include "stagecontroller.h"
 #include "streamcontroller.h"
 #include "timercontroller.h"
@@ -615,6 +616,16 @@ int main(int argc, char *argv[])
         QSettings().setValue(QLatin1String(outputEnabledKey), on);
     });
 
+    // Projector control (PJLink, 0.3.3). Turning projectors on when Lumen
+    // starts and off when it closes are both off unless the operator asked.
+    app::ProjectorController projectorController;
+    if (projectorController.onAtStart())
+        projectorController.startAll();
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, [&projectorController] {
+        if (projectorController.offAtClose())
+            projectorController.shutdownAll();
+    });
+
     // The stage display (batch 13): off by default; the Stage popover turns
     // it on and picks its layout.
     app::StageController stageController(controller, timerController);
@@ -884,6 +895,7 @@ int main(int argc, char *argv[])
                                  {QStringLiteral("themes"), QVariant::fromValue<QObject *>(&themeController)},
                                  {QStringLiteral("timerController"), QVariant::fromValue<QObject *>(&timerController)},
                                  {QStringLiteral("stageController"), QVariant::fromValue<QObject *>(&stageController)},
+                                 {QStringLiteral("projectorController"), QVariant::fromValue<QObject *>(&projectorController)},
                                  {QStringLiteral("propsController"), QVariant::fromValue<QObject *>(&propsController)},
                                  {QStringLiteral("messageTemplates"), QVariant::fromValue<QObject *>(&messageTemplates)},
                                  {QStringLiteral("streamController"), QVariant::fromValue<QObject *>(&streamController)},

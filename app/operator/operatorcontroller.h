@@ -74,6 +74,14 @@ class OperatorController : public QObject
     // (none), "ticker": scroll instead of standing still, "speed": "slow" |
     // "normal" | "fast" (a ticker)}.
     Q_PROPERTY(QVariantMap messageOptions READ messageOptions NOTIFY messageOptionsChanged)
+    // The alert queue: urgent messages shown one at a time over everything.
+    Q_PROPERTY(QStringList alertQueue READ alertQueue NOTIFY alertsChanged)
+    // The alert on the screen now ("" in the gaps and when the queue is empty),
+    // and how many times it has been shown so far.
+    Q_PROPERTY(bool alertOnScreen READ alertOnScreen NOTIFY alertsChanged)
+    Q_PROPERTY(int alertShownTimes READ alertShownTimes NOTIFY alertsChanged)
+    Q_PROPERTY(int alertRepeat READ alertRepeat WRITE setAlertRepeat NOTIFY alertsChanged)
+    Q_PROPERTY(int alertSeconds READ alertSeconds WRITE setAlertSeconds NOTIFY alertsChanged)
     // Pictures for the Preview and Live frames when they show media.
     Q_PROPERTY(QUrl previewPoster READ previewPoster NOTIFY stateChanged)
     Q_PROPERTY(QUrl livePoster READ livePoster NOTIFY stateChanged)
@@ -246,6 +254,24 @@ public:
     // The rest of its look comes from messageOptions.
     Q_INVOKABLE bool showMessage(const QString &text, bool ticker = false);
     Q_INVOKABLE void hideMessage();
+    // The alert queue. An added alert waits its turn (the first one starts at
+    // once); each is shown alertRepeat times for alertSeconds with a short gap
+    // between, on the Messages layer (over the slide, props and any video),
+    // then leaves the queue and the next one starts. A message the operator
+    // shows meanwhile is replaced by the next showing.
+    Q_INVOKABLE bool addAlert(const QString &text);
+    // Removes one (the one on the screen too: it goes away and the next starts).
+    Q_INVOKABLE void removeAlert(int index);
+    Q_INVOKABLE void clearAlerts();
+    QStringList alertQueue() const { return m_alerts; }
+    bool alertOnScreen() const { return m_alertOn; }
+    int alertShownTimes() const { return m_alertShown; }
+    int alertRepeat() const;
+    void setAlertRepeat(int times);
+    int alertSeconds() const;
+    void setAlertSeconds(int seconds);
+    // Tests: shorter showings and gaps (ms); 0 means the settings' seconds and the default gap.
+    void setAlertTiming(int showMs, int gapMs);
     QVariantMap messageOptions() const;
     // Sets one of messageOptions (kept for next time); false if the key or
     // value is not one of the choices. A message on the screen keeps its look
@@ -637,6 +663,7 @@ signals:
     void transitionChanged();
     void stateChanged();
     void messageOptionsChanged();
+    void alertsChanged();
     void scriptureRequested(); // Ctrl+B
     void previewVideoChanged(const QString &path);
     void videoPositionChanged();
@@ -745,6 +772,14 @@ private:
     TimerSource m_timerSource;
     QTimer m_timerTick;
     QStringList m_recentMessages;
+    void alertStep();
+    void alertHide();
+    QStringList m_alerts;
+    QTimer m_alertTimer;
+    bool m_alertOn = false;
+    int m_alertShown = 0;
+    int m_alertShowMs = 0;
+    int m_alertGapMs = 0;
     // messageOptions, read from the settings once and written through (kept
     // for the session even where settings cannot be saved).
     mutable QVariantMap m_messageOptions;

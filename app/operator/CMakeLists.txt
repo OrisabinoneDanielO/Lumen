@@ -49,6 +49,10 @@ add_library(lumen_operator STATIC
     updatechecker.cpp
     screensetup.h
     screensetup.cpp
+    pjlink.h
+    pjlink.cpp
+    projectorcontroller.h
+    projectorcontroller.cpp
     stagecontroller.h
     stagecontroller.cpp
     propscontroller.h

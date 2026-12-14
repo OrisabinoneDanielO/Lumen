@@ -16,6 +16,8 @@ Window {
     property QtObject timerController: null
     // The stage display (batch 13); optional.
     property QtObject stageController: null
+    // Projector control over the network (PJLink); optional.
+    property QtObject projectorController: null
     // Props and message templates (batch 14); optional.
     property QtObject propsController: null
     property QtObject messageTemplates: null
@@ -207,7 +209,7 @@ Window {
     function closePopovers() {
         let closed = false
         for (const loader of [timersPopover, cuesPopover, updatePopover, remotePopover, sharePopover,
-                              streamPopover, propsPopover, stagePopover]) {
+                              streamPopover, propsPopover, stagePopover, projectorsPopover]) {
             if (loader.active) {
                 loader.active = false
                 closed = true
@@ -340,16 +342,21 @@ Window {
                     // One of Share, Remote and Updates at a time (they open
                     // in the same place).
                     onShareRequested: {
-                        remotePopover.active = updatePopover.active = false
+                        remotePopover.active = updatePopover.active = projectorsPopover.active = false
                         sharePopover.active = window.sharing !== null
                     }
                     onRemoteRequested: {
-                        sharePopover.active = updatePopover.active = false
+                        sharePopover.active = updatePopover.active = projectorsPopover.active = false
                         remotePopover.active = window.remote !== null
                     }
                     onScreensRequested: if (window.screenSetup) window.screenSetup.openSetup()
+                    projectorsAvailable: window.projectorController !== null
+                    onProjectorsRequested: {
+                        sharePopover.active = remotePopover.active = updatePopover.active = false
+                        projectorsPopover.active = window.projectorController !== null
+                    }
                     onUpdatesRequested: {
-                        sharePopover.active = remotePopover.active = false
+                        sharePopover.active = remotePopover.active = projectorsPopover.active = false
                         updatePopover.active = window.updates !== null
                     }
                     updateVersion: window.updates && window.updates.available ? window.updates.latestVersion : ""
@@ -646,6 +653,19 @@ Window {
                     font.pixelSize: Math.max(14, parent.parent.height * 0.045)
                 }
             }
+        }
+    }
+    Loader {
+        id: projectorsPopover
+        onActiveChanged: if (!active) keyRoot.forceActiveFocus()
+        objectName: "projectorsPopover"
+        active: false
+        x: 16
+        y: window.popoverTop
+        z: 50
+        sourceComponent: ProjectorsPopover {
+            projectors: window.projectorController
+            onCloseRequested: projectorsPopover.active = false
         }
     }
     Loader {

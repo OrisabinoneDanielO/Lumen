@@ -48,6 +48,25 @@ OperatorController::OperatorController(ShowController &show, bool editAvailable,
     connect(&m_advanceTimer, &QTimer::timeout, this, &OperatorController::advanceLive);
     m_readingTimer.setSingleShot(true);
     connect(&m_readingTimer, &QTimer::timeout, this, &OperatorController::readingNext);
+    m_alertTimer.setSingleShot(true);
+    connect(&m_alertTimer, &QTimer::timeout, this, [this] {
+        if (m_alertOn) {
+            // Shown long enough: down, and either again after a gap or on to the next.
+            alertHide();
+            if (m_alertShown >= alertRepeat()) {
+                m_alerts.removeFirst();
+                m_alertShown = 0;
+                if (m_alerts.isEmpty()) {
+                    emit alertsChanged();
+                    return;
+                }
+            }
+            emit alertsChanged();
+            m_alertTimer.start(m_alertGapMs > 0 ? m_alertGapMs : 1000);
+        } else {
+            alertStep();
+        }
+    });
     m_readingPace = QSettings().value(QStringLiteral("scripture/readingPace"), 0).toInt();
     if (m_readingPace != 0)
         m_readingPace = std::clamp(m_readingPace, 5, 60);
@@ -3273,9 +3292,115 @@ QJsonObject OperatorController::messageStyle(const QVariantMap &options, bool ti
 
 void OperatorController::hideMessage()
 {
+    // Hide on an alert that is showing sends that alert away.
+    if (m_alertOn && !m_alerts.isEmpty()) {
+        removeAlert(0);
+        return;
+    }
     if (!m_show.scene().layer(Layer::Messages).content.isEmpty())
         m_show.setContent(Layer::Messages, Content::empty());
     emit stateChanged();
+}
+
+// ---- Alert queue (0.3.3) ----
+
+int OperatorController::alertRepeat() const
+{
+    return std::clamp(QSettings().value(QStringLiteral("alerts/repeat"), 2).toInt(), 1, 10);
+}
+
+void OperatorController::setAlertRepeat(int times)
+{
+    QSettings().setValue(QStringLiteral("alerts/repeat"), std::clamp(times, 1, 10));
+    emit alertsChanged();
+}
+
+int OperatorController::alertSeconds() const
+{
+    return std::clamp(QSettings().value(QStringLiteral("alerts/seconds"), 8).toInt(), 2, 60);
+}
+
+void OperatorController::setAlertSeconds(int seconds)
+{
+    QSettings().setValue(QStringLiteral("alerts/seconds"), std::clamp(seconds, 2, 60));
+    emit alertsChanged();
+}
+
+void OperatorController::setAlertTiming(int showMs, int gapMs)
+{
+    m_alertShowMs = showMs;
+    m_alertGapMs = gapMs;
+}
+
+bool OperatorController::addAlert(const QString &text)
+{
+    const QString line = text.simplified();
+    if (line.isEmpty())
+        return false;
+    m_alerts.append(line);
+    if (m_alerts.size() == 1) {
+        m_alertShown = 0;
+        alertStep();
+    }
+    emit alertsChanged();
+    return true;
+}
+
+void OperatorController::removeAlert(int index)
+{
+    if (index < 0 || index >= m_alerts.size())
+        return;
+    m_alerts.removeAt(index);
+    if (index == 0) {
+        m_alertTimer.stop();
+        alertHide();
+        m_alertShown = 0;
+        if (!m_alerts.isEmpty())
+            alertStep();
+    }
+    emit alertsChanged();
+}
+
+void OperatorController::clearAlerts()
+{
+    m_alerts.clear();
+    m_alertTimer.stop();
+    alertHide();
+    m_alertShown = 0;
+    emit alertsChanged();
+}
+
+// Takes the Messages layer back from an alert (a message the operator showed
+// in the meantime is left alone).
+void OperatorController::alertHide()
+{
+    if (m_alertOn && m_show.scene().layer(Layer::Messages).content.style.value(QStringLiteral("alert")).toBool()) {
+        m_show.setContent(Layer::Messages, Content::empty());
+        emit stateChanged();
+    }
+    m_alertOn = false;
+}
+
+// One tick of the queue: show the first alert, or take it down (a gap), or move on.
+void OperatorController::alertStep()
+{
+    if (m_alerts.isEmpty())
+        return;
+    Content content = Content::textContent(m_alerts.constFirst());
+    // The look is the message look, but large, white on red, never scrolling, so it stands out.
+    QVariantMap options = messageOptions();
+    options.insert(QStringLiteral("size"), QStringLiteral("l"));
+    options.insert(QStringLiteral("boxOpacity"), 100);
+    options.insert(QStringLiteral("textColour"), QStringLiteral("#FFFFFF"));
+    options.insert(QStringLiteral("boxColour"), QStringLiteral("#B3261E"));
+    content.style = messageStyle(options, false);
+    content.style.insert(QStringLiteral("alert"), true);
+    m_show.setContent(Layer::Messages, content);
+    m_alertOn = true;
+    ++m_alertShown;
+    m_alertTimer.start(m_alertShowMs > 0 ? m_alertShowMs : alertSeconds() * 1000);
+    emit stateChanged();
+    emit alertsChanged();
 }
 
 } // namespace lumen::app

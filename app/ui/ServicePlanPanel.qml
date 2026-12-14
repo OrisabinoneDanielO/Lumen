@@ -15,6 +15,7 @@ Rectangle {
     signal shareRequested() // batch 18: the Share popover
     signal remoteRequested() // batch 19: the Remote control popover
     signal screensRequested() // the Screens setup
+    signal projectorsRequested() // the Projectors popover
     signal updatesRequested() // the Updates popover
     // "+ Add": "songs", "media" or "decks" (that library tab), "scripture".
     signal addRequested(string what)
@@ -55,6 +56,8 @@ Rectangle {
     }
     // A newer version found by an update check (shown in the menu).
     property string updateVersion: ""
+    // Projector control (null: no Projectors entry).
+    property bool projectorsAvailable: false
 
     // The plan menu's page: "" (closed), "main", "add", "open", "restore",
     // or "input" (a name, header or notes, for inputAction).
@@ -761,6 +764,15 @@ Rectangle {
                         onTriggered: {
                             root.menuPage = ""
                             root.screensRequested()
+                        }
+                    }
+                    MenuEntry {
+                        objectName: "planProjectors"
+                        visible: root.projectorsAvailable
+                        text: qsTr("Projectors…")
+                        onTriggered: {
+                            root.menuPage = ""
+                            root.projectorsRequested()
                         }
                     }
                     MenuEntry {

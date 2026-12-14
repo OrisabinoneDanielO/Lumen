@@ -29,6 +29,7 @@
 #include "remoteserver.h"
 #include "propscontroller.h"
 #include "language.h"
+#include "projectorcontroller.h"
 #include "stagecontroller.h"
 #include "timercontroller.h"
 
@@ -74,6 +75,7 @@ public:
         templates.reset();
         props.reset();
         stage.reset();
+        projectors.reset();
         timers.reset();
         themes.reset();
         scripture.reset();
@@ -122,6 +124,7 @@ public:
         timers = std::make_unique<app::TimerController>(*controller, show);
         timers->attach(*m_db);
         stage = std::make_unique<app::StageController>(*controller, *timers);
+        projectors = std::make_unique<app::ProjectorController>();
         props = std::make_unique<app::PropsController>(show);
         props->attach(*m_db);
         props->setTimers(timers.get());
@@ -164,6 +167,7 @@ public:
              {QStringLiteral("themes"), QVariant::fromValue<QObject *>(themes.get())},
              {QStringLiteral("timerController"), QVariant::fromValue<QObject *>(timers.get())},
              {QStringLiteral("stageController"), QVariant::fromValue<QObject *>(stage.get())},
+             {QStringLiteral("projectorController"), QVariant::fromValue<QObject *>(projectors.get())},
              {QStringLiteral("propsController"), QVariant::fromValue<QObject *>(props.get())},
              {QStringLiteral("messageTemplates"), QVariant::fromValue<QObject *>(templates.get())},
              {QStringLiteral("editorController"), QVariant::fromValue<QObject *>(editor.get())},
@@ -329,6 +333,7 @@ public:
     std::unique_ptr<app::ThemeController> themes;
     std::unique_ptr<app::TimerController> timers;
     std::unique_ptr<app::StageController> stage;
+    std::unique_ptr<app::ProjectorController> projectors;
     std::unique_ptr<app::PropsController> props;
     std::unique_ptr<app::MessageTemplates> templates;
     std::unique_ptr<app::EditorController> editor;

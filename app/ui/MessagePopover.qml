@@ -294,6 +294,91 @@ GlassPopup {
             color: Theme.warnText
             font.pixelSize: 11
         }
+        // The alert queue: urgent lines that wait their turn and show one at
+        // a time over everything, each a few times.
+        SectionLabel { text: qsTr("ALERT QUEUE") }
+        LText {
+            Layout.fillWidth: true
+            text: qsTr("Type above, then add to the queue. Each alert shows in turn over the slides and video, a few times, then the next.")
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
+            font.pixelSize: 11
+            color: Theme.textMuted
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 4
+            Small {
+                objectName: "alertAdd"
+                text: qsTr("Add to queue")
+                variant: "primary"
+                enabled: root.templateRow < 0
+                onClicked: {
+                    if (root.controller.addAlert(input.text))
+                        input.text = ""
+                }
+            }
+            Small {
+                objectName: "alertClear"
+                visible: root.controller.alertQueue.length > 0
+                text: qsTr("Clear queue")
+                onClicked: root.controller.clearAlerts()
+            }
+        }
+        RowLayout {
+            spacing: 4
+            RowLabel { text: qsTr("Repeat") }
+            Repeater {
+                model: [1, 2, 3, 5]
+                delegate: Small {
+                    required property int modelData
+                    objectName: "alertRepeat-" + modelData
+                    text: qsTr("%1×").arg(modelData)
+                    variant: root.controller.alertRepeat === modelData ? "primary" : "default"
+                    onClicked: root.controller.alertRepeat = modelData
+                }
+            }
+        }
+        RowLayout {
+            spacing: 4
+            RowLabel { text: qsTr("Show for") }
+            Repeater {
+                model: [5, 8, 12, 20]
+                delegate: Small {
+                    required property int modelData
+                    objectName: "alertSeconds-" + modelData
+                    text: qsTr("%1 s").arg(modelData)
+                    variant: root.controller.alertSeconds === modelData ? "primary" : "default"
+                    onClicked: root.controller.alertSeconds = modelData
+                }
+            }
+        }
+        Repeater {
+            model: root.controller.alertQueue
+            delegate: RowLayout {
+                id: alertRow
+                required property string modelData
+                required property int index
+                Layout.fillWidth: true
+                spacing: 4
+                LText {
+                    objectName: "alertItem-" + alertRow.index
+                    Layout.fillWidth: true
+                    text: alertRow.index === 0 && root.controller.alertOnScreen
+                          ? qsTr("On screen (%1 of %2): %3").arg(root.controller.alertShownTimes).arg(root.controller.alertRepeat).arg(alertRow.modelData)
+                          : alertRow.modelData
+                    font.pixelSize: 12
+                    color: alertRow.index === 0 && root.controller.alertOnScreen ? Theme.liveText : Theme.text
+                }
+                LButton {
+                    objectName: "alertRemove-" + alertRow.index
+                    text: "✕"
+                    variant: "ghost"
+                    implicitHeight: 28
+                    onClicked: root.controller.removeAlert(alertRow.index)
+                }
+            }
+        }
         SectionLabel {
             visible: root.controller.recentMessages.length > 0
             text: qsTr("RECENT")

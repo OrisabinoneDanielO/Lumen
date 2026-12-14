@@ -482,3 +482,10 @@ target_compile_definitions(tst_audit2 PRIVATE
     LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 add_dependencies(tst_audit2 lumen-render bibles)
 set_tests_properties(tst_audit2 PROPERTIES TIMEOUT 120)
+
+# Projector control over PJLink (a fake projector on localhost) and the alert
+# queue (0.3.3).
+lumen_add_test(tst_pjlink tst_pjlink.cpp operatorharness.h)
+target_link_libraries(tst_pjlink PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest Qt6::Network)
+target_compile_definitions(tst_pjlink PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+set_tests_properties(tst_pjlink PROPERTIES TIMEOUT 120)
