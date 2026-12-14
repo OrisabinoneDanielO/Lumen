@@ -107,6 +107,8 @@ add_library(lumen_songs STATIC
     include/lumen/core/songs/chords.h
     include/lumen/core/songs/songlibrary.h
     include/lumen/core/songs/foreignimport.h
+    include/lumen/core/songs/songformats.h
+    src/songs/songformats.cpp
     src/songs/songimport.cpp
     src/songs/chords.cpp
     src/songs/songlibrary.cpp

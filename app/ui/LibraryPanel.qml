@@ -1279,9 +1279,12 @@ Rectangle {
         sourceComponent: FileDialog {
             title: qsTr("Import songs")
             fileMode: FileDialog.OpenFiles
-            nameFilters: [qsTr("Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 songs.sqlite Songs.db)"),
+            nameFilters: [qsTr("Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)"),
                           qsTr("OpenLP library (songs.sqlite)"), qsTr("EasyWorship library (Songs.db)"),
-                          qsTr("ProPresenter 5 and 6 (*.pro6 *.pro5)"), qsTr("All files (*)")]
+                          qsTr("ProPresenter 5 and 6 (*.pro6 *.pro5)"),
+                          qsTr("OpenSong (*.xml *)"), qsTr("SongSelect (*.usr *.txt)"), qsTr("SongBeamer (*.sng)"),
+                          qsTr("ZionWorx (*.csv)"), qsTr("VideoPsalm (*.json)"), qsTr("Words of Worship (*.wow-song *.wsg)"),
+                          qsTr("All files (*)")]
             Component.onCompleted: open()
             onAccepted: {
                 root.controller.importSongs(selectedFiles)
