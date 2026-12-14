@@ -38,6 +38,7 @@ struct ParsedSection
 struct ParsedSong
 {
     QString title;
+    QString alternateTitle; // a second name some programs keep (OpenSong's "aka")
     QStringList authors;
     QString copyright;
     QString ccli;

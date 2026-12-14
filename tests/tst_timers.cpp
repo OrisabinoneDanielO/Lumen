@@ -221,18 +221,14 @@ private slots:
         QCOMPARE(live.kind, Content::Kind::Timer);
         QCOMPARE(live.text, QStringLiteral("Service starts soon"));
         QCOMPARE(live.timer.value("mode").toString(), QStringLiteral("countdownToTime"));
-        // The next 10:00 (it counts down to the coming one, never stuck at
-        // 0:00 after the time has passed): today's before 10:00; 10 pm when
-        // that is within 3 hours; else tomorrow's.
+        // Counting to 10:00 (see below).
         const QDateTime target = QDateTime::fromMSecsSinceEpoch(live.timer.value("endsAtMs").toInteger());
         const QDateTime now = QDateTime::currentDateTime();
-        const QDateTime today10(QDate::currentDate(), QTime(10, 0));
-        const QDateTime expected = today10 > now ? today10
-                                   : today10.addSecs(12 * 3600) > now && today10.addSecs(12 * 3600) <= now.addSecs(3 * 3600)
-                                       ? today10.addSecs(12 * 3600)
-                                       : today10.addDays(1);
+        // The rule since 0.3.2 (nextTimeOfDay, tested in timeOfDayTargets): up
+        // to 3 hours past is that one (0:00), else the next.
+        const QDateTime expected = TimerController::nextTimeOfDay(QTime(10, 0), now);
         QVERIFY(std::abs(target.msecsTo(expected)) < 5000);
-        QVERIFY(target > now);
+        QVERIFY(target > now.addSecs(-3 * 3600));
         QVERIFY(!ui.controller->liveTimerText().isEmpty());
         QCOMPARE(ui.controller->liveText(), QStringLiteral("Service starts soon"));
         // Visible timers in the Preview and Live frames.

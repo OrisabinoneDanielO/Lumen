@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<song>
+  <title>Amazing Grace</title>
+  <author>John Newton and Edwin Excell</author>
+  <copyright>Public Domain</copyright>
+  <presentation>V1 C V2 C</presentation>
+  <ccli>22025</ccli>
+  <aka>New Britain</aka>
+  <key>G</key>
+  <lyrics>[V1]
+ Amazing grace, how sweet the sound,
+.G        C      G
+ That saved a wretch like me.
+;a comment
+---
+ I once was lost, but now am found,
+ Was blind, but now I see.
+[C]
+ Praise God, praise God,
+ His grace abounds.
+[V2]
+ 'Twas grace that taught my heart to fear,
+ And grace my fears relieved.</lyrics>
+</song>

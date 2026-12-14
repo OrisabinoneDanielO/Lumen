@@ -75,6 +75,9 @@ public:
 
     // Reads a .txt or OpenLyrics .xml file.
     Result<ParsedSong> parseFile(const QString &path) const;
+    // The same, for files that can hold several songs (ZionWorx CSV, VideoPsalm
+    // JSON); the others give one.
+    Result<std::vector<ParsedSong>> parseFileAll(const QString &path) const;
 
     // Stores a song: groups, slides split by line count, text elements, the
     // default arrangement and its search entry, all or nothing. A song with
@@ -141,6 +144,8 @@ public:
     Result<QString> defaultLibraryId();
 
 private:
+    Result<std::vector<ParsedSong>> parseOneFile(const QString &path, const QByteArray &bytes, const QByteArray &head,
+                                                 const QString &suffix) const;
     // Groups, slides and the default play order for a stored song.
     Status storeSections(const QString &presentationId, const ParsedSong &song);
     data::Database &m_db;

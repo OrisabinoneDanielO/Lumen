@@ -492,3 +492,9 @@ lumen_add_test(tst_pjlink tst_pjlink.cpp operatorharness.h)
 target_link_libraries(tst_pjlink PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest Qt6::Network)
 target_compile_definitions(tst_pjlink PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 set_tests_properties(tst_pjlink PROPERTIES TIMEOUT 120)
+
+# More song formats (0.3.3 #8): OpenSong, SongSelect, SongBeamer, ZionWorx,
+# VideoPsalm, Words of Worship.
+lumen_add_test(tst_song_formats tst_song_formats.cpp)
+target_link_libraries(tst_song_formats PRIVATE Lumen::Songs)
+target_compile_definitions(tst_song_formats PRIVATE LUMEN_IMPORT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/import")
