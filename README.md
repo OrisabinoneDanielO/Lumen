@@ -54,6 +54,10 @@ The Windows and macOS installers are **not code-signed yet**, so the first time,
 2. If **Windows protected your PC** appears, click **More info**, then **Run anyway**.
 3. Follow the installer. Lumen Presenter is installed in `C:\Program Files\Lumen Presenter` and added to the Start menu and the desktop.
 
+**The warning is expected.** The installer is not signed, so Windows SmartScreen shows a blue "Windows protected your PC" window. Click **More info** (the text link; the **Run anyway** button only appears after that), then **Run anyway**.
+
+**Firewall (phone remote and sharing).** The phone remote, OSC and sharing with other computers use the local network. If Windows Defender Firewall asks whether to let Lumen Presenter communicate, tick **Private networks** (home or church Wi-Fi) and click **Allow**. If you closed the question, open **Windows Security → Firewall & network protection → Allow an app through firewall → Change settings**, find Lumen Presenter and tick **Private**. Leave **Public** unticked.
+
 To **update**, run the newer `.msi`: it replaces the old version and keeps your library. To **uninstall**: **Settings → Apps → Installed apps → Lumen Presenter → Uninstall** (your library is kept).
 
 ### macOS

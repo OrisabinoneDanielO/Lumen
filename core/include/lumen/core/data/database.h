@@ -30,6 +30,10 @@ public:
     Database &operator=(const Database &) = delete;
 
     QString path() const { return m_path; }
+    // When opening found an older schema, the copy made before migrating
+    // (backups/before-upgrade-<oldschema>-<date>.sqlite beside the library);
+    // empty otherwise.
+    QString upgradeBackup() const { return m_upgradeBackup; }
     int schemaVersion() const;
 
     // The Qt connection, for repositories and tests.
@@ -50,9 +54,11 @@ private:
     Database(QString connectionName, QString path);
     Status configure();
     Status migrate();
+    Status backupBeforeUpgrade(int oldVersion);
 
     QString m_connectionName;
     QString m_path;
+    QString m_upgradeBackup;
 };
 
 } // namespace lumen::core::data

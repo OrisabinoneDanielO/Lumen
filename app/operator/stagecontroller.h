@@ -27,6 +27,8 @@ class StageController : public QObject
     Q_PROPERTY(int layout READ layout WRITE setLayout NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)
     Q_PROPERTY(bool connected READ connected NOTIFY changed)
+    Q_PROPERTY(bool showProps READ showProps WRITE setShowProps NOTIFY changed)
+    Q_PROPERTY(bool showBugs READ showBugs WRITE setShowBugs NOTIFY changed)
 
 public:
     StageController(OperatorController &op, TimerController &timers, QObject *parent = nullptr);
@@ -38,6 +40,13 @@ public:
     void setLayout(int index);
     QString message() const { return m_message; }
     bool connected() const { return m_connected; }
+    // "Show props on stage": the corner countdown on the output is shown on
+    // the stage too (on by default). showBugs adds the corner picture (a
+    // logo; off by default).
+    bool showProps() const { return m_showProps; }
+    void setShowProps(bool on);
+    bool showBugs() const { return m_showBugs; }
+    void setShowBugs(bool on);
 
     // A note to the stage only ("Repeat the last verse"); the audience
     // never sees it.
@@ -65,6 +74,8 @@ private:
     int m_layout = 0;
     QString m_message;
     bool m_connected = false;
+    bool m_showProps = true;
+    bool m_showBugs = false;
     std::function<void(const QJsonObject &)> m_sender;
     QJsonObject m_sent;
 };

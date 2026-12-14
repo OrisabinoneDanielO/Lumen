@@ -34,6 +34,24 @@ void StageController::setLayout(int index)
     push();
 }
 
+void StageController::setShowProps(bool on)
+{
+    if (on == m_showProps)
+        return;
+    m_showProps = on;
+    emit changed();
+    push();
+}
+
+void StageController::setShowBugs(bool on)
+{
+    if (on == m_showBugs)
+        return;
+    m_showBugs = on;
+    emit changed();
+    push();
+}
+
 bool StageController::showMessage(const QString &text)
 {
     const QString line = text.simplified();
@@ -73,6 +91,10 @@ void StageController::setConnected(bool connected)
 QJsonObject StageController::state() const
 {
     QJsonObject state = m_op.stageState();
+    if (!m_showProps)
+        state.remove("propCountdown");
+    if (!m_showBugs)
+        state.remove("propBug");
     state.insert("layout", m_layouts.get(m_layout).value("key").toString());
     if (!m_message.isEmpty())
         state.insert("message", m_message);

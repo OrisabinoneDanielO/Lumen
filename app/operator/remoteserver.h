@@ -55,6 +55,9 @@ public:
     // Where phones open the remote: "http://192.168.1.20:8180/".
     QStringList addresses() const;
     QString status() const { return m_status; }
+    // A QR code of `address` as a PNG data URL for an Image, so a phone's
+    // camera opens it; empty if the address is too long.
+    Q_INVOKABLE QString qrCode(const QString &address) const;
 
 signals:
     void changed();

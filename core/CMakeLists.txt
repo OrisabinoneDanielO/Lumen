@@ -11,6 +11,7 @@ add_library(lumen_core STATIC
     include/lumen/core/show/scene.h
     include/lumen/core/show/textstyle.h
     include/lumen/core/show/timecode.h
+    include/lumen/core/qrcode.h
     include/lumen/core/textfold.h
     src/buildinfo.cpp
     src/logfile.cpp
@@ -20,6 +21,7 @@ add_library(lumen_core STATIC
     src/show/scene.cpp
     src/show/textstyle.cpp
     src/show/timecode.cpp
+    src/qrcode.cpp
     src/textfold.cpp
 )
 add_library(Lumen::Core ALIAS lumen_core)

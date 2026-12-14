@@ -4,6 +4,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QDate>
 #include <QFileInfo>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -147,10 +148,42 @@ Result<std::unique_ptr<Database>> Database::open(const QString &path)
                          .arg(latestSchemaVersion())};
     }
 
+    // An existing library on an older schema is copied aside first, so a
+    // failed or unwanted upgrade can be undone.
+    if (version > 0 && version < latestSchemaVersion() && path != inMemory()) {
+        if (auto status = database->backupBeforeUpgrade(version); !status.ok())
+            return status.error();
+    }
+
     if (auto status = database->migrate(); !status.ok())
         return status.error();
 
     return Result<std::unique_ptr<Database>>(std::move(database));
+}
+
+Status Database::backupBeforeUpgrade(int oldVersion)
+{
+    // Fold the write-ahead log into the main file so the copy is whole; the
+    // -wal and -shm files are copied too if any remain.
+    (void)pragma(connection(), QStringLiteral("PRAGMA wal_checkpoint(TRUNCATE)"));
+    const QFileInfo library(m_path);
+    const QDir folder(library.absoluteDir().filePath(QStringLiteral("backups")));
+    if (!QDir().mkpath(folder.path()))
+        return Error{Error::Code::Database, QStringLiteral("Cannot create ") + folder.path()};
+    const QString base = QStringLiteral("before-upgrade-%1-%2").arg(oldVersion).arg(
+        QDate::currentDate().toString(Qt::ISODate));
+    QString target = folder.filePath(base + QStringLiteral(".sqlite"));
+    for (int n = 2; QFileInfo::exists(target); ++n)
+        target = folder.filePath(QStringLiteral("%1-%2.sqlite").arg(base).arg(n));
+    if (!QFile::copy(m_path, target))
+        return Error{Error::Code::Database, QStringLiteral("Cannot back up %1 before upgrading").arg(m_path)};
+    for (const char *suffix : {"-wal", "-shm"}) {
+        const QString extra = m_path + QLatin1String(suffix);
+        if (QFileInfo::exists(extra))
+            QFile::copy(extra, target + QLatin1String(suffix));
+    }
+    m_upgradeBackup = target;
+    return success();
 }
 
 Status Database::configure()

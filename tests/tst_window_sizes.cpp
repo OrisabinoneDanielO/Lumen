@@ -100,6 +100,12 @@ private slots:
         ui.controller->importMedia({QUrl::fromLocalFile(media("clip-360p-h264.mp4")),
                                     QUrl::fromLocalFile(media("bars-720p.png"))});
         ui.controller->setLogoMedia(media("bars-720p.png"));
+        // Lengths on every item, a start and an end time that is passed: the
+        // foot of the plan (red) and each item's length must fit.
+        for (int i = 0; i < ui.controller->planCount(); ++i)
+            QVERIFY(ui.controller->setItemLength(i, QStringLiteral("1:05:00")));
+        QVERIFY(ui.controller->setPlanTimes(QStringLiteral("10:30"), QStringLiteral("11:00")));
+        QVERIFY(ui.controller->planOverrun());
         QVERIFY(ui.click(QStringLiteral("planItem-2")));
         ui.settle();
 
@@ -116,6 +122,7 @@ private slots:
 
         const QRectF plan = rectOf(ui.item(QStringLiteral("servicePlan")));
         QVERIFY2(checkBar(ui, {"planMenuButton", "planItem-0"}, plan, false, &problem), qPrintable(problem));
+        QVERIFY2(checkBar(ui, {"planTotal", "planLength-0"}, plan, false, &problem), qPrintable(problem));
         const QRectF grid = rectOf(ui.item(QStringLiteral("slideGrid")));
         QVERIFY2(checkBar(ui, {"tileSizeRow", "slide-0"}, grid, false, &problem), qPrintable(problem));
         const QRectF column = rectOf(ui.item(QStringLiteral("previewLive")));

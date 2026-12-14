@@ -56,6 +56,13 @@ class OperatorController : public QObject
     Q_PROPERTY(QObject *planTemplates READ planTemplates CONSTANT)
     Q_PROPERTY(QObject *backups READ backups CONSTANT)
     Q_PROPERTY(QString planMessage READ planMessage NOTIFY stateChanged)
+    // The plan's length at the foot of the list: "Total 1:05:00 · ends at
+    // 11:35" (the end only when a start time is set); empty without lengths.
+    Q_PROPERTY(QString planTotal READ planTotal NOTIFY stateChanged)
+    // True when the plan runs past the end time set for it.
+    Q_PROPERTY(bool planOverrun READ planOverrun NOTIFY stateChanged)
+    Q_PROPERTY(QString planStart READ planStart NOTIFY stateChanged)
+    Q_PROPERTY(QString planEnd READ planEnd NOTIFY stateChanged)
     Q_PROPERTY(QString planId READ planId NOTIFY stateChanged)
     Q_PROPERTY(QString lastBackup READ lastBackup NOTIFY stateChanged)
     Q_PROPERTY(bool backupsAvailable READ backupsAvailable NOTIFY stateChanged)
@@ -207,6 +214,15 @@ public:
     QObject *planTemplates() { return &m_templatesModel; }
     QObject *backups() { return &m_backupModel; }
     QString planMessage() const { return m_planMessage; }
+    QString planTotal() const;
+    bool planOverrun() const;
+    // The service's start and end time for this plan as typed ("10:30"),
+    // kept on this computer; empty when not set.
+    QString planStart() const;
+    QString planEnd() const;
+    // Sets them (each empty or a time); false, nothing changed, for a time
+    // that cannot be read.
+    Q_INVOKABLE bool setPlanTimes(const QString &start, const QString &end);
     QString lastBackup() const;
     bool backupsAvailable() const { return m_backups != nullptr; }
     QString planId() const { return m_plan ? m_plan->id : QString(); }
@@ -774,7 +790,7 @@ private:
     bool m_manualBackground = false;
     core::show::Content m_itemBackground; // the background the last item or theme brought
 
-    RowModel m_planModel{{"kind", "title", "subtitle", "notes", "header"}};
+    RowModel m_planModel{{"kind", "title", "subtitle", "notes", "header", "length"}};
     RowModel m_mediaModel{{"title", "kind", "duration", "thumbnail", "presentationId", "path", "loop", "fit", "missing"}};
     RowModel m_deckModel{{"title", "slides", "thumbnail", "presentationId", "method"}};
     RowModel m_slideModel{{"group", "colour", "text", "thumbnail", "elements"}};

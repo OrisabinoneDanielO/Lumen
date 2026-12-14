@@ -257,6 +257,30 @@ private slots:
         QVERIFY2(lateText.contains(QLocale().toString(QTime(0, 0), QLocale::ShortFormat) + QStringLiteral(" +1")), qPrintable(lateText));
         QVERIFY2(!lateText.contains(QLocale().toString(QTime(23, 55), QLocale::ShortFormat) + QStringLiteral(" +1")), qPrintable(lateText));
 
+        // The foot of the plan: the total, when it ends (with a start time)
+        // and whether it runs past the end time.
+        {
+            const int count = c.planCount();
+            QCOMPARE(c.planTotal(), QStringLiteral("Total %1").arg(lengthText(count * 300)));
+            QVERIFY(!c.planOverrun());
+            QVERIFY(c.setItemLength(0, QStringLiteral("1:05:00")));
+            const int total = 3900 + (count - 1) * 300;
+            QVERIFY(c.setPlanTimes(QStringLiteral("10:30"), QString()));
+            QCOMPARE(c.planTotal(), QStringLiteral("Total %1 \u00b7 ends at %2")
+                                        .arg(lengthText(total), QLocale().toString(QTime(10, 30).addSecs(total), QLocale::ShortFormat)));
+            QVERIFY(!c.planOverrun()); // no end time set
+            QVERIFY(c.setPlanTimes(QStringLiteral("10:30"), QStringLiteral("11:30")));
+            QVERIFY(c.planOverrun() == (total > 3600));
+            QVERIFY(c.setPlanTimes(QStringLiteral("10:30"), QStringLiteral("23:30")));
+            QVERIFY(!c.planOverrun());
+            QVERIFY(!c.setPlanTimes(QStringLiteral("soon"), QString())); // not a time: nothing changed
+            QCOMPARE(c.planStart(), QStringLiteral("10:30"));
+            QVERIFY(c.setPlanTimes(QString(), QString()));
+            QVERIFY(c.planStart().isEmpty());
+            QVERIFY(!c.planTotal().contains(QStringLiteral("ends at")));
+            QVERIFY(c.setItemLength(0, QStringLiteral("5"))); // as it was, for the rest of this test
+        }
+
         // What a typed length means.
         QCOMPARE(c.lengthHint(QStringLiteral("1:30")), QStringLiteral("1 min 30 s"));
         QCOMPARE(c.lengthHint(QStringLiteral("5")), QStringLiteral("5 min"));

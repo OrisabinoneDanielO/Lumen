@@ -273,6 +273,9 @@ private slots:
         QVERIFY(ui.remote->enabled());
         QTRY_COMPARE(ui.item("remoteCode")->property("text").toString(), ui.remote->code());
         QVERIFY(ui.item("remoteAddress")->property("text").toString().startsWith(QStringLiteral("http://")));
+        // A QR code of the address is shown for a phone's camera.
+        QVERIFY(ui.remote->qrCode(ui.remote->addresses().first()).startsWith(QStringLiteral("data:image/png;base64,")));
+        QVERIFY(ui.item("remoteQr")->isVisible());
         QVERIFY(ui.click("oscToggle"));
         QVERIFY(ui.osc->enabled());
         if (MidiInput::available()) {

@@ -32,6 +32,48 @@ class TestDatabase : public QObject
     Q_OBJECT
 
 private slots:
+    void upgradeKeepsACopyFirst()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("library.db"));
+        {
+            auto db = Database::open(path);
+            QVERIFY2(db.ok(), why(db));
+            QVERIFY(db.value()->upgradeBackup().isEmpty()); // a new library needs none
+            // Make it look like schema 7 (before plan lengths and templates).
+            QSqlQuery query(db.value()->connection());
+            QVERIFY(query.exec(QStringLiteral("DROP TABLE plan_templates")));
+            QVERIFY(query.exec(QStringLiteral("ALTER TABLE plan_items DROP COLUMN duration_seconds")));
+            QVERIFY(query.exec(QStringLiteral("PRAGMA user_version = 7")));
+        }
+        auto db = Database::open(path);
+        QVERIFY2(db.ok(), why(db));
+        QCOMPARE(db.value()->schemaVersion(), Database::latestSchemaVersion());
+        const QString backup = db.value()->upgradeBackup();
+        QVERIFY(!backup.isEmpty());
+        QVERIFY(QFileInfo::exists(backup));
+        QVERIFY(backup.contains(QStringLiteral("/backups/before-upgrade-7-")));
+        QVERIFY(backup.endsWith(QStringLiteral(".sqlite")));
+        // The copy is the old schema, untouched by the migration.
+        QVERIFY(QFile::copy(backup, backup + QStringLiteral(".check")));
+        {
+            QSqlDatabase raw = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("upgradecheck"));
+            raw.setDatabaseName(backup + QStringLiteral(".check"));
+            QVERIFY(raw.open());
+            QSqlQuery query(raw);
+            QVERIFY(query.exec(QStringLiteral("PRAGMA user_version")) && query.next());
+            QCOMPARE(query.value(0).toInt(), 7);
+            raw.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("upgradecheck"));
+        // Opening again (already current) makes no second copy.
+        db.value().reset();
+        auto again = Database::open(path);
+        QVERIFY2(again.ok(), why(again));
+        QVERIFY(again.value()->upgradeBackup().isEmpty());
+    }
+
     void opensInMemoryAtLatestSchema()
     {
         auto db = Database::open(Database::inMemory());

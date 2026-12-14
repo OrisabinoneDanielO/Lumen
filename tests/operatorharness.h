@@ -177,6 +177,7 @@ public:
              {QStringLiteral("updates"), QVariant::fromValue<QObject *>(updates.get())},
              {QStringLiteral("diagnostics"), QVariant::fromValue<QObject *>(diagnostics.get())},
              {QStringLiteral("language"), QVariant::fromValue<QObject *>(language.get())},
+             {QStringLiteral("upgradeBackup"), upgradeBackup},
              {QStringLiteral("appearance"), QVariant::fromValue<QObject *>(appearance)}});
         engine->loadFromModule("Lumen.Ui", "Main");
         if (engine->rootObjects().isEmpty()) {
@@ -344,6 +345,8 @@ public:
     app::UpdateChecker::Options updateOptions;
     std::unique_ptr<app::UpdateChecker> updates;
     // Where "Copy diagnostics" saves (tests point it at a temporary folder before load()).
+    // Shown as the one-time upgrade notice (set before load()).
+    QString upgradeBackup;
     app::Diagnostics::Options diagnosticsOptions;
     std::unique_ptr<app::Diagnostics> diagnostics;
     std::unique_ptr<app::Language> language;

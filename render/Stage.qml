@@ -33,6 +33,11 @@ Window {
     readonly property int insetX: Math.round(width * Math.max(0, Math.min(0.05, overscan)))
     readonly property int insetY: Math.round(height * Math.max(0, Math.min(0.05, overscan)))
 
+    // Room kept for the time row on top (the Lyrics layout has none) and the
+    // message at the bottom, so a corner prop does not cover them.
+    readonly property real topClear: layout === "lyrics" ? 0 : px(layout === "clock" ? 230 : 92)
+    readonly property real bottomClear: (stage.message || "") !== "" ? px(96) : 0
+
     function px(value) { return Math.max(1, Math.round(value * unit)) }
     function clockText(wallMs) {
         const now = new Date(wallMs)
@@ -320,6 +325,63 @@ Window {
                 }
             }
         }
+    }
+
+    // Corner props from the output (the operator's "Show props on stage"):
+    // the corner countdown, counted from the same wall-clock times as the
+    // output's, and optionally the corner picture.
+    Rectangle {
+        id: propBox
+        objectName: "stageProp"
+        readonly property var countdown: stageWindow.stage.propCountdown || null
+        visible: countdown !== null
+        readonly property string corner: countdown ? (countdown.corner || "topRight") : "topRight"
+        x: corner.endsWith("Left") ? stageWindow.px(36) + stageWindow.insetX
+                                    : stageWindow.width - width - stageWindow.px(36) - stageWindow.insetX
+        y: corner.startsWith("top") ? stageWindow.px(28) + stageWindow.insetY + stageWindow.topClear
+                                    : stageWindow.height - height - stageWindow.px(28) - stageWindow.insetY - stageWindow.bottomClear
+        width: propColumn.implicitWidth + stageWindow.px(24)
+        height: propColumn.implicitHeight + stageWindow.px(16)
+        radius: stageWindow.px(8)
+        color: "#D9171A20"
+        Column {
+            id: propColumn
+            x: stageWindow.px(12)
+            y: stageWindow.px(8)
+            Text {
+                renderTypeQuality: Text.VeryHighRenderTypeQuality
+                objectName: "stageCountdownHeading"
+                visible: text !== ""
+                text: propBox.countdown ? (propBox.countdown.heading || "") : ""
+                color: "#F2C38B"
+                font.family: "Inter"
+                font.pixelSize: stageWindow.px(16)
+                font.weight: Font.DemiBold
+            }
+            Text {
+                renderTypeQuality: Text.VeryHighRenderTypeQuality
+                objectName: "stageCountdownTime"
+                text: propBox.countdown ? stageWindow.scene.timerText(propBox.countdown.timer, stageWindow.scene.wallMs) : ""
+                color: "#FFFFFF"
+                font.family: "Inter"
+                font.pixelSize: stageWindow.px(40)
+                font.weight: Font.Bold
+                font.features: { "tnum": 1 }
+            }
+        }
+    }
+    Image {
+        objectName: "stageBug"
+        readonly property var bug: stageWindow.stage.propBug || null
+        visible: bug !== null && source != ""
+        source: bug ? (bug.image || "") : ""
+        readonly property string corner: bug ? (bug.corner || "bottomRight") : "bottomRight"
+        height: stageWindow.px(72)
+        fillMode: Image.PreserveAspectFit
+        x: corner.endsWith("Left") ? stageWindow.px(36) + stageWindow.insetX
+                                   : stageWindow.width - width - stageWindow.px(36) - stageWindow.insetX
+        y: corner.startsWith("top") ? stageWindow.px(28) + stageWindow.insetY + stageWindow.topClear
+                                    : stageWindow.height - height - stageWindow.px(28) - stageWindow.insetY - stageWindow.bottomClear
     }
 
     // While the operator sets up the screens: which screen this is.

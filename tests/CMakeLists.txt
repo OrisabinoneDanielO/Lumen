@@ -45,6 +45,9 @@ target_compile_definitions(tst_core PRIVATE EXPECTED_VERSION="${PROJECT_VERSION}
 lumen_add_test(tst_mainwindow tst_mainwindow.cpp)
 target_link_libraries(tst_mainwindow PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick)
 
+lumen_add_test(tst_qrcode tst_qrcode.cpp)
+target_link_libraries(tst_qrcode PRIVATE Lumen::Core)
+
 lumen_add_test(tst_database tst_database.cpp)
 target_link_libraries(tst_database PRIVATE Lumen::Data)
 

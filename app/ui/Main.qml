@@ -39,6 +39,10 @@ Window {
     property QtObject updates: null
     // "Copy diagnostics" (in the Updates popover), or null.
     property QtObject diagnostics: null
+    // One-time notice after an upgrade changed the library's schema: where the
+    // copy made first was saved. Empty when there is nothing to say.
+    property string upgradeBackup: ""
+    property bool upgradeNoticeDismissed: false
     // The window's language (Plan > Language), or null.
     property QtObject language: null
     // System, Light or Dark (Plan > Appearance), saved; or null (Theme.mode
@@ -566,6 +570,42 @@ Window {
                     radius: 6
                     onClicked: outputConfirm.visible = false
                 }
+            }
+        }
+    }
+
+    // After an upgrade: where the library was copied before it was changed.
+    Rectangle {
+        objectName: "upgradeNotice"
+        visible: window.upgradeBackup !== "" && !window.upgradeNoticeDismissed
+        z: 70
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 12
+        width: Math.min(parent.width - 24, 640)
+        height: noticeRow.implicitHeight + 20
+        radius: 8
+        color: Theme.raised
+        border.color: Theme.border
+        RowLayout {
+            id: noticeRow
+            anchors.fill: parent
+            anchors.margins: 10
+            spacing: 8
+            LText {
+                objectName: "upgradeNoticeText"
+                Layout.fillWidth: true
+                wrapMode: Text.WrapAnywhere
+                font.pixelSize: 12
+                text: qsTr("Lumen updated your library. A copy of it from before the update is saved at %1").arg(window.upgradeBackup)
+            }
+            LButton {
+                objectName: "upgradeNoticeDismiss"
+                text: qsTr("OK")
+                implicitHeight: 28
+                radius: 6
+                fontSize: 11
+                onClicked: window.upgradeNoticeDismissed = true
             }
         }
     }
