@@ -1,7 +1,11 @@
 #include "scenemodel.h"
 
 #include <QDateTime>
+#include <QImage>
+#include <QImageReader>
+#include <QUrl>
 
+#include <cmath>
 #include <cstdlib>
 #include <QJsonObject>
 
@@ -255,6 +259,52 @@ void SceneModel::preload(const QString &path)
     while (m_preloads.size() > 2)
         m_preloads.removeFirst();
     emit preloadsChanged();
+}
+
+QVariantMap SceneModel::backdropStats(const QVariant &image, const QRectF &area)
+{
+    const QImage picture = image.value<QImage>().convertToFormat(QImage::Format_RGB32);
+    if (picture.isNull())
+        return {};
+    const QRect r = QRectF(area.x() * picture.width(), area.y() * picture.height(), area.width() * picture.width(),
+                           area.height() * picture.height())
+                        .toAlignedRect()
+                        .intersected(picture.rect());
+    if (r.isEmpty())
+        return {};
+    // Relative luminance as in WCAG: sRGB channels made linear.
+    const auto linear = [](int c) {
+        const double v = c / 255.0;
+        return v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
+    };
+    double sum = 0, squares = 0;
+    for (int y = r.top(); y <= r.bottom(); ++y) {
+        const auto *line = reinterpret_cast<const QRgb *>(picture.constScanLine(y));
+        for (int x = r.left(); x <= r.right(); ++x) {
+            const QRgb p = line[x];
+            const double l = 0.2126 * linear(qRed(p)) + 0.7152 * linear(qGreen(p)) + 0.0722 * linear(qBlue(p));
+            sum += l;
+            squares += l * l;
+        }
+    }
+    const double n = double(r.width()) * r.height();
+    const double mean = sum / n;
+    return {{"luma", mean}, {"busy", std::sqrt(std::max(0.0, squares / n - mean * mean))}};
+}
+
+QVariantMap SceneModel::pictureStats(const QString &path, const QRectF &area)
+{
+    const QString file = path.startsWith(QLatin1String("file:")) ? QUrl(path).toLocalFile() : path;
+    auto found = m_smallPictures.find(file);
+    if (found == m_smallPictures.end()) {
+        QImageReader reader(file);
+        reader.setAutoTransform(true);
+        reader.setScaledSize(QSize(64, 36)); // as stretched over the output (good enough to judge)
+        if (m_smallPictures.size() > 64)
+            m_smallPictures.clear();
+        found = m_smallPictures.insert(file, reader.read());
+    }
+    return backdropStats(QVariant::fromValue(found.value()), area);
 }
 
 void SceneModel::setWallClock(qint64 wallMs, qint64 nowMs)

@@ -775,3 +775,14 @@ Asked for: more text colours (the Edit panel had 8, the theme editor 4).
 - **ColourSwatches** ends with a More colours dot (`<name>-more`) that opens it, made on first use; a chosen colour that is not a dot shows as a ringed dot (`<name>-custom`). So every place that used the dots gets it: Edit panel text and shapes, props, messages, scripture emphasis.
 - **Theme editor**: text, footer and background colours use ColourSwatches (dot names unchanged: `themeFooterColour-…`, `themeBackground-…`), and an Outline colour row shows when the outline is on.
 - The picker's colours are in `tests/data/ui-colour-allowlist.txt` (colours to pick, not UI colours). Test: `tst_themes::moreColoursInTheEditor`.
+
+## 2026-12-14: keep words readable (for 0.3.2)
+
+Seen in church: words over a bright video were hard to read; EasyWorship, with the same loop, drew them with a thick black outline and a shadow.
+
+- **TextStyle `readable`**: "help" (default, not stored), "off", "auto". Theme editor: Keep readable (Off, Help, Choose for me).
+- **Measured only over pictures and video** (a plain colour is left as chosen): a picture from its file, read at 64x36 once (`SceneModel::pictureStats`, cached), so the look is set as it goes up and never changes after; a video from a 32x18 grab of its layer twice a second (`backdropStats`). Mean WCAG luminance and its spread (busy) inside the words' safe area.
+- **SlideContent**: below 4.5:1 contrast (or busy over 0.18) the words get a halo, eight copies offset in a ring (3 px at 1080p, dark round light words), and the shadow; it goes only above 5.5:1 and busy under 0.12 (no flicker). A soft band (45%) is added only on busy backgrounds (over 0.22). Over video the band fades in and out over half a second. "auto" also picks white or near-black words (fading over video).
+- **Theme outline** Thin and Thick now draw that halo (2 and 4 px at 1080p) instead of Qt's 1 px outline only, so they show as thick outlines.
+- Not yet: composed slides (two-language columns) use their own renderer and are not measured.
+- Test: `tst_output_clarity::readableText` (white, black, busy pictures, a plain colour, Off, Choose for me; also at 150% and 200% scaling).

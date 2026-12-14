@@ -25,6 +25,67 @@ Item {
     // Where a message's banner is: props under it step aside too.
     property var messageAreas: []
 
+    // Keeping words readable: twice a second a tiny picture (32x18) of the
+    // picture or video behind the slide's words (the media layer if it shows
+    // something, else the background) is measured where the words go; SlideContent adds
+    // a band or picks light or dark words from it (style "readable").
+    property real videoLuma: -1 // -1: not measured
+    property real videoBusy: 0
+    property var lowerItems: ({})  // "background", "media": their current SlideContent
+    function layerNamed(name) {
+        const layers = stack.scene.layers
+        for (let i = 0; i < layers.length; ++i)
+            if (layers[i].name === name)
+                return layers[i]
+        return null
+    }
+    readonly property var wordsStyle: {
+        const l = layerNamed("slide")
+        return l && l.current.kind === "text" && l.current.style ? l.current.style : null
+    }
+    readonly property var wordsArea: wordsStyle && wordsStyle.safeArea ? wordsStyle.safeArea : { x: 0.05, y: 0.05, w: 0.9, h: 0.9 }
+    // What is behind the words: the media layer if it shows something, else
+    // the background. Only pictures and video count: a plain colour (or
+    // black) is left as chosen.
+    readonly property var behind: {
+        const media = layerNamed("media")
+        return media && media.current.kind && media.current.kind !== "empty" ? media : layerNamed("background")
+    }
+    readonly property string behindKind: behind ? behind.current.kind : ""
+    readonly property bool helping: wordsStyle !== null && wordsStyle.readable !== "off"
+    // A picture: measured from its file as it goes up (nothing changes later).
+    readonly property var pictureStats: helping && behindKind === "image" && behind.current.image
+                                        ? stack.scene.pictureStats(behind.current.image,
+                                                                   Qt.rect(wordsArea.x, wordsArea.y, wordsArea.w, wordsArea.h))
+                                        : null
+    readonly property real backdropLuma: pictureStats && pictureStats.luma !== undefined ? pictureStats.luma
+                                         : behindKind === "video" ? videoLuma : -1
+    readonly property real backdropBusy: pictureStats && pictureStats.busy !== undefined ? pictureStats.busy
+                                         : behindKind === "video" ? videoBusy : 0
+    // A video: a tiny picture (32x18) of it, twice a second.
+    function sampleBackdrop() {
+        const item = behind && behind.name === "media" ? lowerItems.media : lowerItems.background
+        if (!item || item.width <= 0)
+            return
+        const a = wordsArea
+        item.grabToImage(result => {
+            const st = stack.scene.backdropStats(result.image, Qt.rect(a.x, a.y, a.w, a.h))
+            if (st.luma !== undefined) {
+                stack.videoLuma = st.luma
+                stack.videoBusy = st.busy
+            }
+        }, Qt.size(32, 18))
+    }
+    Timer {
+        objectName: "backdropSampler"
+        interval: 500
+        repeat: true
+        triggeredOnStart: true
+        running: stack.visible && stack.helping && stack.behindKind === "video"
+        onTriggered: stack.sampleBackdrop()
+        onRunningChanged: if (!running) stack.videoLuma = -1
+    }
+
     Repeater {
         model: stack.scene.layers
 
@@ -92,6 +153,9 @@ Item {
                 avoid: layer.modelData.name === "props" ? stack.wordsAreas.concat(stack.messageAreas) : []
                 clockMs: layer.modelData.name === "messages" ? stack.scene.frameMs : -1
                 shownMs: content.shownMs
+                backdropLuma: layer.modelData.name === "slide" ? stack.backdropLuma : -1
+                backdropBusy: layer.modelData.name === "slide" ? stack.backdropBusy : 0
+                backdropMoving: stack.behindKind === "video"
                 onVideoFailed: (path, message) => stack.scene.reportVideoError(path, message)
                 opacity: layer.pushing || layer.wiping ? 1.0
                          : layer.kind === "fade" && layer.modelData.current.opaque ? 1.0
@@ -113,6 +177,11 @@ Item {
             SlideContent {
                 readonly property QtObject content: layer.modelData.current
                 id: currentContent
+                Component.onCompleted: {
+                    const n = layer.modelData.name
+                    if (n === "background" || n === "media")
+                        stack.lowerItems[n] = currentContent
+                }
                 transport: layer.modelData.name === "media"
                 objectName: "layerCurrent-" + layer.modelData.name
                 width: layer.width
@@ -145,6 +214,9 @@ Item {
                 avoid: layer.modelData.name === "props" ? stack.wordsAreas.concat(stack.messageAreas) : []
                 clockMs: layer.modelData.name === "messages" ? stack.scene.frameMs : -1
                 shownMs: content.shownMs
+                backdropLuma: layer.modelData.name === "slide" ? stack.backdropLuma : -1
+                backdropBusy: layer.modelData.name === "slide" ? stack.backdropBusy : 0
+                backdropMoving: stack.behindKind === "video"
                 onWordsAreasChanged: {
                     if (layer.modelData.name === "slide")
                         stack.wordsAreas = wordsAreas

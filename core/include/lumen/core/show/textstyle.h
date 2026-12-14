@@ -28,6 +28,11 @@ struct TextStyle
     int outline = 0;        // outline width in pixels (0: none)
     QColor outlineColour = Qt::black;
     bool shadow = true;
+    // Keep the words readable over pictures and video: "off" (the colours as
+    // chosen), "help" (adds a soft band behind the words when they would be
+    // hard to read) or "auto" (also picks light or dark words). In JSON only
+    // when not "help".
+    QString readable = QStringLiteral("help");
     QRectF safeArea{0.05, 0.05, 0.9, 0.9}; // fractions of the output
 
     QString footerPosition = QStringLiteral("below"); // below | above | none

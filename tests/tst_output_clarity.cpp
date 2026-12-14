@@ -1,5 +1,6 @@
 #include "outputwindow.h"
 #include "rendercheck.h"
+#include "scenemodel.h"
 
 #include "lumen/core/show/textstyle.h"
 
@@ -127,6 +128,80 @@ class TestOutputClarity : public QObject
     static qreal scaleFactor() { return qEnvironmentVariableIsSet("QT_SCALE_FACTOR") ? qEnvironmentVariable("QT_SCALE_FACTOR").toDouble() : 1.0; }
 
 private slots:
+    // Keeping words readable: the brightness measure, then the band and the
+    // chosen colour on a real output as the background changes.
+    void readableText()
+    {
+        QImage white(32, 18, QImage::Format_RGB32), black(32, 18, QImage::Format_RGB32), checker(32, 18, QImage::Format_RGB32);
+        white.fill(Qt::white);
+        black.fill(Qt::black);
+        for (int y = 0; y < 18; ++y)
+            for (int x = 0; x < 32; ++x)
+                checker.setPixel(x, y, (x + y) % 2 ? 0xFFFFFFFF : 0xFF000000);
+        const QRectF all(0, 0, 1, 1);
+        QVERIFY(qAbs(lumen::render::SceneModel::backdropStats(white, all).value("luma").toDouble() - 1.0) < 0.01);
+        QVERIFY(lumen::render::SceneModel::backdropStats(black, all).value("luma").toDouble() < 0.01);
+        QVERIFY(lumen::render::SceneModel::backdropStats(checker, all).value("busy").toDouble() > 0.4);
+        QVERIFY(lumen::render::SceneModel::backdropStats(white, all).value("busy").toDouble() < 0.01);
+
+        OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(480, 270));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        QQuickItem *root = output.window()->contentItem();
+        // Pictures (a plain colour is left as chosen, see below).
+        const QString whitePng = m_dir.filePath(QStringLiteral("white.png")), blackPng = m_dir.filePath(QStringLiteral("black.png"));
+        const QString busyPng = m_dir.filePath(QStringLiteral("busy.png"));
+        QVERIFY(white.scaled(320, 180).save(whitePng));
+        QVERIFY(black.scaled(320, 180).save(blackPng));
+        // Big black and white squares (a blur when scaled must not hide them).
+        QImage busy(320, 180, QImage::Format_RGB32);
+        for (int y = 0; y < 180; ++y)
+            for (int x = 0; x < 320; ++x)
+                busy.setPixel(x, y, (x / 40 + y / 45) % 2 ? 0xFFFFFFFF : 0xFF000000);
+        QVERIFY(busy.save(busyPng));
+        const auto show = [&](const QString &background, const QString &readable) {
+            static int sequence = 0;
+            QJsonObject style = songStyle(72);
+            style.insert("colour", "#FFFFFFFF");
+            style.insert("outline", 0); // the theme's own outline would always show
+            if (!readable.isEmpty())
+                style.insert("readable", readable);
+            Scene scene;
+            scene.sequence = ++sequence;
+            scene.layer(Layer::Background).content =
+                background.startsWith(u'#') ? Content::fill(QColor(background)) : Content::image(background);
+            scene.layer(Layer::Slide).content = Content::styledText(QStringLiteral("Amazing grace"), style);
+            output.setScene(scene);
+        };
+        // White words on a white picture: a thick dark outline (Help is the
+        // default), no band (the picture is not busy).
+        show(whitePng, {});
+        QTRY_VERIFY(find(root, QStringLiteral("readableHalo")));
+        QVERIFY(!find(root, QStringLiteral("readableBand")));
+        // On black they stand out: no outline.
+        show(blackPng, {});
+        QTRY_VERIFY(!find(root, QStringLiteral("readableHalo")));
+        // A busy picture: the outline and a soft band.
+        show(busyPng, {});
+        QTRY_VERIFY(find(root, QStringLiteral("readableHalo")));
+        QTRY_VERIFY(find(root, QStringLiteral("readableBand")));
+        // A plain white colour behind: left as chosen.
+        show(QStringLiteral("#FFFFFF"), {});
+        QTRY_VERIFY(!find(root, QStringLiteral("readableHalo")));
+        // Off: never, the colour as chosen.
+        show(whitePng, QStringLiteral("off"));
+        QTest::qWait(1200);
+        QVERIFY(!find(root, QStringLiteral("readableHalo")));
+        QVERIFY(!find(root, QStringLiteral("readableBand")));
+        // Choose for me: dark words on white, no band needed.
+        show(whitePng, QStringLiteral("auto"));
+        QTRY_VERIFY(find(root, QStringLiteral("bodyText")) &&
+                    find(root, QStringLiteral("bodyText"))->property("color").value<QColor>().lightnessF() < 0.2);
+        QTest::qWait(1200);
+        QVERIFY(!find(root, QStringLiteral("readableHalo")));
+    }
+
     void initTestCase()
     {
         QVERIFY(m_dir.isValid());

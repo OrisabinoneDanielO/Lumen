@@ -4,8 +4,11 @@
 #include "lumen/core/show/scene.h"
 
 #include <QColor>
+#include <QHash>
+#include <QImage>
 #include <QJsonObject>
 #include <QList>
+#include <QRectF>
 #include <QObject>
 #include <QUrl>
 #include <QVariantMap>
@@ -199,6 +202,13 @@ public:
     qint64 frameMs() const { return m_frameMs; }
     // Tests: makes the wall clock read wallMs at clock time nowMs.
     void setWallClock(qint64 wallMs, qint64 nowMs);
+    // How bright and how busy a (small) picture of the background is within
+    // area (fractions of it): {luma: mean relative luminance 0..1, busy:
+    // its spread 0..0.5}. For keeping words readable (SlideContent).
+    Q_INVOKABLE static QVariantMap backdropStats(const QVariant &image, const QRectF &area);
+    // The same for a picture file, read small once (and remembered): known
+    // as the picture goes up, so nothing changes after it is shown.
+    Q_INVOKABLE QVariantMap pictureStats(const QString &path, const QRectF &area);
     // Tests: the system time the wall clock follows (instead of the real one).
     void setSystemClock(std::function<qint64()> clock) { m_systemClock = std::move(clock); }
     Q_INVOKABLE QString timerText(const QVariantMap &timer, qint64 wallMs) const;
@@ -247,7 +257,8 @@ private:
     Fader m_blackFader;
     QList<QUrl> m_preloads;
     qint64 m_wallBaseMs = -1; // wall clock minus render clock
-    bool m_wallFixed = false;  // set by setWallClock (tests)
+    bool m_wallFixed = false;
+    QHash<QString, QImage> m_smallPictures; // pictureStats: path -> 64x36  // set by setWallClock (tests)
     std::function<qint64()> m_systemClock; // tests: stands in for the system time
     qint64 m_wallShownMs = 0;
     qint64 m_frameMs = 0;

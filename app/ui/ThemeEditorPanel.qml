@@ -639,6 +639,14 @@ Item {
                             Choice { objectName: "themeShadowOn"; text: qsTr("On"); value: true; selected: root.s.shadow; onClicked: root.themes.setStyleValue("shadow", true) }
                             Choice { text: qsTr("Off"); value: false; selected: root.s.shadow; onClicked: root.themes.setStyleValue("shadow", false) }
                         }
+                        // Over pictures and video: a soft band behind the words when they
+                        // would be hard to read (Help), or light or dark words picked too.
+                        Field {
+                            label: qsTr("Keep readable")
+                            Choice { objectName: "themeReadableOff"; text: qsTr("Off"); value: "off"; selected: root.s.readable || "help"; onClicked: root.themes.setStyleValue("readable", "off") }
+                            Choice { objectName: "themeReadableHelp"; text: qsTr("Help"); value: "help"; selected: root.s.readable || "help"; onClicked: root.themes.setStyleValue("readable", "help") }
+                            Choice { objectName: "themeReadableAuto"; text: qsTr("Choose for me"); value: "auto"; selected: root.s.readable || "help"; onClicked: root.themes.setStyleValue("readable", "auto") }
+                        }
                         Field {
                             label: qsTr("Margins")
                             Choice { text: qsTr("Narrow"); value: 0.03; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.03) }
