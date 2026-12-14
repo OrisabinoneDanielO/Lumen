@@ -9,6 +9,36 @@
     </message>
 </context>
 <context>
+    <name>ColourPicker</name>
+    <message>
+        <source>Colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved (right-click to remove)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved: none yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ColourSwatches</name>
+    <message>
+        <source>More colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CuesPopover</name>
     <message>
         <source>CUES · %1</source>
@@ -411,6 +441,49 @@
     </message>
 </context>
 <context>
+    <name>LayoutPopover</name>
+    <message>
+        <source>PANELS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Service plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview and Live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Small live tile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The slides always stay. Hiding Preview and Live shows the small live tile.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>LAYOUTS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layout name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save layout as…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LibraryPanel</name>
     <message>
         <source>Songs</source>
@@ -776,6 +849,18 @@
 <context>
     <name>Main</name>
     <message>
+        <source>Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Live focus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Lumen Presenter</source>
         <translation type="unfinished"></translation>
     </message>
@@ -951,6 +1036,25 @@
     </message>
     <message>
         <source>Plan item (program change)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MiniLivePanel</name>
+    <message>
+        <source>Live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>LIVE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Black (F7)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logo (F6)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1547,6 +1651,18 @@
     </message>
     <message>
         <source>%1 min</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not a length: type 5 (minutes), 4:30 or 1:05:00</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2613,6 +2729,14 @@
 <context>
     <name>SlideGridPanel</name>
     <message>
+        <source>Layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show or hide panels, save and switch layouts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Remove background</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3327,6 +3451,18 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Bundled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On this PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not installed on this PC: Noto Sans is used instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Style</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3348,6 +3484,22 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Smallest size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outline colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep readable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose for me</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3863,6 +4015,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <source>A check asks GitHub, where Lumen is published, for the newest version. Nothing about you or this computer is sent.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Something wrong? Save a report to send with your bug report.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy diagnostics</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>lumen::app::CueController</name>
@@ -3911,6 +4071,17 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Record some cues first</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::Diagnostics</name>
+    <message>
+        <source>Could not save the diagnostics to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved to %1 (the path is copied). Attach this file to your bug report.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4610,6 +4781,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
 </context>
 <context>
     <name>lumen::app::ScreenSetup</name>
+    <message>
+        <source>Projector disconnected — will return when plugged in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stage display disconnected — will return when plugged in</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>screen %1</source>
         <translation type="unfinished"></translation>

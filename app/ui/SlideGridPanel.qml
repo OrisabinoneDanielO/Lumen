@@ -10,6 +10,10 @@ Item {
     signal slideClicked(int index)
     signal cuesRequested() // batch 20: the Cues popover
     property bool cuesAvailable: false
+    // The Layout button (top right): Main's Layout popover opens under it.
+    signal layoutRequested()
+    property bool layoutOpen: false
+    readonly property Item layoutItem: layoutButton
 
     // Glass (Plan ▾ → Appearance → Glass): behind everything in the panel.
     Loader {
@@ -17,6 +21,27 @@ Item {
         z: -1
         active: Theme.glass
         sourceComponent: GlassPanel {}
+    }
+
+    LButton {
+        id: layoutButton
+        objectName: "layoutButton"
+        z: 2
+        anchors.top: parent.top
+        anchors.topMargin: 12
+        anchors.right: parent.right
+        anchors.rightMargin: 20
+        implicitWidth: 34
+        implicitHeight: 28
+        radius: 6
+        variant: root.layoutOpen ? "primary" : "default"
+        Accessible.name: qsTr("Layout")
+        Accessible.description: qsTr("Show or hide panels, save and switch layouts.")
+        onClicked: root.layoutRequested()
+        // Three panels: a tall one, and two stacked.
+        Rectangle { x: 9; y: 7; width: 6; height: 14; radius: 1; color: root.layoutOpen ? Theme.textOnLive : Theme.textMuted }
+        Rectangle { x: 18; y: 7; width: 7; height: 6; radius: 1; color: root.layoutOpen ? Theme.textOnLive : Theme.textMuted }
+        Rectangle { x: 18; y: 15; width: 7; height: 6; radius: 1; color: root.layoutOpen ? Theme.textOnLive : Theme.textMuted }
     }
 
     Flickable {
@@ -41,7 +66,7 @@ Item {
                 spacing: 8
 
                 ColumnLayout {
-                    width: parent.width
+                    width: parent.width - 44 // clear of the Layout button
                     spacing: 4
                     LText {
                         Layout.fillWidth: true

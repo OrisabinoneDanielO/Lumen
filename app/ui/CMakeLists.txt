@@ -23,6 +23,8 @@ qt_add_qml_module(lumen_ui
         LumenLogo.qml
         SearchField.qml
         Toolbar.qml
+        LayoutPopover.qml
+        MiniLivePanel.qml
         ServicePlanPanel.qml
         SlideThumb.qml
         SlideGridPanel.qml
