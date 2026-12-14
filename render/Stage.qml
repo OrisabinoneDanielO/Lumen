@@ -246,6 +246,31 @@ Window {
                     font.weight: Font.DemiBold
                     lineHeight: 1.3
                 }
+                // The operator's private notes: here only, never on an output.
+                Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
+                    visible: (stageWindow.stage.notes || "") !== ""
+                    text: qsTr("NOTES")
+                    color: "#F2C38B"
+                    font.family: "Inter"
+                    font.pixelSize: px(14)
+                    font.weight: Font.Bold
+                    font.letterSpacing: px(1.4)
+                }
+                Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
+                    objectName: "stageNotes"
+                    visible: (stageWindow.stage.notes || "") !== ""
+                    Layout.fillWidth: true
+                    Layout.maximumHeight: px(200)
+                    text: stageWindow.stage.notes || ""
+                    color: "#F2C38B"
+                    wrapMode: Text.WordWrap
+                    elide: Text.ElideRight
+                    maximumLineCount: 6
+                    font.family: "Inter"
+                    font.pixelSize: px(22)
+                }
                 Text {
                     renderTypeQuality: Text.VeryHighRenderTypeQuality
                     visible: stageWindow.layout === "default" && arrangementRow.count > 0

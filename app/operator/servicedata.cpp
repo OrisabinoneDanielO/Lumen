@@ -106,6 +106,8 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
     view.key = meta.value(QStringLiteral("key")).toString();
     view.transpose = meta.value(QStringLiteral("transpose")).toInt();
     view.autoAdvance = meta.value(QStringLiteral("autoAdvance")).toInt();
+    view.loopStopAt = meta.value(QStringLiteral("loopStopAt")).toString();
+    view.loopEnd = meta.value(QStringLiteral("loopEnd")).toString();
 
     QStringList detail;
     if (!author.isEmpty())
@@ -171,6 +173,7 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
             SlideView made{slide.id, group->label, colour, lines.join(u'\n'), {}, 0,
                            media.mediaKind, media.mediaPath, media.thumbnail, slideTimer, timerName, {}};
             // The operator's choice for this video (Play once by default).
+            made.notes = slide.notes;
             made.mediaLoop = p.metadata.value(QStringLiteral("videoLoop")).toBool();
             made.mediaFit = p.metadata.value(QStringLiteral("mediaFit")).toString();
             if (made.mediaKind == QLatin1String("audio") && made.text.isEmpty())

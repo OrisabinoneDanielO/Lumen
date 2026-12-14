@@ -475,6 +475,41 @@ Rectangle {
                         onClicked: root.controller.next()
                     }
                 }
+                // The announcement loop on air: how long to the next slide.
+                Row {
+                    objectName: "liveLoopRow"
+                    visible: root.controller.loopRunning
+                    spacing: 8
+                    LText {
+                        objectName: "liveLoopStatus"
+                        height: 28
+                        verticalAlignment: Text.AlignVCenter
+                        text: root.controller.loopStatus
+                        font.pixelSize: 12
+                        color: Theme.live
+                    }
+                    LButton {
+                        objectName: "liveLoopStop"
+                        text: qsTr("Stop loop")
+                        implicitHeight: 28
+                        radius: 6
+                        fontSize: 11
+                        onClicked: root.controller.stopLoop()
+                    }
+                }
+                // Private notes on what is live (the slide's and the plan
+                // item's): for the operator and the stage display only.
+                LText {
+                    objectName: "liveNotes"
+                    width: parent.width
+                    visible: root.controller.liveNotes !== ""
+                    text: qsTr("Notes: %1").arg(root.controller.liveNotes)
+                    wrapMode: Text.WordWrap
+                    elide: Text.ElideNone
+                    maximumLineCount: 3
+                    font.pixelSize: 12
+                    color: Theme.warnText
+                }
                 // Text too small or too big for the room: this item's text,
                 // a step at a time, live at once; kept with the song.
                 Row {

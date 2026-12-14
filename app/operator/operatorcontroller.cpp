@@ -46,6 +46,15 @@ OperatorController::OperatorController(ShowController &show, bool editAvailable,
 {
     m_advanceTimer.setSingleShot(true);
     connect(&m_advanceTimer, &QTimer::timeout, this, &OperatorController::advanceLive);
+    m_loopStopTimer.setSingleShot(true);
+    connect(&m_loopStopTimer, &QTimer::timeout, this, &OperatorController::stopLoopAt);
+    m_loopTick.setInterval(1000);
+    connect(&m_loopTick, &QTimer::timeout, this, [this] {
+        if (loopRunning())
+            emit loopChanged();
+        else
+            m_loopTick.stop();
+    });
     m_readingTimer.setSingleShot(true);
     connect(&m_readingTimer, &QTimer::timeout, this, &OperatorController::readingNext);
     m_alertTimer.setSingleShot(true);
@@ -1496,6 +1505,10 @@ void OperatorController::setOutputStatus(const QJsonObject &status)
         if (otherVideo)
             emit stateChanged();
     }
+    // A video in a loop: on to the next slide when it ends (the operator's
+    // pause, before the end, holds it).
+    if (m_loopOn && m_loopWaitsForVideo && videoEnded())
+        advanceLive();
 
     QHash<QString, QString> errors;
     for (const QJsonValue &v : status.value(QStringLiteral("videoErrors")).toArray())
@@ -2009,12 +2022,174 @@ const ItemView *OperatorController::liveView() const
     return view && keyOf(*view) == m_positionKey ? view : nullptr;
 }
 
+namespace {
+QTime loopTime(const QString &text)
+{
+    QTime time = QTime::fromString(text, QStringLiteral("HH:mm:ss"));
+    return time.isValid() ? time : QTime::fromString(text, QStringLiteral("HH:mm"));
+}
+} // namespace
+
+// The announcement loop (the item's "Auto" time): each slide for its time,
+// a video until it ends, round and round until the "stop at" time (today's,
+// if still ahead) or until the operator sends something else.
 void OperatorController::restartAdvance(const ItemView &view)
 {
-    if (view.autoAdvance > 0 && view.slides.size() > 1)
-        m_advanceTimer.start(view.autoAdvance * 1000);
-    else
-        m_advanceTimer.stop();
+    m_advanceTimer.stop();
+    m_loopStopTimer.stop();
+    m_loopWaitsForVideo = false;
+    const bool wasOn = m_loopOn;
+    m_loopOn = view.autoAdvance > 0 && view.slides.size() > 1;
+    if (m_loopOn) {
+        const bool video = m_positionSlide >= 0 && m_positionSlide < int(view.slides.size())
+                           && view.slides[std::size_t(m_positionSlide)].mediaKind == QLatin1String("video");
+        if (video) {
+            m_loopWaitsForVideo = true;
+            m_livePositionMs = 0; // until the output reports this video
+        } else {
+            m_advanceTimer.start(view.autoAdvance * 1000);
+        }
+        if (const QTime stop = loopTime(view.loopStopAt); stop.isValid()) {
+            if (const qint64 ms = QTime::currentTime().msecsTo(stop); ms > 0)
+                m_loopStopTimer.start(int(ms));
+        }
+        m_loopTick.start();
+    } else {
+        m_loopTick.stop();
+    }
+    if (wasOn || m_loopOn)
+        emit loopChanged();
+}
+
+bool OperatorController::loopRunning() const
+{
+    const ItemView *view = liveView();
+    return m_loopOn && view && view->autoAdvance > 0 && !m_editMode
+           && !(m_show.scene().layer(Layer::Slide).content.isEmpty() && m_show.scene().layer(Layer::Media).content.isEmpty());
+}
+
+QString OperatorController::loopStatus() const
+{
+    if (!loopRunning())
+        return {};
+    QString text = m_loopWaitsForVideo ? tr("Looping · video playing")
+                                       : tr("Looping · next in %1 s").arg(std::max(0, (m_advanceTimer.remainingTime() + 500) / 1000));
+    if (m_loopStopTimer.isActive()) {
+        const ItemView *view = liveView();
+        text += tr(" · stops at %1").arg(loopTime(view->loopStopAt).toString(QStringLiteral("HH:mm")));
+    }
+    return text;
+}
+
+void OperatorController::stopLoop()
+{
+    m_advanceTimer.stop();
+    m_loopStopTimer.stop();
+    m_loopTick.stop();
+    m_loopWaitsForVideo = false;
+    if (m_loopOn) {
+        m_loopOn = false;
+        emit loopChanged();
+    }
+}
+
+void OperatorController::stopLoopAt()
+{
+    const ItemView *view = liveView();
+    const bool clear = view && view->loopEnd == QLatin1String("clear");
+    const bool running = loopRunning();
+    stopLoop();
+    if (running && clear)
+        clearLayer(QStringLiteral("slide")); // (the props, such as a countdown, stay)
+}
+
+// The loop's video has played to its end (as the output reports it).
+bool OperatorController::videoEnded() const
+{
+    const ItemView *view = liveView();
+    const Content &media = m_show.scene().layer(Layer::Media).content;
+    if (!view || media.kind != Content::Kind::Video || media.videoPath != m_livePath || m_liveDurationMs <= 0)
+        return false;
+    const qint64 end = media.trimOutMs > 0 ? std::min(media.trimOutMs, m_liveDurationMs) : m_liveDurationMs;
+    return m_livePositionMs >= end - 300;
+}
+
+bool OperatorController::startLoop()
+{
+    const ItemView *view = selected();
+    if (!view || !canAutoAdvance() || m_editMode)
+        return false;
+    if (view->autoAdvance <= 0)
+        setShownAutoAdvance(8);
+    const ItemView *live = liveView();
+    const bool sameItem = live && live->presentationId == view->presentationId && m_positionSlide >= 0
+                          && m_current == m_positionItem;
+    return goLive(sameItem ? m_positionSlide : 0);
+}
+
+QString OperatorController::shownLoopStopAt() const
+{
+    const ItemView *view = selected();
+    return view ? view->loopStopAt : QString();
+}
+
+QString OperatorController::shownLoopEnd() const
+{
+    const ItemView *view = selected();
+    return view && view->loopEnd == QLatin1String("clear") ? QStringLiteral("clear") : QStringLiteral("last");
+}
+
+void OperatorController::updateLoopMeta(const QString &key, const QJsonValue &value)
+{
+    const ItemView *view = selected();
+    if (!view || !m_db || view->presentationId.isEmpty())
+        return;
+    const QString presentationId = view->presentationId;
+    using core::data::Presentation;
+    using core::data::Repository;
+    if (auto p = Repository<Presentation>(*m_db).get(presentationId); p.ok()) {
+        p.value().metadata.insert(key, value);
+        if (auto updated = Repository<Presentation>(*m_db).update(p.value()); !updated.ok())
+            qWarning("Loop setting not saved: %s", qPrintable(updated.error().message));
+    }
+    const auto apply = [&](ItemView &v) {
+        if (v.presentationId != presentationId)
+            return;
+        (key == QLatin1String("loopStopAt") ? v.loopStopAt : v.loopEnd) = value.toString();
+    };
+    if (m_plan) {
+        for (ItemView &v : m_plan->items)
+            apply(v);
+    }
+    if (m_librarySong)
+        apply(*m_librarySong);
+    if (const ItemView *live = liveView(); live && live->presentationId == presentationId && m_loopOn) {
+        // The stop time may have changed: its timer is set again, the slide's
+        // own time left running.
+        m_loopStopTimer.stop();
+        if (const QTime stop = loopTime(live->loopStopAt); stop.isValid()) {
+            if (const qint64 ms = QTime::currentTime().msecsTo(stop); ms > 0)
+                m_loopStopTimer.start(int(ms));
+        }
+        emit loopChanged();
+    }
+    emit stateChanged();
+}
+
+bool OperatorController::setShownLoopStopAt(const QString &time)
+{
+    const QString trimmed = time.trimmed();
+    if (!trimmed.isEmpty() && !loopTime(trimmed).isValid())
+        return false;
+    if (!selected())
+        return false;
+    updateLoopMeta(QStringLiteral("loopStopAt"), trimmed);
+    return true;
+}
+
+void OperatorController::setShownLoopEnd(const QString &end)
+{
+    updateLoopMeta(QStringLiteral("loopEnd"), end == QLatin1String("clear") ? QStringLiteral("clear") : QStringLiteral("last"));
 }
 
 void OperatorController::advanceLive()
@@ -2022,8 +2197,10 @@ void OperatorController::advanceLive()
     // Only while that item is still up (not cleared, not replaced).
     const ItemView *view = liveView();
     if (!view || view->autoAdvance <= 0 || m_editMode
-        || (m_show.scene().layer(Layer::Slide).content.isEmpty() && m_show.scene().layer(Layer::Media).content.isEmpty()))
+        || (m_show.scene().layer(Layer::Slide).content.isEmpty() && m_show.scene().layer(Layer::Media).content.isEmpty())) {
+        stopLoop();
         return;
+    }
     const int next = (m_positionSlide + 1) % int(view->slides.size()); // round and round
     goLiveFrom(*view, m_positionItem, next);
 }
@@ -2121,7 +2298,7 @@ void OperatorController::clearAudio()
 bool OperatorController::canAutoAdvance() const
 {
     const ItemView *view = selected();
-    return view && view->slides.size() > 1 && !shownIsVideo() && view->kind != QLatin1String("BIBLE");
+    return view && view->slides.size() > 1 && view->kind != QLatin1String("BIBLE");
 }
 
 int OperatorController::shownAutoAdvance() const
@@ -2368,7 +2545,9 @@ Content OperatorController::slideContent(const ItemView &view, int index) const
 {
     const SlideView &slide = view.slides[std::size_t(index)];
     if (slide.mediaKind == QLatin1String("video")) {
-        Content video = Content::video(slide.mediaPath, slide.mediaLoop, 1.0, slide.thumbnail);
+        // In a loop a video plays once, to its end, then the next slide.
+        const bool inLoop = view.autoAdvance > 0 && view.slides.size() > 1;
+        Content video = Content::video(slide.mediaPath, slide.mediaLoop && !inLoop, 1.0, slide.thumbnail);
         video.trimInMs = slide.trimInMs;
         video.trimOutMs = slide.trimOutMs;
         video.fit = slide.mediaFit;
@@ -2486,14 +2665,17 @@ void OperatorController::clearLayer(const QString &name)
     if (!layer)
         return;
     // Clear Slide also stops full-screen media (videos sent as slides).
-    if (*layer == Layer::Slide)
+    if (*layer == Layer::Slide) {
+        stopLoop();
         m_show.setContents({{Layer::Slide, Content::empty()}, {Layer::Media, Content::empty()}});
-    else
+    } else {
         m_show.clear(*layer);
+    }
 }
 
 void OperatorController::clearAll()
 {
+    stopLoop();
     m_show.clearAll();
 }
 
@@ -3483,6 +3665,40 @@ namespace lumen::app {
 
 // ---- Stage display (batch 13) ----
 
+QString OperatorController::notesOf(const ItemView &view, const SlideView &slide)
+{
+    QStringList notes;
+    if (!slide.notes.trimmed().isEmpty())
+        notes << slide.notes.trimmed();
+    if (!view.notes.trimmed().isEmpty())
+        notes << view.notes.trimmed();
+    return notes.join(QStringLiteral("\n"));
+}
+
+QString OperatorController::itemNotes() const
+{
+    const ItemView *view = selected();
+    return view ? view->notes : QString();
+}
+
+bool OperatorController::canEditItemNotes() const
+{
+    return m_db && m_plan && m_current >= 0 && m_current < int(m_plan->items.size());
+}
+
+bool OperatorController::setSelectedItemNotes(const QString &notes)
+{
+    return canEditItemNotes() && notes != itemNotes() && setItemNotes(m_current, notes);
+}
+
+QString OperatorController::liveNotes() const
+{
+    const ItemView *live = liveView();
+    if (!live || m_positionSlide < 0 || m_positionSlide >= int(live->slides.size()))
+        return {};
+    return notesOf(*live, live->slides[size_t(m_positionSlide)]);
+}
+
 QJsonObject OperatorController::stageState() const
 {
     QJsonObject state;
@@ -3501,8 +3717,12 @@ QJsonObject OperatorController::stageState() const
         else if (!live->key.isEmpty())
             detail << tr("Key of %1").arg(live->key);
         if (!live->notes.isEmpty())
-            detail << live->notes;
+            detail << live->notes; // the plan item's notes, in the header
         state.insert("detail", detail.join(QStringLiteral(" · ")));
+        // The slide's private notes: only here and (with the item's) on the
+        // operator's Live panel, never in the output's scene.
+        if (!slide.notes.trimmed().isEmpty())
+            state.insert("notes", slide.notes.trimmed());
         state.insert("group", slide.group);
         QString now = slide.text;
         if (now.isEmpty() && slide.mediaKind == QLatin1String("video"))
@@ -3680,6 +3900,7 @@ bool OperatorController::playCues(const QJsonObject &timeline, qint64 offsetMs)
         changes.push_back({Layer::Media, Content::empty()});
     if (const auto background = backgroundContent(view->background); background && !m_manualBackground)
         changes.push_back({Layer::Background, *background});
+    stopLoop(); // the cues take the screen
     m_positionItem = m_current;
     m_positionKey = keyOf(*view);
     m_positionSlide = -1;

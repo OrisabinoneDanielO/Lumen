@@ -60,6 +60,9 @@ struct SlideView
     // lumen/core/show/emphasis.h), kept in the presentation's metadata
     // ("emphasis": {slide id: spans}).
     QJsonArray emphasis{};
+    // The operator's private notes on this slide (Slide.notes): for the
+    // stage display and the Live panel, never for an output.
+    QString notes{};
 };
 
 // The JSON for composed content from a slide's stored elements, bottom
@@ -84,6 +87,8 @@ struct ItemView
     QString key;            // a song's key ("G"), for the stage display
     int transpose = 0;      // semitones the band plays it up (+) or down (-)
     int autoAdvance = 0;    // seconds per slide when live (looping); 0: by hand
+    QString loopStopAt;     // "HH:mm" (or "HH:mm:ss"): the loop stops then; empty: never
+    QString loopEnd;        // when it stops: "last" (leave the slide) or "clear"; empty: last
     QString presentationId; // empty for a header
     QString kind;     // "SONG", "BIBLE", "SLIDES", "MEDIA", "TIMER"; empty for a header
     QString title;

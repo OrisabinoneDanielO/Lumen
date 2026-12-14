@@ -1026,6 +1026,65 @@ Rectangle {
                                 }
                             }
                         }
+
+                        // Private notes: on the stage display and the Live
+                        // panel, never on the screen or the stream.
+                        SectionLabel { text: qsTr("NOTES (PRIVATE)") }
+                        LText {
+                            width: parent.width
+                            text: qsTr("This slide")
+                            font.pixelSize: 11
+                            color: Theme.textMuted
+                        }
+                        Rectangle {
+                            width: parent.width
+                            height: 64
+                            radius: 6
+                            color: Theme.window
+                            border.color: slideNotes.activeFocus ? Theme.next : Theme.border
+                            TextEdit {
+                                id: slideNotes
+                                objectName: "editorSlideNotes"
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                text: root.ready ? root.editor.slideNotes : ""
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                wrapMode: TextEdit.Wrap
+                                selectByMouse: true
+                                onTextChanged: if (root.ready && activeFocus) root.editor.slideNotes = text
+                            }
+                        }
+                        LText {
+                            visible: root.controller.canEditItemNotes
+                            width: parent.width
+                            text: qsTr("This item in the plan")
+                            font.pixelSize: 11
+                            color: Theme.textMuted
+                        }
+                        Rectangle {
+                            visible: root.controller.canEditItemNotes
+                            width: parent.width
+                            height: 64
+                            radius: 6
+                            color: Theme.window
+                            border.color: itemNotes.activeFocus ? Theme.next : Theme.border
+                            TextEdit {
+                                id: itemNotes
+                                objectName: "editorItemNotes"
+                                anchors.fill: parent
+                                anchors.margins: 8
+                                text: root.controller.itemNotes
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                wrapMode: TextEdit.Wrap
+                                selectByMouse: true
+                                // Kept when the box is left (the plan reloads when notes are saved).
+                                onActiveFocusChanged: if (!activeFocus) root.controller.setSelectedItemNotes(text)
+                            }
+                        }
                     }
                 }
             }

@@ -138,6 +138,12 @@ class OperatorController : public QObject
     // and round (announcement loops); 0: by hand.
     Q_PROPERTY(int shownAutoAdvance READ shownAutoAdvance NOTIFY stateChanged)
     Q_PROPERTY(bool canAutoAdvance READ canAutoAdvance NOTIFY stateChanged)
+    // The announcement loop: the live item cycling by itself (see
+    // docs/decisions.md, 2026-12-14). loopStatus: "Looping · next in 5 s".
+    Q_PROPERTY(bool loopRunning READ loopRunning NOTIFY loopChanged)
+    Q_PROPERTY(QString loopStatus READ loopStatus NOTIFY loopChanged)
+    Q_PROPERTY(QString shownLoopStopAt READ shownLoopStopAt NOTIFY stateChanged)
+    Q_PROPERTY(QString shownLoopEnd READ shownLoopEnd NOTIFY stateChanged)
     Q_PROPERTY(QString shownKey READ shownKey NOTIFY stateChanged)
     Q_PROPERTY(int shownTranspose READ shownTranspose NOTIFY stateChanged)
     Q_PROPERTY(QString shownVideoStart READ shownVideoStart NOTIFY stateChanged)
@@ -157,6 +163,11 @@ class OperatorController : public QObject
     Q_PROPERTY(QString liveText READ liveText NOTIFY stateChanged)
     Q_PROPERTY(QString previewText READ previewText NOTIFY stateChanged)
     Q_PROPERTY(QString liveLabel READ liveLabel NOTIFY stateChanged)
+    // The operator's private notes on what is live (slide and plan item).
+    Q_PROPERTY(QString liveNotes READ liveNotes NOTIFY stateChanged)
+    // The chosen plan item's notes, edited in the Edit panel.
+    Q_PROPERTY(QString itemNotes READ itemNotes NOTIFY stateChanged)
+    Q_PROPERTY(bool canEditItemNotes READ canEditItemNotes NOTIFY stateChanged)
     // How the Preview and Live frames draw their slides (batch 8 themes).
     Q_PROPERTY(QVariantMap previewStyle READ previewStyle NOTIFY stateChanged)
     Q_PROPERTY(QString previewFooter READ previewFooter NOTIFY stateChanged)
@@ -323,6 +334,18 @@ public:
     int shownAutoAdvance() const;
     bool canAutoAdvance() const; // an item with several slides (not a video)
     Q_INVOKABLE void setShownAutoAdvance(int seconds);
+    bool loopRunning() const;
+    QString loopStatus() const;
+    QString shownLoopStopAt() const;
+    QString shownLoopEnd() const; // "last" or "clear"
+    // Starts the selected item looping (8 s a slide if it had no time) from its
+    // first slide, or from where it is if it is the one on air; stops it.
+    Q_INVOKABLE bool startLoop();
+    Q_INVOKABLE void stopLoop();
+    // "HH:mm" (or ""): when a running loop stops by itself; "last" or "clear":
+    // what it leaves on the screen.
+    Q_INVOKABLE bool setShownLoopStopAt(const QString &time);
+    Q_INVOKABLE void setShownLoopEnd(const QString &end);
 
     // Scripture emphasis (lumen/core/show/emphasis.h): the emphasis on the
     // words in Preview and on air, for the operator's frames.
@@ -593,6 +616,11 @@ public:
     QString liveText() const;
     QString previewText() const;
     QString liveLabel() const;
+    QString liveNotes() const;
+    QString itemNotes() const;
+    bool canEditItemNotes() const;
+    Q_INVOKABLE bool setSelectedItemNotes(const QString &notes);
+    static QString notesOf(const ItemView &view, const SlideView &slide);
     QVariantMap previewStyle() const;
     QString previewFooter() const;
     QColor previewBackground() const;
@@ -673,6 +701,7 @@ public:
     Q_INVOKABLE bool handleKey(int key, int modifiers);
 
 signals:
+    void loopChanged();
     void slideTileWidthChanged();
     void mediaTileWidthChanged();
     void liveVideoPreviewChanged();
@@ -727,6 +756,12 @@ private:
     QString m_remoteScreenProblem;
     QString m_logoMedia;
     QTimer m_advanceTimer; // auto-advance of the live item
+    QTimer m_loopStopTimer; // the loop's "stop at" time of day
+    QTimer m_loopTick;      // once a second while looping: "next in 5 s"
+    bool m_loopOn = false;  // the live item is looping (see loopRunning())
+    bool m_loopWaitsForVideo = false;
+    void stopLoopAt(); // its time came
+    void updateLoopMeta(const QString &key, const QJsonValue &value);
     // Reading auto-advance (scripture).
     QTimer m_readingTimer;
     QElapsedTimer m_readingClock; // since the slide's time (re)started
@@ -745,6 +780,7 @@ private:
     const ItemView *liveView() const; // the item on air, if it is still there
     void advanceLive();
     void restartAdvance(const ItemView &view);
+    bool videoEnded() const; // the loop's video has played to its end
     qint64 m_livePositionMs = 0;
     qint64 m_liveDurationMs = 0;
     bool m_livePlaying = false;

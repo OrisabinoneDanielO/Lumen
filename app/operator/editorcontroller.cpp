@@ -262,6 +262,20 @@ QString EditorController::transition() const
     return kind.isEmpty() ? QStringLiteral("theme") : kind;
 }
 
+QString EditorController::slideNotes() const
+{
+    return m_slide >= 0 && m_slide < int(m_draft.size()) ? m_draft[size_t(m_slide)].notes : QString();
+}
+
+void EditorController::setSlideNotes(const QString &notes)
+{
+    DraftSlide *slide = current();
+    if (!slide || slide->notes == notes)
+        return;
+    slide->notes = notes;
+    touch();
+}
+
 int EditorController::theme() const
 {
     for (int i = 0; i < int(m_themes.size()); ++i) {
@@ -769,6 +783,15 @@ Status EditorController::saveSong()
         if (auto removed = Repository<Group>(*m_db).remove(g.id); !removed.ok())
             return removed;
     }
+    // Slide notes follow their slides by place when the lyrics keep the same
+    // number of slides; otherwise (slides added or removed) they cannot be
+    // matched and go.
+    int newSlides = 0;
+    for (const songs::ParsedSection &section : song.sections)
+        for (const auto &block : section.blocks)
+            newSlides += int((m_songs ? m_songs->split(block) : songs::splitIntoSlides(block, 2)).size());
+    const bool keepNotes = newSlides == int(m_draft.size());
+    int slideIndex = 0;
     QHash<QString, QString> groupIds;
     int groupPosition = 0;
     for (const songs::ParsedSection &section : song.sections) {
@@ -784,7 +807,10 @@ Status EditorController::saveSong()
                 for (const songs::LyricLine &line : lines)
                     texts << line.text;
                 auto slide = Repository<Slide>(*m_db).create(
-                    {.groupId = group.value().id, .position = slidePosition++, .chords = songs::slideChords(lines)});
+                    {.groupId = group.value().id, .position = slidePosition++,
+                     .notes = keepNotes ? m_draft[size_t(slideIndex)].notes : QString(),
+                     .chords = songs::slideChords(lines)});
+                ++slideIndex;
                 if (!slide.ok())
                     return slide.error();
                 auto element = Repository<Element>(*m_db).create({.slideId = slide.value().id, .type = ElementType::Text,
