@@ -37,6 +37,8 @@ Window {
     property QtObject screenSetup: null
     // Optional update checks.
     property QtObject updates: null
+    // "Copy diagnostics" (in the Updates popover), or null.
+    property QtObject diagnostics: null
     // The window's language (Plan > Language), or null.
     property QtObject language: null
     // System, Light or Dark (Plan > Appearance), saved; or null (Theme.mode
@@ -656,6 +658,7 @@ Window {
         z: 50
         sourceComponent: UpdatePopover {
             updates: window.updates
+            diagnostics: window.diagnostics
             onCloseRequested: updatePopover.active = false
         }
     }

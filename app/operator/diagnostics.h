@@ -1,0 +1,58 @@
+#pragma once
+
+#include <QObject>
+#include <QString>
+
+#include <functional>
+
+namespace lumen::app {
+
+// "Copy diagnostics": one plain-text report about this Lumen and computer
+// (versions, system, graphics, screens, language, outputs, the tails of the
+// two log files and recent warnings), saved to the Desktop and its path put
+// on the clipboard, for sending with a bug report. Nothing personal: the
+// home folder is written as "~" and no user name is included.
+class Diagnostics : public QObject
+{
+    Q_OBJECT
+    // The saved file's path ("" until saved), and a sentence for the window.
+    Q_PROPERTY(QString savedPath READ savedPath NOTIFY changed)
+    Q_PROPERTY(QString status READ status NOTIFY changed)
+
+public:
+    struct Options
+    {
+        QString logDirectory;    // default: lumen::core::logDirectory()
+        QString targetDirectory; // default: Desktop, else Documents, else home
+        QString home;            // default: the user's home folder
+        std::function<QString()> language; // the window's language code
+        int logLines = 500;
+    };
+
+    explicit Diagnostics(QObject *parent = nullptr);
+    explicit Diagnostics(const Options &options, QObject *parent = nullptr);
+
+    // The report text.
+    QString report() const;
+    // Writes lumen-diagnostics-<date>.txt, copies its path to the clipboard
+    // and sets savedPath/status. False (with a status saying why) on failure.
+    Q_INVOKABLE bool save();
+
+    QString savedPath() const { return m_savedPath; }
+    QString status() const { return m_status; }
+
+    // Desktop, else Documents, else the home folder.
+    static QString defaultTargetDirectory();
+    // `text` with the home folder written as "~".
+    static QString withoutHome(const QString &text, const QString &home);
+
+signals:
+    void changed();
+
+private:
+    Options m_options;
+    QString m_savedPath;
+    QString m_status;
+};
+
+} // namespace lumen::app

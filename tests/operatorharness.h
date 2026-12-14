@@ -14,6 +14,7 @@
 #include "sampleservice.h"
 #include "screensetup.h"
 #include "updatechecker.h"
+#include "diagnostics.h"
 #include "servicedata.h"
 #include "themecontroller.h"
 #include "themes.h"
@@ -59,6 +60,7 @@ public:
         engine.reset();
         language.reset(); // back to English for the next test
         updates.reset();
+        diagnostics.reset();
         screens.reset();
         cues.reset();
         midi.reset();
@@ -144,6 +146,7 @@ public:
         cues = std::make_unique<app::CueController>(*controller);
         screens = std::make_unique<app::ScreenSetup>();
         updates = std::make_unique<app::UpdateChecker>(updateOptions);
+        diagnostics = std::make_unique<app::Diagnostics>(diagnosticsOptions);
         cues->attach(*m_db);
         media = std::make_unique<app::MediaLibrary>(*m_db, thumbnails.path());
         controller->attachMedia(*media);
@@ -172,6 +175,7 @@ public:
              {QStringLiteral("cues"), QVariant::fromValue<QObject *>(cues.get())},
              {QStringLiteral("screenSetup"), QVariant::fromValue<QObject *>(screens.get())},
              {QStringLiteral("updates"), QVariant::fromValue<QObject *>(updates.get())},
+             {QStringLiteral("diagnostics"), QVariant::fromValue<QObject *>(diagnostics.get())},
              {QStringLiteral("language"), QVariant::fromValue<QObject *>(language.get())},
              {QStringLiteral("appearance"), QVariant::fromValue<QObject *>(appearance)}});
         engine->loadFromModule("Lumen.Ui", "Main");
@@ -339,6 +343,9 @@ public:
     // Where update checks go (tests point it at a local server before load()).
     app::UpdateChecker::Options updateOptions;
     std::unique_ptr<app::UpdateChecker> updates;
+    // Where "Copy diagnostics" saves (tests point it at a temporary folder before load()).
+    app::Diagnostics::Options diagnosticsOptions;
+    std::unique_ptr<app::Diagnostics> diagnostics;
     std::unique_ptr<app::Language> language;
     std::unique_ptr<app::CueController> cues;
     std::unique_ptr<app::OperatorController> controller;

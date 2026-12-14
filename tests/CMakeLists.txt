@@ -340,6 +340,10 @@ set_tests_properties(tst_screens PROPERTIES TIMEOUT 120)
 lumen_add_test(tst_updates tst_updates.cpp operatorharness.h)
 target_link_libraries(tst_updates PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest Qt6::Network)
 
+# Copy diagnostics and the rolling log file.
+lumen_add_test(tst_diagnostics tst_diagnostics.cpp operatorharness.h)
+target_link_libraries(tst_diagnostics PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Lumen::Core Qt6::Quick Qt6::QuickTest)
+
 # MIDI timecode: arithmetic (drop-frame too) and the quarter-frame decoder.
 lumen_add_test(tst_mtc tst_mtc.cpp)
 target_link_libraries(tst_mtc PRIVATE Lumen::Core)

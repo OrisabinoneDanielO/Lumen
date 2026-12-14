@@ -5,6 +5,7 @@
 #include "servicedata.h"
 #include "themecontroller.h"
 #include "deckimporter.h"
+#include "diagnostics.h"
 #include "themes.h"
 #include "editorcontroller.h"
 #include "messagetemplates.h"
@@ -25,6 +26,7 @@
 #include "windowplacement.h"
 
 #include "lumen/core/buildinfo.h"
+#include "lumen/core/logfile.h"
 #include "lumen/core/data/database.h"
 #include "lumen/core/render/protocol.h"
 #include "lumen/core/render/renderlink.h"
@@ -313,6 +315,8 @@ int main(int argc, char *argv[])
     // A check uses Qt's test folders, never the user's library or settings.
     if (checking)
         QStandardPaths::setTestModeEnabled(true);
+    // A rolling log in the app's data folder (lumen.log), for "Copy diagnostics".
+    installLogFile(QStringLiteral("lumen.log"));
     // A check never connects to the output of a Lumen that is already running.
     const QString outputServer = checking && !parser.isSet(renderServer)
                                      ? QStringLiteral("lumen-check-%1").arg(QCoreApplication::applicationPid())
@@ -857,6 +861,10 @@ int main(int argc, char *argv[])
     // System, Light or Dark (Plan > Appearance); saved as it changes.
     app::Appearance appearance;
 
+    app::Diagnostics::Options diagnosticsOptions;
+    diagnosticsOptions.language = [&language] { return language.current(); };
+    app::Diagnostics diagnostics(diagnosticsOptions);
+
     QQmlApplicationEngine engine;
     language.setEngine(&engine);
     QObject::connect(
@@ -882,6 +890,7 @@ int main(int argc, char *argv[])
                                                               : QVariant::fromValue<QObject *>(nullptr)},
                                  {QStringLiteral("screenSetup"), QVariant::fromValue<QObject *>(&screenSetup)},
                                  {QStringLiteral("updates"), QVariant::fromValue<QObject *>(&updates)},
+                                 {QStringLiteral("diagnostics"), QVariant::fromValue<QObject *>(&diagnostics)},
                                  {QStringLiteral("language"), QVariant::fromValue<QObject *>(&language)},
                                  {QStringLiteral("appearance"), QVariant::fromValue<QObject *>(&appearance)}});
     startupStep("starting the window");

@@ -8,6 +8,8 @@ GlassPopup {
     id: root
 
     required property QtObject updates
+    // For "Copy diagnostics" (null: the section is left out).
+    property QtObject diagnostics: null
     signal closeRequested()
     growFrom: Item.TopLeft
 
@@ -90,6 +92,40 @@ GlassPopup {
             Layout.fillWidth: true
             text: qsTr("A check asks GitHub, where Lumen is published, for the newest version. Nothing about you or this computer is sent.")
             wrapMode: Text.WordWrap
+            elide: Text.ElideNone
+            font.pixelSize: 11
+            color: Theme.textMuted
+        }
+        Rectangle {
+            visible: root.diagnostics !== null
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: Theme.border
+        }
+        RowLayout {
+            visible: root.diagnostics !== null
+            Layout.fillWidth: true
+            LText {
+                Layout.fillWidth: true
+                text: qsTr("Something wrong? Save a report to send with your bug report.")
+                font.pixelSize: 12
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+            }
+            LButton {
+                objectName: "copyDiagnostics"
+                text: qsTr("Copy diagnostics")
+                implicitHeight: 28
+                radius: 6
+                onClicked: root.diagnostics.save()
+            }
+        }
+        LText {
+            objectName: "diagnosticsStatus"
+            visible: root.diagnostics !== null && root.diagnostics.status !== ""
+            Layout.fillWidth: true
+            text: root.diagnostics ? root.diagnostics.status : ""
+            wrapMode: Text.WrapAnywhere
             elide: Text.ElideNone
             font.pixelSize: 11
             color: Theme.textMuted

@@ -73,6 +73,8 @@ add_library(lumen_operator STATIC
     oscserver.cpp
     midiinput.h
     midiinput.cpp
+    diagnostics.h
+    diagnostics.cpp
     cuecontroller.h
     cuecontroller.cpp
     windowplacement.h
@@ -92,7 +94,7 @@ add_library(Lumen::Operator ALIAS lumen_operator)
 target_include_directories(lumen_operator PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(lumen_operator
     PUBLIC Lumen::Data Lumen::Show Lumen::MtcInput Lumen::Songs Lumen::Scripture Qt6::Core Qt6::Gui Qt6::Multimedia Qt6::Network
-    PRIVATE Qt6::Pdf Qt6::Xml Qt6::GuiPrivate Qt6::Qml Qt6::Quick lumen_warnings)
+    PRIVATE Qt6::Pdf Qt6::Xml Qt6::GuiPrivate Qt6::Qml Qt6::Quick Qt6::Quick lumen_warnings)
 # Appearance reads macOS's "Reduce transparency" (CoreFoundation).
 if(APPLE)
     target_link_libraries(lumen_operator PRIVATE "-framework CoreFoundation")
