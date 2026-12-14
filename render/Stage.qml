@@ -38,7 +38,8 @@ Window {
         const now = new Date(wallMs)
         // The PC's own short time format: "14:05", or "2:05 PM" where 12-hour
         // time is used.
-        return Qt.formatTime(now, Qt.locale().timeFormat(Locale.ShortFormat))
+        // (Without seconds, which some systems' short format has.)
+        return Qt.formatTime(now, Qt.locale().timeFormat(Locale.ShortFormat).replace(/[:.]ss/, ""))
     }
 
     ColumnLayout {
