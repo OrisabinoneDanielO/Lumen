@@ -8,11 +8,14 @@
 #include <QTimer>
 
 #include "lumen/core/buildinfo.h"
+#include "lumen/core/logfile.h"
 #include "lumen/core/render/protocol.h"
 
 #include <QCommandLineParser>
 #include <QGuiApplication>
+#include <QQuickWindow>
 #include <QScreen>
+#include <QSGRendererInterface>
 
 #include <optional>
 
@@ -30,6 +33,14 @@ int main(int argc, char *argv[])
     QGuiApplication::setApplicationName(QStringLiteral("lumen-render"));
     QGuiApplication::setOrganizationName(lumen::core::organisationName());
     QGuiApplication::setApplicationVersion(lumen::core::version());
+    // A rolling log in the app's data folder (lumen-render.log), for "Copy diagnostics".
+    lumen::core::installLogFile(QStringLiteral("lumen-render.log"));
+    qInfo().noquote() << "lumen-render" << lumen::core::version() << "starting; graphics API"
+                      << QQuickWindow::graphicsApi() << "platform"
+                      << QGuiApplication::platformName();
+    for (const QScreen *screen : QGuiApplication::screens())
+        qInfo().noquote() << "screen" << screen->name() << screen->geometry() << "dpr" << screen->devicePixelRatio()
+                          << "refresh" << screen->refreshRate();
     // Closing the operator UI's windows must never be what ends the output.
     QGuiApplication::setQuitOnLastWindowClosed(false);
 

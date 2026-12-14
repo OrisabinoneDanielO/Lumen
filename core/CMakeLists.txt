@@ -3,6 +3,7 @@
 
 add_library(lumen_core STATIC
     include/lumen/core/buildinfo.h
+    include/lumen/core/logfile.h
     include/lumen/core/result.h
     include/lumen/core/render/protocol.h
     include/lumen/core/show/emphasis.h
@@ -12,6 +13,7 @@ add_library(lumen_core STATIC
     include/lumen/core/show/timecode.h
     include/lumen/core/textfold.h
     src/buildinfo.cpp
+    src/logfile.cpp
     src/render/protocol.cpp
     src/show/emphasis.cpp
     src/show/layouts.cpp
