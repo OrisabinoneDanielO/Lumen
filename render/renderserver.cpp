@@ -178,6 +178,14 @@ QJsonObject RenderServer::handle(const QJsonObject &request)
         return okReply();
     }
 
+    // Stream outputs: lyrics and scripture as a lower third (off: as before).
+    if (command == QLatin1String("lyrics")) {
+        if (m_output.kind() != OutputWindow::Kind::Stream)
+            return errorReply(QStringLiteral("\"lyrics\" is for stream outputs (lumen-render --stream)"));
+        m_output.setLyrics(request.value(QStringLiteral("lyrics")).toObject());
+        return okReply();
+    }
+
     if (command == QLatin1String("texts")) {
         if (!m_testMode)
             return errorReply(QStringLiteral("\"texts\" is only available with --test-mode"));

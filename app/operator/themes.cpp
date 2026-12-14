@@ -178,6 +178,29 @@ Status ensureDefaultThemes(Database &db)
     });
 }
 
+Status ensureStreamTheme(Database &db)
+{
+    auto themes = Repository<Theme>(db).list();
+    if (!themes.ok())
+        return themes.error();
+    for (const Theme &theme : themes.value()) {
+        if (theme.appliesTo == ThemeTarget::LowerThird && theme.name == streamThemeName)
+            return success();
+    }
+    ThemeView view = builtInTheme(ThemeTarget::LowerThird);
+    view.name = streamThemeName;
+    view.isDefault = false;
+    view.style.align = QStringLiteral("center");
+    view.style.valign = QStringLiteral("middle");
+    view.style.maxSize = 44;
+    view.style.minSize = 28;
+    view.style.lineHeight = 1.2;
+    view.style.safeArea = QRectF(0.05, 0.75, 0.9, 0.2);
+    if (auto saved = saveTheme(db, view); !saved.ok())
+        return saved.error();
+    return success();
+}
+
 Result<std::vector<ThemeView>> listThemes(Database &db)
 {
     auto themes = Repository<Theme>(db).list();

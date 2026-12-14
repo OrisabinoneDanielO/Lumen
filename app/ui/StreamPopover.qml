@@ -96,5 +96,161 @@ GlassPopup {
             font.pixelSize: 11
             color: Theme.textMuted
         }
+
+        // Lyrics and scripture as a lower third (off by default): the stream
+        // gets a band of one or two lines, the main output the whole slide.
+        Rectangle {
+            Layout.fillWidth: true
+            height: 1
+            color: Theme.border
+        }
+        LButton {
+            objectName: "streamLyrics"
+            Layout.fillWidth: true
+            text: root.stream.lyricsLowerThird ? qsTr("Lyrics as lower third ✓") : qsTr("Lyrics as lower third")
+            variant: root.stream.lyricsLowerThird ? "primary" : "default"
+            implicitHeight: 30
+            radius: 6
+            onClicked: root.stream.lyricsLowerThird = !root.stream.lyricsLowerThird
+        }
+        LText {
+            Layout.fillWidth: true
+            visible: !root.stream.lyricsLowerThird
+            text: qsTr("Songs and scripture go out as one or two lines at the bottom of the stream; the main output keeps the whole slide.")
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
+            font.pixelSize: 11
+            color: Theme.textMuted
+        }
+        ColumnLayout {
+            id: lyricsOptions
+            objectName: "streamLyricsOptions"
+            Layout.fillWidth: true
+            visible: root.stream.lyricsLowerThird
+            spacing: 6
+
+            RowLayout {
+                Layout.fillWidth: true
+                LText {
+                    text: qsTr("Theme")
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                    Layout.preferredWidth: 70
+                }
+                LButton {
+                    objectName: "streamTheme"
+                    Layout.fillWidth: true
+                    text: root.stream.themeName
+                    implicitHeight: 28
+                    radius: 6
+                    onClicked: root.stream.nextTheme()
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                LText {
+                    text: qsTr("Position")
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                    Layout.preferredWidth: 70
+                }
+                LButton {
+                    objectName: "streamPositionBottom"
+                    text: qsTr("Bottom")
+                    variant: root.stream.position === "bottom" ? "primary" : "default"
+                    implicitHeight: 28
+                    radius: 6
+                    onClicked: root.stream.position = "bottom"
+                }
+                LButton {
+                    objectName: "streamPositionTop"
+                    text: qsTr("Top")
+                    variant: root.stream.position === "top" ? "primary" : "default"
+                    implicitHeight: 28
+                    radius: 6
+                    onClicked: root.stream.position = "top"
+                }
+                Item { Layout.fillWidth: true }
+                LButton {
+                    objectName: "streamReference"
+                    text: root.stream.showReference ? qsTr("Reference ✓") : qsTr("Reference")
+                    variant: root.stream.showReference ? "primary" : "default"
+                    implicitHeight: 28
+                    radius: 6
+                    onClicked: root.stream.showReference = !root.stream.showReference
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                LText {
+                    text: qsTr("Text size")
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                    Layout.preferredWidth: 70
+                }
+                LButton {
+                    objectName: "streamSizeDown"
+                    text: "−"
+                    implicitHeight: 28
+                    implicitWidth: 34
+                    radius: 6
+                    onClicked: root.stream.textSize = root.stream.textSize - 4
+                }
+                LText {
+                    objectName: "streamSizeValue"
+                    text: root.stream.textSize
+                    font.pixelSize: 12
+                    horizontalAlignment: Text.AlignHCenter
+                    Layout.preferredWidth: 36
+                }
+                LButton {
+                    objectName: "streamSizeUp"
+                    text: "+"
+                    implicitHeight: 28
+                    implicitWidth: 34
+                    radius: 6
+                    onClicked: root.stream.textSize = root.stream.textSize + 4
+                }
+                Item { Layout.fillWidth: true }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                LText {
+                    text: qsTr("Band")
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                    Layout.preferredWidth: 70
+                }
+                LButton {
+                    objectName: "streamOpacityDown"
+                    text: "−"
+                    implicitHeight: 28
+                    implicitWidth: 34
+                    radius: 6
+                    onClicked: root.stream.bandOpacity = root.stream.bandOpacity - 10
+                }
+                LText {
+                    objectName: "streamOpacityValue"
+                    text: root.stream.bandOpacity + "%"
+                    font.pixelSize: 12
+                    horizontalAlignment: Text.AlignHCenter
+                    Layout.preferredWidth: 44
+                }
+                LButton {
+                    objectName: "streamOpacityUp"
+                    text: "+"
+                    implicitHeight: 28
+                    implicitWidth: 34
+                    radius: 6
+                    onClicked: root.stream.bandOpacity = root.stream.bandOpacity + 10
+                }
+                Item { Layout.fillWidth: true }
+            }
+            ColourSwatches {
+                name: "streamBandColour"
+                current: root.stream.bandColour
+                onPicked: colour => root.stream.bandColour = colour
+            }
+        }
     }
 }

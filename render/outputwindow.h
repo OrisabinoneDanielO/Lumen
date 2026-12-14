@@ -91,6 +91,8 @@ public:
 
     // The stage display's state (stage windows only).
     void setStage(const QJsonObject &stage) { m_model.setStage(stage); }
+    // Stream outputs: lyrics and scripture as a lower third (scenemodel.h).
+    void setLyrics(const QJsonObject &lyrics) { m_model.setLyrics(lyrics); }
     // The screen-setup label (empty object: none).
     void setIdentify(const QJsonObject &identify) { m_model.setIdentify(identify); }
     QJsonObject identify() const { return QJsonObject::fromVariantMap(m_model.identify()); }

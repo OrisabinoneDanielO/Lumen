@@ -86,4 +86,10 @@ double textHeight(const QString &text, const TextStyle &style, int pixelSize, do
 // then word boundaries. Returns the text unchanged (one part) if it fits.
 QStringList splitToFit(const QString &text, const TextStyle &style, bool hasFooter, int maxParts = 6);
 
+// For a lower third (the stream, 2026-12-14): packs the text into parts that
+// each fit the style's body area (the band) at its maxSize: whole lyric lines
+// (split at newlines) are grouped while they fit, and a line that does not fit
+// alone is split with splitToFit. Empty text gives no parts.
+QStringList packIntoBand(const QString &text, const TextStyle &style);
+
 } // namespace lumen::core::show

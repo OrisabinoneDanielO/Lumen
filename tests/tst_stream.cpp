@@ -2,11 +2,13 @@
 #include "ndisink.h"
 #include "outputwindow.h"
 #include "streamcontroller.h"
+#include "themes.h"
 #include "rendercheck.h"
 
 #include "lumen/core/render/renderlink.h"
 #include "lumen/core/show/outputbridge.h"
 #include "lumen/core/show/showcontroller.h"
+#include "lumen/core/show/textstyle.h"
 
 #include <QDeadlineTimer>
 #include <QSignalSpy>
@@ -192,6 +194,151 @@ private slots:
                      QStringLiteral("Be thou my vision"));
         QVERIFY(show.scene().layer(Layer::Props).content.isEmpty());
         (void)link.quit();
+    }
+
+    // Lyrics as a lower third (2026-12-14), the stream only.
+    static QJsonObject lyricsOptions(bool on)
+    {
+        app::StreamController controller(false);
+        controller.setLyricsLowerThird(on);
+        return controller.lyricsOptions(app::builtInTheme(core::data::ThemeTarget::LowerThird).style.toJson());
+    }
+
+    static Scene songScene(const QString &text, const QString &footer = {})
+    {
+        Scene scene;
+        scene.sequence = 1;
+        Content words = Content::textContent(text);
+        words.footer = footer;
+        scene.layer(Layer::Slide).content = words;
+        return scene;
+    }
+
+    static QString lyricsText(OutputWindow &output, const QString &name = QStringLiteral("streamLyricsText"))
+    {
+        return output.visibleTexts(QStringLiteral("streamLyrics")).value(name).toString();
+    }
+
+    void lyricsAsLowerThird()
+    {
+        const QString verse = QStringLiteral("Amazing grace! How sweet the sound\nThat saved a wretch like me\n"
+                                             "I once was lost, but now am found\nWas blind, but now I see");
+        OutputWindow stream(OutputWindow::Kind::Stream);
+        stream.setStreamFormat(QSize(960, 540), 30);
+        QVERIFY(stream.create());
+        stream.setManualClock(true);
+        stream.setLyrics(lyricsOptions(true));
+        stream.setScene(songScene(verse, QStringLiteral("Hymn 1")));
+        const QImage frame = stream.grab();
+        // The band is at the bottom; everything above it is see-through.
+        QCOMPARE(opaqueBetween(frame, 0.0, 0.7), 0);
+        QCOMPARE(alphaAt(frame, 0.5, 0.3), 0);
+        QVERIFY(opaqueBetween(frame, 0.8, 1.0) > 500);
+        const QString shown = lyricsText(stream);
+        QVERIFY(!shown.isEmpty());
+        QVERIFY(verse.startsWith(shown.left(10)));
+        QCOMPARE(lyricsText(stream, QStringLiteral("streamLyricsFooter")), QStringLiteral("Hymn 1"));
+        // A long verse is split: one part is two lines at most.
+        QVERIFY2(shown.count(u'\n') <= 1, qPrintable(shown));
+        QVERIFY(shown.size() < verse.size());
+
+        // Top: the same band, above.
+        QJsonObject top = lyricsOptions(true);
+        top.insert(QStringLiteral("position"), QStringLiteral("top"));
+        stream.setLyrics(top);
+        const QImage upper = stream.grab();
+        QVERIFY(opaqueBetween(upper, 0.0, 0.2) > 500);
+        QCOMPARE(opaqueBetween(upper, 0.3, 1.0), 0);
+
+        // Band opacity 0: only the words are drawn.
+        QJsonObject clear = lyricsOptions(true);
+        clear.insert(QStringLiteral("position"), QStringLiteral("bottom"));
+        clear.insert(QStringLiteral("bandOpacity"), 0.0);
+        stream.setLyrics(clear);
+        const QImage words = stream.grab();
+        QVERIFY(opaqueBetween(words, 0.8, 1.0) > 0);
+        QVERIFY(opaqueBetween(words, 0.8, 1.0) < opaqueBetween(frame, 0.8, 1.0) / 4);
+    }
+
+    void lyricsPartsFollowOn()
+    {
+        const QString verse = QStringLiteral("Amazing grace! How sweet the sound\nThat saved a wretch like me\n"
+                                             "I once was lost, but now am found\nWas blind, but now I see");
+        OutputWindow stream(OutputWindow::Kind::Stream);
+        stream.setStreamFormat(QSize(960, 540), 30);
+        QVERIFY(stream.create());
+        stream.setManualClock(true);
+        stream.setLyrics(lyricsOptions(true));
+        stream.setScene(songScene(verse));
+        stream.grab();
+        const QString first = lyricsText(stream);
+        QVERIFY(stream.advanceClock(4500));
+        stream.grab();
+        const QString second = lyricsText(stream);
+        QVERIFY2(first != second && !second.isEmpty(), qPrintable(first + " | " + second));
+        QVERIFY(verse.contains(second.split(u'\n').last()));
+    }
+
+    // The main output shows the whole slide: it has no lyrics band, whatever
+    // the stream does (the options only ever go to the stream).
+    void mainOutputKeepsTheWholeSlide()
+    {
+        const QString verse = QStringLiteral("Amazing grace! How sweet the sound\nThat saved a wretch like me");
+        OutputWindow main;
+        QVERIFY(main.create());
+        main.setManualClock(true);
+        main.setScene(songScene(verse));
+        main.grab();
+        QVERIFY(main.visibleTexts(QStringLiteral("streamLyrics")).isEmpty());
+        const QVariantMap slide = main.visibleTexts(QStringLiteral("layerCurrent-slide"));
+        QVERIFY(!slide.isEmpty());
+    }
+
+    void lyricsOffIsTheOldPicture()
+    {
+        OutputWindow stream(OutputWindow::Kind::Stream);
+        stream.setStreamFormat(QSize(960, 540), 30);
+        QVERIFY(stream.create());
+        stream.setManualClock(true);
+        stream.setLyrics(lyricsOptions(false));
+        stream.setScene(fullScene());
+        const QImage frame = stream.grab();
+        QVERIFY(opaqueBetween(frame, 0.3, 0.7) > 100); // the slide's words in the middle, as before
+        QVERIFY(stream.visibleTexts(QStringLiteral("streamLyrics")).isEmpty());
+    }
+
+    void lyricsSettings()
+    {
+        app::StreamController controller(false);
+        QVERIFY(!controller.lyricsLowerThird()); // off by default
+        QSignalSpy restarts(&controller, &app::StreamController::restartRequested);
+        controller.setConnected(true);
+        controller.setLyricsLowerThird(true);
+        controller.setBandOpacity(250);
+        controller.setTextSize(10);
+        controller.setPosition(QStringLiteral("top"));
+        QCOMPARE(restarts.size(), 0); // told live, no restart
+        const QJsonObject options = controller.lyricsOptions({});
+        QCOMPARE(options.value("bandOpacity").toDouble(), 1.0);
+        QCOMPARE(options.value("size").toInt(), 24);
+        QCOMPARE(options.value("position").toString(), QStringLiteral("top"));
+        QVERIFY(options.value("on").toBool());
+    }
+
+    void packIntoBandKeepsPartsInTheBand()
+    {
+        core::show::TextStyle style;
+        style.maxSize = style.minSize = 44;
+        style.footerPosition = QStringLiteral("none");
+        style.safeArea = QRectF(0.05, 0.0, 0.9, 2.0 * 44 * style.lineHeight / 1080.0);
+        const QString text = QStringLiteral("Line one is short\nLine two is short\nLine three is short\n")
+                             + QStringLiteral("A very long line of words that goes on and on and on, past what a band two lines tall can hold, ")
+                             + QStringLiteral("because a congregation keeps singing; and it never seems to end, and so it must be cut up");
+        const QStringList parts = core::show::packIntoBand(text, style);
+        QVERIFY(parts.size() >= 3);
+        for (const QString &part : parts)
+            QVERIFY2(core::show::fitText(part, style, false).fits, qPrintable(part));
+        QVERIFY(core::show::packIntoBand(QStringLiteral("  \n "), style).isEmpty());
     }
 
     void streamSettings()

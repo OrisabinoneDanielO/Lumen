@@ -1,5 +1,7 @@
 #include "scenemodel.h"
 
+#include "lumen/core/show/textstyle.h"
+
 #include <QDateTime>
 #include <QImage>
 #include <QImageReader>
@@ -341,6 +343,33 @@ QJsonObject SceneModel::timelineStatus(qint64 nowMs) const
                 {"timecode", runner->timecodeText(nowMs)}};
     }
     return {};
+}
+
+namespace {
+
+// The theme's style for a band two lines tall: the text in that body at
+// exactly `size`, so "fits" means "fits the band".
+core::show::TextStyle bandStyle(const QVariantMap &style, int size)
+{
+    auto text = core::show::TextStyle::fromJson(QJsonObject::fromVariantMap(style));
+    size = qBound(12, size, 200);
+    text.maxSize = text.minSize = size;
+    text.footerPosition = QStringLiteral("none");
+    text.safeArea = QRectF(0.05, 0.0, 0.9, 2.0 * size * text.lineHeight / core::show::referenceHeight);
+    return text;
+}
+
+} // namespace
+
+QStringList SceneModel::lowerThirdParts(const QString &text, const QVariantMap &style, int size) const
+{
+    return core::show::packIntoBand(text, bandStyle(style, size));
+}
+
+double SceneModel::lowerThirdBandHeight(const QVariantMap &style, int size, bool footer) const
+{
+    const auto text = bandStyle(style, size);
+    return 2.0 * text.maxSize * text.lineHeight + 0.9 * text.maxSize + (footer ? 0.9 * text.maxSize : 0.0);
 }
 
 QString SceneModel::timerText(const QVariantMap &timer, qint64 wallMs) const

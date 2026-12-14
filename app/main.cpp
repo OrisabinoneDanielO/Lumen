@@ -94,6 +94,13 @@ constexpr auto streamEnabledKey = "stream/enabled";   // off by default
 constexpr auto streamKeyFillKey = "stream/keyFill";
 constexpr auto streamNdiKey = "stream/ndi";
 constexpr auto streamNdiNameKey = "stream/ndiName";
+constexpr auto streamLyricsKey = "stream/lyricsLowerThird"; // off by default
+constexpr auto streamThemeKey = "stream/lyricsTheme";
+constexpr auto streamBandColourKey = "stream/bandColour";
+constexpr auto streamBandOpacityKey = "stream/bandOpacity";
+constexpr auto streamTextSizeKey = "stream/textSize";
+constexpr auto streamPositionKey = "stream/position";
+constexpr auto streamReferenceKey = "stream/showReference";
 constexpr auto experimentalNdiKey = "experimental/ndi"; // untested: off by default
 // The slide editor: on by default since batch 16 (set to false to hide Edit).
 constexpr auto editorKey = "editor/enabled"; // was "experimental/editor", still read
@@ -356,6 +363,9 @@ int main(int argc, char *argv[])
 
     if (auto themed = app::ensureDefaultThemes(*library); !themed.ok())
         qWarning("Default themes not set up: %s", qPrintable(themed.error().message));
+
+    if (auto themed = app::ensureStreamTheme(*library); !themed.ok())
+        qWarning("Stream lower third theme not set up: %s", qPrintable(themed.error().message));
 
     app::OperatorController controller(
         show, settings.value(QLatin1String(editorKey), settings.value(QStringLiteral("experimental/editor"), true)).toBool());
@@ -674,6 +684,24 @@ int main(int argc, char *argv[])
     streamController.setKeyFill(settings.value(QLatin1String(streamKeyFillKey), true).toBool());
     streamController.setNdi(settings.value(QLatin1String(streamNdiKey), false).toBool());
     streamController.setNdiName(settings.value(QLatin1String(streamNdiNameKey), QStringLiteral("Lumen Presenter")).toString());
+    streamController.setBandColour(settings.value(QLatin1String(streamBandColourKey), QStringLiteral("#000000")).toString());
+    streamController.setBandOpacity(settings.value(QLatin1String(streamBandOpacityKey), 60).toInt());
+    streamController.setTextSize(settings.value(QLatin1String(streamTextSizeKey), 44).toInt());
+    streamController.setPosition(settings.value(QLatin1String(streamPositionKey), QStringLiteral("bottom")).toString());
+    streamController.setShowReference(settings.value(QLatin1String(streamReferenceKey), true).toBool());
+    streamController.setThemeId(settings.value(QLatin1String(streamThemeKey)).toString());
+    streamController.setLyricsLowerThird(settings.value(QLatin1String(streamLyricsKey), false).toBool());
+    // The lower third themes to choose from, and the chosen one's look.
+    const auto lyricsThemes = [&]() -> std::vector<app::ThemeView> {
+        std::vector<app::ThemeView> found;
+        if (auto all = app::listThemes(*library); all.ok()) {
+            for (const auto &theme : all.value()) {
+                if (theme.appliesTo == data::ThemeTarget::LowerThird)
+                    found.push_back(theme);
+            }
+        }
+        return found;
+    };
     struct Stream
     {
         std::unique_ptr<render::RenderLink> link;
@@ -687,6 +715,25 @@ int main(int argc, char *argv[])
         (void)stream->link->quit();
         stream.reset();
         streamController.setConnected(false);
+    };
+    // Tells the stream renderer how to show lyrics (live: no restart).
+    const auto sendLyrics = [&] {
+        QJsonObject style = app::builtInTheme(data::ThemeTarget::LowerThird).style.toJson();
+        const auto themes = lyricsThemes();
+        QVariantList names;
+        const app::ThemeView *chosen = nullptr;
+        for (const auto &theme : themes) {
+            names << QVariantMap{{QStringLiteral("id"), theme.id}, {QStringLiteral("name"), theme.name}};
+            if (theme.id == streamController.themeId() || (!chosen && theme.name == app::streamThemeName))
+                chosen = &theme;
+        }
+        if (chosen)
+            style = chosen->style.toJson();
+        if (streamController.themes() != names)
+            streamController.setThemes(names); // tells the popover; the same list does not repeat
+        if (stream)
+            (void)stream->link->request({{QStringLiteral("cmd"), QStringLiteral("lyrics")},
+                                         {QStringLiteral("lyrics"), streamController.lyricsOptions(style)}});
     };
     const auto startStream = [&] {
         if (stream)
@@ -716,6 +763,7 @@ int main(int argc, char *argv[])
         started->bridge->follow();
         auto status = started->link->request({{QStringLiteral("cmd"), QStringLiteral("status")}});
         stream = std::move(started);
+        sendLyrics();
         streamController.setConnected(true, status.ok() ? status.value().value(QStringLiteral("stream")).toString() : QString());
     };
     if (settings.value(QLatin1String(streamEnabledKey), false).toBool())
@@ -734,6 +782,18 @@ int main(int argc, char *argv[])
         stored.setValue(QLatin1String(streamNdiKey), streamController.ndi());
         stored.setValue(QLatin1String(streamNdiNameKey), streamController.ndiName());
     });
+    QObject::connect(&streamController, &app::StreamController::lyricsChanged, &app, [&] {
+        QSettings stored;
+        stored.setValue(QLatin1String(streamLyricsKey), streamController.lyricsLowerThird());
+        stored.setValue(QLatin1String(streamThemeKey), streamController.themeId());
+        stored.setValue(QLatin1String(streamBandColourKey), streamController.bandColour());
+        stored.setValue(QLatin1String(streamBandOpacityKey), streamController.bandOpacity());
+        stored.setValue(QLatin1String(streamTextSizeKey), streamController.textSize());
+        stored.setValue(QLatin1String(streamPositionKey), streamController.position());
+        stored.setValue(QLatin1String(streamReferenceKey), streamController.showReference());
+        sendLyrics();
+    });
+    sendLyrics(); // fills the theme list for the popover
 
     // The Screens setup: labels on every screen while it is open, and the
     // outputs follow the roles as they change.

@@ -251,4 +251,41 @@ QStringList splitToFit(const QString &text, const TextStyle &style, bool hasFoot
     return {text};
 }
 
+QStringList packIntoBand(const QString &text, const TextStyle &style)
+{
+    QStringList lines;
+    for (const QString &line : text.split(u'\n')) {
+        if (!line.trimmed().isEmpty())
+            lines << line.trimmed();
+    }
+    QStringList parts;
+    QString current;
+    const auto flush = [&] {
+        if (!current.isEmpty())
+            parts << current;
+        current.clear();
+    };
+    for (const QString &line : lines) {
+        const QString joined = current.isEmpty() ? line : current + u'\n' + line;
+        if (fitText(joined, style, false).fits) {
+            current = joined;
+            continue;
+        }
+        flush();
+        if (fitText(line, style, false).fits) {
+            current = line;
+            continue;
+        }
+        const QStringList pieces = splitToFit(line, style, false, 8);
+        for (int i = 0; i < pieces.size(); ++i) {
+            if (i + 1 < pieces.size())
+                parts << pieces.at(i);
+            else
+                current = pieces.at(i); // the next line may join the last piece
+        }
+    }
+    flush();
+    return parts;
+}
+
 } // namespace lumen::core::show

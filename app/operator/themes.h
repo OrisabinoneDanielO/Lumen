@@ -37,6 +37,12 @@ ThemeView builtInTheme(core::data::ThemeTarget target);
 // adopting an existing theme of that kind if there is one.
 core::Status ensureDefaultThemes(core::data::Database &db);
 
+// The stream's lyrics lower third look (2026-12-14): a lower third theme named
+// "Stream lower third" (smaller, centred words with an outline), made once if
+// the library has none by that name. Not a default; the Stream popover picks it.
+inline const QString streamThemeName = QStringLiteral("Stream lower third");
+core::Status ensureStreamTheme(core::data::Database &db);
+
 core::Result<std::vector<ThemeView>> listThemes(core::data::Database &db);
 core::Result<ThemeView> loadTheme(core::data::Database &db, const QString &id);
 

@@ -166,6 +166,9 @@ class SceneModel : public QObject
     Q_PROPERTY(qint64 frameMs READ frameMs NOTIFY frameChanged)
     // The stage display's state (stage windows, batch 13).
     Q_PROPERTY(QVariantMap stage READ stage NOTIFY stageChanged)
+    // The stream's lyrics as a lower third (2026-12-14): {"on", "bandColour",
+    // "bandOpacity", "size", "position", "showFooter", "style" (TextStyle)}.
+    Q_PROPERTY(QVariantMap lyrics READ lyrics NOTIFY lyricsChanged)
     // While the operator sets up the screens: a large label naming this
     // screen ({number, name, role}), drawn above everything; empty otherwise.
     Q_PROPERTY(QVariantMap identify READ identify NOTIFY identifyChanged)
@@ -239,7 +242,22 @@ public:
         emit stageChanged();
     }
 
+    QVariantMap lyrics() const { return m_lyrics.toVariantMap(); }
+    void setLyrics(const QJsonObject &lyrics)
+    {
+        if (lyrics == m_lyrics)
+            return;
+        m_lyrics = lyrics;
+        emit lyricsChanged();
+    }
+    // The text in parts that each fit the band (core packIntoBand) at `size`
+    // (1080p pixels) with the theme's `style`, two lines at most.
+    Q_INVOKABLE QStringList lowerThirdParts(const QString &text, const QVariantMap &style, int size) const;
+    // The band's height in 1080p pixels for that size and style (footer: room for it).
+    Q_INVOKABLE double lowerThirdBandHeight(const QVariantMap &style, int size, bool footer) const;
+
 signals:
+    void lyricsChanged();
     void videoCommand(const QString &action, qint64 positionMs);
     void identifyChanged();
     void levelsChanged();
@@ -267,6 +285,7 @@ private:
     QJsonObject m_videoPosition;
     void forgetUnusedVideoErrors();
     QJsonObject m_stage;
+    QJsonObject m_lyrics;
     std::array<std::unique_ptr<CueRunner>, core::show::layerCount> m_cueRunners;
     std::function<qint64()> m_clock;
 };
