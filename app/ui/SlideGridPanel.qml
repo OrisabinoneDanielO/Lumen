@@ -151,6 +151,55 @@ Item {
                     }
                 }
 
+                // The loop: start or stop it, when it stops by itself ("Stop
+                // at" a time of day) and what it leaves behind.
+                Row {
+                    objectName: "loopRow"
+                    Layout.alignment: Qt.AlignBottom
+                    visible: root.controller.canAutoAdvance && !root.controller.shownIsSong
+                    spacing: 4
+                    LButton {
+                        objectName: "loopToggle"
+                        text: root.controller.loopRunning ? qsTr("Stop loop") : qsTr("Start loop")
+                        variant: root.controller.loopRunning ? "primary" : "default"
+                        implicitHeight: 28
+                        radius: 6
+                        fontSize: 11
+                        onClicked: root.controller.loopRunning ? root.controller.stopLoop() : root.controller.startLoop()
+                    }
+                    LText {
+                        height: 28
+                        verticalAlignment: Text.AlignVCenter
+                        leftPadding: 4
+                        rightPadding: 2
+                        text: qsTr("Stop at")
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                    }
+                    SearchField {
+                        id: loopStopField
+                        objectName: "loopStopAt"
+                        inputName: "loopStopAtText"
+                        width: 64
+                        height: 28
+                        placeholder: qsTr("12:30")
+                        // Kept with the item when Return is pressed or the box is left.
+                        onEditingFinished: if (!root.controller.setShownLoopStopAt(text)) text = root.controller.shownLoopStopAt
+                        Binding on text {
+                            value: root.controller.shownLoopStopAt
+                            when: !loopStopField.inputFocused
+                        }
+                    }
+                    LButton {
+                        objectName: "loopEnd"
+                        text: root.controller.shownLoopEnd === "clear" ? qsTr("Then clear") : qsTr("Then keep slide")
+                        implicitHeight: 28
+                        radius: 6
+                        fontSize: 11
+                        onClicked: root.controller.setShownLoopEnd(root.controller.shownLoopEnd === "clear" ? "last" : "clear")
+                    }
+                }
+
                 // A song: its key for the band, moved up or down a semitone
                 // (the stage display's Chords layout follows; the audience
                 // never sees chords).

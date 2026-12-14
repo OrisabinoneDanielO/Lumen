@@ -56,6 +56,8 @@ class EditorController : public QObject
     Q_PROPERTY(int element READ element WRITE selectElement NOTIFY changed)
     Q_PROPERTY(QVariantMap selected READ selected NOTIFY changed)
     Q_PROPERTY(QString transition READ transition NOTIFY changed)
+    // Private notes on the chosen slide (never shown on an output).
+    Q_PROPERTY(QString slideNotes READ slideNotes WRITE setSlideNotes NOTIFY changed)
     Q_PROPERTY(QObject *themes READ themes CONSTANT)
     Q_PROPERTY(int theme READ theme NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)
@@ -113,6 +115,8 @@ public:
     Q_INVOKABLE bool removeSlide();
     // "theme" (the layer's default), "cut" or "fade".
     Q_INVOKABLE void setTransition(const QString &kind);
+    QString slideNotes() const;
+    void setSlideNotes(const QString &notes);
     // A picture or motion loop filling the slide, under everything else.
     Q_INVOKABLE bool setBackground(const QUrl &media);
     Q_INVOKABLE void setTheme(int row); // -1: no theme of its own

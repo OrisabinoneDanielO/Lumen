@@ -266,6 +266,11 @@ target_link_libraries(tst_stage PRIVATE lumen_render_lib lumen_ui lumen_uiplugin
 target_compile_definitions(tst_stage PRIVATE LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>")
 add_dependencies(tst_stage lumen-render)
 
+# Announcement loop and private notes (0.3.3).
+lumen_add_test(tst_loop_notes tst_loop_notes.cpp operatorharness.h)
+target_link_libraries(tst_loop_notes PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Lumen::RenderLink Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_loop_notes PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+
 # Props, lower thirds and messages with fields (batch 14). Done when: props
 # persist across slides and clear independently.
 lumen_add_test(tst_props tst_props.cpp operatorharness.h rendercheck.h)
