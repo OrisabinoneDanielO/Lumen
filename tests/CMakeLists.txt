@@ -63,6 +63,10 @@ set_tests_properties(render_stub_runs PROPERTIES
 lumen_add_test(tst_screen_choice tst_screen_choice.cpp)
 target_link_libraries(tst_screen_choice PRIVATE lumen_render_lib)
 
+# Projector recovery on virtual screens plugged in and out (QPA private API).
+lumen_add_test(tst_projector tst_projector.cpp)
+target_link_libraries(tst_projector PRIVATE lumen_render_lib Qt6::GuiPrivate)
+
 lumen_add_test(tst_render_scene tst_render_scene.cpp rendercheck.h)
 target_link_libraries(tst_render_scene PRIVATE lumen_render_lib)
 

@@ -3,6 +3,7 @@
 #include "keepawake.h"
 #include "renderclock.h"
 #include "scenemodel.h"
+#include "screenchoice.h"
 #include "videomonitor.h"
 
 #include <QElapsedTimer>
@@ -126,6 +127,15 @@ public:
     // output is fullscreen on a screen, or always for a stream (keepawake.h).
     bool keepingAwake() const { return m_keepAwake.active(); }
 
+    // Projector recovery: a fullscreen output remembers its screen. When that
+    // screen goes away (unplugged, the PC slept, the projector was switched
+    // off) the window hides instead of landing fullscreen on the operator's
+    // screen; when a matching screen is there again, or its size changes, the
+    // output is fullscreen on it within about a second.
+    bool screenLost() const { return m_lost; }
+    // Test support: how long to wait after a screen change before acting.
+    void setRecoveryDelay(int ms) { m_recover.setInterval(ms); }
+
 signals:
     // Stream outputs: a new frame (premultiplied ARGB, transparent where
     // nothing is drawn), sent when the picture changes.
@@ -137,9 +147,17 @@ private:
 
     void tick();
     void watchVideos();
+    void screenRemoved(QScreen *screen);
+    void watchScreen(QScreen *screen);
+    void recover();
 
     Kind m_kind;
     KeepAwake m_keepAwake;
+    // Where a fullscreen output belongs (empty key: it is in a window).
+    ScreenKey m_wantedScreen;
+    QPointer<QScreen> m_screen;
+    bool m_lost = false;
+    QTimer m_recover;
     std::unique_ptr<QQuickRenderControl> m_control;
     std::unique_ptr<QQuickWindow> m_offscreen;
     QImage m_frame;

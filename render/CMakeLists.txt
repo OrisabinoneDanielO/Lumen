@@ -62,6 +62,14 @@ target_link_libraries(lumen_render_lib
         Qt6::Multimedia
     PRIVATE lumen_warnings)
 
+# Keep awake (keepawake.cpp): QtDBus on Linux if it is there, IOKit on macOS.
+if(TARGET Qt6::DBus)
+    target_link_libraries(lumen_render_lib PRIVATE Qt6::DBus)
+    target_compile_definitions(lumen_render_lib PRIVATE LUMEN_HAVE_DBUS)
+endif()
+if(APPLE)
+    target_link_libraries(lumen_render_lib PRIVATE "-framework IOKit" "-framework CoreFoundation")
+endif()
 
 qt_add_executable(lumen-render main.cpp)
 target_link_libraries(lumen-render PRIVATE lumen_render_lib lumen_warnings)

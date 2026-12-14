@@ -79,6 +79,9 @@ public:
     // Where the outputs really are (screen names, from their status; empty:
     // not running or not known).
     void setActualScreens(const QString &mainScreen, const QString &stageScreen);
+    // An output whose screen was unplugged waits for it (it comes back by
+    // itself); placementWarning says so.
+    void setLostScreens(bool mainLost, bool stageLost);
     QString placementWarning() const;
     bool onWayland() const;
     bool viaXWayland() const { return m_viaXWayland; }
@@ -124,6 +127,8 @@ private:
     bool m_viaXWayland = false;
     QString m_actualMain;
     QString m_actualStage;
+    bool m_lostMain = false;
+    bool m_lostStage = false;
     double m_spanX = 1;
     double m_spanY = 1;
     RowModel m_rows{{"index", "number", "name", "size", "role", "overscan", "operator", "labelHere", "areaX", "areaY", "areaW", "areaH"}};

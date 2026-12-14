@@ -217,8 +217,20 @@ void ScreenSetup::setActualScreens(const QString &mainScreen, const QString &sta
     emit changed();
 }
 
+void ScreenSetup::setLostScreens(bool mainLost, bool stageLost)
+{
+    if (mainLost == m_lostMain && stageLost == m_lostStage)
+        return;
+    m_lostMain = mainLost;
+    m_lostStage = stageLost;
+    emit changed();
+}
+
 QString ScreenSetup::placementWarning() const
 {
+    if (m_lostMain || m_lostStage)
+        return m_lostMain ? tr("Projector disconnected \u2014 will return when plugged in")
+                          : tr("Stage display disconnected \u2014 will return when plugged in");
     const auto check = [this](const QString &role, const QString &actual, const QString &what) -> QString {
         const int index = indexOf(role);
         if (index < 0 || actual.isEmpty() || m_screens.at(index)->name() == actual)

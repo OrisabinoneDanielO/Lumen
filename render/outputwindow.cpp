@@ -31,6 +31,62 @@ OutputWindow::OutputWindow(Kind kind, QObject *parent) : QObject(parent), m_kind
     m_tick.setTimerType(Qt::PreciseTimer);
     m_tick.setInterval(16);
     connect(&m_tick, &QTimer::timeout, this, &OutputWindow::tick);
+
+    // Screens coming and going, and changing size (not for a stream).
+    m_recover.setSingleShot(true);
+    m_recover.setInterval(400);
+    connect(&m_recover, &QTimer::timeout, this, &OutputWindow::recover);
+    if (kind != Kind::Stream) {
+        connect(qGuiApp, &QGuiApplication::screenRemoved, this, &OutputWindow::screenRemoved);
+        connect(qGuiApp, &QGuiApplication::screenAdded, this, [this](QScreen *screen) {
+            watchScreen(screen);
+            if (!m_wantedScreen.isNull())
+                m_recover.start();
+        });
+        const auto screens = QGuiApplication::screens();
+        for (QScreen *screen : screens)
+            watchScreen(screen);
+    }
+}
+
+void OutputWindow::watchScreen(QScreen *screen)
+{
+    // A change of size or place: fit again once it has settled.
+    connect(screen, &QScreen::geometryChanged, this, [this] {
+        if (!m_wantedScreen.isNull())
+            m_recover.start();
+    });
+}
+
+void OutputWindow::screenRemoved(QScreen *screen)
+{
+    if (m_wantedScreen.isNull() || !m_window || screen != m_screen)
+        return;
+    // Qt would move the window to the primary screen, which is the
+    // operator's: hide it and wait for the screen to come back.
+    m_lost = true;
+    m_screen = nullptr;
+    m_window->hide();
+    m_keepAwake.setActive(false);
+}
+
+void OutputWindow::recover()
+{
+    if (m_wantedScreen.isNull() || !m_window)
+        return;
+    QScreen *screen = matchScreen(m_wantedScreen, QGuiApplication::screens());
+    if (!screen) {
+        if (!m_lost && (!m_screen || m_window->screen() != m_screen)) {
+            m_lost = true;
+            m_window->hide();
+            m_keepAwake.setActive(false);
+        }
+        return;
+    }
+    const bool fitted = !m_lost && m_window->isVisible() && m_window->screen() == screen
+                        && m_window->visibility() == QWindow::FullScreen && m_window->geometry() == screen->geometry();
+    if (!fitted)
+        place(screen, true);
 }
 
 OutputWindow::~OutputWindow()
@@ -271,6 +327,11 @@ void OutputWindow::place(QScreen *screen, bool fullscreen, QSize windowedSize)
     // while the operator sets up the screens).
     if (screen && m_window->isVisible() && m_window->screen() != screen)
         m_window->hide();
+    // Remember a fullscreen output's screen, so it can come back to it; a
+    // window is the operator's to move.
+    m_lost = false;
+    m_screen = screen;
+    m_wantedScreen = fullscreen && screen ? keyOf(screen) : ScreenKey{};
     if (screen) {
         m_window->setScreen(screen);
         m_window->setGeometry(screen->geometry());
@@ -357,6 +418,8 @@ QVariantMap OutputWindow::visibleTexts(const QString &prefix) const
 
 QString OutputWindow::screenName() const
 {
+    if (m_lost)
+        return {};
     return m_window && m_window->screen() ? m_window->screen()->name() : QString();
 }
 

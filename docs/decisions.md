@@ -786,3 +786,15 @@ Seen in church: words over a bright video were hard to read; EasyWorship, with t
 - **Theme outline** Thin and Thick now draw that halo (2 and 4 px at 1080p) instead of Qt's 1 px outline only, so they show as thick outlines.
 - Not yet: composed slides (two-language columns) use their own renderer and are not measured.
 - Test: `tst_output_clarity::readableText` (white, black, busy pictures, a plain colour, Off, Choose for me; also at 150% and 200% scaling).
+
+## 2026-12-14: projector recovery and keep awake (for 0.3.2)
+
+Asked for: an output must survive its screen being unplugged, and the PC must not sleep while an output shows.
+
+- **Before**: unplugging the projector let Qt move the fullscreen output window to the primary (operator) screen, covering the operator UI, and it never went back when the projector returned. Only an operator "screen" command moved it.
+- **Now** (`OutputWindow`, render process): a fullscreen output remembers its screen as a `ScreenKey` (name, serial, model, geometry; `screenchoice.*`). On `screenRemoved` of that screen the window hides at once (no window is made; a windowed output is the operator's and is left alone), keep awake is released and status reports `"screen": ""`, `"screenLost": true`. On `screenAdded` or any screen's `geometryChanged` a 400 ms debounce runs `recover()`: the matching screen gets the output fullscreen again (fitted to its current geometry). So it returns in under a second; a resolution change on the same screen re-fits it.
+- **Matching** (`matchScreen`): same serial and model (a monitor on another port still matches); else same name when either side has no serial; else same place when neither has a serial. A different monitor on the same port does not take the output.
+- **Operator**: `ScreenSetup::setLostScreens` (from the once-a-second status) makes the existing placement-warning line in the Screens popover read "Projector disconnected - will return when plugged in" (stage: "Stage display ...").
+- **Keep awake** (extends `render/keepawake.*`, which was Windows only): macOS `IOPMAssertionCreateWithName` (`NoDisplaySleep` and `PreventUserIdleSystemSleep`, IOKit and CoreFoundation linked); Linux `org.freedesktop.ScreenSaver` Inhibit/UnInhibit over QtDBus, an optional package (`LUMEN_HAVE_DBUS`, compiled out when missing; a missing service is ignored). `KeepAwake::isInhibiting()` says whether any is on. A lost screen counts as "not showing".
+- Tests: `tst_projector` (new; virtual screens plugged in and out with a fake `QPlatformScreen` through `QWindowSystemInterface`, Qt6::GuiPrivate): key matching, unplug hides and never goes fullscreen on the laptop, plug back returns fullscreen, geometry change re-fits, another monitor on the port is ignored, same serial on another port returns, a window is left alone; `tst_render_scene::keepsTheScreensOnWhileFullscreen` checks `isInhibiting`.
+- Not verified on real hardware: macOS assertions, Windows, the real DBus inhibit, and how each OS reports a sleeping projector (some keep the screen listed, so nothing is removed).
