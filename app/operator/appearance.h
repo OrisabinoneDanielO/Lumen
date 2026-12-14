@@ -2,6 +2,8 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
+#include <QVariantMap>
 
 class QProcess;
 class QQuickWindow;
@@ -110,6 +112,23 @@ public:
     Q_INVOKABLE double panelShare(const QString &name, double fallback) const;
     Q_INVOKABLE void setPanelShare(const QString &name, double share);
     static constexpr auto panelsGroup = "ui/panels";
+
+    // Which panels are shown (the operator layout): "plan", "preview",
+    // "library", "mini" (the small live tile), kept in "ui/layout/<name>".
+    Q_INVOKABLE bool layoutFlag(const QString &name, bool fallback) const;
+    Q_INVOKABLE void setLayoutFlag(const QString &name, bool on);
+    // Saved layouts, kept in "ui/layouts/<layout name>/<key>": the four flags
+    // above and the shares "planShare", "previewShare", "libraryShare".
+    Q_INVOKABLE QStringList savedLayouts() const;
+    Q_INVOKABLE QVariantMap savedLayout(const QString &name) const;
+    // False when the name is empty (after trimming, and without slashes).
+    Q_INVOKABLE bool saveLayout(const QString &name, const QVariantMap &layout);
+    Q_INVOKABLE void deleteLayout(const QString &name);
+    // Forgets the current layout's flags and shares (back to Standard).
+    Q_INVOKABLE void resetLayout();
+    static QString layoutName(const QString &name);
+    static constexpr auto layoutGroup = "ui/layout";
+    static constexpr auto layoutsGroup = "ui/layouts";
 
 signals:
     void modeChanged();

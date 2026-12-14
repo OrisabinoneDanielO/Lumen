@@ -9,6 +9,36 @@
     </message>
 </context>
 <context>
+    <name>ColourPicker</name>
+    <message>
+        <source>Colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished">Salvar</translation>
+    </message>
+    <message>
+        <source>Recent</source>
+        <translation type="unfinished">Recentes</translation>
+    </message>
+    <message>
+        <source>Saved (right-click to remove)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved: none yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ColourSwatches</name>
+    <message>
+        <source>More colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CuesPopover</name>
     <message>
         <source>CUES · %1</source>
@@ -411,6 +441,49 @@
     </message>
 </context>
 <context>
+    <name>LayoutPopover</name>
+    <message>
+        <source>PANELS</source>
+        <translation>PAINÉIS</translation>
+    </message>
+    <message>
+        <source>Service plan</source>
+        <translation>Plano do culto</translation>
+    </message>
+    <message>
+        <source>Preview and Live</source>
+        <translation>Pré-visualização e Ao vivo</translation>
+    </message>
+    <message>
+        <source>Library</source>
+        <translation>Biblioteca</translation>
+    </message>
+    <message>
+        <source>Small live tile</source>
+        <translation>Miniatura ao vivo</translation>
+    </message>
+    <message>
+        <source>The slides always stay. Hiding Preview and Live shows the small live tile.</source>
+        <translation>Os slides ficam sempre. Ocultar Pré-visualização e Ao vivo mostra a miniatura ao vivo.</translation>
+    </message>
+    <message>
+        <source>LAYOUTS</source>
+        <translation>LAYOUTS</translation>
+    </message>
+    <message>
+        <source>Layout name</source>
+        <translation>Nome do layout</translation>
+    </message>
+    <message>
+        <source>Save layout as…</source>
+        <translation>Salvar layout como…</translation>
+    </message>
+    <message>
+        <source>Reset layout</source>
+        <translation>Redefinir layout</translation>
+    </message>
+</context>
+<context>
     <name>LibraryPanel</name>
     <message>
         <source>Songs</source>
@@ -776,6 +849,18 @@
 <context>
     <name>Main</name>
     <message>
+        <source>Standard</source>
+        <translation>Padrão</translation>
+    </message>
+    <message>
+        <source>Live focus</source>
+        <translation>Foco no ao vivo</translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <translation>Compacto</translation>
+    </message>
+    <message>
         <source>Lumen Presenter</source>
         <translation>Lumen Presenter</translation>
     </message>
@@ -952,6 +1037,25 @@
     <message>
         <source>Plan item (program change)</source>
         <translation>Item do roteiro (program change)</translation>
+    </message>
+</context>
+<context>
+    <name>MiniLivePanel</name>
+    <message>
+        <source>Live</source>
+        <translation>Ao vivo</translation>
+    </message>
+    <message>
+        <source>LIVE</source>
+        <translation>AO VIVO</translation>
+    </message>
+    <message>
+        <source>Black (F7)</source>
+        <translation type="unfinished">Preto (F7)</translation>
+    </message>
+    <message>
+        <source>Logo (F6)</source>
+        <translation type="unfinished">Logo (F6)</translation>
     </message>
 </context>
 <context>
@@ -1548,6 +1652,18 @@
     <message>
         <source>%1 min</source>
         <translation>%1 min</translation>
+    </message>
+    <message>
+        <source>Not a length: type 5 (minutes), 4:30 or 1:05:00</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 h</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation type="unfinished">%1 s</translation>
     </message>
     <message>
         <source>Note: %1</source>
@@ -2613,6 +2729,14 @@
 <context>
     <name>SlideGridPanel</name>
     <message>
+        <source>Layout</source>
+        <translation>Layout</translation>
+    </message>
+    <message>
+        <source>Show or hide panels, save and switch layouts.</source>
+        <translation>Mostrar ou ocultar painéis, salvar e trocar layouts.</translation>
+    </message>
+    <message>
         <source>Remove background</source>
         <translation>Remover fundo</translation>
     </message>
@@ -3330,6 +3454,18 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Fonte</translation>
     </message>
     <message>
+        <source>Bundled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On this PC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not installed on this PC: Noto Sans is used instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Style</source>
         <translation>Estilo</translation>
     </message>
@@ -3352,6 +3488,22 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Smallest size</source>
         <translation>Tamanho mínimo</translation>
+    </message>
+    <message>
+        <source>Outline colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep readable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose for me</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>BACKGROUND</source>
@@ -3866,6 +4018,14 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <source>A check asks GitHub, where Lumen is published, for the newest version. Nothing about you or this computer is sent.</source>
         <translation>A verificação pergunta ao GitHub, onde o Lumen é publicado, qual é a versão mais nova. Nada sobre você ou este computador é enviado.</translation>
     </message>
+    <message>
+        <source>Something wrong? Save a report to send with your bug report.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy diagnostics</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>lumen::app::CueController</name>
@@ -3915,6 +4075,17 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Record some cues first</source>
         <translation>Grave algumas marcações primeiro</translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::Diagnostics</name>
+    <message>
+        <source>Could not save the diagnostics to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved to %1 (the path is copied). Attach this file to your bug report.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4613,6 +4784,14 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
 </context>
 <context>
     <name>lumen::app::ScreenSetup</name>
+    <message>
+        <source>Projector disconnected — will return when plugged in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stage display disconnected — will return when plugged in</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>screen %1</source>
         <translation>tela %1</translation>

@@ -66,8 +66,15 @@ private slots:
         QCoreApplication::setApplicationName(QStringLiteral("tst_window_sizes"));
         QSettings().remove(QStringLiteral("view"));
         QSettings().remove(QLatin1String(lumen::app::Appearance::panelsGroup));
+        QSettings().remove(QLatin1String(lumen::app::Appearance::layoutGroup));
+        QSettings().remove(QLatin1String(lumen::app::Appearance::layoutsGroup));
     }
-    void cleanup() { QSettings().remove(QLatin1String(lumen::app::Appearance::panelsGroup)); }
+    void cleanup()
+    {
+        QSettings().remove(QLatin1String(lumen::app::Appearance::panelsGroup));
+        QSettings().remove(QLatin1String(lumen::app::Appearance::layoutGroup));
+        QSettings().remove(QLatin1String(lumen::app::Appearance::layoutsGroup));
+    }
 
     void init()
     {
@@ -117,7 +124,7 @@ private slots:
         const QRectF plan = rectOf(ui.item(QStringLiteral("servicePlan")));
         QVERIFY2(checkBar(ui, {"planMenuButton", "planItem-0"}, plan, false, &problem), qPrintable(problem));
         const QRectF grid = rectOf(ui.item(QStringLiteral("slideGrid")));
-        QVERIFY2(checkBar(ui, {"tileSizeRow", "slide-0"}, grid, false, &problem), qPrintable(problem));
+        QVERIFY2(checkBar(ui, {"tileSizeRow", "slide-0", "layoutButton"}, grid, false, &problem), qPrintable(problem));
         const QRectF column = rectOf(ui.item(QStringLiteral("previewLive")));
         QVERIFY2(checkBar(ui, {"previewFrame", "liveFrame", "previousSlide", "nextSlide"}, column, false, &problem),
                  qPrintable(problem));
@@ -374,7 +381,7 @@ private slots:
         const QRectF plan = rectOf(ui.item(QStringLiteral("servicePlan")));
         QVERIFY2(checkBar(ui, {"planMenuButton", "planItem-0"}, plan, false, &problem), qPrintable(problem));
         const QRectF grid = rectOf(ui.item(QStringLiteral("slideGrid")));
-        QVERIFY2(checkBar(ui, {"tileSizeRow", "slide-0"}, grid, false, &problem), qPrintable(problem));
+        QVERIFY2(checkBar(ui, {"tileSizeRow", "slide-0", "layoutButton"}, grid, false, &problem), qPrintable(problem));
         const QRectF column = rectOf(ui.item(QStringLiteral("previewLive")));
         QVERIFY2(checkBar(ui, {"previewFrame", "liveFrame", "previousSlide", "nextSlide"}, column, false, &problem),
                  qPrintable(problem));
@@ -391,6 +398,310 @@ private slots:
                                "addToPlan", "importSongs", "importFolder", "librarySearch"},
                           libraryArea, true, &problem),
                  qPrintable(problem));
+    }
+
+    // ---- Flexible layout (0.3.2) ----
+
+    static void call(OperatorHarness &ui, const char *method, const QVariant &a = {}, const QVariant &b = {})
+    {
+        if (b.isValid())
+            QVERIFY(QMetaObject::invokeMethod(ui.window, method, Q_ARG(QVariant, a), Q_ARG(QVariant, b)));
+        else if (a.isValid())
+            QVERIFY(QMetaObject::invokeMethod(ui.window, method, Q_ARG(QVariant, a)));
+        else
+            QVERIFY(QMetaObject::invokeMethod(ui.window, method));
+    }
+    static bool shown(OperatorHarness &ui, const char *name)
+    {
+        QQuickItem *item = ui.item(QLatin1String(name));
+        return item && item->isVisible();
+    }
+
+    // Every visible region inside the window, apart from the others, with its
+    // main controls inside it.
+    static bool checkRegions(OperatorHarness &ui, QString *problem)
+    {
+        const QRectF window(0, 0, ui.window->width(), ui.window->height());
+        QList<QPair<QString, QRectF>> regions;
+        for (const char *name : {"servicePlan", "slideGrid", "previewLive", "library", "miniLive"}) {
+            if (!shown(ui, name))
+                continue;
+            const QRectF r = rectOf(ui.item(QLatin1String(name)));
+            if (!window.adjusted(-0.5, -0.5, 0.5, 0.5).contains(r)) {
+                *problem = QLatin1String(name) + QStringLiteral(" is outside the window");
+                return false;
+            }
+            for (const auto &other : regions) {
+                if (r.adjusted(0.5, 0.5, -0.5, -0.5).intersects(other.second)) {
+                    *problem = QLatin1String(name) + QStringLiteral(" overlaps ") + other.first;
+                    return false;
+                }
+            }
+            regions.append({QLatin1String(name), r});
+        }
+        const QStringList toolbar{"showMode", "timersButton", "propsButton", "messageButton", "clearAll",
+                                  "logo", "black", "output-0", "output-1", "output-2"};
+        if (!checkBar(ui, toolbar, window, true, problem))
+            return false;
+        if (shown(ui, "servicePlan")
+            && !checkBar(ui, {"planMenuButton", "planItem-0"}, rectOf(ui.item(QStringLiteral("servicePlan"))), false, problem))
+            return false;
+        const QRectF grid = rectOf(ui.item(QStringLiteral("slideGrid")));
+        if (!checkBar(ui, {"tileSizeRow", "slide-0", "layoutButton"}, grid, false, problem))
+            return false;
+        if (grid.width() < 280) {
+            *problem = QStringLiteral("slides only %1 wide").arg(grid.width());
+            return false;
+        }
+        if (shown(ui, "previewLive")
+            && !checkBar(ui, {"previewFrame", "liveFrame", "previousSlide", "nextSlide"},
+                         rectOf(ui.item(QStringLiteral("previewLive"))), false, problem))
+            return false;
+        if (shown(ui, "library")) {
+            const QRectF library = rectOf(ui.item(QStringLiteral("library")));
+            if (library.height() < 120) {
+                *problem = QStringLiteral("library only %1 high").arg(library.height());
+                return false;
+            }
+            ui.item(QStringLiteral("library"))->setProperty("page", 0);
+            ui.settle();
+            if (!checkBar(ui, {"libraryTab-0", "libraryTab-1", "libraryTab-2", "libraryTab-3", "libraryTab-4", "addToPlan",
+                               "importSongs", "importFolder", "librarySearch"},
+                          library, true, problem))
+                return false;
+        }
+        if (shown(ui, "miniLive")) {
+            const QRectF mini = rectOf(ui.item(QStringLiteral("miniLive")));
+            if (!checkBar(ui, {"miniLiveFrame"}, mini, false, problem))
+                return false;
+            if (rectOf(ui.item(QStringLiteral("miniLiveFrame"))).width() < 120) {
+                *problem = QStringLiteral("small live tile too small");
+                return false;
+            }
+        }
+        // Live or Preview is always on screen.
+        if (!shown(ui, "previewLive") && !shown(ui, "miniLive")) {
+            *problem = QStringLiteral("neither Live panel is shown");
+            return false;
+        }
+        return true;
+    }
+
+    void layoutsFit_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::addColumn<QString>("language");
+        const QList<QPair<const char *, QSize>> sizes{{"1024x697", {1024, 697}}, {"1280x650", {1280, 650}},
+                                                      {"1366x697", {1366, 697}}, {"1536x793 (125%)", {1536, 793}},
+                                                      {"1280x720", {1280, 720}}, {"1920x1009", {1920, 1009}}};
+        for (const auto &size : sizes)
+            for (const char *language : {"en", "fr", "es", "pt"})
+                QTest::newRow(qPrintable(QStringLiteral("%1 %2").arg(QLatin1String(size.first), QLatin1String(language))))
+                    << size.second << QString::fromLatin1(language);
+    }
+    // Each built-in layout, and each panel hidden, at each size (a 1920x1080
+    // screen at 125% and 150% shows the QML 1536x864 and 1280x720: Qt gives
+    // windows in device-independent pixels, so those sizes cover the scale
+    // factors) and language.
+    void layoutsFit()
+    {
+        QFETCH(QSize, size);
+        QFETCH(QString, language);
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.language->choose(language));
+        ui.window->resize(size);
+        QTRY_COMPARE(ui.window->size(), size);
+        QVERIFY(ui.click(QStringLiteral("planItem-2")));
+        ui.settle();
+        QString problem;
+        const auto check = [&](const QString &what) {
+            ui.settle();
+            problem.clear();
+            QVERIFY2(checkRegions(ui, &problem), qPrintable(what + QStringLiteral(": ") + problem));
+        };
+        for (const char *preset : {"standard", "liveFocus", "compact"}) {
+            call(ui, "applyPreset", QString::fromLatin1(preset));
+            check(QLatin1String(preset));
+        }
+        call(ui, "applyPreset", QStringLiteral("standard"));
+        call(ui, "setPanel", QStringLiteral("plan"), false);
+        QVERIFY(!shown(ui, "servicePlan"));
+        check(QStringLiteral("plan hidden"));
+        call(ui, "setPanel", QStringLiteral("preview"), false);
+        QVERIFY(shown(ui, "miniLive") && !shown(ui, "previewLive"));
+        check(QStringLiteral("plan and Preview hidden"));
+        call(ui, "applyPreset", QStringLiteral("compact"));
+        call(ui, "setPanel", QStringLiteral("library"), false);
+        QVERIFY(!shown(ui, "library") && !shown(ui, "miniLive") && shown(ui, "previewLive"));
+        check(QStringLiteral("library hidden"));
+        call(ui, "applyPreset", QStringLiteral("standard"));
+        call(ui, "setPanel", QStringLiteral("mini"), true);
+        check(QStringLiteral("small tile on"));
+        // The Layout popover itself fits (it scrolls).
+        QVERIFY(ui.click(QStringLiteral("layoutButton")));
+        ui.settle();
+        QQuickItem *popover = ui.item(QStringLiteral("layoutPopover"));
+        QVERIFY(popover && popover->isVisible());
+        const QRectF window(0, 0, size.width(), size.height());
+        QVERIFY(window.adjusted(-0.5, -0.5, 0.5, 0.5).contains(rectOf(popover)));
+        const QRectF sides(rectOf(popover).left(), -1e6, rectOf(popover).width(), 2e6);
+        QVERIFY2(checkBar(ui, {"layoutPanel-plan", "layoutPanel-preview", "layoutPanel-library", "layoutPanel-mini",
+                               "layout-standard", "layout-liveFocus", "layout-compact", "layoutName", "layoutSave",
+                               "layoutReset"},
+                          sides, true, &problem),
+                 qPrintable(problem));
+        QTest::keyClick(ui.window, Qt::Key_Escape);
+        ui.settle();
+    }
+
+    // Each panel hides and shows from the Layout popover; the rules hold.
+    void hideAndShowEachPanel()
+    {
+        lumen::app::Appearance appearance;
+        OperatorHarness ui;
+        ui.appearance = &appearance;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(1440, 900);
+        QTRY_COMPARE(ui.window->size(), QSize(1440, 900));
+        QVERIFY(ui.click(QStringLiteral("layoutButton")));
+        ui.settle();
+        QVERIFY(shown(ui, "servicePlan") && shown(ui, "previewLive") && shown(ui, "library") && !shown(ui, "miniLive"));
+        const qreal gridBefore = ui.item(QStringLiteral("slideGrid"))->width();
+
+        // Plan: its space goes to the slides.
+        QVERIFY(ui.click(QStringLiteral("layoutPanel-plan")));
+        ui.settle();
+        QVERIFY(!shown(ui, "servicePlan") && !shown(ui, "planHandle"));
+        QVERIFY(ui.item(QStringLiteral("slideGrid"))->width() > gridBefore + 100);
+        QVERIFY(ui.click(QStringLiteral("layoutPanel-plan")));
+        QVERIFY(shown(ui, "servicePlan") && shown(ui, "planHandle"));
+
+        // Preview and Live: the small tile appears (beside the library).
+        QVERIFY(ui.click(QStringLiteral("layoutPanel-preview")));
+        ui.settle();
+        QVERIFY(!shown(ui, "previewLive") && !shown(ui, "previewHandle") && shown(ui, "miniLive"));
+        QVERIFY(ui.item(QStringLiteral("slideGrid"))->width() > gridBefore + 100);
+        // Hiding the library then brings Preview and Live back (one of them stays).
+        QVERIFY(ui.click(QStringLiteral("layoutPanel-library")));
+        ui.settle();
+        QVERIFY(!shown(ui, "library") && shown(ui, "previewLive") && !shown(ui, "miniLive"));
+        QVERIFY(ui.click(QStringLiteral("layoutPanel-library")));
+        QVERIFY(shown(ui, "library") && shown(ui, "previewLive") && !shown(ui, "miniLive"));
+        QVERIFY(ui.click(QStringLiteral("layoutPanel-mini")));
+        QVERIFY(shown(ui, "miniLive") && shown(ui, "previewLive"));
+        QVERIFY(ui.click(QStringLiteral("layoutPanel-mini")));
+        QVERIFY(!shown(ui, "miniLive"));
+
+        // The library hidden: the slides take its height.
+        const qreal gridHeight = ui.item(QStringLiteral("slideGrid"))->height();
+        QVERIFY(ui.click(QStringLiteral("layoutPanel-library")));
+        ui.settle();
+        QVERIFY(!shown(ui, "library") && !shown(ui, "libraryHandle"));
+        QVERIFY(ui.item(QStringLiteral("slideGrid"))->height() > gridHeight + 100);
+        // Hiding Preview and Live then brings the library back.
+        QVERIFY(ui.click(QStringLiteral("layoutPanel-preview")));
+        ui.settle();
+        QVERIFY(shown(ui, "library") && shown(ui, "miniLive") && !shown(ui, "previewLive"));
+        QVERIFY(ui.click(QStringLiteral("layoutPanel-preview")));
+        QVERIFY(shown(ui, "previewLive"));
+    }
+
+    // A saved layout and the current panels survive a restart; Reset puts back Standard.
+    void savedLayoutRestoresAfterRestart()
+    {
+        qreal planWidth = 0;
+        {
+            lumen::app::Appearance appearance;
+            OperatorHarness ui;
+            ui.appearance = &appearance;
+            QString error;
+            QVERIFY2(ui.load(false, &error), qPrintable(error));
+            ui.window->resize(1440, 900);
+            QTRY_COMPARE(ui.window->size(), QSize(1440, 900));
+            call(ui, "applyPreset", QStringLiteral("liveFocus"));
+            QVERIFY(ui.click(QStringLiteral("layoutButton")));
+            QVERIFY(ui.click(QStringLiteral("layoutPanel-mini")));
+            ui.settle();
+            planWidth = ui.item(QStringLiteral("servicePlan"))->width();
+            // Name it and save: an empty name saves nothing.
+            QVERIFY(ui.item(QStringLiteral("layoutName")));
+            QVERIFY(!ui.item(QStringLiteral("layoutSave"))->isEnabled());
+            ui.item(QStringLiteral("layoutName"))->setProperty("text", QStringLiteral("Sunday live"));
+            QVERIFY(ui.click(QStringLiteral("layoutSave")));
+            ui.settle();
+            QCOMPARE(appearance.savedLayouts(), QStringList{QStringLiteral("Sunday live")});
+            QVERIFY(shown(ui, "layoutSaved-0"));
+            // Away to Standard, then back by picking the saved one.
+            QVERIFY(ui.click(QStringLiteral("layout-standard")));
+            ui.settle();
+            QVERIFY(!shown(ui, "miniLive"));
+            QVERIFY(ui.item(QStringLiteral("servicePlan"))->width() > planWidth + 20);
+            QVERIFY(ui.click(QStringLiteral("layoutSaved-0")));
+            ui.settle();
+            QVERIFY(shown(ui, "miniLive"));
+            QVERIFY(std::abs(ui.item(QStringLiteral("servicePlan"))->width() - planWidth) <= 2);
+            // Leave it with the plan hidden: that is what is kept as current.
+            QVERIFY(ui.click(QStringLiteral("layoutPanel-plan")));
+            QVERIFY(!shown(ui, "servicePlan"));
+        }
+        {
+            lumen::app::Appearance appearance; // a new start, the same settings
+            OperatorHarness ui;
+            ui.appearance = &appearance;
+            QString error;
+            QVERIFY2(ui.load(false, &error), qPrintable(error));
+            ui.window->resize(1440, 900);
+            QTRY_COMPARE(ui.window->size(), QSize(1440, 900));
+            ui.settle();
+            QVERIFY(!shown(ui, "servicePlan") && shown(ui, "miniLive") && shown(ui, "previewLive"));
+            QCOMPARE(appearance.savedLayouts(), QStringList{QStringLiteral("Sunday live")});
+            // The saved layout (plan shown) restores on the new start too.
+            QVERIFY(ui.click(QStringLiteral("layoutButton")));
+            QVERIFY(ui.click(QStringLiteral("layoutSaved-0")));
+            ui.settle();
+            QVERIFY(shown(ui, "servicePlan") && shown(ui, "miniLive"));
+            QVERIFY(std::abs(ui.item(QStringLiteral("servicePlan"))->width() - planWidth) <= 2);
+            // Reset: Standard, and nothing of the old layout kept.
+            QVERIFY(ui.click(QStringLiteral("layoutReset")));
+            ui.settle();
+            QVERIFY(shown(ui, "servicePlan") && shown(ui, "previewLive") && shown(ui, "library") && !shown(ui, "miniLive"));
+            QVERIFY(std::abs(ui.window->property("planShare").toDouble() - 0.19) < 0.001);
+            QCOMPARE(appearance.panelShare(QStringLiteral("plan"), 0.19), 0.19);
+            // The saved layout stays after Reset; remove it (two clicks).
+            QCOMPARE(appearance.savedLayouts().size(), 1);
+            QVERIFY(ui.click(QStringLiteral("layoutRemove-0")));
+            QVERIFY(ui.click(QStringLiteral("layoutRemove-0")));
+            QTRY_VERIFY(appearance.savedLayouts().isEmpty());
+        }
+        lumen::app::Appearance appearance; // after Reset, a start is Standard
+        OperatorHarness ui;
+        ui.appearance = &appearance;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(1440, 900);
+        QTRY_COMPARE(ui.window->size(), QSize(1440, 900));
+        ui.settle();
+        QVERIFY(shown(ui, "servicePlan") && shown(ui, "previewLive") && shown(ui, "library") && !shown(ui, "miniLive"));
+    }
+
+    // Settings with Preview and the library both hidden (a broken file) still
+    // open with Live on screen.
+    void brokenLayoutKeepsLive()
+    {
+        QSettings().setValue(QLatin1String(lumen::app::Appearance::layoutGroup) + QStringLiteral("/preview"), false);
+        QSettings().setValue(QLatin1String(lumen::app::Appearance::layoutGroup) + QStringLiteral("/library"), false);
+        lumen::app::Appearance appearance;
+        OperatorHarness ui;
+        ui.appearance = &appearance;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(1024, 697);
+        QTRY_COMPARE(ui.window->size(), QSize(1024, 697));
+        ui.settle();
+        QVERIFY(shown(ui, "previewLive"));
     }
 };
 

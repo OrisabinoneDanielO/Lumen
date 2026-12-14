@@ -152,6 +152,69 @@ void Appearance::setPanelShare(const QString &name, double share)
     QSettings().setValue(QLatin1String(panelsGroup) + u'/' + name, share);
 }
 
+bool Appearance::layoutFlag(const QString &name, bool fallback) const
+{
+    const QVariant v = QSettings().value(QLatin1String(layoutGroup) + u'/' + name);
+    return v.isValid() ? v.toBool() : fallback;
+}
+
+void Appearance::setLayoutFlag(const QString &name, bool on)
+{
+    QSettings().setValue(QLatin1String(layoutGroup) + u'/' + name, on);
+}
+
+QString Appearance::layoutName(const QString &name)
+{
+    QString clean = name;
+    clean.remove(u'/').remove(u'\\');
+    return clean.simplified();
+}
+
+QStringList Appearance::savedLayouts() const
+{
+    QSettings settings;
+    settings.beginGroup(QLatin1String(layoutsGroup));
+    QStringList names = settings.childGroups();
+    names.sort(Qt::CaseInsensitive);
+    return names;
+}
+
+QVariantMap Appearance::savedLayout(const QString &name) const
+{
+    QSettings settings;
+    settings.beginGroup(QLatin1String(layoutsGroup) + u'/' + layoutName(name));
+    QVariantMap out;
+    for (const QString &key : settings.childKeys())
+        out.insert(key, settings.value(key));
+    return out;
+}
+
+bool Appearance::saveLayout(const QString &name, const QVariantMap &layout)
+{
+    const QString clean = layoutName(name);
+    if (clean.isEmpty())
+        return false;
+    QSettings settings;
+    settings.beginGroup(QLatin1String(layoutsGroup) + u'/' + clean);
+    settings.remove(QString());
+    for (auto it = layout.cbegin(); it != layout.cend(); ++it)
+        settings.setValue(it.key(), it.value());
+    return true;
+}
+
+void Appearance::deleteLayout(const QString &name)
+{
+    const QString clean = layoutName(name);
+    if (!clean.isEmpty())
+        QSettings().remove(QLatin1String(layoutsGroup) + u'/' + clean);
+}
+
+void Appearance::resetLayout()
+{
+    QSettings().remove(QLatin1String(layoutGroup));
+    QSettings().remove(QLatin1String(panelsGroup));
+}
+
 void Appearance::setGlass(bool on)
 {
     if (on == m_glass)

@@ -103,6 +103,7 @@ Window {
     }
     Component.onCompleted: {
         Motion.windowOpened() // nothing animates while the window opens
+        normaliseLayout()
         if (window.appearance)
             window.appearance.watchFrames(window)
     }
@@ -136,6 +137,114 @@ Window {
         if (window.appearance)
             window.appearance.setPanelShare(name, share)
     }
+    // Flexible layout (Layout button in the toolbar): which panels show. The
+    // slides always do; Preview and Live (one panel) and the library may be
+    // hidden, but not both (the small live tile, which sits beside the
+    // library, stands in for Live when the big panel is hidden).
+    property bool showPlan: savedFlag("plan", true)
+    property bool showPreview: savedFlag("preview", true)
+    property bool showLibrary: savedFlag("library", true)
+    property bool showMini: savedFlag("mini", false)
+    readonly property bool miniVisible: showLibrary && (showMini || !showPreview)
+    function savedFlag(name, fallback) {
+        return window.appearance ? window.appearance.layoutFlag(name, fallback) : fallback
+    }
+    onShowPlanChanged: if (appearance) appearance.setLayoutFlag("plan", showPlan)
+    onShowPreviewChanged: if (appearance) appearance.setLayoutFlag("preview", showPreview)
+    onShowLibraryChanged: if (appearance) appearance.setLayoutFlag("library", showLibrary)
+    onShowMiniChanged: if (appearance) appearance.setLayoutFlag("mini", showMini)
+    // Show or hide one panel ("plan", "preview", "library", "mini"), keeping
+    // the rules: hiding Preview and Live brings the library (and so the small
+    // live tile) back, hiding the library brings Preview and Live back, and
+    // the small tile needs the library.
+    function setPanel(name, on) {
+        if (name === "plan") {
+            showPlan = on
+        } else if (name === "preview") {
+            showPreview = on
+            if (!on)
+                showLibrary = true
+        } else if (name === "library") {
+            showLibrary = on
+            if (!on)
+                showPreview = true
+        } else if (name === "mini") {
+            showMini = on
+            if (on)
+                showLibrary = true
+        }
+    }
+    function normaliseLayout() {
+        if (!showPreview && !showLibrary)
+            showPreview = true
+    }
+    readonly property var layoutPresets: [
+        { id: "standard", name: qsTr("Standard"), plan: true, preview: true, library: true, mini: false,
+          planShare: 0.19, previewShare: 0.25, libraryShare: 0.26 },
+        { id: "liveFocus", name: qsTr("Live focus"), plan: true, preview: true, library: true, mini: false,
+          planShare: 0.12, previewShare: 0.45, libraryShare: 0.18 },
+        { id: "compact", name: qsTr("Compact"), plan: true, preview: true, library: true, mini: true,
+          planShare: 0.17, previewShare: 0.25, libraryShare: 0.2 }
+    ]
+    // The layouts the operator saved (names), for the Layout popover.
+    property var savedLayoutNames: window.appearance ? window.appearance.savedLayouts() : []
+    function currentLayout() {
+        return { plan: showPlan, preview: showPreview, library: showLibrary, mini: showMini,
+                 planShare: planShare, previewShare: previewShare, libraryShare: libraryShare }
+    }
+    function applyLayout(layout) {
+        if (!layout)
+            return
+        const share = (key, fallback, low, high) =>
+            Math.max(low, Math.min(high, layout[key] > 0 ? Number(layout[key]) : fallback))
+        planShare = share("planShare", 0.19, 0.12, 0.32)
+        previewShare = share("previewShare", 0.25, 0.18, 0.45)
+        libraryShare = share("libraryShare", 0.26, 0.15, 0.5)
+        showPlan = layout.plan !== false && layout.plan !== "false"
+        showMini = layout.mini === true || layout.mini === "true"
+        const preview = layout.preview !== false && layout.preview !== "false"
+        const library = layout.library !== false && layout.library !== "false"
+        showPreview = preview || !library
+        showLibrary = library || !preview
+        normaliseLayout()
+    }
+    function applyPreset(id) {
+        applyLayout(layoutPresets.find(p => p.id === id))
+    }
+    function applySaved(name) {
+        if (window.appearance)
+            applyLayout(window.appearance.savedLayout(name))
+    }
+    // False when the name is empty.
+    function saveLayoutAs(name) {
+        if (!window.appearance || !window.appearance.saveLayout(name, currentLayout()))
+            return false
+        savedLayoutNames = window.appearance.savedLayouts()
+        return true
+    }
+    function deleteSavedLayout(name) {
+        if (!window.appearance)
+            return
+        window.appearance.deleteLayout(name)
+        savedLayoutNames = window.appearance.savedLayouts()
+    }
+    function resetLayout() {
+        applyPreset("standard")
+        if (window.appearance)
+            window.appearance.resetLayout()
+    }
+    // Whether the panels are as `layout` has them (a tick in the popover).
+    function layoutMatches(layout) {
+        if (!layout)
+            return false
+        const same = (a, b) => Math.abs(Number(a) - b) < 0.006
+        return (layout.plan !== false && layout.plan !== "false") === showPlan
+            && (layout.preview !== false && layout.preview !== "false") === showPreview
+            && (layout.library !== false && layout.library !== "false") === showLibrary
+            && (layout.mini === true || layout.mini === "true") === showMini
+            && same(layout.planShare, planShare) && same(layout.previewShare, previewShare)
+            && same(layout.libraryShare, libraryShare)
+    }
     onPlanShareChanged: keepShare("plan", planShare)
     onPreviewShareChanged: keepShare("preview", previewShare)
     onLibraryShareChanged: keepShare("library", libraryShare)
@@ -148,6 +257,9 @@ Window {
                                                                           width - planWidth - 412)))
     readonly property int libraryHeight: Math.round(Math.max(130, Math.min(height * 0.5, height * libraryShare,
                                                                            height - 460)))
+    // The small live tile's width: its picture is 16:9 and fills the height
+    // under its "LIVE" label.
+    readonly property int miniWidth: Math.round(Math.max(150, Math.min(300, (libraryHeight - 50) * 16 / 9 + 16)))
     visible: true
     title: qsTr("Lumen Presenter")
     color: Theme.window
@@ -207,7 +319,7 @@ Window {
     function closePopovers() {
         let closed = false
         for (const loader of [timersPopover, cuesPopover, updatePopover, remotePopover, sharePopover,
-                              streamPopover, propsPopover, stagePopover]) {
+                              streamPopover, propsPopover, stagePopover, layoutPopover]) {
             if (loader.active) {
                 loader.active = false
                 closed = true
@@ -333,6 +445,7 @@ Window {
                 ServicePlanPanel {
                     id: planPanel
                     objectName: "servicePlan"
+                    visible: window.showPlan
                     Layout.preferredWidth: window.planWidth
                     Layout.fillHeight: true
                     controller: window.controller
@@ -366,13 +479,17 @@ Window {
                 }
                 DragHandle {
                     objectName: "planHandle"
+                    visible: window.showPlan
                     Layout.fillHeight: true
                     onMoved: delta => window.planShare = Math.max(0.12, Math.min(0.32, window.planShare + delta / window.width))
                     onReset: window.planShare = 0.19
                 }
 
                 SlideGridPanel {
+                    id: slideGrid
                     objectName: "slideGrid"
+                    layoutOpen: layoutPopover.active
+                    onLayoutRequested: layoutPopover.active = !layoutPopover.active
                     visible: window.controller.mode === "show"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -394,7 +511,7 @@ Window {
 
                 DragHandle {
                     objectName: "previewHandle"
-                    visible: window.controller.mode !== "edit"
+                    visible: window.controller.mode !== "edit" && window.showPreview
                     Layout.fillHeight: true
                     onMoved: delta => window.previewShare = Math.max(0.18, Math.min(0.45, window.previewShare - delta / window.width))
                     onReset: window.previewShare = 0.25
@@ -404,7 +521,7 @@ Window {
                 PreviewLivePanel {
                     id: previewLivePanel
                     objectName: "previewLive"
-                    visible: window.controller.mode !== "edit"
+                    visible: window.controller.mode !== "edit" && window.showPreview
                     Layout.preferredWidth: window.previewWidth
                     placementWarning: window.screenSetup ? window.screenSetup.placementWarning : ""
                     onMessageRequested: {
@@ -419,6 +536,7 @@ Window {
 
             DragHandle {
                 objectName: "libraryHandle"
+                visible: window.showLibrary
                 horizontal: true
                 Layout.fillWidth: true
                 Layout.topMargin: Theme.glass ? (Theme.glassGap - 6) / 2 : 0
@@ -426,22 +544,38 @@ Window {
                 onMoved: delta => window.libraryShare = Math.max(0.15, Math.min(0.5, window.libraryShare - delta / window.height))
                 onReset: window.libraryShare = 0.26
             }
-            LibraryPanel {
-                id: library
-                objectName: "library"
+            // The library, and beside it (bottom right) the small live tile.
+            RowLayout {
+                visible: window.showLibrary
                 Layout.fillWidth: true
                 Layout.preferredHeight: window.libraryHeight
-                controller: window.controller
-                scripture: window.scripture
-                dragGhost: dragGhost
-                scriptureAvailable: window.scripture !== null
-                themesAvailable: window.themes !== null
-                onSearchDone: keyRoot.forceActiveFocus()
-                // A row or card clicked: the keyboard goes back to the show.
-                onPicked: keyRoot.forceActiveFocus()
-                onThemesRequested: {
-                    if (themePanel.item)
-                        themePanel.item.show()
+                Layout.fillHeight: false
+                spacing: Theme.glass ? Theme.glassGap : 0
+
+                LibraryPanel {
+                    id: library
+                    objectName: "library"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    controller: window.controller
+                    scripture: window.scripture
+                    dragGhost: dragGhost
+                    scriptureAvailable: window.scripture !== null
+                    themesAvailable: window.themes !== null
+                    onSearchDone: keyRoot.forceActiveFocus()
+                    // A row or card clicked: the keyboard goes back to the show.
+                    onPicked: keyRoot.forceActiveFocus()
+                    onThemesRequested: {
+                        if (themePanel.item)
+                            themePanel.item.show()
+                    }
+                }
+                MiniLivePanel {
+                    objectName: "miniLive"
+                    visible: window.miniVisible
+                    Layout.preferredWidth: window.miniWidth
+                    Layout.fillHeight: true
+                    controller: window.controller
                 }
             }
         }
@@ -504,6 +638,22 @@ Window {
                 if (propsPopover.item)
                     propsPopover.item.newCountdownWith(timerId)
             }
+        }
+    }
+    // The Layout popover (toolbar), under its button.
+    Loader {
+        id: layoutPopover
+        onActiveChanged: if (!active) keyRoot.forceActiveFocus()
+        objectName: "layoutPopover"
+        active: false
+        x: window.popoverX(slideGrid.layoutItem, width, active)
+        // Under its button (so it can be clicked again to close).
+        y: slideGrid.layoutItem ? slideGrid.layoutItem.mapToItem(null, 0, slideGrid.layoutItem.height + 4).y
+                                  + 0 * window.height : window.popoverTop
+        z: 50
+        sourceComponent: LayoutPopover {
+            host: window
+            onCloseRequested: layoutPopover.active = false
         }
     }
     // Cues stay open while recording, beside the slides (not over them).
@@ -762,7 +912,7 @@ Window {
     readonly property var openAreas: {
         const open = []
         for (const loader of [timersPopover, updatePopover, remotePopover, sharePopover,
-                              streamPopover, propsPopover, stagePopover]) {
+                              streamPopover, propsPopover, stagePopover, layoutPopover]) {
             if (loader.active && loader.item)
                 open.push(loader.item)
         }
