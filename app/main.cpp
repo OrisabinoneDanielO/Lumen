@@ -348,6 +348,10 @@ int main(int argc, char *argv[])
     auto library = openLibrary();
     if (!library)
         return EXIT_FAILURE;
+    // Set when this start upgraded an older library (shown once, in the window).
+    const QString upgradeBackup = library->upgradeBackup();
+    if (!upgradeBackup.isEmpty())
+        qInfo("Library upgraded; copy kept at %s", qPrintable(upgradeBackup));
     startupStep("library opened");
 
     if (auto themed = app::ensureDefaultThemes(*library); !themed.ok())
@@ -913,6 +917,7 @@ int main(int argc, char *argv[])
                                  {QStringLiteral("updates"), QVariant::fromValue<QObject *>(&updates)},
                                  {QStringLiteral("diagnostics"), QVariant::fromValue<QObject *>(&diagnostics)},
                                  {QStringLiteral("language"), QVariant::fromValue<QObject *>(&language)},
+                                 {QStringLiteral("upgradeBackup"), QDir::toNativeSeparators(upgradeBackup)},
                                  {QStringLiteral("appearance"), QVariant::fromValue<QObject *>(&appearance)}});
     startupStep("starting the window");
     engine.loadFromModule("Lumen.Ui", "Main");

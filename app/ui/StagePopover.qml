@@ -90,6 +90,48 @@ GlassPopup {
             }
         }
 
+        SectionLabel { text: qsTr("PROPS") }
+        RowLayout {
+            Layout.fillWidth: true
+            LText {
+                Layout.fillWidth: true
+                text: qsTr("Show props on stage")
+                font.pixelSize: 12
+            }
+            LButton {
+                objectName: "stageShowProps"
+                text: root.stage.showProps ? qsTr("On") : qsTr("Off")
+                variant: root.stage.showProps ? "primary" : "default"
+                implicitHeight: 28
+                radius: 6
+                onClicked: root.stage.showProps = !root.stage.showProps
+            }
+        }
+        LText {
+            Layout.fillWidth: true
+            text: qsTr("The corner countdown, with the same time as the main output.")
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
+            font.pixelSize: 11
+            color: Theme.textMuted
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            LText {
+                Layout.fillWidth: true
+                text: qsTr("Also the corner picture")
+                font.pixelSize: 12
+            }
+            LButton {
+                objectName: "stageShowBugs"
+                text: root.stage.showBugs ? qsTr("On") : qsTr("Off")
+                variant: root.stage.showBugs ? "primary" : "default"
+                implicitHeight: 28
+                radius: 6
+                onClicked: root.stage.showBugs = !root.stage.showBugs
+            }
+        }
+
         SectionLabel { text: qsTr("MESSAGE TO THE STAGE") }
         LText {
             Layout.fillWidth: true

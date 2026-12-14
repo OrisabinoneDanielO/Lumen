@@ -121,7 +121,8 @@ QList<QVariantMap> OperatorController::planRows() const
     if (m_plan) {
         for (const ItemView &item : m_plan->items)
             rows << QVariantMap{{"kind", item.kind}, {"title", item.title}, {"subtitle", item.subtitle},
-                                {"notes", item.notes}, {"header", item.presentationId.isEmpty()}};
+                                {"notes", item.notes}, {"header", item.presentationId.isEmpty()},
+                                {"length", lengthText(item.durationSeconds)}};
     }
     return rows;
 }
@@ -2995,17 +2996,90 @@ QString OperatorController::itemLength(int index) const
     return view ? lengthText(view->durationSeconds) : QString();
 }
 
+namespace {
+QTime parseClockTime(const QString &text)
+{
+    for (const char *pattern : {"H:mm", "H.mm", "h:mm AP", "h:mmAP", "h:mm ap", "h AP", "H"}) {
+        const QTime time = QTime::fromString(text.trimmed(), QLatin1String(pattern));
+        if (time.isValid())
+            return time;
+    }
+    return {};
+}
+} // namespace
+
+QString OperatorController::planStart() const
+{
+    return m_plan ? QSettings().value(QStringLiteral("plans/%1/start").arg(m_plan->id)).toString() : QString();
+}
+
+QString OperatorController::planEnd() const
+{
+    return m_plan ? QSettings().value(QStringLiteral("plans/%1/end").arg(m_plan->id)).toString() : QString();
+}
+
+bool OperatorController::setPlanTimes(const QString &start, const QString &end)
+{
+    if (!m_plan)
+        return false;
+    for (const QString &text : {start, end}) {
+        if (!text.trimmed().isEmpty() && !parseClockTime(text).isValid())
+            return false;
+    }
+    QSettings settings;
+    for (const auto &[key, text] : {std::pair{QStringLiteral("start"), start.trimmed()}, std::pair{QStringLiteral("end"), end.trimmed()}}) {
+        const QString name = QStringLiteral("plans/%1/%2").arg(m_plan->id, key);
+        if (text.isEmpty())
+            settings.remove(name);
+        else
+            settings.setValue(name, text);
+    }
+    emit stateChanged();
+    return true;
+}
+
+namespace {
+int planSeconds(const PlanView &plan)
+{
+    int total = 0;
+    for (const ItemView &item : plan.items)
+        total += item.durationSeconds;
+    return total;
+}
+} // namespace
+
+QString OperatorController::planTotal() const
+{
+    const int total = m_plan ? planSeconds(*m_plan) : 0;
+    if (total <= 0)
+        return {};
+    QString text = tr("Total %1").arg(lengthText(total));
+    if (const QTime start = parseClockTime(planStart()); start.isValid())
+        text += tr(" · ends at %1").arg(QLocale().toString(start.addSecs(total), QLocale::ShortFormat));
+    return text;
+}
+
+bool OperatorController::planOverrun() const
+{
+    const int total = m_plan ? planSeconds(*m_plan) : 0;
+    const QTime start = parseClockTime(planStart());
+    const QTime end = parseClockTime(planEnd());
+    if (total <= 0 || !start.isValid() || !end.isValid())
+        return false;
+    // Minutes from the start to the end time, the next day if it is earlier.
+    int allowed = start.secsTo(end);
+    if (allowed < 0)
+        allowed += 86400;
+    return total > allowed;
+}
+
 bool OperatorController::exportRunSheet(const QUrl &file, const QString &format, const QString &startTime)
 {
     if (!m_plan)
         return false;
     QTime start;
     if (!startTime.trimmed().isEmpty()) {
-        for (const char *pattern : {"H:mm", "H.mm", "h:mm AP", "h:mmAP", "h:mm ap", "h AP", "H"}) {
-            start = QTime::fromString(startTime.trimmed(), QLatin1String(pattern));
-            if (start.isValid())
-                break;
-        }
+        start = parseClockTime(startTime);
         if (!start.isValid()) {
             m_planMessage = tr("\"%1\" is not a time: type it like 10:30").arg(startTime);
             emit stateChanged();
@@ -3473,6 +3547,21 @@ QJsonObject OperatorController::stageState() const
         state.insert("nextGroup", next.group);
         if (!next.chords.isEmpty())
             state.insert("nextChords", chordsForStage(next.chords, view->transpose, view->key));
+    }
+    // Corner props on the output: the stage may show them too (its own
+    // switches decide). The countdown carries the timer's wall-clock times,
+    // so it reads the same as on the output.
+    const Content &props = m_show.scene().layer(Layer::Props).content;
+    if (props.kind == Content::Kind::Prop) {
+        if (props.prop.contains("countdown")) {
+            const QJsonObject c = props.prop.value("countdown").toObject();
+            state.insert("propCountdown", QJsonObject{{"heading", c.value("heading")}, {"timer", c.value("timer")},
+                                                      {"corner", c.value("corner")}});
+        }
+        if (props.prop.contains("bug")) {
+            const QJsonObject b = props.prop.value("bug").toObject();
+            state.insert("propBug", QJsonObject{{"image", b.value("image")}, {"corner", b.value("corner")}});
+        }
     }
     return state;
 }

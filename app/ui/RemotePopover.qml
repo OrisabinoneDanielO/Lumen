@@ -88,6 +88,22 @@ GlassPopup {
                             font.weight: Font.DemiBold
                         }
                     }
+                    // The first address as a QR code, so a phone's camera opens it.
+                    Item {
+                        objectName: "remoteQr"
+                        visible: qrImage.source !== ""
+                        Layout.alignment: Qt.AlignHCenter
+                        implicitWidth: 132
+                        implicitHeight: 132
+                        Image {
+                            id: qrImage
+                            anchors.fill: parent
+                            // The picture has its own white margin, in either theme.
+                            fillMode: Image.PreserveAspectFit
+                            smooth: false
+                            source: root.remote.addresses.length > 0 ? root.remote.qrCode(root.remote.addresses[0]) : ""
+                        }
+                    }
                     LText {
                         text: qsTr("and enter the code")
                         font.pixelSize: 11

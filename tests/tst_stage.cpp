@@ -172,6 +172,72 @@ private slots:
         QVERIFY(!sent.last().contains("now"));
     }
 
+    // "Show props on stage": the corner countdown on the output is on the
+    // stage too, with the very same timer; off, it is not sent.
+    void propsOnTheStage()
+    {
+        test::OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QList<QJsonObject> sent;
+        ui.stage->setSender([&sent](const QJsonObject &state) { sent << state; });
+        ui.stage->setConnected(true);
+        QVERIFY(ui.stage->showProps()); // on by default, for the countdown
+        QVERIFY(!ui.stage->showBugs());  // corner pictures are off
+        QVERIFY(!sent.last().contains("propCountdown"));
+
+        const QVariantList choices = ui.props->timerChoices();
+        QVERIFY(!choices.isEmpty());
+        QVERIFY(ui.props->addCountdown(QStringLiteral("Starting soon"), QString(),
+                                       choices.first().toMap().value("id").toString(), "topRight", "m"));
+        QVERIFY(ui.props->show(0));
+        const QJsonObject onOutput = ui.show.scene().layer(core::show::Layer::Props).content.prop.value("countdown").toObject();
+        QVERIFY(!onOutput.isEmpty());
+        QVERIFY(sent.last().contains("propCountdown"));
+        const QJsonObject onStage = sent.last().value("propCountdown").toObject();
+        QCOMPARE(onStage.value("heading").toString(), QStringLiteral("Starting soon"));
+        QCOMPARE(onStage.value("timer").toObject(), onOutput.value("timer").toObject()); // the same time as the output
+        QCOMPARE(onStage.value("corner").toString(), QStringLiteral("topRight"));
+
+        ui.stage->setShowProps(false);
+        QVERIFY(!sent.last().contains("propCountdown"));
+        ui.stage->setShowProps(true);
+        QVERIFY(sent.last().contains("propCountdown"));
+        QVERIFY(!sent.last().contains("propBug"));
+
+        // The switch is in the stage popover.
+        QVERIFY(ui.click("output-1"));
+        ui.settle();
+        QVERIFY(ui.item("stageShowProps"));
+        QVERIFY(ui.click("stageShowProps"));
+        QVERIFY(!ui.stage->showProps());
+    }
+
+    void stageDrawsTheCountdownProp()
+    {
+        render::OutputWindow stage(render::OutputWindow::Kind::Stage);
+        QVERIFY(stage.create());
+        stage.place(QGuiApplication::primaryScreen(), false, QSize(1280, 720));
+        QVERIFY(QTest::qWaitForWindowExposed(stage.window()));
+        stage.setManualClock(true);
+        const qint64 wall = quarterPastTen();
+        stage.setWallClock(wall);
+        QJsonObject state = sampleState(wall, "default");
+        QVERIFY(!stage.visibleTexts("stage").contains("stageCountdownTime"));
+        state.insert("propCountdown", QJsonObject{{"heading", "Starting soon"},
+                                                  {"corner", "topRight"},
+                                                  {"timer", QJsonObject{{"mode", "countdown"}, {"endsAtMs", wall + 90 * 1000}}}});
+        stage.setStage(state);
+        QVariantMap texts = stage.visibleTexts("stage");
+        QCOMPARE(texts.value("stageCountdownTime").toString(), QStringLiteral("1:30"));
+        QCOMPARE(texts.value("stageCountdownHeading").toString(), QStringLiteral("Starting soon"));
+        stage.advanceClock(30 * 1000);
+        QCOMPARE(stage.visibleTexts("stage").value("stageCountdownTime").toString(), QStringLiteral("1:00"));
+        state.remove("propCountdown");
+        stage.setStage(state);
+        QVERIFY(!stage.visibleTexts("stage").contains("stageCountdownTime"));
+    }
+
     void stagePopover()
     {
         test::OperatorHarness ui;

@@ -338,6 +338,7 @@ Rectangle {
                         required property string subtitle
                         required property string notes
                         required property bool header
+                        required property string length
                         readonly property bool current: index === root.controller.currentItem
                         readonly property bool live: index === root.controller.liveItem
 
@@ -405,6 +406,15 @@ Rectangle {
                                     color: Theme.nextText
                                 }
                             }
+                            // The planned length (right-click an item to set it).
+                            LText {
+                                objectName: "planLength-" + planRow.index
+                                visible: text !== ""
+                                text: planRow.length
+                                font.pixelSize: 11
+                                color: Theme.textMuted
+                                font.features: { "tnum": 1 }
+                            }
                         }
 
                         MouseArea {
@@ -457,6 +467,37 @@ Rectangle {
                         }
                     }
                 }
+            }
+        }
+
+        // The plan's length, and when it ends if a start time is set (Plan ▾
+        // → Run sheet): red when it runs past the end time set there.
+        Rectangle {
+            objectName: "planTotalBar"
+            Layout.fillWidth: true
+            visible: root.controller.planTotal !== ""
+            implicitHeight: planTotalText.implicitHeight + 14
+            color: "transparent"
+            Rectangle {
+                width: parent.width
+                height: 1
+                color: Theme.border
+            }
+            LText {
+                id: planTotalText
+                objectName: "planTotal"
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.controller.planTotal
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                font.features: { "tnum": 1 }
+                color: root.controller.planOverrun ? Theme.warnText : Theme.text
             }
         }
     }
@@ -1018,6 +1059,26 @@ Rectangle {
                         width: parent.width
                         placeholder: qsTr("e.g. 10:30")
                         onEscaped: root.menuPage = ""
+                        // Kept for this plan: the foot of the plan then says when it ends.
+                        onTextChanged: if (visible) root.controller.setPlanTimes(text, runSheetEnd.text)
+                        onVisibleChanged: if (visible) text = root.controller.planStart
+                    }
+                    LText {
+                        x: 4
+                        width: parent.width - 8
+                        topPadding: 4
+                        text: qsTr("Service must end by (optional)")
+                        font.pixelSize: 12
+                    }
+                    SearchField {
+                        id: runSheetEnd
+                        objectName: "runSheetEnd"
+                        inputName: "runSheetEndText"
+                        width: parent.width
+                        placeholder: qsTr("e.g. 11:30")
+                        onEscaped: root.menuPage = ""
+                        onTextChanged: if (visible) root.controller.setPlanTimes(runSheetStart.text, text)
+                        onVisibleChanged: if (visible) text = root.controller.planEnd
                     }
                     Repeater {
                         model: [{ format: "pdf", label: qsTr("Save as PDF…"), detail: qsTr("to print") },

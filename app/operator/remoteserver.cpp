@@ -2,6 +2,9 @@
 
 #include "livecontrol.h"
 
+#include "lumen/core/qrcode.h"
+
+#include <QBuffer>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -53,6 +56,18 @@ RemoteServer::~RemoteServer()
 quint16 RemoteServer::port() const
 {
     return m_server ? m_server->serverPort() : 0;
+}
+
+QString RemoteServer::qrCode(const QString &address) const
+{
+    const auto code = core::QrCode::encode(address.toUtf8());
+    if (!code.valid())
+        return {};
+    QByteArray png;
+    QBuffer buffer(&png);
+    buffer.open(QIODevice::WriteOnly);
+    code.toImage(6).save(&buffer, "PNG");
+    return QStringLiteral("data:image/png;base64,") + QString::fromLatin1(png.toBase64());
 }
 
 QStringList RemoteServer::addresses() const

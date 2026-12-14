@@ -152,6 +152,18 @@ private slots:
         QTRY_VERIFY(ui.item("diagnosticsStatus")->isVisible());
         QVERIFY(ui.item("diagnosticsStatus")->property("text").toString().contains(path));
     }
+
+    void upgradeNoticeShowsOnceWithThePath()
+    {
+        lumen::test::OperatorHarness ui;
+        ui.upgradeBackup = QStringLiteral("/data/backups/before-upgrade-7-2026-12-14.sqlite");
+        QString error;
+        QVERIFY2(ui.load(true, &error), qPrintable(error));
+        QTRY_VERIFY(ui.item("upgradeNotice")->isVisible());
+        QVERIFY(ui.item("upgradeNoticeText")->property("text").toString().contains(ui.upgradeBackup));
+        QVERIFY(ui.click("upgradeNoticeDismiss"));
+        QTRY_VERIFY(!ui.item("upgradeNotice")->isVisible());
+    }
 };
 
 int main(int argc, char *argv[])
