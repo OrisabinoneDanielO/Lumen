@@ -786,3 +786,10 @@ Seen in church: words over a bright video were hard to read; EasyWorship, with t
 - **Theme outline** Thin and Thick now draw that halo (2 and 4 px at 1080p) instead of Qt's 1 px outline only, so they show as thick outlines.
 - Not yet: composed slides (two-language columns) use their own renderer and are not measured.
 - Test: `tst_output_clarity::readableText` (white, black, busy pictures, a plain colour, Off, Choose for me; also at 150% and 200% scaling).
+
+## 2026-12-14: fonts on this PC and Windows paths (for 0.3.2)
+
+- **Font list:** `ThemeController::fonts()` is Noto Sans and Noto Serif first, then `QFontDatabase::families()` (no names starting with '.', no symbol-only fonts, no case-insensitive duplicates, sorted). `fontList` gives `{name, group}` rows ("bundled", "On this PC"). The editor's Font field is a search box over a scrolling list (120 px, so it fits small windows; the form already scrolls).
+- **Output process:** it is on the same PC, so `QFontDatabase` there sees the same families. `SlideContent` checks `Qt.fontFamilies()` and uses Noto Sans when the theme's font is not installed; the fit measurement (`styleFont`) does the same, so measuring and drawing agree.
+- **Missing font:** the editor shows "‹Font› is not installed on this PC: Noto Sans is used instead" (`Theme.warnText`); the theme keeps its font name, so it works again on a PC that has it.
+- **Paths:** no `toLatin1`/`toLocal8Bit`/`toStdString` on paths, no string-built URLs and no direct FFmpeg calls were found (video goes through Qt Multimedia, which handles UTF-8 and Windows paths); media URLs all use `QUrl::fromLocalFile`. `tst_fonts_paths` imports a song, a picture and a video from "Música Ñandú/詩篇 23" (native separators), checks thumbnails and length, draws the picture and plays the video on the output.

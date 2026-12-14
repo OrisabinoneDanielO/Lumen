@@ -261,6 +261,18 @@ Item {
         const opacity = part && part.boxOpacity ? part.boxOpacity / 100 : 1
         return Qt.rgba(c.r, c.g, c.b, c.a * opacity)
     }
+    // Families on this PC (the output process sees the same fonts as the operator).
+    readonly property var families: Qt.fontFamilies()
+    function installed(family) {
+        if (!family)
+            return false
+        const wanted = family.toLowerCase()
+        for (let i = 0; i < families.length; ++i) {
+            if (families[i].toLowerCase() === wanted)
+                return true
+        }
+        return false
+    }
 
     function hAlign(value) {
         return value === "left" ? Text.AlignLeft : value === "right" ? Text.AlignRight : Text.AlignHCenter
@@ -1187,7 +1199,8 @@ Item {
             textFormat: view.themed && view.emphasised ? Text.StyledText : Text.PlainText
             color: themedText.wordsColour
             Behavior on color { enabled: themedText.readable === "auto"; ColorAnimation { duration: 500 } }
-            font.family: themedText.s.font || "Noto Sans"
+            // A theme's font this PC lacks (a theme from another PC): Noto Sans.
+            font.family: view.installed(themedText.s.font) ? themedText.s.font : "Noto Sans"
             font.weight: themedText.s.weight || 600
             font.italic: themedText.s.italic === true
             font.capitalization: themedText.s.uppercase === true ? Font.AllUppercase : Font.MixedCase

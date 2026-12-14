@@ -139,7 +139,10 @@ namespace {
 QFont styleFont(const TextStyle &style, int pixelSize)
 {
     registerOutputFonts();
-    QFont font(style.font);
+    // A font this PC lacks falls back to Noto Sans, as the output draws it.
+    const bool installed = style.font.isEmpty() ? false
+                                                : QFontDatabase::families().contains(style.font, Qt::CaseInsensitive);
+    QFont font(installed ? style.font : QStringLiteral("Noto Sans"));
     font.setPixelSize(pixelSize);
     font.setWeight(QFont::Weight(qBound(100, style.weight, 900)));
     font.setItalic(style.italic);
