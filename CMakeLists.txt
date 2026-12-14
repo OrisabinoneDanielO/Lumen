@@ -19,6 +19,11 @@ set(QT_NO_PRIVATE_MODULE_WARNING ON)
 if(Qt6_VERSION VERSION_GREATER_EQUAL 6.9)
     find_package(Qt6 REQUIRED COMPONENTS GuiPrivate)
 endif()
+# QtDBus is optional (Linux only): the render process uses it to ask the
+# desktop to keep the screen on. Without it that part is compiled out.
+if(UNIX AND NOT APPLE)
+    find_package(Qt6 QUIET OPTIONAL_COMPONENTS DBus)
+endif()
 qt_standard_project_setup(REQUIRES 6.5)
 
 # Every executable in one folder, so lumen finds lumen-render beside it.

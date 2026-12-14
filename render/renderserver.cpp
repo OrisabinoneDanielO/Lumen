@@ -244,6 +244,7 @@ QJsonObject RenderServer::handle(const QJsonObject &request)
                         {QStringLiteral("stream"), m_output.streamStatus()},
                         {QStringLiteral("timeline"), timeline},
                         {QStringLiteral("screen"), m_output.screenName()},
+                        {QStringLiteral("screenLost"), m_output.screenLost()},
                         {QStringLiteral("identify"), m_output.identify()},
                         {QStringLiteral("overscan"), m_output.overscan()},
                         {QStringLiteral("videoErrors"), m_output.videoErrors()},

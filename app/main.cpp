@@ -791,6 +791,8 @@ int main(int argc, char *argv[])
     // videos they could not play, and the screens they are really on.
     QString actualMain;
     QString actualStage;
+    bool lostMain = false;
+    bool lostStage = false;
     QTimer outputHealth;
     outputHealth.setInterval(1000);
     QObject::connect(&outputHealth, &QTimer::timeout, &app, [&] {
@@ -798,22 +800,29 @@ int main(int argc, char *argv[])
             (void)output->link->ask({{QStringLiteral("cmd"), QStringLiteral("status")}}, [&](const QJsonObject &status) {
                 controller.setOutputStatus(status);
                 actualMain = status.value(QStringLiteral("screen")).toString();
+                lostMain = status.value(QStringLiteral("screenLost")).toBool();
                 screenSetup.setActualScreens(actualMain, actualStage);
+                screenSetup.setLostScreens(lostMain, lostStage);
             });
         } else {
             actualMain.clear();
+            lostMain = false;
             if (!screenLink.active()) // its status comes from the other screen
                 controller.setOutputStatus({});
         }
         if (stage) {
             (void)stage->ask({{QStringLiteral("cmd"), QStringLiteral("status")}}, [&](const QJsonObject &status) {
                 actualStage = status.value(QStringLiteral("screen")).toString();
+                lostStage = status.value(QStringLiteral("screenLost")).toBool();
                 screenSetup.setActualScreens(actualMain, actualStage);
+                screenSetup.setLostScreens(lostMain, lostStage);
             });
         } else {
             actualStage.clear();
+            lostStage = false;
         }
         screenSetup.setActualScreens(actualMain, actualStage);
+        screenSetup.setLostScreens(lostMain, lostStage);
     });
     if (!checking)
         outputHealth.start();
