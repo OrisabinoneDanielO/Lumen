@@ -52,7 +52,7 @@ private:
             return;
         auto *state = new QString(); // the random number of this connection
         *state = m_password.isEmpty() ? QString() : QStringLiteral("498e4a67");
-        socket->write(m_password.isEmpty() ? "PJLINK 0\r" : QByteArray("PJLINK 1 ") + state->toLatin1() + "\r");
+        socket->write(m_password.isEmpty() ? QByteArray("PJLINK 0\r") : QByteArray("PJLINK 1 ") + state->toLatin1() + "\r");
         connect(socket, &QTcpSocket::disconnected, socket, [state] { delete state; });
         auto *authed = new bool(m_password.isEmpty());
         connect(socket, &QTcpSocket::disconnected, socket, [authed] { delete authed; });

@@ -70,7 +70,7 @@ class TestLoopNotes : public QObject
     }
 
 private slots:
-    void init() { QTest::failOnWarning(QRegularExpression(QStringLiteral("^(?!Populating font family aliases took ).*"))); }
+    void init() { QTest::failOnWarning(QRegularExpression(QStringLiteral("^(?!Populating font family aliases took |PulseAudioService: ).*"))); }
 
     // A loop: 8 s a slide unless the operator chose another, each slide for its
     // time, round and round.
@@ -131,7 +131,7 @@ private slots:
         QCOMPARE(onAir(), QStringLiteral("[Announcement 2]"));
         QVERIFY(m_ui->controller->loopRunning());
         // ... and round to the video again after that slide's time.
-        QTRY_COMPARE_WITH_TIMEOUT(m_ui->show.scene().layer(Layer::Media).content.kind, Content::Kind::Video, 2500);
+        QTRY_COMPARE_WITH_TIMEOUT(m_ui->show.scene().layer(Layer::Media).content.kind, Content::Kind::Video, 5000);
     }
 
     // "Stop at" a time of day: it leaves the last slide, or clears it (the

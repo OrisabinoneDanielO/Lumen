@@ -55,8 +55,10 @@ private:
         QElapsedTimer since;
         since.start();
         QDeadlineTimer deadline(1000);
+        qint64 presented = -1;
         while (!deadline.hasExpired()) {
             const QJsonObject s = status();
+            presented = s.value("presentedSequence").toInteger(-1);
             if (s.isEmpty())
                 break;
             if (s.value("pid").toInteger() != m_pid) {
@@ -69,7 +71,8 @@ private:
             }
             QTest::qWait(5);
         }
-        m_failures << QStringLiteral("%1: not on screen after 1 s").arg(what);
+        // (The numbers say whether the renderer fell behind or never got it.)
+        m_failures << QStringLiteral("%1: not on screen after 1 s (scene %2, presented %3)").arg(what).arg(sequence).arg(presented);
     }
 
     void pace(int ms) { QTest::qWait(ms); }
