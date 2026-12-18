@@ -271,6 +271,10 @@ lumen_add_test(tst_loop_notes tst_loop_notes.cpp operatorharness.h)
 target_link_libraries(tst_loop_notes PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Lumen::RenderLink Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_loop_notes PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 
+# Live camera input (0.4): off by default, no camera needed.
+lumen_add_test(tst_camera tst_camera.cpp operatorharness.h)
+target_link_libraries(tst_camera PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Lumen::RenderLink Qt6::Quick Qt6::QuickTest)
+
 # Props, lower thirds and messages with fields (batch 14). Done when: props
 # persist across slides and clear independently.
 lumen_add_test(tst_props tst_props.cpp operatorharness.h rendercheck.h)

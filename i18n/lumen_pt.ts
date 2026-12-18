@@ -845,6 +845,22 @@
         <source>Import every song in a folder</source>
         <translation>Importar todas as músicas de uma pasta</translation>
     </message>
+    <message>
+        <source>Live camera input: on</source>
+        <translation>Entrada de câmara ao vivo: ligada</translation>
+    </message>
+    <message>
+        <source>Live camera input: off</source>
+        <translation>Entrada de câmara ao vivo: desligada</translation>
+    </message>
+    <message>
+        <source>Stop live camera</source>
+        <translation>Parar a câmara ao vivo</translation>
+    </message>
+    <message>
+        <source>Show %1 live</source>
+        <translation>Mostrar %1 ao vivo</translation>
+    </message>
 </context>
 <context>
     <name>Main</name>
@@ -4656,6 +4672,18 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Following MIDI timecode</source>
         <translation>Seguindo o timecode MIDI</translation>
+    </message>
+    <message>
+        <source>Turn on Live camera input first</source>
+        <translation>Ative primeiro a entrada de câmara ao vivo</translation>
+    </message>
+    <message>
+        <source>Choose a camera</source>
+        <translation>Escolha uma câmara</translation>
+    </message>
+    <message>
+        <source>%1 is not connected. Plug it in and press Camera again.</source>
+        <translation>%1 não está ligada. Ligue-a e prima Câmara de novo.</translation>
     </message>
 </context>
 <context>

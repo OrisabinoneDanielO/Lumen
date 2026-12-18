@@ -871,3 +871,14 @@ Asked for (0.3.3 #8): importers for more programs' song files, written in C++ fr
 - **Where notes show**: `stageState` adds `notes` (the slide's notes) drawn by `Stage.qml` as NOTES / `stageNotes` in the right column, in every layout but Clock; the plan item's notes stay in `detail` (the stage header, default layout; an existing test depends on it). The operator's Live panel shows `liveNotes` (slide notes, then the item's: "liveNotes"). They are never in `Scene` / `toJson(scene)`, so the main output and the stream cannot receive them.
 - Tests: new `tst_loop_notes` (default 8 s and advance on time, video waits for its end and pause, stop time with keep / clear and the countdown prop staying, stopping on another item or Clear, surviving a theme save, settings persisting, notes edited, kept, on the stage window and the Live panel, absent from the scene JSON, notes on songs and scripture).
 - Not verified: a loop of real videos on the render process (the end is driven by the status the renderer already sends; tested with fed status).
+
+## 2026-12-18: live camera input on the Media layer (for 0.4)
+
+Asked for: a camera or capture card picked in the Media panel and shown Live on the media layer, behind a setting that is off by default.
+
+- **Already there**: Camera ▾ (0.2.3) puts a camera or network camera on the **Background** layer (`camera:<name>` video content, drawn by `SlideContent.qml`'s `QCamera` + `CaptureSession` + `VideoOutput` in the render process; an unplugged camera shows black). That stays as it was, ungated: existing tests and users depend on it. No new render command or scene field was needed.
+- **New**: setting `advanced/liveCameraInput` (default off), `OperatorController::liveCameraInput`, toggled by "Live camera input: on/off" in the Camera chooser. Only when on, the chooser offers "Show <camera> live" (`showCameraLive`) which puts the same `camera:<name>` content on the **Media** layer (over the background, under the words); "Stop live camera" (`stopCameraLive`) clears it, and turning the setting off stops it. Off: `showCameraLive` refuses and the live buttons are hidden.
+- **No camera**: `showCameraLive` refuses a name not in `QMediaDevices::videoInputs()` and sets `liveCameraMessage` ("X is not connected..."); the chooser's existing "No camera found" text shows. Never another camera, never a crash.
+- **Scene**: the Media layer content round-trips through scene JSON like any video (`tst_camera::commandRoundTripsThroughSceneJson`). Protocol unchanged.
+- Tests: `tst_camera` (off by default and the UI hidden, no camera gives a message, JSON round trip). Not verified with a real camera on the Media layer here.
+- Translations: fr, es, pt for the new strings.

@@ -662,6 +662,37 @@ Rectangle {
                     font.pixelSize: 11
                     color: Theme.textMuted
                 }
+                // Advanced: a camera Live on the Media layer. Off by default.
+                LButton {
+                    objectName: "liveCameraToggle"
+                    text: root.controller.liveCameraInput ? qsTr("Live camera input: on") : qsTr("Live camera input: off")
+                    variant: root.controller.liveCameraInput ? "primary" : "default"
+                    implicitHeight: 26
+                    radius: 13
+                    fontSize: 11
+                    Accessible.role: Accessible.CheckBox
+                    Accessible.checked: root.controller.liveCameraInput
+                    onClicked: root.controller.liveCameraInput = !root.controller.liveCameraInput
+                }
+                LText {
+                    objectName: "liveCameraMessage"
+                    visible: root.controller.liveCameraInput && text !== ""
+                    height: 26
+                    verticalAlignment: Text.AlignVCenter
+                    text: root.controller.liveCameraMessage
+                    font.pixelSize: 11
+                    color: Theme.textMuted
+                }
+                LButton {
+                    objectName: "liveCameraStop"
+                    visible: root.controller.liveCameraInput && root.controller.liveCameraShown
+                    text: qsTr("Stop live camera")
+                    variant: "primary"
+                    implicitHeight: 26
+                    radius: 13
+                    fontSize: 11
+                    onClicked: root.controller.stopCameraLive()
+                }
                 LButton {
                     objectName: "cameraStopInChooser"
                     visible: root.controller.cameraBackground
@@ -684,6 +715,21 @@ Rectangle {
                         onClicked: {
                             root.controller.useCameraAsBackground(modelData)
                             cameraChooser.shown = false
+                        }
+                    }
+                }
+                Repeater {
+                    model: root.controller.liveCameraInput ? cameraChooser.names : []
+                    delegate: LButton {
+                        required property string modelData
+                        objectName: "cameraLive-" + modelData
+                        text: qsTr("Show %1 live").arg(modelData)
+                        implicitHeight: 26
+                        radius: 13
+                        fontSize: 11
+                        onClicked: {
+                            if (root.controller.showCameraLive(modelData))
+                                cameraChooser.shown = false
                         }
                     }
                 }

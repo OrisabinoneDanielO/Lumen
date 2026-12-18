@@ -102,6 +102,7 @@ OperatorController::OperatorController(ShowController &show, bool editAvailable,
     m_slideTileWidth = std::clamp(settings.value(QStringLiteral("view/slideTileWidth"), 200).toInt(), 150, 420);
     m_mediaTileWidth = std::clamp(settings.value(QStringLiteral("view/mediaTileWidth"), 168).toInt(), 120, 300);
     m_liveVideoPreview = settings.value(QStringLiteral("view/liveVideoPreview"), true).toBool();
+    m_liveCameraInput = settings.value(QStringLiteral("advanced/liveCameraInput"), false).toBool();
     m_verseTimeout.setSingleShot(true);
     m_verseTimeout.setInterval(1500);
     connect(&m_verseTimeout, &QTimer::timeout, this, [this] { m_versePending = false; });
@@ -1311,6 +1312,50 @@ void OperatorController::stopCamera()
 {
     if (cameraBackground())
         clearLayer(QStringLiteral("background"));
+}
+
+void OperatorController::setLiveCameraInput(bool on)
+{
+    if (on == m_liveCameraInput)
+        return;
+    m_liveCameraInput = on;
+    QSettings().setValue(QStringLiteral("advanced/liveCameraInput"), on);
+    if (!on)
+        stopCameraLive();
+    m_liveCameraMessage.clear();
+    emit liveCameraChanged();
+}
+
+bool OperatorController::liveCameraShown() const
+{
+    const Content &media = m_show.scene().layer(Layer::Media).content;
+    return media.kind == Content::Kind::Video && media.videoPath.startsWith(QLatin1String("camera:"));
+}
+
+bool OperatorController::showCameraLive(const QString &name)
+{
+    const auto refuse = [this](const QString &why) {
+        m_liveCameraMessage = why;
+        emit liveCameraChanged();
+        return false;
+    };
+    if (!m_liveCameraInput)
+        return refuse(tr("Turn on Live camera input first"));
+    if (m_editMode || name.trimmed().isEmpty())
+        return refuse(tr("Choose a camera"));
+    if (!cameras().contains(name))
+        return refuse(tr("%1 is not connected. Plug it in and press Camera again.").arg(name));
+    m_liveCameraMessage.clear();
+    m_show.setContent(Layer::Media, Content::video(QStringLiteral("camera:") + name, true, 0.0));
+    emit liveCameraChanged();
+    emit stateChanged();
+    return true;
+}
+
+void OperatorController::stopCameraLive()
+{
+    if (liveCameraShown())
+        clearLayer(QStringLiteral("media"));
 }
 
 void OperatorController::setLogoMedia(const QString &path)

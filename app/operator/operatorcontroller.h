@@ -550,6 +550,20 @@ public:
     Q_PROPERTY(bool cameraBackground READ cameraBackground NOTIFY stateChanged)
     bool cameraBackground() const;
     Q_INVOKABLE void stopCamera();
+    // Live camera input (setting advanced/liveCameraInput, off by default):
+    // a camera shown Live on the Media layer (over the background, under the
+    // words) by the render process. With the setting off none of this shows
+    // and showCameraLive refuses. No such camera: false, and
+    // liveCameraMessage says so (never a crash, never another camera).
+    Q_PROPERTY(bool liveCameraInput READ liveCameraInput WRITE setLiveCameraInput NOTIFY liveCameraChanged)
+    bool liveCameraInput() const { return m_liveCameraInput; }
+    void setLiveCameraInput(bool on);
+    Q_PROPERTY(bool liveCameraShown READ liveCameraShown NOTIFY stateChanged)
+    bool liveCameraShown() const;
+    Q_PROPERTY(QString liveCameraMessage READ liveCameraMessage NOTIFY liveCameraChanged)
+    QString liveCameraMessage() const { return m_liveCameraMessage; }
+    Q_INVOKABLE bool showCameraLive(const QString &name);
+    Q_INVOKABLE void stopCameraLive();
     Q_INVOKABLE bool exportPlan(const QUrl &file);
     // A .lumen file, or a service order made elsewhere (planimport.h:
     // OpenLP .osz/.osj, a .txt or .csv list): a new plan, its songs matched
@@ -705,6 +719,7 @@ signals:
     void slideTileWidthChanged();
     void mediaTileWidthChanged();
     void liveVideoPreviewChanged();
+    void liveCameraChanged();
     void transitionChanged();
     void stateChanged();
     void messageOptionsChanged();
@@ -790,6 +805,8 @@ private:
     bool setPresentationMeta(const QString &key, const QJsonValue &value); // removed if undefined
     int m_slideTileWidth = 200;
     bool m_liveVideoPreview = true;
+    bool m_liveCameraInput = false;
+    QString m_liveCameraMessage;
     int m_mediaTileWidth = 168;
     // Plan undo: the plan's items before each change (plan id, items).
     std::vector<std::pair<QString, std::vector<core::data::PlanItem>>> m_planUndo;
