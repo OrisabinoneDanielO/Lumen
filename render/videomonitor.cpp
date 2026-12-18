@@ -1,5 +1,6 @@
 #include "videomonitor.h"
 
+#include <QDebug>
 #include <QVideoSink>
 
 #include <cmath>
@@ -27,6 +28,10 @@ void VideoMonitor::onFrame(const QVideoFrame &frame)
     if (m_stats.frames == 1) {
         m_stats.startMs = wall - m_shownAt;
         m_stats.starts = 1;
+        // Read by "Copy diagnostics" (the operator finds the last such line).
+        qInfo("video decode: %s", frame.handleType() == QVideoFrame::RhiTextureHandle
+                                      ? "hardware (frames arrive as GPU textures)"
+                                      : "software (frames are copied by the CPU)");
     }
 
     if (m_lastWallMs >= 0) {
@@ -34,6 +39,11 @@ void VideoMonitor::onFrame(const QVideoFrame &frame)
         m_stats.maxGapMs = std::max(m_stats.maxGapMs, gap);
         if (gap > 100.0)
             ++m_stats.stalls;
+        if (m_frameUs > 0) {
+            ++m_stats.gaps;
+            if (gap > 2.0 * double(m_frameUs) / 1000.0)
+                ++m_stats.lateFrames;
+        }
     }
     m_lastWallMs = wall;
 

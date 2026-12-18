@@ -205,6 +205,14 @@ target_compile_definitions(tst_video_start PRIVATE
     LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 add_dependencies(tst_video_start lumen-render)
 
+# Smooth playback: few long gaps between a looping video's frames.
+lumen_add_test(tst_frame_timing tst_frame_timing.cpp)
+target_link_libraries(tst_frame_timing PRIVATE Lumen::RenderLink Lumen::Core)
+target_compile_definitions(tst_frame_timing PRIVATE
+    LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>"
+    LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+add_dependencies(tst_frame_timing lumen-render)
+
 # Importing media, media slides, motion backgrounds and the Media tab.
 lumen_add_test(tst_media tst_media.cpp operatorharness.h)
 target_link_libraries(tst_media PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
@@ -350,7 +358,7 @@ set_tests_properties(lumen_check_install PROPERTIES
 
 # Speed checks against the reference hardware (support/timing.h): CI's macOS
 # job runs these separately, as advisory.
-set_tests_properties(tst_render_scene tst_video_start tst_video_soak tst_rehearsal tst_timecode PROPERTIES LABELS timing)
+set_tests_properties(tst_render_scene tst_video_start tst_video_soak tst_frame_timing tst_rehearsal tst_timecode PROPERTIES LABELS timing)
 
 # The screen setup: which screen is the main output and which the stage
 # display, on three virtual screens; the renderer moves and labels itself.
@@ -425,7 +433,16 @@ target_link_libraries(tst_window_placement PRIVATE Lumen::Operator Qt6::Gui)
 lumen_add_test(tst_window_sizes tst_window_sizes.cpp operatorharness.h)
 target_link_libraries(tst_window_sizes PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_window_sizes PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
-set_tests_properties(tst_window_sizes PROPERTIES TIMEOUT 180)
+set_tests_properties(tst_window_sizes PROPERTIES TIMEOUT 180 RESOURCE_LOCK window_sizes_settings)
+# The same checks at 125%, 150% and 200% display scaling (the window sizes
+# are the monitors' pixels divided by the scale).
+foreach(scale 1.25 1.5 2)
+    string(REPLACE "." "_" scale_name ${scale})
+    add_test(NAME tst_window_sizes_scale_${scale_name} COMMAND tst_window_sizes everythingFits savedPanelSizesFitSmallWindows)
+    set_tests_properties(tst_window_sizes_scale_${scale_name} PROPERTIES
+        ENVIRONMENT "${lumen_test_env};QT_SCALE_FACTOR=${scale}" TIMEOUT 240
+        RESOURCE_LOCK window_sizes_settings) # the runs share one settings file
+endforeach()
 
 # Appearance (liquid glass Phases 0 and 1): no colour outside Theme.qml;
 # System/Light/Dark remembered, repainting both windows, text contrast AA.
