@@ -59,6 +59,8 @@ Item {
         font.pixelSize: Math.max(1, Math.round((s.size || 64) * root.unit))
         font.bold: s.bold === true
         font.italic: s.italic === true
+        // A bilingual song's second language line in ALL CAPS (theme option).
+        font.capitalization: s.uppercase === true ? Font.AllUppercase : Font.MixedCase
         horizontalAlignment: root.hAlign(s.align)
         verticalAlignment: root.vAlign(s.valign)
         wrapMode: Text.WordWrap

@@ -675,6 +675,29 @@ Item {
                                 suffix: "×"
                             }
                         }
+                        // Two-language songs: how the second language line is drawn.
+                        Field {
+                            label: qsTr("Second language")
+                            visible: root.themes.appliesTo === "song"
+                            Toggle {
+                                objectName: "themeSecondUppercase"
+                                text: qsTr("ALL CAPS")
+                                on: root.s.secondUppercase === true
+                                onClicked: root.themes.setStyleValue("secondUppercase", !(root.s.secondUppercase === true))
+                            }
+                        }
+                        Field {
+                            label: qsTr("Second language spacing")
+                            visible: root.themes.appliesTo === "song"
+                            Stepper {
+                                objectName: "themeSecondLineHeight"
+                                key: "secondLineHeight"
+                                value: root.s.secondLineHeight || root.s.lineHeight || 1.2
+                                step: 0.1
+                                decimals: 1
+                                suffix: "×"
+                            }
+                        }
                         Field {
                             label: qsTr("Colour")
                             ColourSwatches {

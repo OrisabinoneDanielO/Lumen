@@ -43,6 +43,11 @@ core::Status ensureDefaultThemes(core::data::Database &db);
 inline const QString streamThemeName = QStringLiteral("Stream lower third");
 core::Status ensureStreamTheme(core::data::Database &db);
 
+// The sample themes offered on the first-start Extras page: a few extra looks
+// (large print, a serif song, a two-language song) made once, by name; none is a
+// default. Returns how many were added (0 when they are already there).
+core::Result<int> addSampleThemes(core::data::Database &db);
+
 core::Result<std::vector<ThemeView>> listThemes(core::data::Database &db);
 core::Result<ThemeView> loadTheme(core::data::Database &db, const QString &id);
 

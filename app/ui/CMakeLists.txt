@@ -15,6 +15,7 @@ qt_add_qml_module(lumen_ui
         DragGhost.qml
         RemoveButton.qml
         ScreensPopover.qml
+        ExtrasPage.qml
         UpdatePopover.qml
         Theme.qml
         LText.qml

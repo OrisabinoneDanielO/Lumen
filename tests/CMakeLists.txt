@@ -417,6 +417,11 @@ target_compile_definitions(tst_ui_colours PRIVATE
     LUMEN_UI_DIR="${CMAKE_SOURCE_DIR}/app/ui"
     LUMEN_COLOUR_ALLOWLIST="${CMAKE_CURRENT_SOURCE_DIR}/data/ui-colour-allowlist.txt")
 
+# 0.4: Show advanced options, first-start Extras page, bilingual second line, video preview setting.
+lumen_add_test(tst_extras_settings tst_extras_settings.cpp operatorharness.h)
+target_link_libraries(tst_extras_settings PRIVATE lumen_ui lumen_uiplugin lumen_render_lib Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+set_tests_properties(tst_extras_settings PROPERTIES TIMEOUT 120)
+
 lumen_add_test(tst_appearance tst_appearance.cpp operatorharness.h)
 target_link_libraries(tst_appearance PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_appearance PRIVATE LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}")

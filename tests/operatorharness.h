@@ -182,6 +182,7 @@ public:
              {QStringLiteral("diagnostics"), QVariant::fromValue<QObject *>(diagnostics.get())},
              {QStringLiteral("language"), QVariant::fromValue<QObject *>(language.get())},
              {QStringLiteral("upgradeBackup"), upgradeBackup},
+             {QStringLiteral("extras"), QVariant::fromValue<QObject *>(extras)},
              {QStringLiteral("appearance"), QVariant::fromValue<QObject *>(appearance)}});
         engine->loadFromModule("Lumen.Ui", "Main");
         if (engine->rootObjects().isEmpty()) {
@@ -323,6 +324,8 @@ public:
     core::scripture::BibleStore *bibles = nullptr;
     // Set before load() to give the window an app::Appearance (else none).
     QObject *appearance = nullptr;
+    // Set before load() to give it the Settings page and the first-start Extras page (else none).
+    QObject *extras = nullptr;
 
     core::show::ShowController show;
     std::unique_ptr<core::songs::SongLibrary> songs;

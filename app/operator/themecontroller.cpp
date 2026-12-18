@@ -191,6 +191,10 @@ void ThemeController::setStyleValue(const QString &key, const QVariant &value)
                           : QRectF(inset, inset, 1 - 2 * inset, 1 - 2 * inset);
         json.insert(QStringLiteral("safeArea"), QJsonObject{{"x", area.x()}, {"y", area.y()},
                                                             {"w", area.width()}, {"h", area.height()}});
+    } else if (key == QLatin1String("secondLineHeight")) {
+        // The second language line's own spacing; 0 puts it back to "same as the words".
+        const double h = value.toDouble();
+        json.insert(key, h <= 0 ? 0.0 : std::round(qBound(0.8, h, 2.0) * 20) / 20);
     } else if (key == QLatin1String("lineHeight")) {
         // 0.8 to 2.0 times the size, in steps of 0.05.
         json.insert(key, std::round(qBound(0.8, value.toDouble(), 2.0) * 20) / 20);

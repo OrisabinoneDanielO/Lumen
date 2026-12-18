@@ -2599,6 +2599,26 @@
         <source>All files (*)</source>
         <translation>Tous les fichiers (*)</translation>
     </message>
+    <message>
+        <source>Settings…</source>
+        <translation>Réglages…</translation>
+    </message>
+    <message>
+        <source>Moving video in Preview and Live</source>
+        <translation>Vidéo animée dans Aperçu et Direct</translation>
+    </message>
+    <message>
+        <source>Still frame</source>
+        <translation>Image fixe</translation>
+    </message>
+    <message>
+        <source>Show advanced options</source>
+        <translation>Afficher les options avancées</translation>
+    </message>
+    <message>
+        <source>Advanced options apply the next time Lumen starts.</source>
+        <translation>Les options avancées s’appliquent au prochain démarrage de Lumen.</translation>
+    </message>
 </context>
 <context>
     <name>SharePopover</name>
@@ -3704,6 +3724,14 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
     <message>
         <source>Revert</source>
         <translation>Rétablir</translation>
+    </message>
+    <message>
+        <source>Second language</source>
+        <translation>Deuxième langue</translation>
+    </message>
+    <message>
+        <source>Second language spacing</source>
+        <translation>Interligne de la deuxième langue</translation>
     </message>
 </context>
 <context>
@@ -5177,6 +5205,64 @@ Titre ou fonction</translation>
     <message>
         <source>Chapter and verse not understood; try John 3:16-18</source>
         <translation>Chapitre et verset non compris ; essayez Jean 3:16-18</translation>
+    </message>
+</context>
+<context>
+    <name>ExtrasPage</name>
+    <message>
+        <source>WELCOME TO LUMEN</source>
+        <translation>BIENVENUE DANS LUMEN</translation>
+    </message>
+    <message>
+        <source>Lumen is ready to use. You can add a few extras now, or skip this and add them later. You will not be asked again.</source>
+        <translation>Lumen est prêt. Vous pouvez ajouter quelques extras maintenant, ou passer et les ajouter plus tard. On ne vous le demandera plus.</translation>
+    </message>
+    <message>
+        <source>More Bible translations</source>
+        <translation>Plus de traductions de la Bible</translation>
+    </message>
+    <message>
+        <source>Sample songs and themes</source>
+        <translation>Chants et thèmes d’exemple</translation>
+    </message>
+    <message>
+        <source>Stage display</source>
+        <translation>Affichage scène</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Passer</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuer</translation>
+    </message>
+</context>
+<context>
+    <name>ExtrasSettings</name>
+    <message>
+        <source>Timecode cues</source>
+        <translation>Repères de timecode</translation>
+    </message>
+    <message>
+        <source>Cues fired from a timecode</source>
+        <translation>Repères déclenchés par un timecode</translation>
+    </message>
+    <message>
+        <source>NDI output</source>
+        <translation>Sortie NDI</translation>
+    </message>
+    <message>
+        <source>Untested; needs the NDI Runtime</source>
+        <translation>Non testé ; nécessite NDI Runtime</translation>
+    </message>
+    <message>
+        <source>Unfinished translations</source>
+        <translation>Traductions inachevées</translation>
+    </message>
+    <message>
+        <source>Also list languages not fully translated</source>
+        <translation>Lister aussi les langues pas entièrement traduites</translation>
     </message>
 </context>
 </TS>

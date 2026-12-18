@@ -34,6 +34,10 @@ QJsonObject TextStyle::toJson() const
         json.insert("footerFollowsText", true);
     if (uppercase)
         json.insert("uppercase", true);
+    if (secondUppercase)
+        json.insert("secondUppercase", true);
+    if (secondLineHeight > 0)
+        json.insert("secondLineHeight", secondLineHeight);
     if (readable != QLatin1String("help"))
         json.insert("readable", readable);
     return json;
@@ -70,6 +74,9 @@ TextStyle TextStyle::fromJson(const QJsonObject &json)
     s.italic = json.value("italic").toBool(false);
     s.footerFollowsText = json.value("footerFollowsText").toBool(false);
     s.uppercase = json.value("uppercase").toBool(false);
+    s.secondUppercase = json.value("secondUppercase").toBool(false);
+    if (const double h = json.value("secondLineHeight").toDouble(0.0); h >= 0.8 && h <= 2.5)
+        s.secondLineHeight = h;
     if (const QString r = json.value("readable").toString(); r == QLatin1String("off") || r == QLatin1String("auto"))
         s.readable = r;
     return s;

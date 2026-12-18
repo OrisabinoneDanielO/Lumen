@@ -2,6 +2,7 @@
 #include "scripturecontroller.h"
 #include "language.h"
 #include "appearance.h"
+#include "extrassettings.h"
 #include "servicedata.h"
 #include "themecontroller.h"
 #include "deckimporter.h"
@@ -945,6 +946,29 @@ int main(int argc, char *argv[])
     // System, Light or Dark (Plan > Appearance); saved as it changes.
     app::Appearance appearance;
 
+    // Plan > Settings (Show advanced options), and the Extras page on the very
+    // first launch: not in checks or short test runs, and not for a library
+    // that already has the free songs (it has been used before).
+    app::ExtrasSettings extras;
+    extras.setFirstStartAllowed(!checking && !parser.isSet(quitAfter) && library->path() != data::Database::inMemory()
+                                && settings.value(QStringLiteral("songs/freeCollection"), 0).toInt() == 0);
+    QObject::connect(&extras, &app::ExtrasSettings::extrasChosen, &app, [&](bool bibles, bool samples, bool stage) {
+        if (samples) {
+            if (const auto added = app::addSampleThemes(*library); !added.ok())
+                qWarning("Sample themes not added: %s", qPrintable(added.error().message));
+            if (const auto added = app::addFreeSongs(*library, songLibrary, app::builtInFreeSongs()); !added.ok())
+                qWarning("Free songs not added: %s", qPrintable(added.error().message));
+            themeController.refresh();
+            controller.refreshLibrary();
+        }
+        if (stage && !stageController.connected()) {
+            turnStageOn();
+            QSettings().setValue(QLatin1String(stageEnabledKey), true);
+        }
+        if (bibles)
+            controller.scriptureRequested(); // the Scripture window, where a Bible can be added
+    });
+
     app::Diagnostics::Options diagnosticsOptions;
     diagnosticsOptions.language = [&language] { return language.current(); };
     app::Diagnostics diagnostics(diagnosticsOptions);
@@ -978,6 +1002,7 @@ int main(int argc, char *argv[])
                                  {QStringLiteral("diagnostics"), QVariant::fromValue<QObject *>(&diagnostics)},
                                  {QStringLiteral("language"), QVariant::fromValue<QObject *>(&language)},
                                  {QStringLiteral("upgradeBackup"), QDir::toNativeSeparators(upgradeBackup)},
+                                 {QStringLiteral("extras"), QVariant::fromValue<QObject *>(&extras)},
                                  {QStringLiteral("appearance"), QVariant::fromValue<QObject *>(&appearance)}});
     startupStep("starting the window");
     engine.loadFromModule("Lumen.Ui", "Main");
