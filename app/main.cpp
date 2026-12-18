@@ -8,6 +8,7 @@
 #include "diagnostics.h"
 #include "themes.h"
 #include "editorcontroller.h"
+#include "audioplayer.h"
 #include "messagetemplates.h"
 #include "sharing.h"
 #include "sharedscreen.h"
@@ -462,6 +463,9 @@ int main(int argc, char *argv[])
     propsController.setPictureFolder(QDir(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)).filePath(QStringLiteral("props")));
     app::MessageTemplates messageTemplates(controller);
     messageTemplates.attach(*library);
+    // The audio player strip: off unless audio/enabled is on (0.4).
+    app::AudioPlayer audioPlayer;
+    audioPlayer.attach(*library);
     app::EditorController editorController(controller);
     editorController.attach(*library, &songLibrary);
 
@@ -962,6 +966,7 @@ int main(int argc, char *argv[])
                                  {QStringLiteral("projectorController"), QVariant::fromValue<QObject *>(&projectorController)},
                                  {QStringLiteral("propsController"), QVariant::fromValue<QObject *>(&propsController)},
                                  {QStringLiteral("messageTemplates"), QVariant::fromValue<QObject *>(&messageTemplates)},
+                                 {QStringLiteral("audioPlayer"), QVariant::fromValue<QObject *>(&audioPlayer)},
                                  {QStringLiteral("streamController"), QVariant::fromValue<QObject *>(&streamController)},
                                  {QStringLiteral("editorController"), QVariant::fromValue<QObject *>(&editorController)},
                                  {QStringLiteral("sharing"), QVariant::fromValue<QObject *>(&sharing)},

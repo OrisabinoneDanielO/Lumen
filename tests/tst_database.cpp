@@ -45,6 +45,8 @@ private slots:
             QSqlQuery query(db.value()->connection());
             QVERIFY(query.exec(QStringLiteral("DROP TABLE plan_templates")));
             QVERIFY(query.exec(QStringLiteral("ALTER TABLE plan_items DROP COLUMN duration_seconds")));
+            QVERIFY(query.exec(QStringLiteral("DROP TABLE audio_tracks")));
+            QVERIFY(query.exec(QStringLiteral("DROP TABLE audio_playlists"))); // schema 9
             QVERIFY(query.exec(QStringLiteral("PRAGMA user_version = 7")));
         }
         auto db = Database::open(path);
@@ -104,7 +106,9 @@ private slots:
         while (query.next())
             tables << query.value(0).toString();
         const QStringList expected{
-            "arrangement_groups", "arrangements", "elements", "libraries",
+            "arrangement_groups", "arrangements",
+            "audio_playlists", "audio_tracks", // schema version 9
+            "elements", "libraries",
             "media_assets",       "messages",     "outputs",  "plan_items",
             "plan_templates", // schema version 8
             "plans",              "presentations",

@@ -21,6 +21,8 @@ Window {
     // Props and message templates (batch 14); optional.
     property QtObject propsController: null
     property QtObject messageTemplates: null
+    // The audio player (0.4); optional, and shown only when its setting is on.
+    property QtObject audioPlayer: null
     // The stream output (batch 15); optional.
     property QtObject streamController: null
     // The slide editor (batch 16); optional.
@@ -448,6 +450,21 @@ Window {
                     messagePopover.visible = !messagePopover.visible
                     if (messagePopover.visible)
                         messagePopover.focusInput()
+                }
+            }
+
+            // Only built when the audio player exists and its setting is on.
+            Loader {
+                id: audioStripLoader
+                objectName: "audioStripHost"
+                active: window.audioPlayer !== null && window.audioPlayer.enabled
+                visible: active
+                Layout.fillWidth: true
+                Layout.preferredHeight: active ? 44 : 0
+                Layout.bottomMargin: active && Theme.glass ? Theme.glassGap : 0
+                sourceComponent: AudioStrip {
+                    player: window.audioPlayer
+                    onCloseRequested: window.audioPlayer.enabled = false
                 }
             }
 

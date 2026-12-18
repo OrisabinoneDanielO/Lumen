@@ -59,6 +59,8 @@ add_library(lumen_operator STATIC
     propscontroller.cpp
     messagetemplates.h
     messagetemplates.cpp
+    audioplayer.h
+    audioplayer.cpp
     streamcontroller.h
     streamcontroller.cpp
     editorcontroller.h
