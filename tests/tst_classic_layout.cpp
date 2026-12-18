@@ -247,6 +247,8 @@ private slots:
         QVERIFY(!ui.item(QStringLiteral("libraryPreviewPrevious"))->isEnabled());
         const QString first = ui.item(QStringLiteral("libraryPreviewFrame"))->property("text").toString();
         QVERIFY(!first.isEmpty());
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            ui.window->grabWindow().save(QStringLiteral("%1/classic-%2x%3.png").arg(dir).arg(width).arg(height));
 
         QVERIFY(ui.click(QStringLiteral("libraryPreviewNext")));
         QTRY_COMPARE(text(ui, "libraryPreviewCount"), QStringLiteral("Slide 2 of %1").arg(slides));
