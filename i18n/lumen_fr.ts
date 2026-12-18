@@ -384,6 +384,18 @@
         <translation>Remplir</translation>
     </message>
     <message>
+        <source>To front</source>
+        <translation>Au premier plan</translation>
+    </message>
+    <message>
+        <source>To back</source>
+        <translation>À l'arrière-plan</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Rétablir</translation>
+    </message>
+    <message>
         <source>Forward</source>
         <translation>Avant</translation>
     </message>
