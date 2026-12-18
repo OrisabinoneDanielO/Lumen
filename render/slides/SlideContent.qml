@@ -384,8 +384,13 @@ Item {
                         && player.playbackState === MediaPlayer.PlayingState) {
                         if (view.loop)
                             player.position = view.trimInMs
-                        else
+                        else {
                             player.pause() // stays on the last frame, like Play once
+                            // A slow computer can run past it before the pause
+                            // lands: back to the out point itself.
+                            if (player.position > view.trimOutMs)
+                                player.position = view.trimOutMs
+                        }
                     }
                 }
                 // Position updates can be far apart; the out point is
@@ -449,6 +454,12 @@ Item {
                         }
                     }
                     onPositionChanged: videoItem.checkEnd()
+                    // When a late pause lands past the out point, go back to it.
+                    onPlaybackStateChanged: {
+                        if (playbackState === MediaPlayer.PausedState && view.trimOutMs > 0
+                            && !view.loop && position > view.trimOutMs)
+                            position = view.trimOutMs
+                    }
                     videoOutput: output
                     audioOutput: AudioOutput {
                         id: sound
