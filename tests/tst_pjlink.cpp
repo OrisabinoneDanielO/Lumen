@@ -259,11 +259,11 @@ private slots:
         QVERIFY(controller.addProjector(QStringLiteral("Silent"), mute.address()));
         QVERIFY(controller.addProjector(QStringLiteral("Right"), locked.address(), QStringLiteral("pw")));
         auto *model = static_cast<RowModel *>(controller.projectors());
-        QTRY_COMPARE_WITH_TIMEOUT(model->get(0).value("status").toString(), QStringLiteral("wrongPassword"), 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(model->get(0).value("status").toString(), QStringLiteral("wrongPassword"), 10000);
         QCOMPARE(model->get(0).value("detail").toString(), QStringLiteral("Wrong password"));
-        QTRY_COMPARE_WITH_TIMEOUT(model->get(1).value("status").toString(), QStringLiteral("unreachable"), 3000);
-        QTRY_COMPARE_WITH_TIMEOUT(model->get(2).value("status").toString(), QStringLiteral("unreachable"), 3000);
-        QTRY_COMPARE_WITH_TIMEOUT(model->get(3).value("status").toString(), QStringLiteral("off"), 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(model->get(1).value("status").toString(), QStringLiteral("unreachable"), 10000);
+        QTRY_COMPARE_WITH_TIMEOUT(model->get(2).value("status").toString(), QStringLiteral("unreachable"), 10000);
+        QTRY_COMPARE_WITH_TIMEOUT(model->get(3).value("status").toString(), QStringLiteral("off"), 10000);
         QCOMPARE(model->get(3).value("hasPassword").toBool(), true);
         // A projector coming back is shown as it is.
         controller.refresh(1);

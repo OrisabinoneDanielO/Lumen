@@ -147,7 +147,7 @@ private slots:
         QVERIFY(ui.click("copyDiagnostics"));
         const QStringList files = QDir(target.path()).entryList({QStringLiteral("lumen-diagnostics-*.txt")});
         QCOMPARE(files.size(), 1);
-        const QString path = target.filePath(files.first());
+        const QString path = QDir::toNativeSeparators(target.filePath(files.first()));
         QCOMPARE(QGuiApplication::clipboard()->text(), path);
         QTRY_VERIFY(ui.item("diagnosticsStatus")->isVisible());
         QVERIFY(ui.item("diagnosticsStatus")->property("text").toString().contains(path));

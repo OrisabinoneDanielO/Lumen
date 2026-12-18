@@ -181,11 +181,12 @@ bool Diagnostics::save()
         return false;
     }
     file.close();
-    m_savedPath = path;
+    // The full path in the system's own form (C:\Users\... on Windows), so
+    // it can be pasted into a file dialog or Explorer as it is.
+    m_savedPath = QDir::toNativeSeparators(path);
     if (QClipboard *clipboard = QGuiApplication::clipboard())
-        clipboard->setText(path);
-    m_status = tr("Saved to %1 (the path is copied). Attach this file to your bug report.")
-                   .arg(withoutHome(QDir::toNativeSeparators(path), m_options.home));
+        clipboard->setText(m_savedPath);
+    m_status = tr("Saved to %1 (the path is copied). Attach this file to your bug report.").arg(m_savedPath);
     emit changed();
     return true;
 }
