@@ -1,3 +1,4 @@
+#include "audioplayer.h"
 #include "extrassettings.h"
 #include "operatorharness.h"
 #include "themes.h"
@@ -257,6 +258,26 @@ private slots:
         QCOMPARE(QSettings().value(QStringLiteral("view/liveVideoPreview")).toBool(), false);
         QVERIFY(h.click(QStringLiteral("settingVideoPreview")));
         QVERIFY(h.controller->liveVideoPreview());
+    }
+
+    // The audio player strip is switched on and off from Settings.
+    void audioPlayerSwitchInSettings()
+    {
+        QSettings().remove(QStringLiteral("audio/enabled"));
+        app::AudioPlayer player;
+        OperatorHarness h;
+        h.audioPlayer = &player;
+        QString error;
+        QVERIFY2(h.load(false, &error), qPrintable(error));
+        QVERIFY(!player.enabled()); // off by default
+        QVERIFY(h.click(QStringLiteral("planMenuButton")));
+        QVERIFY(h.click(QStringLiteral("planSettings")));
+        QVERIFY(h.click(QStringLiteral("settingAudioPlayer")));
+        QVERIFY(player.enabled());
+        QCOMPARE(QSettings().value(QStringLiteral("audio/enabled")).toBool(), true);
+        QTRY_VERIFY(h.item(QStringLiteral("audioStrip")) && h.item(QStringLiteral("audioStrip"))->isVisible());
+        player.setEnabled(false);
+        QSettings().remove(QStringLiteral("audio/enabled"));
     }
 };
 

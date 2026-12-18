@@ -26,6 +26,7 @@ Rectangle {
     // Plan ▾ → Appearance: saved through this when given, else only Theme.mode.
     property QtObject appearance: null
     property QtObject extras: null // Settings (Show advanced options), or null
+    property QtObject audioPlayer: null // the audio player strip, or null
     function chooseAppearance(mode) {
         if (appearance)
             appearance.mode = mode
@@ -992,6 +993,13 @@ Rectangle {
                         text: (root.controller.liveVideoPreview ? "✓ " : "") + qsTr("Moving video in Preview and Live")
                         detail: root.controller.liveVideoPreview ? "" : qsTr("Still frame")
                         onTriggered: root.controller.liveVideoPreview = !root.controller.liveVideoPreview
+                    }
+                    MenuEntry {
+                        objectName: "settingAudioPlayer"
+                        visible: root.audioPlayer !== null
+                        text: (root.audioPlayer && root.audioPlayer.enabled ? "✓ " : "") + qsTr("Audio player")
+                        detail: qsTr("Music before and after the service")
+                        onTriggered: root.audioPlayer.enabled = !root.audioPlayer.enabled
                     }
                     MenuEntry {
                         objectName: "settingShowAdvanced"

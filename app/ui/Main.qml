@@ -566,6 +566,7 @@ Window {
                     language: window.language
                     appearance: window.appearance
                     extras: window.extras
+                    audioPlayer: window.audioPlayer
                     scriptureAvailable: window.scripture !== null
                     onAddRequested: what => {
                         if (what === "scripture")

@@ -2241,6 +2241,14 @@
 <context>
     <name>ServicePlanPanel</name>
     <message>
+        <source>Audio player</source>
+        <translation>Reproductor de audio</translation>
+    </message>
+    <message>
+        <source>Music before and after the service</source>
+        <translation>Música antes y después del culto</translation>
+    </message>
+    <message>
         <source>On</source>
         <translation>Activado</translation>
     </message>

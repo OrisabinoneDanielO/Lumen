@@ -183,6 +183,7 @@ public:
              {QStringLiteral("language"), QVariant::fromValue<QObject *>(language.get())},
              {QStringLiteral("upgradeBackup"), upgradeBackup},
              {QStringLiteral("extras"), QVariant::fromValue<QObject *>(extras)},
+             {QStringLiteral("audioPlayer"), QVariant::fromValue<QObject *>(audioPlayer)},
              {QStringLiteral("appearance"), QVariant::fromValue<QObject *>(appearance)}});
         engine->loadFromModule("Lumen.Ui", "Main");
         if (engine->rootObjects().isEmpty()) {
@@ -330,6 +331,8 @@ public:
     QObject *appearance = nullptr;
     // Set before load() to give it the Settings page and the first-start Extras page (else none).
     QObject *extras = nullptr;
+    // Set before load() to give it the audio player strip (else none).
+    QObject *audioPlayer = nullptr;
     // Set before load() to keep the window's own default layout (Classic).
     bool classicLayout = false;
 
