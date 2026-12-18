@@ -5525,7 +5525,8 @@ Título o cargo</translation>
         <source>System default</source>
         <translation>Predeterminada del sistema</translation>
     </message>
-    <message>
+</context>
+<context>
     <name>LiveOutputPanel</name>
     <message>
         <source>Live</source>

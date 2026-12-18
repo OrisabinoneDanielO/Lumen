@@ -5525,7 +5525,8 @@ Título ou função</translation>
         <source>System default</source>
         <translation>Padrão do sistema</translation>
     </message>
-    <message>
+</context>
+<context>
     <name>LiveOutputPanel</name>
     <message>
         <source>Live</source>
