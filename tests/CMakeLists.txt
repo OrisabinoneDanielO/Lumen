@@ -416,14 +416,15 @@ target_link_libraries(tst_window_placement PRIVATE Lumen::Operator Qt6::Gui)
 lumen_add_test(tst_window_sizes tst_window_sizes.cpp operatorharness.h)
 target_link_libraries(tst_window_sizes PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_window_sizes PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
-set_tests_properties(tst_window_sizes PROPERTIES TIMEOUT 180)
+set_tests_properties(tst_window_sizes PROPERTIES TIMEOUT 180 RESOURCE_LOCK window_sizes_settings)
 # The same checks at 125%, 150% and 200% display scaling (the window sizes
 # are the monitors' pixels divided by the scale).
 foreach(scale 1.25 1.5 2)
     string(REPLACE "." "_" scale_name ${scale})
     add_test(NAME tst_window_sizes_scale_${scale_name} COMMAND tst_window_sizes everythingFits savedPanelSizesFitSmallWindows)
     set_tests_properties(tst_window_sizes_scale_${scale_name} PROPERTIES
-        ENVIRONMENT "${lumen_test_env};QT_SCALE_FACTOR=${scale}" TIMEOUT 240)
+        ENVIRONMENT "${lumen_test_env};QT_SCALE_FACTOR=${scale}" TIMEOUT 240
+        RESOURCE_LOCK window_sizes_settings) # the runs share one settings file
 endforeach()
 
 # Appearance (liquid glass Phases 0 and 1): no colour outside Theme.qml;
