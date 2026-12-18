@@ -80,6 +80,8 @@ namespace {
 constexpr auto outputEnabledKey = "output/enabled"; // on by default since batch 12
 constexpr auto stageEnabledKey = "stage/enabled";   // off by default (needs a screen)
 constexpr auto stageLayoutKey = "stage/layout";
+constexpr auto stageLayoutNameKey = "stage/layoutKey";     // 0.4: by name, as custom layouts come and go
+constexpr auto stageCustomKey = "stage/customLayouts";
 constexpr auto sharingEnabledKey = "sharing/enabled"; // off by default (batch 18)
 constexpr auto remoteEnabledKey = "remote/enabled";   // batch 19, all off by default
 constexpr auto remotePortKey = "remote/port";
@@ -644,8 +646,15 @@ int main(int argc, char *argv[])
     // it on and picks its layout.
     app::StageController stageController(controller, timerController);
     stageController.setLayout(settings.value(QLatin1String(stageLayoutKey), 0).toInt());
+    stageController.setCustomLayoutsJson(settings.value(QLatin1String(stageCustomKey)).toByteArray());
+    if (const QString key = settings.value(QLatin1String(stageLayoutNameKey)).toString(); !key.isEmpty())
+        stageController.setLayoutKey(key);
     QObject::connect(&stageController, &app::StageController::changed, &app, [&stageController] {
         QSettings().setValue(QLatin1String(stageLayoutKey), stageController.layout());
+        QSettings().setValue(QLatin1String(stageLayoutNameKey), stageController.layoutKey());
+    });
+    QObject::connect(&stageController, &app::StageController::customLayoutsChanged, &app, [&stageController] {
+        QSettings().setValue(QLatin1String(stageCustomKey), stageController.customLayoutsJson());
     });
     std::unique_ptr<render::RenderLink> stage;
     const auto turnStageOn = [&] {

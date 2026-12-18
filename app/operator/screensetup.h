@@ -44,6 +44,10 @@ class ScreenSetup : public QObject
     // The whole arrangement's width and height, in the rows' fractions.
     Q_PROPERTY(double spanX READ spanX NOTIFY changed)
     Q_PROPERTY(double spanY READ spanY NOTIFY changed)
+    // Screen sets (0.4): named assignments of the outputs to screens
+    // ("Sunday", "Midweek"), and what the last recall could not do.
+    Q_PROPERTY(QStringList setNames READ setNames NOTIFY setsChanged)
+    Q_PROPERTY(QString setMessage READ setMessage NOTIFY setsChanged)
 
 public:
     explicit ScreenSetup(QObject *parent = nullptr);
@@ -70,6 +74,18 @@ public:
     // of 0.5); remembered for that screen.
     Q_INVOKABLE void setOverscan(int index, double percent);
     double overscan(int index) const;
+    // Screen sets, kept in the settings ("screens/sets"): the screen each of
+    // the main and stage outputs is on, by screen key. saveSet takes the
+    // present assignment under a name (an existing name is replaced).
+    // recallSet moves the outputs to the screens saved; an output whose
+    // screen is not connected stays where it is and setMessage says which, so
+    // a missing screen never blanks the other output. Returns false for an
+    // unknown set. The stream output has no screen of its own.
+    QStringList setNames() const;
+    QString setMessage() const { return m_setMessage; }
+    Q_INVOKABLE bool saveSet(const QString &name);
+    Q_INVOKABLE bool recallSet(const QString &name);
+    Q_INVOKABLE void deleteSet(const QString &name);
     // Closes the setup and remembers the roles for this set of screens.
     Q_INVOKABLE void close();
 
@@ -105,6 +121,7 @@ signals:
     // Through XWayland or not: the outputs restart to take it.
     void placementModeChanged();
     void openChanged();
+    void setsChanged();
     // Main or stage moved to another screen (or to none).
     void rolesChanged();
     // Screen `index` has a new overscan margin.
@@ -125,6 +142,7 @@ private:
     bool m_mainRunning = false;
     bool m_stageRunning = false;
     bool m_viaXWayland = false;
+    QString m_setMessage;
     QString m_actualMain;
     QString m_actualStage;
     bool m_lostMain = false;

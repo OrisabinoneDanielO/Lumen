@@ -15,6 +15,12 @@ namespace {
 
 constexpr auto setupsKey = "screens/setups";
 constexpr auto overscanKey = "screens/overscan";
+constexpr auto setsKey = "screens/sets";
+
+QJsonObject savedSets()
+{
+    return QJsonDocument::fromJson(QSettings().value(QLatin1String(setsKey)).toByteArray()).object();
+}
 
 QJsonObject savedOverscan()
 {
@@ -187,6 +193,72 @@ void ScreenSetup::setOverscan(int index, double percent)
     QSettings().setValue(QLatin1String(overscanKey), QJsonDocument(all).toJson(QJsonDocument::Compact));
     publish();
     emit overscanChanged(index);
+}
+
+QStringList ScreenSetup::setNames() const
+{
+    QStringList names = savedSets().keys();
+    names.sort(Qt::CaseInsensitive);
+    return names;
+}
+
+bool ScreenSetup::saveSet(const QString &rawName)
+{
+    const QString name = rawName.simplified();
+    if (name.isEmpty())
+        return false;
+    QJsonObject set;
+    for (const QString &role : {QStringLiteral("main"), QStringLiteral("stage")}) {
+        const int i = indexOf(role);
+        if (i >= 0)
+            set.insert(role, QJsonObject{{"key", m_keys.at(i)}, {"name", screenName(m_screens.at(i))}});
+    }
+    QJsonObject all = savedSets();
+    all.insert(name, set);
+    QSettings().setValue(QLatin1String(setsKey), QJsonDocument(all).toJson(QJsonDocument::Compact));
+    m_setMessage.clear();
+    emit setsChanged();
+    return true;
+}
+
+bool ScreenSetup::recallSet(const QString &name)
+{
+    const QJsonObject all = savedSets();
+    if (!all.contains(name))
+        return false;
+    const QJsonObject set = all.value(name).toObject();
+    QStringList missing;
+    // Screens first, so an output that swaps screens with the other ends up
+    // on the right one whatever the order.
+    for (const QString &role : {QStringLiteral("main"), QStringLiteral("stage")}) {
+        if (!set.contains(role)) {
+            const int had = indexOf(role);
+            if (had >= 0)
+                setRole(had, QStringLiteral("none")); // the set has no such output
+            continue;
+        }
+        const QJsonObject want = set.value(role).toObject();
+        const int i = int(m_keys.indexOf(want.value("key").toString()));
+        if (i < 0 || m_roles.at(i) == QLatin1String("operator"))
+            missing << want.value("name").toString();
+        else
+            setRole(i, role);
+    }
+    m_setMessage = missing.isEmpty() ? QString()
+                                     : tr("Not connected: %1. That output stays where it was.").arg(missing.join(QStringLiteral(", ")));
+    save();
+    emit setsChanged();
+    return true;
+}
+
+void ScreenSetup::deleteSet(const QString &name)
+{
+    QJsonObject all = savedSets();
+    if (!all.contains(name))
+        return;
+    all.remove(name);
+    QSettings().setValue(QLatin1String(setsKey), QJsonDocument(all).toJson(QJsonDocument::Compact));
+    emit setsChanged();
 }
 
 void ScreenSetup::openSetup()

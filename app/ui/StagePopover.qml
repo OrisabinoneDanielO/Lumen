@@ -11,6 +11,8 @@ GlassPopup {
     signal closeRequested()
     growFrom: Item.TopRight
 
+    property bool editing: false
+
     width: 420
     height: column.implicitHeight + 24
 
@@ -86,6 +88,147 @@ GlassPopup {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.stage.layout = choice.index
+                }
+            }
+        }
+
+        // Your own layout: which elements show, and where (in per cent of the
+        // screen). Saved under a name and chosen from the list above.
+        RowLayout {
+            Layout.fillWidth: true
+            LButton {
+                objectName: "stageCustomise"
+                text: root.editing ? qsTr("Close the layout editor") : qsTr("Make your own layout…")
+                implicitHeight: 28
+                radius: 6
+                onClicked: {
+                    root.editing = !root.editing
+                    if (root.editing)
+                        root.stage.startDraft()
+                }
+            }
+            Item { Layout.fillWidth: true }
+            LButton {
+                objectName: "stageDeleteLayout"
+                visible: root.stage.layoutIsCustom
+                text: qsTr("Delete this layout")
+                implicitHeight: 28
+                radius: 6
+                onClicked: root.stage.deleteLayout(root.stage.layout)
+            }
+        }
+        ColumnLayout {
+            visible: root.editing
+            Layout.fillWidth: true
+            spacing: 4
+            LText {
+                Layout.fillWidth: true
+                text: qsTr("Choose what shows, and its place and size on the screen (per cent: left, top, width, height).")
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                font.pixelSize: 11
+                color: Theme.textMuted
+            }
+            Repeater {
+                model: root.stage.draft
+                delegate: Rectangle {
+                    id: element
+                    required property string elementId
+                    required property string name
+                    required property bool on
+                    required property int px
+                    required property int py
+                    required property int pw
+                    required property int ph
+                    objectName: "stageElement-" + elementId
+                    Layout.fillWidth: true
+                    implicitHeight: 34
+                    radius: 6
+                    color: Theme.panel
+                    border.color: Theme.border
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 6
+                        spacing: 4
+                        LButton {
+                            objectName: "stageElementOn-" + element.elementId
+                            text: element.on ? qsTr("On") : qsTr("Off")
+                            variant: element.on ? "primary" : "default"
+                            implicitHeight: 24
+                            implicitWidth: 44
+                            radius: 6
+                            onClicked: root.stage.setDraftShown(element.elementId, !element.on)
+                        }
+                        LText {
+                            Layout.fillWidth: true
+                            text: element.name
+                            font.pixelSize: 12
+                        }
+                        Repeater {
+                            model: [ { key: "px" }, { key: "py" }, { key: "pw" }, { key: "ph" } ]
+                            delegate: Row {
+                                id: stepper
+                                required property var modelData
+                                readonly property int value: element[modelData.key]
+                                function move(by) {
+                                    const v = { px: element.px, py: element.py, pw: element.pw, ph: element.ph }
+                                    v[modelData.key] += by
+                                    root.stage.setDraftPlace(element.elementId, v.px, v.py, v.pw, v.ph)
+                                }
+                                spacing: 0
+                                enabled: element.on
+                                opacity: element.on ? 1 : 0.4
+                                LButton {
+                                    objectName: "stageLess-" + element.elementId + "-" + stepper.modelData.key
+                                    text: "−"
+                                    variant: "ghost"
+                                    implicitHeight: 24
+                                    implicitWidth: 18
+                                    onClicked: stepper.move(-5)
+                                }
+                                LText {
+                                    objectName: "stageValue-" + element.elementId + "-" + stepper.modelData.key
+                                    width: 24
+                                    horizontalAlignment: Text.AlignHCenter
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: stepper.value
+                                    font.pixelSize: 11
+                                }
+                                LButton {
+                                    objectName: "stageMore-" + element.elementId + "-" + stepper.modelData.key
+                                    text: "+"
+                                    variant: "ghost"
+                                    implicitHeight: 24
+                                    implicitWidth: 18
+                                    onClicked: stepper.move(5)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                SearchField {
+                    id: layoutName
+                    objectName: "stageLayoutNameField"
+                    inputName: "stageLayoutName"
+                    Layout.fillWidth: true
+                    placeholder: qsTr("Name this layout, e.g. Pastor")
+                    onAccepted: saveLayout.clicked()
+                }
+                LButton {
+                    id: saveLayout
+                    objectName: "stageSaveLayout"
+                    text: qsTr("Save layout")
+                    variant: "primary"
+                    implicitHeight: 30
+                    radius: 6
+                    onClicked: {
+                        if (root.stage.saveDraft(layoutName.text))
+                            layoutName.text = ""
+                    }
                 }
             }
         }
