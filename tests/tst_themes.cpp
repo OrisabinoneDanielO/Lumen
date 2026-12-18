@@ -569,7 +569,7 @@ private slots:
         QTRY_VERIFY(ui.item("colourPicker") && ui.item("colourPicker")->isVisible());
         QVERIFY(ui.click("colourPreset-AB47BC"));
         QTRY_COMPARE(colour(), QStringLiteral("#AB47BC"));
-        QTRY_VERIFY(ui.item("themeColour-custom")->isVisible()); // not one of the dots: shown ringed
+        QTRY_VERIFY(ui.item("themeColour-custom") && ui.item("themeColour-custom")->isVisible()); // not one of the dots: shown ringed
         QQuickItem *hex = ui.item("colourHex");
         QVERIFY(hex);
         hex->setProperty("text", QStringLiteral("123456"));
@@ -579,11 +579,14 @@ private slots:
         QTRY_COMPARE(colour(), QStringLiteral("#AB47BC"));
         QVERIFY(ui.click("colourSave"));
         QTRY_VERIFY(ui.item("colourSaved-AB47BC"));
+        ui.settle();
         ui.key(Qt::Key_Escape);
         QTRY_VERIFY(!ui.item("colourPicker") || !ui.item("colourPicker")->isVisible());
         QVERIFY(ui.click("themeColour-FFFFFF"));
         QTRY_COMPARE(colour(), QStringLiteral("#FFFFFF"));
-        QVERIFY(!ui.item("themeColour-custom")->isVisible());
+        QQuickItem *custom = ui.item("themeColour-custom");
+        QVERIFY(custom);
+        QTRY_VERIFY(!custom->isVisible());
     }
 
     void saveAsksToUseForAll()

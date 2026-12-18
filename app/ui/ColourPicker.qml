@@ -64,12 +64,17 @@ Popup {
         store.saved = JSON.stringify(saved)
     }
     function openUnder(item, colour) {
-        parent = Overlay.overlay
+        // Positioned in its own parent's coordinates (it stays owned by the
+        // colour row; never moved onto the overlay, which macOS tears down
+        // first), but kept inside the window.
         setFrom(colour || "#FFFFFF")
-        const p = item.mapToItem(Overlay.overlay, 0, item.height + 4)
-        // Kept inside the window: above the button when there is no room below.
-        x = Math.max(8, Math.min(p.x, Overlay.overlay.width - width - 8))
-        y = p.y + height + 8 > Overlay.overlay.height ? Math.max(8, p.y - item.height - height - 8) : p.y
+        const o = Overlay.overlay
+        const p = item.mapToItem(o, 0, item.height + 4)
+        const ox = Math.max(8, Math.min(p.x, o.width - width - 8))
+        const oy = p.y + height + 8 > o.height ? Math.max(8, p.y - item.height - height - 8) : p.y
+        const local = o.mapToItem(parent, ox, oy)
+        x = local.x
+        y = local.y
         open()
     }
 
