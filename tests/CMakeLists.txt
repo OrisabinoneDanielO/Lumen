@@ -356,6 +356,13 @@ target_compile_definitions(tst_screens PRIVATE
 add_dependencies(tst_screens lumen-render lumen)
 set_tests_properties(tst_screens PROPERTIES TIMEOUT 120)
 
+# Custom stage layouts (which elements show and where) and screen sets (the
+# outputs' screens saved under a name), on three virtual screens.
+lumen_add_test(tst_stage_layouts tst_stage_layouts.cpp operatorharness.h rendercheck.h)
+target_link_libraries(tst_stage_layouts PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Lumen::RenderLink Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_stage_layouts PRIVATE LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>")
+add_dependencies(tst_stage_layouts lumen-render)
+
 # Optional update checks: off until asked; newer, same, older, no release,
 # nonsense and no answer, against a local stand-in for GitHub.
 lumen_add_test(tst_updates tst_updates.cpp operatorharness.h)

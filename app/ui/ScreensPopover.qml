@@ -263,6 +263,78 @@ GlassPopup {
             }
         }
 
+        // Screen sets: save which screen the main output and the stage are
+        // on under a name, and put them back in one click.
+        SectionLabel { text: qsTr("SCREEN SETS") }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 6
+            Repeater {
+                model: root.setup.setNames
+                delegate: Row {
+                    id: setChip
+                    required property string modelData
+                    spacing: 2
+                    LButton {
+                        objectName: "screenSet-" + setChip.modelData
+                        text: setChip.modelData
+                        implicitHeight: 28
+                        radius: 6
+                        onClicked: root.setup.recallSet(setChip.modelData)
+                    }
+                    LButton {
+                        objectName: "screenSetDelete-" + setChip.modelData
+                        text: "✕"
+                        variant: "ghost"
+                        implicitHeight: 28
+                        implicitWidth: 24
+                        onClicked: root.setup.deleteSet(setChip.modelData)
+                    }
+                }
+            }
+        }
+        LText {
+            Layout.fillWidth: true
+            visible: root.setup.setNames.length === 0
+            text: qsTr("No sets yet. Arrange the screens above, name the arrangement and save it, for example Sunday or Midweek.")
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
+            font.pixelSize: 11
+            color: Theme.textMuted
+        }
+        LText {
+            objectName: "screenSetMessage"
+            Layout.fillWidth: true
+            visible: root.setup.setMessage !== ""
+            text: root.setup.setMessage
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
+            font.pixelSize: 11
+            color: Theme.warnText
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            SearchField {
+                id: setName
+                objectName: "screenSetNameField"
+                inputName: "screenSetName"
+                Layout.fillWidth: true
+                placeholder: qsTr("Name this arrangement, e.g. Sunday")
+                onAccepted: saveSet.clicked()
+            }
+            LButton {
+                id: saveSet
+                objectName: "screenSetSave"
+                text: qsTr("Save set")
+                implicitHeight: 30
+                radius: 6
+                onClicked: {
+                    if (root.setup.saveSet(setName.text))
+                        setName.text = ""
+                }
+            }
+        }
+
         RowLayout {
             Layout.fillWidth: true
             Item { Layout.fillWidth: true }

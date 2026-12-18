@@ -1886,6 +1886,22 @@
         <source>Done</source>
         <translation>Listo</translation>
     </message>
+    <message>
+        <source>SCREEN SETS</source>
+        <translation>CONJUNTOS DE PANTALLAS</translation>
+    </message>
+    <message>
+        <source>No sets yet. Arrange the screens above, name the arrangement and save it, for example Sunday or Midweek.</source>
+        <translation>Aún no hay conjuntos. Organice las pantallas de arriba, ponga nombre al arreglo y guárdelo, por ejemplo Domingo o Entre semana.</translation>
+    </message>
+    <message>
+        <source>Name this arrangement, e.g. Sunday</source>
+        <translation>Ponga nombre a este arreglo, p. ej. Domingo</translation>
+    </message>
+    <message>
+        <source>Save set</source>
+        <translation>Guardar conjunto</translation>
+    </message>
 </context>
 <context>
     <name>ScripturePanel</name>
@@ -3318,6 +3334,38 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>Send to stage</source>
         <translation>Enviar al escenario</translation>
+    </message>
+    <message>
+        <source>Make your own layout…</source>
+        <translation>Crear su propio diseño…</translation>
+    </message>
+    <message>
+        <source>Close the layout editor</source>
+        <translation>Cerrar el editor de diseño</translation>
+    </message>
+    <message>
+        <source>Delete this layout</source>
+        <translation>Eliminar este diseño</translation>
+    </message>
+    <message>
+        <source>Choose what shows, and its place and size on the screen (per cent: left, top, width, height).</source>
+        <translation>Elija qué se muestra, y su lugar y tamaño en la pantalla (en porcentaje: izquierda, arriba, ancho, alto).</translation>
+    </message>
+    <message>
+        <source>Name this layout, e.g. Pastor</source>
+        <translation>Ponga nombre a este diseño, p. ej. Pastor</translation>
+    </message>
+    <message>
+        <source>Save layout</source>
+        <translation>Guardar diseño</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Activado</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desactivado</translation>
     </message>
 </context>
 <context>
@@ -4836,6 +4884,10 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <source>stage display</source>
         <translation>pantalla de escenario</translation>
     </message>
+    <message>
+        <source>Not connected: %1. That output stays where it was.</source>
+        <translation>No conectado: %1. Esa salida se queda donde estaba.</translation>
+    </message>
 </context>
 <context>
     <name>lumen::app::ScriptureController</name>
@@ -5079,6 +5131,50 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>Now and next with chords, for the band</source>
         <translation>Actual y siguiente con acordes, para la banda</translation>
+    </message>
+    <message>
+        <source>Speaker</source>
+        <translation>Orador</translation>
+    </message>
+    <message>
+        <source>Band</source>
+        <translation>Banda</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Notas</translation>
+    </message>
+    <message>
+        <source>Clock and timer large, with the slide and message</source>
+        <translation>Reloj y temporizador grandes, con la diapositiva y el mensaje</translation>
+    </message>
+    <message>
+        <source>The slide large, next beside it, a small clock</source>
+        <translation>La diapositiva grande, la siguiente al lado, un reloj pequeño</translation>
+    </message>
+    <message>
+        <source>The slide, your notes and the timer</source>
+        <translation>La diapositiva, sus notas y el temporizador</translation>
+    </message>
+    <message>
+        <source>Your own layout</source>
+        <translation>Su propio diseño</translation>
+    </message>
+    <message>
+        <source>Current slide</source>
+        <translation>Diapositiva actual</translation>
+    </message>
+    <message>
+        <source>Next slide</source>
+        <translation>Diapositiva siguiente</translation>
+    </message>
+    <message>
+        <source>Timer</source>
+        <translation>Temporizador</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>Mensaje</translation>
     </message>
 </context>
 <context>

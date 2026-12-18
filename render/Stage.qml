@@ -35,8 +35,8 @@ Window {
 
     // Room kept for the time row on top (the Lyrics layout has none) and the
     // message at the bottom, so a corner prop does not cover them.
-    readonly property real topClear: layout === "lyrics" ? 0 : px(layout === "clock" ? 230 : 92)
-    readonly property real bottomClear: (stage.message || "") !== "" ? px(96) : 0
+    readonly property real topClear: layout === "custom" || layout === "lyrics" ? 0 : px(layout === "clock" ? 230 : 92)
+    readonly property real bottomClear: layout !== "custom" && (stage.message || "") !== "" ? px(96) : 0
 
     function px(value) { return Math.max(1, Math.round(value * unit)) }
     function clockText(wallMs) {
@@ -47,7 +47,61 @@ Window {
         return Qt.formatTime(now, Qt.locale().timeFormat(Locale.ShortFormat).replace(/[:.]ss/, ""))
     }
 
+    // The operator's own layout (0.4): only the elements it names, each in
+    // its place (stage.elements: id, x, y, w, h in per cent of the screen
+    // inside the overscan margin). Nothing else is drawn.
+    Item {
+        id: placed
+        visible: stageWindow.layout === "custom"
+        x: stageWindow.insetX
+        y: stageWindow.insetY
+        width: stageWindow.width - 2 * stageWindow.insetX
+        height: stageWindow.height - 2 * stageWindow.insetY
+        Repeater {
+            model: stageWindow.layout === "custom" ? (stageWindow.stage.elements || []) : []
+            delegate: Item {
+                id: box
+                required property var modelData
+                readonly property string kind: modelData.id
+                x: placed.width * modelData.x / 100
+                y: placed.height * modelData.y / 100
+                width: placed.width * modelData.w / 100
+                height: placed.height * modelData.h / 100
+                visible: kind === "now" || kind === "next" || kind === "clock" || kind === "timer"
+                         || kind === "notes" || kind === "message"
+                // Timers and messages are shown only when there is one.
+                readonly property string text: kind === "now" ? (stageWindow.stage.now || "")
+                    : kind === "next" ? (stageWindow.stage.next || "")
+                    : kind === "clock" ? stageWindow.clockText(stageWindow.scene.wallMs)
+                    : kind === "timer" ? (stageWindow.timer ? stageWindow.scene.timerText(stageWindow.timer.spec, stageWindow.scene.wallMs) : "")
+                    : kind === "notes" ? (stageWindow.stage.notes || "")
+                    : (stageWindow.stage.message || "")
+                readonly property bool big: kind === "clock" || kind === "timer"
+                Text {
+                    renderTypeQuality: Text.VeryHighRenderTypeQuality
+                    objectName: "stage" + box.kind.charAt(0).toUpperCase() + box.kind.slice(1)
+                    visible: box.text !== ""
+                    anchors.fill: parent
+                    text: box.text
+                    color: box.kind === "timer" || box.kind === "notes" ? "#F2C38B"
+                         : box.kind === "next" ? "#C3CAD6" : box.kind === "message" ? "#FFE3C4" : "#FFFFFF"
+                    wrapMode: box.big ? Text.NoWrap : Text.WordWrap
+                    fontSizeMode: Text.Fit
+                    minimumPixelSize: stageWindow.px(14)
+                    horizontalAlignment: box.big ? Text.AlignHCenter : Text.AlignLeft
+                    verticalAlignment: box.big || box.kind === "message" ? Text.AlignVCenter : Text.AlignTop
+                    font.family: "Inter"
+                    font.pixelSize: box.big ? box.height * 0.8 : stageWindow.px(box.kind === "now" ? 54 : box.kind === "next" ? 32 : 26)
+                    font.weight: box.kind === "now" || box.big || box.kind === "message" ? Font.Bold : Font.Normal
+                    font.features: { "tnum": 1 }
+                    lineHeight: 1.2
+                }
+            }
+        }
+    }
+
     ColumnLayout {
+        visible: stageWindow.layout !== "custom"
         anchors.fill: parent
         anchors.leftMargin: px(36) + stageWindow.insetX
         anchors.rightMargin: px(36) + stageWindow.insetX

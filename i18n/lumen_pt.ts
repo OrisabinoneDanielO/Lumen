@@ -1886,6 +1886,22 @@
         <source>Done</source>
         <translation>Pronto</translation>
     </message>
+    <message>
+        <source>SCREEN SETS</source>
+        <translation>CONJUNTOS DE ECRÃS</translation>
+    </message>
+    <message>
+        <source>No sets yet. Arrange the screens above, name the arrangement and save it, for example Sunday or Midweek.</source>
+        <translation>Ainda não há conjuntos. Organize os ecrãs acima, dê um nome ao arranjo e guarde-o, por exemplo Domingo ou Meio da semana.</translation>
+    </message>
+    <message>
+        <source>Name this arrangement, e.g. Sunday</source>
+        <translation>Dê um nome a este arranjo, p. ex. Domingo</translation>
+    </message>
+    <message>
+        <source>Save set</source>
+        <translation>Guardar conjunto</translation>
+    </message>
 </context>
 <context>
     <name>ScripturePanel</name>
@@ -3318,6 +3334,38 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Send to stage</source>
         <translation>Enviar ao palco</translation>
+    </message>
+    <message>
+        <source>Make your own layout…</source>
+        <translation>Criar o seu próprio layout…</translation>
+    </message>
+    <message>
+        <source>Close the layout editor</source>
+        <translation>Fechar o editor de layout</translation>
+    </message>
+    <message>
+        <source>Delete this layout</source>
+        <translation>Eliminar este layout</translation>
+    </message>
+    <message>
+        <source>Choose what shows, and its place and size on the screen (per cent: left, top, width, height).</source>
+        <translation>Escolha o que aparece, e o seu lugar e tamanho no ecrã (em percentagem: esquerda, topo, largura, altura).</translation>
+    </message>
+    <message>
+        <source>Name this layout, e.g. Pastor</source>
+        <translation>Dê um nome a este layout, p. ex. Pastor</translation>
+    </message>
+    <message>
+        <source>Save layout</source>
+        <translation>Guardar layout</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Ativado</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desativado</translation>
     </message>
 </context>
 <context>
@@ -4836,6 +4884,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <source>stage display</source>
         <translation>monitor de palco</translation>
     </message>
+    <message>
+        <source>Not connected: %1. That output stays where it was.</source>
+        <translation>Não ligado: %1. Essa saída fica onde estava.</translation>
+    </message>
 </context>
 <context>
     <name>lumen::app::ScriptureController</name>
@@ -5079,6 +5131,50 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Now and next with chords, for the band</source>
         <translation>Atual e próximo com cifras, para a banda</translation>
+    </message>
+    <message>
+        <source>Speaker</source>
+        <translation>Orador</translation>
+    </message>
+    <message>
+        <source>Band</source>
+        <translation>Banda</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Notas</translation>
+    </message>
+    <message>
+        <source>Clock and timer large, with the slide and message</source>
+        <translation>Relógio e temporizador grandes, com o diapositivo e a mensagem</translation>
+    </message>
+    <message>
+        <source>The slide large, next beside it, a small clock</source>
+        <translation>O diapositivo grande, o seguinte ao lado, um relógio pequeno</translation>
+    </message>
+    <message>
+        <source>The slide, your notes and the timer</source>
+        <translation>O diapositivo, as suas notas e o temporizador</translation>
+    </message>
+    <message>
+        <source>Your own layout</source>
+        <translation>O seu próprio layout</translation>
+    </message>
+    <message>
+        <source>Current slide</source>
+        <translation>Diapositivo atual</translation>
+    </message>
+    <message>
+        <source>Next slide</source>
+        <translation>Diapositivo seguinte</translation>
+    </message>
+    <message>
+        <source>Timer</source>
+        <translation>Temporizador</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>Mensagem</translation>
     </message>
 </context>
 <context>
