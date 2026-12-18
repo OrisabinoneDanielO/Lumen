@@ -502,6 +502,22 @@
 <context>
     <name>LibraryPanel</name>
     <message>
+        <source>New song or import</source>
+        <translation>Música nova ou importar</translation>
+    </message>
+    <message>
+        <source>Actions for the chosen song</source>
+        <translation>Ações da música escolhida</translation>
+    </message>
+    <message>
+        <source>New collection</source>
+        <translation>Nova coleção</translation>
+    </message>
+    <message>
+        <source>Choose a song first: a new collection starts with it.</source>
+        <translation>Escolha primeiro uma música: a nova coleção começa com ela.</translation>
+    </message>
+    <message>
         <source>Songs</source>
         <translation>Músicas</translation>
     </message>
@@ -5529,6 +5545,18 @@ Título ou função</translation>
 <context>
     <name>LiveOutputPanel</name>
     <message>
+        <source>Next: %1</source>
+        <translation>Próximo: %1</translation>
+    </message>
+    <message>
+        <source>(empty slide)</source>
+        <translation>(slide vazio)</translation>
+    </message>
+    <message>
+        <source>Nothing live</source>
+        <translation>Nada ao vivo</translation>
+    </message>
+    <message>
         <source>Live</source>
         <translation>Ao vivo</translation>
     </message>
@@ -5559,6 +5587,10 @@ Título ou função</translation>
 </context>
 <context>
     <name>LibraryPreviewPanel</name>
+    <message>
+        <source>Go live</source>
+        <translation>Enviar ao vivo</translation>
+    </message>
     <message>
         <source>Library preview</source>
         <translation>Pré-visualização da biblioteca</translation>

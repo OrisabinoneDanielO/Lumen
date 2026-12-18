@@ -96,6 +96,17 @@ Rectangle {
                 }
             }
         }
+        // What Space sends next (Classic has no Preview frame).
+        LText {
+            objectName: "liveOutputNextCaption"
+            Layout.fillWidth: true
+            readonly property string first: root.controller.previewText.split("\n")[0]
+            visible: root.controller.previewSlide >= 0
+            elide: Text.ElideRight
+            font.pixelSize: 12
+            color: Theme.nextText
+            text: qsTr("Next: %1").arg(first !== "" ? first : qsTr("(empty slide)"))
+        }
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
@@ -112,7 +123,8 @@ Rectangle {
                 objectName: "liveOutputCount"
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignHCenter
-                text: root.slideCount > 0
+                text: !root.controller.onAir ? qsTr("Nothing live")
+                      : root.slideCount > 0
                       ? qsTr("Slide %1 of %2").arg(root.slideNumber > 0 ? root.slideNumber : "–").arg(root.slideCount)
                       : qsTr("No slides")
                 font.pixelSize: 12

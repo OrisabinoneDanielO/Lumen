@@ -15,6 +15,27 @@ Rectangle {
     readonly property var slide: index >= 0 && index < slides.length ? slides[index] : null
 
     onPreviewChanged: index = 0
+    // Sends the previewed item live at the slide shown here (the path a
+    // double-click uses, then that slide).
+    function goLive() {
+        const p = preview
+        if (!p || p.row === undefined || p.row < 0 || slide === null)
+            return false
+        const at = index
+        let ok = false
+        if (p.kind === "song") {
+            ok = controller.playSong(p.row)
+        } else if (p.kind === "media") {
+            ok = controller.playMedia(p.row)
+        } else if (p.kind === "deck") {
+            ok = controller.showDeck(p.row)
+            if (ok)
+                ok = controller.goLive(0)
+        }
+        if (ok && at > 0 && p.kind !== "media")
+            controller.activateSlide(at)
+        return ok
+    }
     function step(by) {
         index = Math.max(0, Math.min(slides.length - 1, index + by))
     }
@@ -64,14 +85,18 @@ Rectangle {
                 color: Theme.textMuted
             }
         }
+        // The frame, then at once under it the slide row and Go live; what
+        // is left over stays empty at the bottom.
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: 40
+            Layout.minimumHeight: 100
+            readonly property real controlsHeight: 28 + 6 + 32 + 6
 
             SlideFrame {
+                id: frame
                 objectName: "libraryPreviewFrame"
-                width: Math.max(40, Math.min(parent.width, parent.height * 16 / 9))
+                width: Math.max(40, Math.min(parent.width, (parent.height - parent.controlsHeight) * 16 / 9))
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: root.slide ? root.slide.text : ""
                 slideStyle: root.slide && root.slide.style ? root.slide.style : ({})
@@ -85,43 +110,55 @@ Rectangle {
                 bold: true
             }
             LText {
-                anchors.centerIn: parent
+                anchors.centerIn: frame
                 visible: root.slide === null
                 text: qsTr("Click a row to preview it here.")
                 color: Theme.textMuted
                 font.pixelSize: 12
             }
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 8
-            LButton {
-                objectName: "libraryPreviewPrevious"
-                text: "‹"
-                Accessible.name: qsTr("Previous slide")
-                enabled: root.index > 0
-                implicitWidth: 34
-                implicitHeight: 28
-                fontSize: 16
-                onClicked: root.step(-1)
+            RowLayout {
+                id: pager
+                y: frame.y + frame.height + 6
+                width: parent.width
+                spacing: 8
+                LButton {
+                    objectName: "libraryPreviewPrevious"
+                    text: "‹"
+                    Accessible.name: qsTr("Previous slide")
+                    enabled: root.index > 0
+                    implicitWidth: 34
+                    implicitHeight: 28
+                    fontSize: 16
+                    onClicked: root.step(-1)
+                }
+                LText {
+                    objectName: "libraryPreviewCount"
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    text: root.slides.length > 0 ? qsTr("Slide %1 of %2").arg(root.index + 1).arg(root.slides.length) : ""
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                }
+                LButton {
+                    objectName: "libraryPreviewNext"
+                    text: "›"
+                    Accessible.name: qsTr("Next slide")
+                    enabled: root.index < root.slides.length - 1
+                    implicitWidth: 34
+                    implicitHeight: 28
+                    fontSize: 16
+                    onClicked: root.step(1)
+                }
             }
-            LText {
-                objectName: "libraryPreviewCount"
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                text: root.slides.length > 0 ? qsTr("Slide %1 of %2").arg(root.index + 1).arg(root.slides.length) : ""
-                font.pixelSize: 12
-                color: Theme.textMuted
-            }
             LButton {
-                objectName: "libraryPreviewNext"
-                text: "›"
-                Accessible.name: qsTr("Next slide")
-                enabled: root.index < root.slides.length - 1
-                implicitWidth: 34
-                implicitHeight: 28
-                fontSize: 16
-                onClicked: root.step(1)
+                objectName: "libraryPreviewGoLive"
+                y: pager.y + pager.height + 6
+                width: parent.width
+                implicitHeight: 32
+                text: qsTr("Go live")
+                variant: "primary"
+                enabled: root.slide !== null
+                onClicked: root.goLive()
             }
         }
     }
