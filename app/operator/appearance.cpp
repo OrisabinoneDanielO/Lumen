@@ -152,6 +152,19 @@ void Appearance::setPanelShare(const QString &name, double share)
     QSettings().setValue(QLatin1String(panelsGroup) + u'/' + name, share);
 }
 
+bool Appearance::hasLayoutChoice() const
+{
+    QSettings settings;
+    for (const char *group : {layoutGroup, panelsGroup}) {
+        settings.beginGroup(QLatin1String(group));
+        const bool any = !settings.childKeys().isEmpty();
+        settings.endGroup();
+        if (any)
+            return true;
+    }
+    return false;
+}
+
 bool Appearance::layoutFlag(const QString &name, bool fallback) const
 {
     const QVariant v = QSettings().value(QLatin1String(layoutGroup) + u'/' + name);

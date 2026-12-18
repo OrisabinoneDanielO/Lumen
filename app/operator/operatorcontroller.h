@@ -197,6 +197,17 @@ class OperatorController : public QObject
     Q_PROPERTY(bool editAvailable READ editAvailable CONSTANT)
     Q_PROPERTY(bool libraryAvailable READ libraryAvailable NOTIFY stateChanged)
     Q_PROPERTY(int selectedSong READ selectedSong NOTIFY stateChanged)
+    // The song row chosen in the library (a single click: previewed beside
+    // the table only) or shown in the grid; -1 for none.
+    Q_PROPERTY(int chosenSong READ chosenSong NOTIFY stateChanged)
+    // The library item previewed beside the table: { kind, title, slides: [
+    // { group, colour, text, footer, style, elements, thumbnail } ], background }.
+    Q_PROPERTY(QVariantMap libraryPreview READ libraryPreview NOTIFY libraryPreviewChanged)
+    // "N of M songs": the rows shown, and all the songs in the library.
+    Q_PROPERTY(int songTotal READ songTotal NOTIFY stateChanged)
+    // Song table order: column 0 Title, 1 Author, 2 Copyright, 3 Key; -1 as found.
+    Q_PROPERTY(int songSortColumn READ songSortColumn NOTIFY stateChanged)
+    Q_PROPERTY(bool songSortDescending READ songSortDescending NOTIFY stateChanged)
     Q_PROPERTY(QString importSummary READ importSummary NOTIFY stateChanged)
     Q_PROPERTY(QString importDetails READ importDetails NOTIFY stateChanged)
 
@@ -666,6 +677,17 @@ public:
     // "lyrics" or "chords" (chord charts). Then opens it to print.
     Q_INVOKABLE bool printPlan(const QUrl &file, const QString &what);
     int selectedSong() const { return m_selectedSong; }
+    int chosenSong() const { return m_chosenSong; }
+    QVariantMap libraryPreview() const { return m_libraryPreview; }
+    int songTotal() const;
+    int songSortColumn() const { return m_songSortColumn; }
+    bool songSortDescending() const { return m_songSortDescending; }
+    // Click on a column header: sorts by it, again to reverse.
+    Q_INVOKABLE void sortSongsBy(int column);
+    // Previews a library item beside the table (kind "song", "media" or
+    // "deck"; the row in that list) without touching Preview or Live.
+    // A song row is also the chosen one (Edit words, Collections).
+    Q_INVOKABLE bool previewLibraryItem(const QString &kind, int row);
     QString importSummary() const { return m_importSummary; }
     QString importDetails() const { return m_importDetails; }
 
@@ -716,6 +738,7 @@ public:
 
 signals:
     void loopChanged();
+    void libraryPreviewChanged();
     void slideTileWidthChanged();
     void mediaTileWidthChanged();
     void liveVideoPreviewChanged();
@@ -761,6 +784,11 @@ private:
     std::unique_ptr<UsageLog> m_usage; // songs shown live (CCLI reporting)
     QString m_search;
     int m_selectedSong = -1;
+    int m_chosenSong = -1;
+    int m_songTotal = -1;
+    int m_songSortColumn = -1;
+    bool m_songSortDescending = false;
+    QVariantMap m_libraryPreview;
     QString m_importSummary;
     QString m_importDetails;
     std::optional<ItemView> m_librarySong;
