@@ -61,6 +61,10 @@ class EditorController : public QObject
     Q_PROPERTY(QObject *themes READ themes CONSTANT)
     Q_PROPERTY(int theme READ theme NOTIFY changed)
     Q_PROPERTY(QString message READ message NOTIFY changed)
+    Q_PROPERTY(bool canUndo READ canUndo NOTIFY changed)
+    Q_PROPERTY(bool canRedo READ canRedo NOTIFY changed)
+    // Snap guides of the drag in progress: {"x": 960} / {"y": 540} (1080p).
+    Q_PROPERTY(QVariantList guides READ guides NOTIFY guidesChanged)
 
 public:
     explicit EditorController(OperatorController &op, QObject *parent = nullptr);
@@ -109,6 +113,22 @@ public:
     Q_INVOKABLE void setTimerName(const QString &name);
     Q_INVOKABLE void raise();
     Q_INVOKABLE void lower();
+    Q_INVOKABLE void toFront();
+    Q_INVOKABLE void toBack();
+
+    // Undo and redo of draft changes to slides (elements, slides, notes);
+    // a drag or a run of typing is one step. Songs' lyrics are not covered.
+    bool canUndo() const { return !m_undo.empty(); }
+    bool canRedo() const { return !m_redo.empty(); }
+    Q_INVOKABLE void undo();
+    Q_INVOKABLE void redo();
+    // Ends a drag or resize (the next change is a new undo step).
+    Q_INVOKABLE void endGesture();
+    QVariantList guides() const { return m_guides; }
+    // A frame pulled to the slide's centre lines and edges when within
+    // `threshold` (1080p pixels). `resizing` moves only the right and bottom
+    // edges. Returns {x, y, width, height} and sets guides.
+    Q_INVOKABLE QVariantMap snap(qreal x, qreal y, qreal width, qreal height, bool resizing = false, qreal threshold = 12);
 
     Q_INVOKABLE void addSlide();
     Q_INVOKABLE void duplicateSlide();
@@ -145,6 +165,7 @@ public:
 signals:
     void linesPerSlideChanged();
     void changed();
+    void guidesChanged();
 
 private:
     struct DraftElement
@@ -166,7 +187,18 @@ private:
     };
 
     void load(const QString &presentationId);
-    void touch(); // a change: dirty, models refreshed
+    // A change: dirty, models refreshed, an undo step (changes with the same
+    // non-empty key in a row are one step).
+    void touch(const QString &coalesce = {});
+    struct Snapshot
+    {
+        std::vector<DraftSlide> draft;
+        int slide = 0;
+        int element = -1;
+    };
+    Snapshot snapshot() const { return {m_draft, m_slide, m_element}; }
+    void restore(Snapshot s);
+    void setGuides(QVariantList guides);
     void refresh();
     DraftSlide *current();
     DraftElement *currentElement();
@@ -189,6 +221,10 @@ private:
     void arrangementEdited();
     core::Status saveArrangement(const QHash<QString, QString> &groupIds, const QStringList &order);
     bool m_dirty = false;
+    std::vector<Snapshot> m_undo, m_redo;
+    Snapshot m_last; // the draft as of the last step
+    QString m_coalesce;
+    QVariantList m_guides;
     int m_slide = 0;
     int m_element = -1;
     QString m_message;

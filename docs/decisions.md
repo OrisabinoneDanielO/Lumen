@@ -871,3 +871,13 @@ Asked for (0.3.3 #8): importers for more programs' song files, written in C++ fr
 - **Where notes show**: `stageState` adds `notes` (the slide's notes) drawn by `Stage.qml` as NOTES / `stageNotes` in the right column, in every layout but Clock; the plan item's notes stay in `detail` (the stage header, default layout; an existing test depends on it). The operator's Live panel shows `liveNotes` (slide notes, then the item's: "liveNotes"). They are never in `Scene` / `toJson(scene)`, so the main output and the stream cannot receive them.
 - Tests: new `tst_loop_notes` (default 8 s and advance on time, video waits for its end and pause, stop time with keep / clear and the countdown prop staying, stopping on another item or Clear, surviving a theme save, settings persisting, notes edited, kept, on the stage window and the Live panel, absent from the scene JSON, notes on songs and scripture).
 - Not verified: a loop of real videos on the render process (the end is driven by the status the renderer already sends; tested with fed status).
+
+## 0.4: free-form slides (undo, snap, front and back)
+
+The slide editor of batch 16 already stored free-form slides: each slide's text boxes, shapes, pictures, videos, clocks and timers are stored as styled elements and sent to the render process as a JSON element list (`ComposedSlide.qml`), while older slides (no styled elements) keep their theme look. So no new storage format was added; a second JSON copy on the slide would only be able to disagree with the elements. What 0.4 adds, in `EditorController`:
+
+- Undo and redo of draft changes to slides (buttons in the style panel; the history ends at Save, Cancel or opening another item). A drag, a resize or a run of typing in one box is one step; the editor calls `endGesture()` on mouse release. Lyrics of songs are not covered.
+- Snapping: while moving, a box's left, centre and right edges (and top, middle, bottom) are pulled to the slide's edges and centre lines within 12 px (1080p), and the guide lines are drawn; resizing pulls the right and bottom edges. Holding Alt moves freely.
+- "To front" and "To back" beside Forward and Back.
+
+It is finished, so there is no off-by-default setting; the editor stays under `editor/enabled` (on). Tests: `tests/tst_slide_editor.cpp`.

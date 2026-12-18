@@ -384,6 +384,18 @@
         <translation>Rellenar</translation>
     </message>
     <message>
+        <source>To front</source>
+        <translation>Traer al frente</translation>
+    </message>
+    <message>
+        <source>To back</source>
+        <translation>Enviar al fondo</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Rehacer</translation>
+    </message>
+    <message>
         <source>Forward</source>
         <translation>Adelante</translation>
     </message>

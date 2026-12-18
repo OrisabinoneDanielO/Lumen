@@ -293,6 +293,12 @@ lumen_add_test(tst_editor tst_editor.cpp operatorharness.h rendercheck.h)
 target_link_libraries(tst_editor PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_editor PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 
+# Free-form slides: element JSON, old slides unchanged, move/resize/snap,
+# z-order, undo and redo, and the output drawing a text element.
+lumen_add_test(tst_slide_editor tst_slide_editor.cpp operatorharness.h rendercheck.h)
+target_link_libraries(tst_slide_editor PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_slide_editor PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+
 # The song words dialog: reading typed words into parts and slides, adding
 # and editing songs (library and plan), the song's own look, small screens.
 lumen_add_test(tst_song_words tst_song_words.cpp operatorharness.h)

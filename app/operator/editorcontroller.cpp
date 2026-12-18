@@ -146,6 +146,11 @@ void EditorController::load(const QString &presentationId)
     m_slide = 0;
     m_element = -1;
     m_message.clear();
+    m_undo.clear();
+    m_redo.clear();
+    m_coalesce.clear();
+    m_guides.clear();
+    m_last = snapshot();
     refresh();
 }
 
@@ -194,10 +199,98 @@ EditorController::DraftElement *EditorController::currentElement()
     return slide && m_element >= 0 && m_element < int(slide->elements.size()) ? &slide->elements[size_t(m_element)] : nullptr;
 }
 
-void EditorController::touch()
+void EditorController::touch(const QString &coalesce)
 {
     m_dirty = true;
+    if (canInsert()) {
+        if (coalesce.isEmpty() || coalesce != m_coalesce) {
+            m_undo.push_back(std::move(m_last));
+            if (m_undo.size() > 200)
+                m_undo.erase(m_undo.begin());
+        }
+        m_redo.clear();
+        m_last = snapshot();
+    }
+    m_coalesce = coalesce;
     refresh();
+}
+
+void EditorController::restore(Snapshot s)
+{
+    m_draft = std::move(s.draft);
+    m_slide = std::clamp(s.slide, 0, std::max(0, int(m_draft.size()) - 1));
+    m_element = s.element;
+    m_last = snapshot();
+    m_coalesce.clear();
+    m_dirty = true;
+    refresh();
+}
+
+void EditorController::undo()
+{
+    if (m_undo.empty())
+        return;
+    m_redo.push_back(snapshot());
+    Snapshot previous = std::move(m_undo.back());
+    m_undo.pop_back();
+    restore(std::move(previous));
+}
+
+void EditorController::redo()
+{
+    if (m_redo.empty())
+        return;
+    m_undo.push_back(snapshot());
+    Snapshot next = std::move(m_redo.back());
+    m_redo.pop_back();
+    restore(std::move(next));
+}
+
+void EditorController::endGesture()
+{
+    m_coalesce.clear();
+    setGuides({});
+}
+
+void EditorController::setGuides(QVariantList guides)
+{
+    if (guides == m_guides)
+        return;
+    m_guides = std::move(guides);
+    emit guidesChanged();
+}
+
+QVariantMap EditorController::snap(qreal x, qreal y, qreal width, qreal height, bool resizing, qreal threshold)
+{
+    QVariantList guides;
+    // Pulls the first of `edges` (offsets inside the box) that is near a
+    // target to it; returns the shift.
+    const auto pull = [&](qreal start, const std::vector<qreal> &edges, const std::vector<qreal> &targets, const char *axis) {
+        qreal best = threshold + 1, shift = 0, line = 0;
+        for (qreal edge : edges)
+            for (qreal target : targets) {
+                const qreal d = target - (start + edge);
+                if (std::abs(d) < std::abs(best)) {
+                    best = d;
+                    shift = d;
+                    line = target;
+                }
+            }
+        if (std::abs(best) > threshold)
+            return 0.0;
+        guides << QVariantMap{{QLatin1String(axis), line}};
+        return shift;
+    };
+    const std::vector<qreal> xs{0, 960, 1920}, ys{0, 540, 1080};
+    if (resizing) {
+        width += pull(x, {width}, xs, "x");
+        height += pull(y, {height}, ys, "y");
+    } else {
+        x += pull(x, {0, width / 2, width}, xs, "x");
+        y += pull(y, {0, height / 2, height}, ys, "y");
+    }
+    setGuides(guides);
+    return {{"x", std::round(x)}, {"y", std::round(y)}, {"width", std::round(width)}, {"height", std::round(height)}};
 }
 
 QJsonArray EditorController::elementsJson(const DraftSlide &slide) const
@@ -529,7 +622,7 @@ void EditorController::setFrame(int index, qreal x, qreal y, qreal width, qreal 
         return;
     slide->elements[size_t(index)].frame = frame;
     m_element = index;
-    touch();
+    touch(QStringLiteral("frame%1").arg(index));
 }
 
 void EditorController::setText(const QString &text)
@@ -538,7 +631,7 @@ void EditorController::setText(const QString &text)
     if (!e || e->type != ElementType::Text || e->content == text)
         return;
     e->content = text;
-    touch();
+    touch(QStringLiteral("text%1").arg(m_element));
 }
 
 void EditorController::setStyle(const QString &key, const QVariant &value)
@@ -579,6 +672,26 @@ void EditorController::lower()
         return;
     std::swap(slide->elements[size_t(m_element)], slide->elements[size_t(m_element - 1)]);
     --m_element;
+    touch();
+}
+
+void EditorController::toFront()
+{
+    DraftSlide *slide = current();
+    if (!slide || !currentElement() || m_element + 1 >= int(slide->elements.size()))
+        return;
+    std::rotate(slide->elements.begin() + m_element, slide->elements.begin() + m_element + 1, slide->elements.end());
+    m_element = int(slide->elements.size()) - 1;
+    touch();
+}
+
+void EditorController::toBack()
+{
+    DraftSlide *slide = current();
+    if (!slide || !currentElement() || m_element == 0)
+        return;
+    std::rotate(slide->elements.begin(), slide->elements.begin() + m_element, slide->elements.begin() + m_element + 1);
+    m_element = 0;
     touch();
 }
 

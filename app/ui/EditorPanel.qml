@@ -557,6 +557,20 @@ Rectangle {
                             border.width: 1
                         }
 
+                        // Snap guides while dragging.
+                        Repeater {
+                            model: root.ready ? root.editor.guides : []
+                            delegate: Rectangle {
+                                required property var modelData
+                                objectName: "editorGuide"
+                                color: Theme.next
+                                x: modelData.x !== undefined ? modelData.x * canvas.scale : 0
+                                y: modelData.y !== undefined ? modelData.y * canvas.scale : 0
+                                width: modelData.x !== undefined ? 1 : canvas.width
+                                height: modelData.y !== undefined ? 1 : canvas.height
+                            }
+                        }
+
                         // Handles: select, drag to move, corner to resize.
                         Repeater {
                             model: root.ready && root.editor.canInsert ? root.editor.elements : []
@@ -590,9 +604,14 @@ Rectangle {
                                     }
                                     onPositionChanged: mouse => {
                                         const now = mapToItem(canvas, mouse.x, mouse.y)
-                                        root.editor.setFrame(box.index, frame[0] + (now.x - start.x) / canvas.scale,
-                                                             frame[1] + (now.y - start.y) / canvas.scale, frame[2], frame[3])
+                                        // Pulled to the centre lines and edges (Alt: free).
+                                        const f = (mouse.modifiers & Qt.AltModifier)
+                                            ? ({x: frame[0] + (now.x - start.x) / canvas.scale, y: frame[1] + (now.y - start.y) / canvas.scale, width: frame[2], height: frame[3]})
+                                            : root.editor.snap(frame[0] + (now.x - start.x) / canvas.scale,
+                                                               frame[1] + (now.y - start.y) / canvas.scale, frame[2], frame[3], false)
+                                        root.editor.setFrame(box.index, f.x, f.y, f.width, f.height)
                                     }
+                                    onReleased: root.editor.endGesture()
                                 }
                                 Rectangle {
                                     objectName: "editorHandle-" + box.index
@@ -615,10 +634,12 @@ Rectangle {
                                         }
                                         onPositionChanged: mouse => {
                                             const now = mapToItem(canvas, mouse.x, mouse.y)
-                                            root.editor.setFrame(box.index, frame[0], frame[1],
-                                                                 frame[2] + (now.x - start.x) / canvas.scale,
-                                                                 frame[3] + (now.y - start.y) / canvas.scale)
+                                            const f = root.editor.snap(frame[0], frame[1],
+                                                                       frame[2] + (now.x - start.x) / canvas.scale,
+                                                                       frame[3] + (now.y - start.y) / canvas.scale, true)
+                                            root.editor.setFrame(box.index, frame[0], frame[1], f.width, f.height)
                                         }
+                                        onReleased: root.editor.endGesture()
                                     }
                                 }
                             }
@@ -977,7 +998,24 @@ Rectangle {
                             }
                         }
                         Row {
+                            visible: root.ready && root.editor.canInsert
+                            spacing: 6
+                            Small {
+                                objectName: "editorUndo"
+                                text: qsTr("Undo")
+                                enabled: root.ready && root.editor.canUndo
+                                onClicked: root.editor.undo()
+                            }
+                            Small {
+                                objectName: "editorRedo"
+                                text: qsTr("Redo")
+                                enabled: root.ready && root.editor.canRedo
+                                onClicked: root.editor.redo()
+                            }
+                        }
+                        Flow {
                             visible: root.hasElement
+                            width: parent.width
                             spacing: 6
                             Small {
                                 objectName: "editorRaise"
@@ -988,6 +1026,16 @@ Rectangle {
                                 objectName: "editorLower"
                                 text: qsTr("Back")
                                 onClicked: root.editor.lower()
+                            }
+                            Small {
+                                objectName: "editorToFront"
+                                text: qsTr("To front")
+                                onClicked: root.editor.toFront()
+                            }
+                            Small {
+                                objectName: "editorToBack"
+                                text: qsTr("To back")
+                                onClicked: root.editor.toBack()
                             }
                             Small {
                                 objectName: "editorDelete"

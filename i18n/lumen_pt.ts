@@ -384,6 +384,18 @@
         <translation>Preencher</translation>
     </message>
     <message>
+        <source>To front</source>
+        <translation>Trazer para a frente</translation>
+    </message>
+    <message>
+        <source>To back</source>
+        <translation>Enviar para trás</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Refazer</translation>
+    </message>
+    <message>
         <source>Forward</source>
         <translation>Para frente</translation>
     </message>
