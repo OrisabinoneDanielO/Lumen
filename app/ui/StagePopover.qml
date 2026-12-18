@@ -14,12 +14,23 @@ GlassPopup {
     property bool editing: false
 
     width: 420
-    height: column.implicitHeight + 24
+    // Scrolls when the layout editor makes it taller than the window.
+    height: Math.min(column.implicitHeight + 24, roomBelow)
+
+    Flickable {
+        id: flick
+        objectName: "stageScroll"
+        anchors.fill: parent
+        anchors.margins: 12
+        contentWidth: width
+        contentHeight: column.implicitHeight
+        clip: true
+        flickableDirection: Flickable.VerticalFlick
+        boundsBehavior: Flickable.StopAtBounds
 
     ColumnLayout {
         id: column
-        anchors.fill: parent
-        anchors.margins: 12
+        width: flick.width
         spacing: 8
 
         RowLayout {
@@ -315,5 +326,6 @@ GlassPopup {
                 }
             }
         }
+    }
     }
 }
