@@ -447,6 +447,7 @@ endforeach()
 # The Classic layout (default): large Live, library preview, sidebar, sorting.
 lumen_add_test(tst_classic_layout tst_classic_layout.cpp operatorharness.h)
 target_link_libraries(tst_classic_layout PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_classic_layout PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 set_tests_properties(tst_classic_layout PROPERTIES TIMEOUT 180)
 
 # Appearance (liquid glass Phases 0 and 1): no colour outside Theme.qml;

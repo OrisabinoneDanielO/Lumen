@@ -99,6 +99,7 @@ class OperatorController : public QObject
     Q_PROPERTY(QString itemDetail READ itemDetail NOTIFY stateChanged)
     Q_PROPERTY(QVariantList arrangement READ arrangement NOTIFY stateChanged)
     Q_PROPERTY(int liveItem READ liveItem NOTIFY stateChanged)
+    Q_PROPERTY(bool onAir READ onAir NOTIFY stateChanged) // something of the show is live (a library song too)
     Q_PROPERTY(bool shownIsVideo READ shownIsVideo NOTIFY stateChanged)
     Q_PROPERTY(QString selectedPresentationId READ selectedPresentationId NOTIFY stateChanged)
     // How slides and full-screen media change: a TransitionKind name (scene.h:
@@ -635,6 +636,7 @@ public:
     QString itemDetail() const;
     QVariantList arrangement() const;
     int liveItem() const { return m_onAir ? m_positionItem : -1; }
+    bool onAir() const { return m_onAir; }
     int liveSlide() const;
     int previewSlide() const;
     int selectedSlide() const { return m_selected; }

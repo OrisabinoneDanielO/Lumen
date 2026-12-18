@@ -161,6 +161,7 @@ private slots:
         QTest::addColumn<int>("width");
         QTest::addColumn<int>("height");
         QTest::newRow("1366x768") << 1366 << 768;
+        QTest::newRow("1280x720") << 1280 << 720;
         QTest::newRow("1920x1080") << 1920 << 1080;
     }
     void presetAndPanels()
@@ -375,6 +376,330 @@ private slots:
         QVERIFY(!ui.controller->property("songSortDescending").toBool());
         ui.controller->searchSongs(QString());
         QCOMPARE(ui.controller->property("songSortColumn").toInt(), 1);
+    }
+
+
+    // Classic window of the given size, with the first song previewed.
+    static void openClassic(OperatorHarness &ui, int width = 1366, int height = 768)
+    {
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(width, height);
+        QTRY_COMPARE(ui.window->size(), QSize(width, height));
+        call(ui, "applyPreset", QStringLiteral("classic"));
+        ui.settle();
+    }
+
+    // The table's header shows above the rows as soon as the window opens (no
+    // scrolling first), and clicking it sorts.
+    void tableHeaderIsVisibleAndSorts_data() { presetAndPanels_data(); }
+    void tableHeaderIsVisibleAndSorts()
+    {
+        QFETCH(int, width);
+        QFETCH(int, height);
+        OperatorHarness ui;
+        openClassic(ui, width, height);
+        QQuickItem *table = ui.item(QStringLiteral("songTable"));
+        const QRectF tableRect = rectOf(table);
+        for (int column = 0; column < 4; ++column) {
+            QVERIFY(shown(ui, QByteArray("songHeader-" + QByteArray::number(column)).constData()));
+            const QRectF cell = rectOf(ui.item(QStringLiteral("songHeader-%1").arg(column)));
+            QVERIFY(cell.height() > 10 && cell.bottom() <= tableRect.top() + 1);
+            QVERIFY(rectOf(ui.item(QStringLiteral("library"))).contains(cell));
+        }
+        QVERIFY(text(ui, "songHeader-0").startsWith(QStringLiteral("Title")));
+        QVERIFY(ui.click(QStringLiteral("songHeader-0")));
+        QTRY_COMPARE(ui.controller->property("songSortColumn").toInt(), 0);
+        ui.settle();
+        QVERIFY(text(ui, "songHeader-0").contains(QStringLiteral("▲")));
+        QVERIFY(ui.click(QStringLiteral("songHeader-0")));
+        QTRY_VERIFY(ui.controller->property("songSortDescending").toBool());
+        ui.settle();
+        QVERIFY(text(ui, "songHeader-0").contains(QStringLiteral("▼")));
+        // The first row sits right under the header.
+        QVERIFY(std::abs(rectOf(ui.item(QStringLiteral("songRow-0"))).top() - tableRect.top()) < 2);
+    }
+
+    // The song buttons are in the bar under the table (a "+" and a "⋯" menu)
+    // and the rows' right-click menu, not in rows above it.
+    void bottomBarAndMenusWork()
+    {
+        OperatorHarness ui;
+        openClassic(ui);
+        const QRectF table = rectOf(ui.item(QStringLiteral("songTable")));
+        const QRectF library = rectOf(ui.item(QStringLiteral("library")));
+        QVERIFY(shown(ui, "libraryAddButton") && shown(ui, "libraryMoreButton") && shown(ui, "songCount"));
+        QVERIFY(rectOf(ui.item(QStringLiteral("libraryAddButton"))).top() >= table.bottom() - 1);
+        QVERIFY(rectOf(ui.item(QStringLiteral("songCount"))).top() >= table.bottom() - 1);
+        QVERIFY(std::abs(rectOf(ui.item(QStringLiteral("libraryMoreButton"))).center().y()
+                         - rectOf(ui.item(QStringLiteral("songCount"))).center().y()) < 8);
+        // No rows of buttons above the table: the search is the only thing there.
+        QVERIFY(table.top() - rectOf(ui.item(QStringLiteral("librarySearch"))).bottom() < 60);
+        for (const char *name : {"addToPlan", "importSongs", "importFolder", "newSongButton", "findReplaceButton",
+                                 "secondLanguageButton", "editWordsButton", "songCollectionsButton"})
+            QVERIFY2(!shown(ui, name), name);
+        QVERIFY(library.top() + 120 > rectOf(ui.item(QStringLiteral("librarySearch"))).bottom());
+
+        // "+": new song, import songs, import folder.
+        QVERIFY(ui.click(QStringLiteral("libraryAddButton")));
+        ui.settle();
+        for (const char *name : {"newSongButton", "importSongs", "importFolder"}) {
+            QVERIFY2(shown(ui, name), name);
+            QVERIFY2(library.adjusted(-1, -400, 1, 1).contains(rectOf(ui.item(QLatin1String(name)))), name);
+        }
+        QVERIFY(ui.click(QStringLiteral("newSongButton")));
+        QTRY_VERIFY(shown(ui, "songWordsDialog"));
+        QTest::keyClick(ui.item(QStringLiteral("songWordsDialog"))->window(), Qt::Key_Escape);
+        QTRY_VERIFY(!shown(ui, "newSongButton"));
+        ui.window->requestActivate();
+
+        // "⋯": the chosen song's actions; off until a song is chosen.
+        QVERIFY(ui.click(QStringLiteral("libraryMoreButton")));
+        ui.settle();
+        QVERIFY(shown(ui, "editWordsButton") && shown(ui, "findReplaceButton"));
+        QVERIFY(!ui.item(QStringLiteral("addToPlan"))->isEnabled());
+        QVERIFY(ui.click(QStringLiteral("findReplaceButton")));
+        ui.settle();
+        QVERIFY(shown(ui, "findReplace") && !shown(ui, "findReplaceButton"));
+        QVERIFY(ui.click(QStringLiteral("findText"))); // the box stays usable
+        call(ui, "closePopovers");
+
+        // Right-click on a row: choose it and open the same actions.
+        QQuickItem *row = ui.item(QStringLiteral("songRow-1"));
+        const QPoint at = row->mapToScene(QPointF(row->width() / 2, row->height() / 2)).toPoint();
+        QTest::mouseClick(ui.window, Qt::RightButton, {}, at);
+        ui.settle();
+        QCOMPARE(ui.controller->chosenSong(), 1);
+        QVERIFY(shown(ui, "librarySongMenu") && shown(ui, "addToPlan") && ui.item(QStringLiteral("addToPlan"))->isEnabled());
+        const int before = ui.controller->plan()->property("count").toInt();
+        QVERIFY(ui.click(QStringLiteral("addToPlan")));
+        ui.settle();
+        QCOMPARE(ui.controller->plan()->property("count").toInt(), before + 1);
+        QVERIFY(!shown(ui, "librarySongMenu"));
+
+        // Second language and Collections for this song open their boxes.
+        QVERIFY(ui.click(QStringLiteral("libraryMoreButton")));
+        QVERIFY(ui.click(QStringLiteral("secondLanguageButton")));
+        ui.settle();
+        QVERIFY(shown(ui, "pairEditor"));
+        QVERIFY(ui.click(QStringLiteral("libraryMoreButton")));
+        QVERIFY(ui.click(QStringLiteral("songCollectionsButton")));
+        ui.settle();
+        QVERIFY(shown(ui, "collectionEditor"));
+        QVERIFY(ui.click(QStringLiteral("libraryMoreButton")));
+        QVERIFY(ui.click(QStringLiteral("editWordsButton")));
+        QTRY_VERIFY(shown(ui, "songWordsDialog"));
+        QTest::keyClick(ui.item(QStringLiteral("songWordsDialog"))->window(), Qt::Key_Escape);
+        QTRY_VERIFY(!shown(ui, "songWordsDialog"));
+    }
+
+    // SONGS and COLLECTIONS headings, even with no collection yet.
+    void sidebarHasHeadings()
+    {
+        OperatorHarness ui;
+        openClassic(ui);
+        QVERIFY(ui.controller->songCollections().isEmpty());
+        QCOMPARE(text(ui, "sidebarSongsHeading"), QStringLiteral("SONGS"));
+        QCOMPARE(text(ui, "sidebarCollectionsHeading"), QStringLiteral("COLLECTIONS"));
+        const QRectF side = rectOf(ui.item(QStringLiteral("collectionSidebar")));
+        QVERIFY(shown(ui, "sidebarSongsHeading") && shown(ui, "sidebarCollectionsHeading") && shown(ui, "collectionAdd"));
+        QVERIFY(side.contains(rectOf(ui.item(QStringLiteral("collectionAdd")))));
+        QVERIFY(rectOf(ui.item(QStringLiteral("sidebarSongsHeading"))).top()
+                < rectOf(ui.item(QStringLiteral("collection-all"))).top());
+        QVERIFY(rectOf(ui.item(QStringLiteral("collection-all"))).top()
+                < rectOf(ui.item(QStringLiteral("sidebarCollectionsHeading"))).top());
+        // "+" opens the box to name a collection (for the chosen song).
+        QVERIFY(ui.click(QStringLiteral("songRow-0")));
+        QVERIFY(ui.click(QStringLiteral("collectionAdd")));
+        ui.settle();
+        QVERIFY(shown(ui, "collectionEditor") && shown(ui, "newCollection"));
+        QVERIFY(ui.controller->setSongInCollection(0, QStringLiteral("Easter"), true));
+        ui.settle();
+        QVERIFY(shown(ui, "collection-Easter"));
+        QVERIFY(rectOf(ui.item(QStringLiteral("collection-Easter"))).top()
+                > rectOf(ui.item(QStringLiteral("sidebarCollectionsHeading"))).top());
+    }
+
+    // The slide row sits right under the frame, then Go live; Go live sends the shown slide.
+    void previewRowUnderFrameAndGoLive_data() { presetAndPanels_data(); }
+    void previewRowUnderFrameAndGoLive()
+    {
+        QFETCH(int, width);
+        QFETCH(int, height);
+        OperatorHarness ui;
+        openClassic(ui, width, height);
+        QVERIFY(ui.click(QStringLiteral("songRow-0")));
+        ui.settle();
+        const QRectF frame = rectOf(ui.item(QStringLiteral("libraryPreviewFrame")));
+        const QRectF count = rectOf(ui.item(QStringLiteral("libraryPreviewCount")));
+        const QRectF go = rectOf(ui.item(QStringLiteral("libraryPreviewGoLive")));
+        QVERIFY(count.top() >= frame.bottom() && count.top() - frame.bottom() < 16);
+        QVERIFY(go.top() >= count.bottom() && go.top() - count.bottom() < 16);
+        QVERIFY(rectOf(ui.item(QStringLiteral("libraryPreview"))).contains(go));
+        QCOMPARE(ui.controller->liveItem(), -1);
+
+        QVERIFY(ui.click(QStringLiteral("libraryPreviewNext")));
+        QVERIFY(ui.click(QStringLiteral("libraryPreviewNext")));
+        QTRY_VERIFY(text(ui, "libraryPreviewCount").startsWith(QStringLiteral("Slide 3 of ")));
+        const quint64 sequence = ui.show.scene().sequence;
+        QVERIFY(ui.click(QStringLiteral("libraryPreviewGoLive")));
+        QTRY_COMPARE(ui.controller->property("liveSlide").toInt(), 2);
+        QVERIFY(ui.show.scene().sequence > sequence);
+        QCOMPARE(ui.controller->selectedSong(), 0);
+        QVERIFY(text(ui, "liveOutputCount").startsWith(QStringLiteral("Slide 3 of ")));
+    }
+
+    // Nothing live says so, instead of "Slide – of N".
+    void nothingLiveIsSaid()
+    {
+        OperatorHarness ui;
+        openClassic(ui);
+        QCOMPARE(text(ui, "liveOutputCount"), QStringLiteral("Nothing live"));
+        QVERIFY(ui.click(QStringLiteral("songRow-0"))); // only previewed
+        QCOMPARE(text(ui, "liveOutputCount"), QStringLiteral("Nothing live"));
+        QVERIFY(ui.controller->playSong(0));
+        ui.settle();
+        QVERIFY(text(ui, "liveOutputCount").startsWith(QStringLiteral("Slide 1 of ")));
+    }
+
+    // Media and Presentations: a click previews in the panel only.
+    void mediaClickOnlyPreviews()
+    {
+        OperatorHarness ui;
+        openClassic(ui);
+        QVERIFY(ui.controller->mediaAvailable());
+        QCOMPARE(ui.controller->importMedia({QUrl::fromLocalFile(QStringLiteral(LUMEN_MEDIA_DIR "/bars-720p.png"))}),
+                 QStringLiteral("1 imported"));
+        ui.item(QStringLiteral("library"))->setProperty("page", 2);
+        ui.settle();
+        const quint64 sequence = ui.show.scene().sequence;
+        const int liveSlide = ui.controller->property("liveSlide").toInt();
+        QVERIFY(ui.click(QStringLiteral("mediaCard-0")));
+        ui.settle();
+        QCOMPARE(ui.controller->selectedMedia(), -1);
+        QCOMPARE(preview(ui).value(QStringLiteral("kind")).toString(), QStringLiteral("media"));
+        QCOMPARE(text(ui, "libraryPreviewTitle"), preview(ui).value(QStringLiteral("title")).toString());
+        QVERIFY(ui.item(QStringLiteral("mediaCard-0"))->property("selected").toBool());
+        QVERIFY(ui.item(QStringLiteral("mediaToPlan"))->isEnabled());
+        QCOMPARE(ui.show.scene().sequence, sequence);
+        QCOMPARE(ui.controller->property("liveSlide").toInt(), liveSlide);
+        QVERIFY(ui.doubleClick(QStringLiteral("mediaCard-0")));
+        QVERIFY(ui.show.scene().sequence > sequence);
+    }
+
+
+    static QString status(OperatorHarness &ui, int slide)
+    {
+        QQuickItem *card = ui.item(QStringLiteral("slide-%1").arg(slide));
+        return card ? card->property("status").toString() : QStringLiteral("<none>");
+    }
+    // The grid card whose status is "next": -1 when none.
+    static int nextCard(OperatorHarness &ui, int count)
+    {
+        for (int i = 0; i < count; ++i)
+            if (status(ui, i) == QLatin1String("next"))
+                return i;
+        return -1;
+    }
+    // Clicks plan items until one has more than three slides; returns its slide count.
+    static int chooseLongItem(OperatorHarness &ui)
+    {
+        for (int i = 0; i < 8 && ui.item(QStringLiteral("planItem-%1").arg(i)); ++i) {
+            if (!ui.click(QStringLiteral("planItem-%1").arg(i)))
+                break;
+            ui.settle();
+            const int count = ui.controller->slides()->property("count").toInt();
+            if (count > 3)
+                return count;
+        }
+        return 0;
+    }
+    // From the last slide, Space: where it ends up (item, slide).
+    static QPair<int, int> afterLastSlide(OperatorHarness &ui, int count)
+    {
+        ui.controller->activateSlide(count - 1);
+        ui.settle();
+        ui.key(Qt::Key_Space);
+        ui.settle();
+        return {ui.controller->property("liveItem").toInt(), ui.controller->property("liveSlide").toInt()};
+    }
+
+    // Classic has no Preview frame: the plan item's slides fill the grid, NEXT marks what
+    // Space sends, a card click sends at once, and the caption says what is next.
+    void previewFlowInClassic()
+    {
+        OperatorHarness ui;
+        openClassic(ui);
+        const int count = chooseLongItem(ui);
+        QVERIFY(count > 3);
+        const quint64 sequence = ui.show.scene().sequence;
+        // Chosen, not live; NEXT on slide 1, with a visible tag.
+        QCOMPARE(ui.controller->property("liveItem").toInt(), -1);
+        QCOMPARE(ui.controller->property("liveSlide").toInt(), -1);
+        QCOMPARE(ui.show.scene().sequence, sequence);
+        QCOMPARE(text(ui, "liveOutputCount"), QStringLiteral("Nothing live"));
+        QCOMPARE(nextCard(ui, count), 0);
+        QQuickItem *badge = ui.item(QStringLiteral("slide-0"))->findChild<QQuickItem *>(QStringLiteral("statusBadge"));
+        QVERIFY(badge && badge->isVisible() && badge->width() > 20 && badge->height() >= 16);
+        QVERIFY(shown(ui, "liveOutputNextCaption") && text(ui, "liveOutputNextCaption").startsWith(QStringLiteral("Next: ")));
+        QVERIFY(!shown(ui, "previewLive"));
+
+        // Space: slide 1 live, NEXT moves to slide 2.
+        ui.key(Qt::Key_Space);
+        QTRY_COMPARE(ui.controller->property("liveSlide").toInt(), 0);
+        ui.settle();
+        QCOMPARE(text(ui, "liveOutputCount"), QStringLiteral("Slide 1 of %1").arg(count));
+        QCOMPARE(status(ui, 0), QStringLiteral("live"));
+        QCOMPARE(nextCard(ui, count), 1);
+        const QString caption = text(ui, "liveOutputNextCaption");
+        ui.key(Qt::Key_Space);
+        QTRY_COMPARE(ui.controller->property("liveSlide").toInt(), 1);
+        ui.settle();
+        QCOMPARE(nextCard(ui, count), 2);
+        QVERIFY(text(ui, "liveOutputNextCaption") != caption || count < 4);
+
+        // A card click goes live at once; < > step the live slides.
+        QVERIFY(ui.click(QStringLiteral("slide-3")));
+        QTRY_COMPARE(ui.controller->property("liveSlide").toInt(), 3);
+        QVERIFY(ui.click(QStringLiteral("liveOutputPrevious")));
+        QTRY_COMPARE(ui.controller->property("liveSlide").toInt(), 2);
+        QVERIFY(ui.click(QStringLiteral("liveOutputNext")));
+        QTRY_COMPARE(ui.controller->property("liveSlide").toInt(), 3);
+        QCOMPARE(text(ui, "liveOutputCount"), QStringLiteral("Slide 4 of %1").arg(count));
+
+        // The library preview panel changes none of this until Go live.
+        const int previewSlide = ui.controller->property("previewSlide").toInt();
+        const quint64 now = ui.show.scene().sequence;
+        QVERIFY(ui.click(QStringLiteral("songRow-1")));
+        QVERIFY(ui.click(QStringLiteral("libraryPreviewNext")));
+        ui.settle();
+        QCOMPARE(ui.show.scene().sequence, now);
+        QCOMPARE(ui.controller->property("liveSlide").toInt(), 3);
+        QCOMPARE(ui.controller->property("previewSlide").toInt(), previewSlide);
+        QCOMPARE(nextCard(ui, count), 4);
+        QCOMPARE(status(ui, 3), QStringLiteral("live"));
+        QVERIFY(ui.click(QStringLiteral("libraryPreviewGoLive")));
+        QTRY_VERIFY(ui.show.scene().sequence > now);
+        QCOMPARE(ui.controller->property("liveSlide").toInt(), 1);
+    }
+
+    // Past the last slide, Space does what it does in Standard.
+    void spaceAfterLastSlideMatchesStandard()
+    {
+        QPair<int, int> classic, standard;
+        for (const char *preset : {"classic", "standard"}) {
+            OperatorHarness ui;
+            QString error;
+            QVERIFY2(ui.load(false, &error), qPrintable(error));
+            ui.window->resize(1366, 768);
+            QTRY_COMPARE(ui.window->size(), QSize(1366, 768));
+            call(ui, "applyPreset", QString::fromLatin1(preset));
+            ui.settle();
+            const int count = chooseLongItem(ui);
+            QVERIFY(count > 3);
+            (QLatin1String(preset) == QLatin1String("classic") ? classic : standard) = afterLastSlide(ui, count);
+        }
+        QCOMPARE(classic, standard);
     }
 
     // Each border drags, and the sizes are saved with a layout.

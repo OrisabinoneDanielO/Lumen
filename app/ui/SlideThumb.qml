@@ -52,15 +52,29 @@ Rectangle {
             }
         }
 
-        LText {
+        // LIVE, or NEXT (what Space sends): the NEXT one is a filled tag, the
+        // only Preview cue in Classic, which has no Preview frame.
+        Rectangle {
+            objectName: "statusBadge"
             anchors.right: parent.right
-            anchors.rightMargin: 10
+            anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
-            text: root.status === "live" ? qsTr("LIVE") : root.status === "next" ? qsTr("NEXT") : ""
-            font.pixelSize: 10
-            font.bold: true
-            font.letterSpacing: 0.6
-            color: root.status === "live" ? Theme.liveText : Theme.link
+            visible: root.status !== ""
+            width: badgeText.implicitWidth + 12
+            height: 18
+            radius: 4
+            color: root.status === "next" ? Theme.nextTint : "transparent"
+            border.width: root.status === "next" ? 1 : 0
+            border.color: Theme.next
+            LText {
+                id: badgeText
+                anchors.centerIn: parent
+                text: root.status === "live" ? qsTr("LIVE") : root.status === "next" ? qsTr("NEXT") : ""
+                font.pixelSize: 10
+                font.bold: true
+                font.letterSpacing: 0.6
+                color: root.status === "live" ? Theme.liveText : Theme.nextText
+            }
         }
     }
 

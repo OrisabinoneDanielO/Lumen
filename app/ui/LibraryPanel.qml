@@ -21,18 +21,30 @@ Rectangle {
     // What follows the pointer while dragging onto the plan (Main.qml).
     property Item dragGhost: null
     // The import details boxes, for the window's click-outside rule.
-    readonly property var openMenus: [details, deckDetails].filter(m => m.visible)
+    readonly property var openMenus: [details, deckDetails, addMenu, songMenu].filter(m => m.visible)
     function closeMenus() {
-        const open = details.visible || deckDetails.visible
+        const open = openMenus.length > 0
         details.visible = false
         deckDetails.visible = false
+        addMenu.visible = false
+        songMenu.visible = false
         return open
     }
     // The library item preview sits beside the table: a click then only
     // previews there (Preview and Live stay as they are); double-click or
     // Enter sends it on. Without it, a click shows the item in the slide grid.
     property bool previewOnly: false
-    // The collections as a sidebar left of the table (wide library), else the
+    // Classic (the preview beside the table): the song
+    // buttons are not a bar above the table but a "+" menu and a "⋯" menu in
+    // the bar under it (and a right-click menu on the rows).
+    readonly property bool compactActions: previewOnly
+    // The media card or presentation chosen: with the preview panel, the one
+    // previewed there (a click changes nothing else); otherwise the selected one.
+    readonly property var shownPreview: controller.libraryPreview
+    readonly property int mediaRow: previewOnly ? (shownPreview && shownPreview.kind === "media" ? shownPreview.row : -1)
+                                                : controller.selectedMedia
+    readonly property int deckRow: previewOnly ? (shownPreview && shownPreview.kind === "deck" ? shownPreview.row : -1)
+                                               : controller.selectedDeck    // The collections as a sidebar left of the table (wide library), else the
     // button bar.
     readonly property bool sidebarShown: width >= 760
     property int sidebarWidth: 150
@@ -40,8 +52,8 @@ Rectangle {
     function activateChosen() {
         if (page === 0 && controller.chosenSong >= 0)
             return controller.playSong(controller.chosenSong)
-        if (page === 2 && controller.selectedMedia >= 0)
-            return controller.playMedia(controller.selectedMedia)
+        if (page === 2 && mediaRow >= 0)
+            return controller.playMedia(mediaRow)
         return false
     }
     // Scripture and Themes are separate parts (null when not loaded).
@@ -170,6 +182,7 @@ Rectangle {
         signal doubleClicked()
         signal clicked()
         signal headerClicked(int column)
+        signal contextRequested(real x, real y) // right-click, in the row's own coordinates
 
         width: parent ? parent.width : 0
         height: header ? 34 : 30
@@ -214,6 +227,43 @@ Rectangle {
             dragTitle: tableRow.cells.length > 0 ? tableRow.cells[0] : ""
             onTapped: tableRow.clicked()
             onDoubleTapped: tableRow.doubleClicked()
+        }
+        MouseArea {
+            anchors.fill: parent
+            enabled: !tableRow.header
+            acceptedButtons: Qt.RightButton
+            onClicked: mouse => tableRow.contextRequested(mouse.x, mouse.y)
+        }
+    }
+
+    // One line of a menu (the "+" and "⋯" menus under the song table).
+    component MenuEntry: Rectangle {
+        id: entry
+        property string text
+        signal triggered()
+        width: parent ? parent.width : 0
+        height: 30
+        radius: 6
+        color: entryMouse.containsMouse && enabled ? Theme.raised : "transparent"
+        opacity: enabled ? 1 : 0.45
+        Accessible.role: Accessible.MenuItem
+        Accessible.name: text
+        Accessible.onPressAction: if (enabled) entry.triggered()
+        LText {
+            anchors.fill: parent
+            anchors.leftMargin: 10
+            anchors.rightMargin: 10
+            verticalAlignment: Text.AlignVCenter
+            text: entry.text
+            font.pixelSize: 12
+        }
+        MouseArea {
+            id: entryMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            enabled: entry.enabled
+            cursorShape: Qt.PointingHandCursor
+            onClicked: entry.triggered()
         }
     }
 
@@ -365,8 +415,8 @@ Rectangle {
                     implicitHeight: 32
                     radius: 6
                     text: qsTr("Add to plan")
-                    enabled: root.controller.selectedMedia >= 0
-                    onClicked: root.controller.addMediaToPlan(root.controller.selectedMedia)
+                    enabled: root.mediaRow >= 0
+                    onClicked: root.controller.addMediaToPlan(root.mediaRow)
                 }
                 LButton {
                     objectName: "useAsBackground"
@@ -374,8 +424,8 @@ Rectangle {
                     implicitHeight: 32
                     radius: 6
                     text: qsTr("Use as background")
-                    enabled: root.controller.selectedMedia >= 0
-                    onClicked: root.controller.useAsBackground(root.controller.selectedMedia)
+                    enabled: root.mediaRow >= 0
+                    onClicked: root.controller.useAsBackground(root.mediaRow)
                 }
                 // The picture or video behind every song, or every passage
                 // (songs with their own keep theirs).
@@ -385,8 +435,8 @@ Rectangle {
                     implicitHeight: 32
                     radius: 6
                     text: qsTr("For all songs")
-                    enabled: root.controller.selectedMedia >= 0
-                    onClicked: root.controller.useForAllSongs(root.controller.selectedMedia)
+                    enabled: root.mediaRow >= 0
+                    onClicked: root.controller.useForAllSongs(root.mediaRow)
                 }
                 LButton {
                     objectName: "useForAllScriptures"
@@ -394,8 +444,8 @@ Rectangle {
                     implicitHeight: 32
                     radius: 6
                     text: qsTr("For all scriptures")
-                    enabled: root.controller.selectedMedia >= 0
-                    onClicked: root.controller.useForAllScriptures(root.controller.selectedMedia)
+                    enabled: root.mediaRow >= 0
+                    onClicked: root.controller.useForAllScriptures(root.mediaRow)
                 }
                 // The video chosen: when it ends, stop on its last frame or play
                 // again (kept with the video, as above the slides).
@@ -473,8 +523,8 @@ Rectangle {
                     implicitHeight: 32
                     radius: 6
                     text: qsTr("Use as logo")
-                    enabled: root.controller.selectedMedia >= 0
-                    onClicked: root.controller.useAsLogo(root.controller.selectedMedia)
+                    enabled: root.mediaRow >= 0
+                    onClicked: root.controller.useAsLogo(root.mediaRow)
                 }
                 LButton {
                     objectName: "resetLogo"
@@ -489,8 +539,8 @@ Rectangle {
                     objectName: "removeMedia"
                     visible: root.page === 2
                     implicitHeight: 32
-                    enabled: root.controller.selectedMedia >= 0
-                    onConfirmed: root.controller.removeMedia(root.controller.selectedMedia)
+                    enabled: root.mediaRow >= 0
+                    onConfirmed: root.controller.removeMedia(root.mediaRow)
                 }
                 // Card size for videos, pictures and presentations.
                 Row {
@@ -542,8 +592,8 @@ Rectangle {
                     implicitHeight: 32
                     radius: 6
                     text: qsTr("Add to plan")
-                    enabled: root.controller.selectedDeck >= 0
-                    onClicked: root.controller.addDeckToPlan(root.controller.selectedDeck)
+                    enabled: root.deckRow >= 0
+                    onClicked: root.controller.addDeckToPlan(root.deckRow)
                 }
                 LButton {
                     objectName: "importDecks"
@@ -555,8 +605,8 @@ Rectangle {
                     onClicked: if (!root.controller.decksBusy) deckDialog.active = true
                 }
                 LButton {
-                    objectName: "addToPlan"
-                    visible: root.controller.libraryAvailable && root.page === 0
+                    objectName: root.compactActions ? "" : "addToPlan"
+                    visible: root.controller.libraryAvailable && root.page === 0 && !root.compactActions
                     implicitHeight: 32
                     radius: 6
                     text: qsTr("Add to plan")
@@ -564,16 +614,16 @@ Rectangle {
                     onClicked: root.controller.addSongToPlan(root.controller.chosenSong)
                 }
                 LButton {
-                    objectName: "importSongs"
-                    visible: root.controller.libraryAvailable && root.page === 0
+                    objectName: root.compactActions ? "" : "importSongs"
+                    visible: root.controller.libraryAvailable && root.page === 0 && !root.compactActions
                     implicitHeight: 32
                     radius: 6
                     text: qsTr("Import songs…")
                     onClicked: fileDialog.active = true
                 }
                 LButton {
-                    objectName: "importFolder"
-                    visible: root.controller.libraryAvailable && root.page === 0
+                    objectName: root.compactActions ? "" : "importFolder"
+                    visible: root.controller.libraryAvailable && root.page === 0 && !root.compactActions
                     implicitHeight: 32
                     radius: 6
                     text: qsTr("Import folder…")
@@ -811,7 +861,7 @@ Rectangle {
             objectName: "collectionBar"
             Layout.fillWidth: true
             Layout.topMargin: 6
-            visible: root.page === 0 && root.controller.libraryAvailable
+            visible: root.page === 0 && root.controller.libraryAvailable && (!root.compactActions || !root.sidebarShown)
             spacing: 6
             LButton {
                 objectName: root.sidebarShown ? "collectionBarAll" : "collection-all"
@@ -838,7 +888,8 @@ Rectangle {
                 }
             }
             LButton {
-                objectName: "findReplaceButton"
+                objectName: root.compactActions ? "" : "findReplaceButton"
+                visible: !root.compactActions
                 text: qsTr("Find & replace…")
                 variant: findReplace.shown ? "primary" : "ghost"
                 implicitHeight: 26
@@ -847,7 +898,8 @@ Rectangle {
                 onClicked: findReplace.shown = !findReplace.shown
             }
             LButton {
-                objectName: "secondLanguageButton"
+                objectName: root.compactActions ? "" : "secondLanguageButton"
+                visible: !root.compactActions
                 text: qsTr("Second language…")
                 variant: pairEditor.shown ? "primary" : "ghost"
                 enabled: root.controller.chosenSong >= 0
@@ -857,7 +909,8 @@ Rectangle {
                 onClicked: pairEditor.toggle()
             }
             LButton {
-                objectName: "newSongButton"
+                objectName: root.compactActions ? "" : "newSongButton"
+                visible: !root.compactActions
                 text: qsTr("New song…")
                 implicitHeight: 26
                 radius: 13
@@ -865,7 +918,8 @@ Rectangle {
                 onClicked: root.controller.songWords.openNew()
             }
             LButton {
-                objectName: "editWordsButton"
+                objectName: root.compactActions ? "" : "editWordsButton"
+                visible: !root.compactActions
                 text: qsTr("Edit words…")
                 enabled: root.controller.chosenSong >= 0
                 implicitHeight: 26
@@ -874,7 +928,8 @@ Rectangle {
                 onClicked: root.controller.songWords.openSong(root.controller.chosenSong)
             }
             LButton {
-                objectName: "songCollectionsButton"
+                objectName: root.compactActions ? "" : "songCollectionsButton"
+                visible: !root.compactActions
                 text: qsTr("Collections for this song…")
                 variant: collectionEditor.visible ? "primary" : "ghost"
                 enabled: root.controller.chosenSong >= 0
@@ -1126,6 +1181,15 @@ Rectangle {
                 anchors.fill: parent
                 anchors.margins: 8
                 spacing: 6
+                LText {
+                    objectName: "collectionHint"
+                    visible: root.controller.chosenSong < 0
+                    height: 26
+                    verticalAlignment: Text.AlignVCenter
+                    text: qsTr("Choose a song first: a new collection starts with it.")
+                    font.pixelSize: 11
+                    color: Theme.textMuted
+                }
                 Repeater {
                     model: root.controller.songCollections
                     delegate: LButton {
@@ -1190,8 +1254,10 @@ Rectangle {
                             property string text
                             property bool current: false
                             property bool heading: false
+                            property bool addable: false // a "+" at the right of a heading
                             property int indent: 0
                             signal activated()
+                            signal addClicked()
                             width: parent ? parent.width : 0
                             height: 28
                             radius: 6
@@ -1208,6 +1274,28 @@ Rectangle {
                                 font.weight: side.heading || side.current ? Font.DemiBold : Font.Normal
                                 color: side.heading ? Theme.textMuted : Theme.text
                             }
+                            LText {
+                                objectName: side.addable ? "collectionAdd" : ""
+                                visible: side.addable
+                                anchors.right: parent.right
+                                anchors.rightMargin: 4
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 22
+                                horizontalAlignment: Text.AlignHCenter
+                                text: "+"
+                                font.pixelSize: 16
+                                color: addMouse.containsMouse ? Theme.text : Theme.textMuted
+                                Accessible.role: Accessible.Button
+                                Accessible.name: qsTr("New collection")
+                                MouseArea {
+                                    id: addMouse
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: side.addClicked()
+                                }
+                            }
                             MouseArea {
                                 id: sideMouse
                                 anchors.fill: parent
@@ -1218,15 +1306,25 @@ Rectangle {
                             }
                         }
                         SideItem {
+                            objectName: "sidebarSongsHeading"
+                            heading: true
+                            text: qsTr("Songs").toUpperCase()
+                        }
+                        SideItem {
                             objectName: root.sidebarShown ? "collection-all" : "sidebarAll"
+                            indent: 10
                             text: qsTr("All songs")
                             current: root.controller.songCollection === ""
                             onActivated: root.controller.songCollection = ""
                         }
                         SideItem {
-                            visible: root.controller.songCollections.length > 0
+                            objectName: "sidebarCollectionsHeading"
                             heading: true
-                            text: qsTr("Collections")
+                            addable: true
+                            text: qsTr("Collections").toUpperCase()
+                            // New collection: name it in the box that opens
+                            // (it holds the chosen song).
+                            onAddClicked: collectionEditor.toggle()
                         }
                         Repeater {
                             model: root.controller.songCollections
@@ -1255,6 +1353,25 @@ Rectangle {
                 Layout.fillHeight: true
                 spacing: 0
 
+                // The header stays above the rows (a ListView header scrolled
+                // out of sight on the first fill of the list).
+                TableRow {
+                    objectName: "songHeader"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 34
+                    header: true
+                    visible: root.controller.libraryAvailable
+                    cells: [qsTr("Title"), qsTr("Author"), qsTr("Copyright"), qsTr("Default key")]
+                    sortColumn: root.controller.songSortColumn
+                    sortDescending: root.controller.songSortDescending
+                    onHeaderClicked: column => root.controller.sortSongsBy(column)
+                    Rectangle {
+                        anchors.bottom: parent.bottom
+                        width: parent.width
+                        height: 1
+                        color: Theme.border
+                    }
+                }
                 // A ListView, not a Repeater: only the rows on screen are made, so a
                 // library of 1,200 songs does not make 500 rows on every keystroke
                 // in the search (about 100 ms each, measured by tst_library_scale).
@@ -1266,16 +1383,8 @@ Rectangle {
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     model: root.controller.songs
-                    header: TableRow {
-                        objectName: "songHeader"
-                        width: songTable.width
-                        header: true
-                        cells: [qsTr("Title"), qsTr("Author"), qsTr("Copyright"), qsTr("Default key")]
-                        sortColumn: root.controller.songSortColumn
-                        sortDescending: root.controller.songSortDescending
-                        onHeaderClicked: column => root.controller.sortSongsBy(column)
-                    }
                     delegate: TableRow {
+                        id: songRow
                         required property int index
                         required property string title
                         required property string author
@@ -1294,16 +1403,56 @@ Rectangle {
                                 root.controller.showSong(index)
                         }
                         onDoubleClicked: root.controller.playSong(index)
+                        onContextRequested: (x, y) => {
+                            root.picked()
+                            if (root.previewOnly)
+                                root.controller.previewLibraryItem("song", index)
+                            else
+                                root.controller.showSong(index)
+                            root.openMenuAt(songMenu, songRow, x, y)
+                        }
                     }
                 }
-                LText {
-                    objectName: "songCount"
+                // Under the table: "N of M songs" and, in Classic, the small
+                // "+" (new, import) and "⋯" (the chosen song's actions) buttons.
+                RowLayout {
                     Layout.fillWidth: true
                     Layout.topMargin: 4
+                    spacing: 6
                     visible: root.controller.libraryAvailable
-                    text: qsTr("%1 of %2 songs").arg(root.controller.songs.count).arg(root.controller.songTotal)
-                    font.pixelSize: 11
-                    color: Theme.textMuted
+                    LText {
+                        objectName: "songCount"
+                        Layout.fillWidth: true
+                        text: qsTr("%1 of %2 songs").arg(root.controller.songs.count).arg(root.controller.songTotal)
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                    }
+                    LButton {
+                        id: addButton
+                        objectName: "libraryAddButton"
+                        visible: root.compactActions
+                        text: "+"
+                        Accessible.name: qsTr("New song or import")
+                        variant: addMenu.visible ? "primary" : "default"
+                        implicitWidth: 30
+                        implicitHeight: 26
+                        radius: 6
+                        fontSize: 15
+                        onClicked: root.openMenuAt(addMenu, addButton, 0, 0)
+                    }
+                    LButton {
+                        id: moreButton
+                        objectName: "libraryMoreButton"
+                        visible: root.compactActions
+                        text: "⋯"
+                        Accessible.name: qsTr("Actions for the chosen song")
+                        variant: songMenu.visible ? "primary" : "default"
+                        implicitWidth: 30
+                        implicitHeight: 26
+                        radius: 6
+                        fontSize: 15
+                        onClicked: root.openMenuAt(songMenu, moreButton, 0, 0)
+                    }
                 }
             }
         }
@@ -1340,11 +1489,16 @@ Rectangle {
                         // Its file is gone (deleted or moved before Lumen kept a copy).
                         badge: missing ? qsTr("File missing") : kind === "audio" ? (loop ? qsTr("Audio · Loop · %1").arg(duration) : qsTr("Audio · %1").arg(duration))
                                : duration === "" ? "" : loop ? qsTr("Loop · %1").arg(duration) : qsTr("Once · %1").arg(duration)
-                        selected: index === root.controller.selectedMedia
+                        selected: index === root.mediaRow
                         // Click: in Preview. Double-click: on the screen now.
                         // Pointed at: the output opens it already, so it
                         // starts at once when it goes live.
-                        onClicked: { root.picked(); root.controller.showMedia(index); root.controller.previewLibraryItem("media", index) }
+                        onClicked: {
+                            root.picked()
+                            if (!root.previewOnly)
+                                root.controller.showMedia(index)
+                            root.controller.previewLibraryItem("media", index)
+                        }
                         onDoubleClicked: root.controller.playMedia(index)
                         onHovered: root.controller.preloadMedia(index)
                     }
@@ -1378,8 +1532,13 @@ Rectangle {
                         dragSource: "deck"
                         dragRow: index
                         badge: slides === 1 ? qsTr("1 slide") : qsTr("%1 slides").arg(slides)
-                        selected: index === root.controller.selectedDeck
-                        onClicked: { root.picked(); root.controller.showDeck(index); root.controller.previewLibraryItem("deck", index) }
+                        selected: index === root.deckRow
+                        onClicked: {
+                            root.picked()
+                            if (!root.previewOnly)
+                                root.controller.showDeck(index)
+                            root.controller.previewLibraryItem("deck", index)
+                        }
                     }
                 }
             }
@@ -1409,6 +1568,102 @@ Rectangle {
         text: search.text !== "" ? qsTr("No songs match \"%1\".").arg(search.text)
                                  : qsTr("No songs yet. Import songs to build your library.")
         color: Theme.textMuted
+    }
+
+    // Opens a menu above (or, from a right-click, at) the control that asked.
+    function openMenuAt(menu, from, x, y) {
+        const other = menu === addMenu ? songMenu : addMenu
+        other.visible = false
+        if (menu.visible) {
+            menu.visible = false
+            return
+        }
+        const at = from.mapToItem(root, x, y)
+        const rightClick = from !== addButton && from !== moreButton
+        menu.x = Math.max(4, Math.min(root.width - menu.width - 4, rightClick ? at.x : at.x + from.width - menu.width))
+        menu.y = Math.max(4, Math.min(root.height - menu.height - 4, rightClick ? at.y : at.y - menu.height - 4))
+        menu.visible = true
+    }
+
+    // "+": a new song or an import.
+    GlassPopup {
+        id: addMenu
+        objectName: "libraryAddMenu"
+        visible: false
+        z: 20
+        width: 190
+        height: addColumn.implicitHeight + 12
+        solidRadius: 8
+        growFrom: Item.BottomRight
+        Column {
+            id: addColumn
+            x: 6
+            y: 6
+            width: parent.width - 12
+            spacing: 2
+            MenuEntry {
+                objectName: root.compactActions ? "newSongButton" : ""
+                text: qsTr("New song…")
+                onTriggered: { addMenu.visible = false; root.controller.songWords.openNew() }
+            }
+            MenuEntry {
+                objectName: root.compactActions ? "importSongs" : ""
+                text: qsTr("Import songs…")
+                onTriggered: { addMenu.visible = false; fileDialog.active = true }
+            }
+            MenuEntry {
+                objectName: root.compactActions ? "importFolder" : ""
+                text: qsTr("Import folder…")
+                onTriggered: { addMenu.visible = false; folderDialog.active = true }
+            }
+        }
+    }
+    // "⋯" and a right-click on a row: what can be done with the chosen song.
+    GlassPopup {
+        id: songMenu
+        objectName: "librarySongMenu"
+        visible: false
+        z: 20
+        width: 230
+        height: songColumn.implicitHeight + 12
+        solidRadius: 8
+        growFrom: Item.BottomRight
+        Column {
+            id: songColumn
+            x: 6
+            y: 6
+            width: parent.width - 12
+            spacing: 2
+            MenuEntry {
+                objectName: root.compactActions ? "addToPlan" : ""
+                text: qsTr("Add to plan")
+                enabled: root.controller.chosenSong >= 0
+                onTriggered: { songMenu.visible = false; root.controller.addSongToPlan(root.controller.chosenSong) }
+            }
+            MenuEntry {
+                objectName: root.compactActions ? "editWordsButton" : ""
+                text: qsTr("Edit words…")
+                enabled: root.controller.chosenSong >= 0
+                onTriggered: { songMenu.visible = false; root.controller.songWords.openSong(root.controller.chosenSong) }
+            }
+            MenuEntry {
+                objectName: root.compactActions ? "secondLanguageButton" : ""
+                text: qsTr("Second language…")
+                enabled: root.controller.chosenSong >= 0
+                onTriggered: { songMenu.visible = false; pairEditor.toggle() }
+            }
+            MenuEntry {
+                objectName: root.compactActions ? "songCollectionsButton" : ""
+                text: qsTr("Collections for this song…")
+                enabled: root.controller.chosenSong >= 0
+                onTriggered: { songMenu.visible = false; collectionEditor.toggle() }
+            }
+            MenuEntry {
+                objectName: root.compactActions ? "findReplaceButton" : ""
+                text: qsTr("Find & replace…")
+                onTriggered: { songMenu.visible = false; findReplace.shown = !findReplace.shown }
+            }
+        }
     }
 
     // Import details, shown when the summary is clicked.
