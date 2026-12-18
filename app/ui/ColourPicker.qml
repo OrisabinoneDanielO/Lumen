@@ -1,5 +1,5 @@
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Controls.Basic // not the native style: macOS's needs QApplication and crashed here
 import QtQuick.Layouts
 
 // Every colour, not only the few dots: 24 ready colours that read well on a

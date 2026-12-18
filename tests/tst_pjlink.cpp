@@ -132,6 +132,13 @@ class TestProjectors : public QObject
     Q_OBJECT
 
 private slots:
+    // A named settings store: without one, Windows (registry) and macOS
+    // (plist) keep nothing, so saved projectors and options read back empty.
+    void initTestCase()
+    {
+        QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
+        QCoreApplication::setApplicationName(QStringLiteral("tst_pjlink"));
+    }
     void init() { QSettings().remove(QStringLiteral("projectors")); QSettings().remove(QStringLiteral("alerts")); }
     void cleanup() { init(); }
 
