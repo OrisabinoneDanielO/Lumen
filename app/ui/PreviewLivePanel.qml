@@ -11,6 +11,11 @@ Rectangle {
     // Props, for Move & resize (may be null): while arranging, the Preview
     // frame shows the live slide with the props over it, to drag into place.
     property QtObject propsController: null
+    // Classic layout: only the Live half (no Preview frame), with the frame
+    // large, "Slide N of M" and "Next: ..." under it. Every Live control stays.
+    property bool liveOnly: false
+    readonly property int slideCount: root.controller.slides ? root.controller.slides.count : 0
+    readonly property int slideNumber: root.controller.liveSlide >= 0 ? root.controller.liveSlide + 1 : 0
     readonly property bool arranging: propsController !== null && propsController.arranging
     onArrangingChanged: if (arranging) arranger.begin()
     function cancelArrange() { arranger.cancel() }
@@ -26,7 +31,9 @@ Rectangle {
     // fit: the two frames shrink to the room left (about 210 px of labels,
     // gaps, buttons and the transition row); the layers scroll below them.
     // (Glass: the Previous/Next capsule takes 8 px more.)
-    readonly property real frameWidth: Math.max(160, Math.min(flick.width, (root.height - 32 - 210 - (Theme.glass ? 8 : 0)) / 2 * 16 / 9))
+    readonly property real frameWidth: liveOnly
+        ? Math.max(200, Math.min(flick.width, (root.height - 32 - 125 - (Theme.glass ? 8 : 0)) * 16 / 9))
+        : Math.max(160, Math.min(flick.width, (root.height - 32 - 210 - (Theme.glass ? 8 : 0)) / 2 * 16 / 9))
     signal messageRequested()
     // Escape: closes the Transition list (true if it was open).
     readonly property var openMenus: transitionMenu.visible ? [transitionMenu] : []
@@ -72,6 +79,7 @@ Rectangle {
             Column {
                 width: parent.width
                 spacing: 6
+                visible: !root.liveOnly
 
                 SectionLabel {
                     visible: !root.arranging
@@ -230,7 +238,7 @@ Rectangle {
                     }
                 }
                 SlideFrame {
-                    objectName: "liveFrame"
+                    objectName: root.liveOnly ? "liveOutputFrame" : "liveFrame"
                     width: root.frameWidth
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.controller.liveText
@@ -265,7 +273,7 @@ Rectangle {
                     // What the audience really sees over the slide: Black,
                     // the Logo, or nothing at all when the output is off.
                     Rectangle {
-                        objectName: "liveOverride"
+                        objectName: root.liveOnly ? "liveOutputOverride" : "liveOverride"
                         anchors.fill: parent
                         anchors.margins: 3
                         visible: root.controller.blackOn || root.controller.logoOn
@@ -369,6 +377,29 @@ Rectangle {
                         }
                     }
                 }
+                // Classic: where we are in the slides, and what Space sends next.
+                LText {
+                    objectName: "liveOutputCount"
+                    width: parent.width
+                    visible: root.liveOnly
+                    horizontalAlignment: Text.AlignHCenter
+                    text: !root.controller.onAir ? qsTr("Nothing live")
+                          : root.slideCount > 0
+                          ? qsTr("Slide %1 of %2").arg(root.slideNumber > 0 ? root.slideNumber : "–").arg(root.slideCount)
+                          : qsTr("No slides")
+                    font.pixelSize: 12
+                    color: Theme.textMuted
+                }
+                LText {
+                    objectName: "liveOutputNextCaption"
+                    width: parent.width
+                    readonly property string first: root.controller.previewText.split("\n")[0]
+                    visible: root.liveOnly && root.controller.previewSlide >= 0
+                    elide: Text.ElideRight
+                    font.pixelSize: 12
+                    color: Theme.nextText
+                    text: qsTr("Next: %1").arg(first !== "" ? first : qsTr("(empty slide)"))
+                }
                 // The video on the screen: pause or play it, and drag along
                 // the bar to jump. Its output reports where it is about
                 // once a second; in between the bar moves on its own.
@@ -451,7 +482,7 @@ Rectangle {
 
                     LButton {
                         id: previousButton
-                        objectName: "previousSlide"
+                        objectName: root.liveOnly ? "liveOutputPrevious" : "previousSlide"
                         capsule: true
                         pressMotion: false
                         // A third, or as wide as its words need (up to half)
@@ -464,7 +495,7 @@ Rectangle {
                         onClicked: root.controller.previous()
                     }
                     LButton {
-                        objectName: "nextSlide"
+                        objectName: root.liveOnly ? "liveOutputNext" : "nextSlide"
                         capsule: true
                         pressMotion: false
                         width: parent.width - parent.spacing - previousButton.width

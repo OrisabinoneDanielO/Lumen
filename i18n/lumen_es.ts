@@ -1268,6 +1268,26 @@
         <source>Slow</source>
         <translation>Lenta</translation>
     </message>
+    <message>
+        <source>Next: %1</source>
+        <translation>Siguiente: %1</translation>
+    </message>
+    <message>
+        <source>(empty slide)</source>
+        <translation>(diapositiva vacía)</translation>
+    </message>
+    <message>
+        <source>Nothing live</source>
+        <translation>Nada en vivo</translation>
+    </message>
+    <message>
+        <source>Slide %1 of %2</source>
+        <translation>Diapositiva %1 de %2</translation>
+    </message>
+    <message>
+        <source>No slides</source>
+        <translation>Sin diapositivas</translation>
+    </message>
 </context>
 <context>
     <name>PropsArranger</name>
@@ -5540,49 +5560,6 @@ Título o cargo</translation>
     <message>
         <source>System default</source>
         <translation>Predeterminada del sistema</translation>
-    </message>
-</context>
-<context>
-    <name>LiveOutputPanel</name>
-    <message>
-        <source>Next: %1</source>
-        <translation>Siguiente: %1</translation>
-    </message>
-    <message>
-        <source>(empty slide)</source>
-        <translation>(diapositiva vacía)</translation>
-    </message>
-    <message>
-        <source>Nothing live</source>
-        <translation>Nada en vivo</translation>
-    </message>
-    <message>
-        <source>Live</source>
-        <translation>En vivo</translation>
-    </message>
-    <message>
-        <source>Black (F7)</source>
-        <translation>Negro (F7)</translation>
-    </message>
-    <message>
-        <source>Logo (F6)</source>
-        <translation>Logo (F6)</translation>
-    </message>
-    <message>
-        <source>Previous (←)</source>
-        <translation>Anterior (←)</translation>
-    </message>
-    <message>
-        <source>Next slide (Space)</source>
-        <translation>Diapositiva siguiente (Espacio)</translation>
-    </message>
-    <message>
-        <source>Slide %1 of %2</source>
-        <translation>Diapositiva %1 de %2</translation>
-    </message>
-    <message>
-        <source>No slides</source>
-        <translation>Sin diapositivas</translation>
     </message>
 </context>
 <context>

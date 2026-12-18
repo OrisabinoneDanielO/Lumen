@@ -2,6 +2,8 @@
 #include "operatorharness.h"
 #include "rowmodel.h"
 
+#include <QJsonObject>
+#include <QQuickItem>
 #include <QSettings>
 #include <QTest>
 
@@ -280,6 +282,92 @@ private slots:
     }
 
     // Enter sends the chosen song on.
+    // Classic has every Live control Standard has (it used to lose the
+    // transitions, video transport, text size, Message, notes and loop row).
+    void classicKeepsEveryLiveControl()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(1366, 768);
+        QTRY_COMPARE(ui.window->size(), QSize(1366, 768));
+        call(ui, "applyPreset", QStringLiteral("classic"));
+        ui.settle();
+        QVERIFY(shown(ui, "liveOutput") && !shown(ui, "previewLive") && !shown(ui, "previewFrame"));
+        QQuickItem *panel = ui.item(QStringLiteral("liveOutput"));
+        QQuickItem *flick = nullptr;
+        for (QQuickItem *child : panel->findChildren<QQuickItem *>())
+            if (child->inherits("QQuickFlickable"))
+                flick = child;
+        QVERIFY(flick);
+        auto *content = flick->property("contentItem").value<QQuickItem *>();
+        // Reachable: shown, and the panel can scroll it into view.
+        auto inside = [&](const char *name) {
+            QQuickItem *item = ui.item(QLatin1String(name));
+            if (!item || !item->isVisible())
+                return false;
+            const QPointF at = content->mapFromItem(item, QPointF(0, 0));
+            const double most = qMax(0.0, flick->property("contentHeight").toDouble() - flick->height());
+            flick->setProperty("contentY", qBound(0.0, at.y(), most));
+            const QRectF area = rectOf(flick);
+            const QRectF box = rectOf(item);
+            return area.adjusted(-0.5, -0.5, 0.5, 0.5).contains(box);
+        };
+        ui.controller->selectItem(7);
+        QVERIFY(ui.controller->setSelectedItemNotes(QStringLiteral("Ask for a show of hands")));
+        QVERIFY(ui.controller->goLive(0));
+        ui.settle();
+        for (const char *name : {"transitionBox", "textSizeRow", "showMessageButton", "liveOutputFrame",
+                                 "liveOutputCount", "liveOutputNext", "nextSlide"}) {
+            if (QByteArray(name) == "nextSlide")
+                continue; // its objectName is liveOutputNext in Classic
+            QVERIFY2(inside(name), name);
+        }
+        QVERIFY(inside("liveNotes"));
+        QVERIFY(ui.item(QStringLiteral("previewLiveScroll")));
+
+        ui.controller->setShownAutoAdvance(1);
+        QVERIFY(ui.controller->startLoop());
+        ui.settle();
+        QVERIFY(inside("liveLoopRow") && inside("liveLoopStop"));
+        QVERIFY(inside("liveLoopStop"));
+        QVERIFY(ui.click(QStringLiteral("liveLoopStop")));
+        QVERIFY(!ui.controller->loopRunning());
+
+        // The video's transport, once an output reports a video.
+        QCOMPARE(ui.controller->importMedia({QUrl::fromLocalFile(QStringLiteral(LUMEN_MEDIA_DIR "/loop-1080p-vp9.webm"))}),
+                 QStringLiteral("1 imported"));
+        auto *cards = qobject_cast<lumen::app::RowModel *>(ui.controller->media());
+        QVERIFY(cards && cards->count() > 0);
+        int clip = -1;
+        for (int row = 0; row < cards->count(); ++row)
+            if (cards->get(row).value(QStringLiteral("title")).toString() == QLatin1String("loop-1080p-vp9"))
+                clip = row;
+        QVERIFY(clip >= 0);
+        QVERIFY(ui.controller->playMedia(clip));
+        const QString path = ui.show.scene().layer(lumen::core::show::Layer::Media).content.videoPath;
+        ui.controller->setOutputStatus({{"videoPosition", QJsonObject{{"path", path}, {"positionMs", 1000},
+                                                                       {"durationMs", 8000}, {"playing", true}}}});
+        ui.settle();
+        QTRY_VERIFY(ui.controller->liveVideo());
+        QTRY_VERIFY(inside("videoTransport") && inside("videoPlayPause") && inside("videoSeekBar"));
+
+        // A transition chosen here is the controller's, as in Standard.
+        QVERIFY(inside("transitionBox"));
+        QVERIFY(ui.click(QStringLiteral("transitionBox")));
+        QTRY_VERIFY(shown(ui, "transitionMenu"));
+        QVERIFY(ui.click(QStringLiteral("transition-push")));
+        QCOMPARE(ui.controller->transition(), QStringLiteral("push"));
+        QVERIFY(ui.click(QStringLiteral("transitionSpeed-1000")));
+        QCOMPARE(ui.controller->transitionMs(), 1000);
+        QVERIFY(ui.click(QStringLiteral("transitionBox")));
+        QVERIFY(ui.click(QStringLiteral("transition-cut")));
+        QCOMPARE(ui.controller->transition(), QStringLiteral("cut"));
+        QVERIFY(inside("showMessageButton"));
+        QVERIFY(ui.click(QStringLiteral("showMessageButton")));
+        QTRY_VERIFY(shown(ui, "messagePopover"));
+    }
+
     void enterSendsTheChosenSong()
     {
         OperatorHarness ui;

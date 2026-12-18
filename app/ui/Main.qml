@@ -615,10 +615,13 @@ Window {
                 }
                 // Edit mode has the editor's own panels instead (as in
                 // design/mockups/Editor.html).
+                // Classic (liveOnly): the Live half of the same panel, large,
+                // with every Live control; no Preview frame.
                 PreviewLivePanel {
                     id: previewLivePanel
-                    objectName: "previewLive"
-                    visible: window.controller.mode !== "edit" && window.showPreview && !window.showLiveOnly
+                    objectName: window.showLiveOnly ? "liveOutput" : "previewLive"
+                    liveOnly: window.showLiveOnly
+                    visible: window.controller.mode !== "edit" && window.showPreview
                     Layout.preferredWidth: window.previewWidth
                     placementWarning: window.screenSetup ? window.screenSetup.placementWarning : ""
                     onMessageRequested: {
@@ -628,15 +631,6 @@ Window {
                     Layout.fillHeight: true
                     controller: window.controller
                     propsController: window.propsController
-                }
-                // Classic: the large Live output instead.
-                LiveOutputPanel {
-                    objectName: "liveOutput"
-                    visible: window.controller.mode !== "edit" && window.showPreview && window.showLiveOnly
-                    Layout.preferredWidth: window.previewWidth
-                    Layout.fillHeight: true
-                    controller: window.controller
-                    placementWarning: window.screenSetup ? window.screenSetup.placementWarning : ""
                 }
             }
 

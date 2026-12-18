@@ -1268,6 +1268,26 @@
         <source>Slow</source>
         <translation>Lenta</translation>
     </message>
+    <message>
+        <source>Next: %1</source>
+        <translation>Próximo: %1</translation>
+    </message>
+    <message>
+        <source>(empty slide)</source>
+        <translation>(slide vazio)</translation>
+    </message>
+    <message>
+        <source>Nothing live</source>
+        <translation>Nada ao vivo</translation>
+    </message>
+    <message>
+        <source>Slide %1 of %2</source>
+        <translation>Slide %1 de %2</translation>
+    </message>
+    <message>
+        <source>No slides</source>
+        <translation>Sem slides</translation>
+    </message>
 </context>
 <context>
     <name>PropsArranger</name>
@@ -5540,49 +5560,6 @@ Título ou função</translation>
     <message>
         <source>System default</source>
         <translation>Padrão do sistema</translation>
-    </message>
-</context>
-<context>
-    <name>LiveOutputPanel</name>
-    <message>
-        <source>Next: %1</source>
-        <translation>Próximo: %1</translation>
-    </message>
-    <message>
-        <source>(empty slide)</source>
-        <translation>(slide vazio)</translation>
-    </message>
-    <message>
-        <source>Nothing live</source>
-        <translation>Nada ao vivo</translation>
-    </message>
-    <message>
-        <source>Live</source>
-        <translation>Ao vivo</translation>
-    </message>
-    <message>
-        <source>Black (F7)</source>
-        <translation>Preto (F7)</translation>
-    </message>
-    <message>
-        <source>Logo (F6)</source>
-        <translation>Logo (F6)</translation>
-    </message>
-    <message>
-        <source>Previous (←)</source>
-        <translation>Anterior (←)</translation>
-    </message>
-    <message>
-        <source>Next slide (Space)</source>
-        <translation>Slide seguinte (Espaço)</translation>
-    </message>
-    <message>
-        <source>Slide %1 of %2</source>
-        <translation>Slide %1 de %2</translation>
-    </message>
-    <message>
-        <source>No slides</source>
-        <translation>Sem slides</translation>
     </message>
 </context>
 <context>
