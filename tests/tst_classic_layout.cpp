@@ -368,6 +368,37 @@ private slots:
         QTRY_VERIFY(shown(ui, "messagePopover"));
     }
 
+    // Transition, text size and Message need no scrolling in Classic.
+    void classicToolsNeedNoScrolling_data() { presetAndPanels_data(); }
+    void classicToolsNeedNoScrolling()
+    {
+        QFETCH(int, width);
+        QFETCH(int, height);
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        ui.window->resize(width, height);
+        QTRY_COMPARE(ui.window->size(), QSize(width, height));
+        call(ui, "applyPreset", QStringLiteral("classic"));
+        ui.controller->selectItem(7);
+        QVERIFY(ui.controller->goLive(0));
+        ui.settle();
+        QQuickItem *flick = nullptr;
+        for (QQuickItem *child : ui.item(QStringLiteral("liveOutput"))->findChildren<QQuickItem *>())
+            if (child->inherits("QQuickFlickable"))
+                flick = child;
+        QVERIFY(flick);
+        QCOMPARE(flick->property("contentY").toDouble(), 0.0);
+        const QRectF view = rectOf(flick).adjusted(-0.5, -0.5, 0.5, 0.5);
+        for (const char *name : {"transitionBox", "textBigger", "showMessageButton", "liveOutputNext"}) {
+            QQuickItem *item = ui.item(QLatin1String(name));
+            QVERIFY2(item && item->isVisible(), name);
+            QVERIFY2(view.contains(rectOf(item)), name);
+        }
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            ui.window->grabWindow().save(QStringLiteral("%1/classic-tools-%2x%3.png").arg(dir).arg(width).arg(height));
+    }
+
     void enterSendsTheChosenSong()
     {
         OperatorHarness ui;

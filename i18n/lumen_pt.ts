@@ -1288,6 +1288,14 @@
         <source>No slides</source>
         <translation>Sem slides</translation>
     </message>
+    <message>
+        <source>Message</source>
+        <translation>Mensagem</translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation>%1%</translation>
+    </message>
 </context>
 <context>
     <name>PropsArranger</name>

@@ -32,7 +32,7 @@ Rectangle {
     // gaps, buttons and the transition row); the layers scroll below them.
     // (Glass: the Previous/Next capsule takes 8 px more.)
     readonly property real frameWidth: liveOnly
-        ? Math.max(200, Math.min(flick.width, (root.height - 32 - 125 - (Theme.glass ? 8 : 0)) * 16 / 9))
+        ? Math.max(200, Math.min(flick.width, (root.height - 32 - 150 - (Theme.glass ? 8 : 0)) * 16 / 9))
         : Math.max(160, Math.min(flick.width, (root.height - 32 - 210 - (Theme.glass ? 8 : 0)) / 2 * 16 / 9))
     signal messageRequested()
     // Escape: closes the Transition list (true if it was open).
@@ -489,7 +489,7 @@ Rectangle {
                         // so "Previous (←)" is never cut short.
                         width: Math.min((parent.width - parent.spacing) / 2,
                                         Math.max((parent.width - parent.spacing) / 3, implicitWidth))
-                        implicitHeight: 44
+                        implicitHeight: root.liveOnly ? 32 : 44
                         fontSize: 13
                         text: qsTr("Previous (←)")
                         onClicked: root.controller.previous()
@@ -499,11 +499,90 @@ Rectangle {
                         capsule: true
                         pressMotion: false
                         width: parent.width - parent.spacing - previousButton.width
-                        implicitHeight: 44
+                        implicitHeight: root.liveOnly ? 32 : 44
                         fontSize: 13
                         variant: "primary"
                         text: qsTr("Next slide (Space)")
                         onClicked: root.controller.next()
+                    }
+                }
+                // Classic: Transition, text size and Message in one short row, so
+                // they never need scrolling to.
+                Flow {
+                    id: compactTools
+                    objectName: root.liveOnly ? "textSizeRow" : ""
+                    visible: root.liveOnly
+                    width: parent.width
+                    spacing: 6
+                    Rectangle {
+                        objectName: root.liveOnly ? "transitionBox" : ""
+                        width: Math.min(150, Math.max(96, compactTransitionText.implicitWidth + 34))
+                        height: 28
+                        radius: 6
+                        color: compactTransitionArea.containsMouse ? Theme.selected : Theme.raised
+                        border.color: transitionMenu.visible ? Theme.live : Theme.border
+                        Accessible.role: Accessible.ComboBox
+                        Accessible.name: qsTr("Transition: %1").arg(root.transitionName)
+                        LText {
+                            id: compactTransitionText
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            font.pixelSize: 12
+                            text: root.controller.transition === "cut" ? root.transitionName
+                                  : qsTr("%1 · %2 s").arg(root.transitionName).arg((root.controller.transitionMs / 1000).toFixed(1))
+                        }
+                        LText {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "▾"
+                            color: Theme.textMuted
+                        }
+                        MouseArea {
+                            id: compactTransitionArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: transitionMenu.visible = !transitionMenu.visible
+                        }
+                    }
+                    LButton {
+                        objectName: root.liveOnly ? "textSmaller" : ""
+                        text: qsTr("A−")
+                        implicitHeight: 28
+                        radius: 6
+                        fontSize: 11
+                        enabled: root.controller.itemTextScale > 50
+                        visible: root.controller.itemTitle !== ""
+                        onClicked: root.controller.changeTextSize(-1)
+                    }
+                    LButton {
+                        objectName: root.liveOnly ? "textBigger" : ""
+                        text: qsTr("A+")
+                        implicitHeight: 28
+                        radius: 6
+                        fontSize: 13
+                        enabled: root.controller.itemTextScale < 200
+                        visible: root.controller.itemTitle !== ""
+                        onClicked: root.controller.changeTextSize(1)
+                    }
+                    LButton {
+                        objectName: root.liveOnly ? "textSizeReset" : ""
+                        visible: root.controller.itemTitle !== "" && root.controller.itemTextScale !== 100
+                        text: qsTr("%1%").arg(root.controller.itemTextScale)
+                        implicitHeight: 28
+                        radius: 6
+                        fontSize: 11
+                        onClicked: root.controller.changeTextSize(0)
+                    }
+                    LButton {
+                        objectName: root.liveOnly ? "showMessageButton" : ""
+                        radius: 6
+                        implicitHeight: 28
+                        fontSize: 11
+                        text: qsTr("Message")
+                        onClicked: root.messageRequested()
                     }
                 }
                 // The announcement loop on air: how long to the next slide.
@@ -544,9 +623,9 @@ Rectangle {
                 // Text too small or too big for the room: this item's text,
                 // a step at a time, live at once; kept with the song.
                 Row {
-                    objectName: "textSizeRow"
+                    objectName: root.liveOnly ? "" : "textSizeRow"
                     spacing: 6
-                    visible: root.controller.itemTitle !== ""
+                    visible: !root.liveOnly && root.controller.itemTitle !== ""
                     LText {
                         height: 28
                         verticalAlignment: Text.AlignVCenter
@@ -555,7 +634,7 @@ Rectangle {
                         color: Theme.textMuted
                     }
                     LButton {
-                        objectName: "textSmaller"
+                        objectName: root.liveOnly ? "" : "textSmaller"
                         text: qsTr("A−")
                         implicitHeight: 28
                         radius: 6
@@ -564,7 +643,7 @@ Rectangle {
                         onClicked: root.controller.changeTextSize(-1)
                     }
                     LButton {
-                        objectName: "textBigger"
+                        objectName: root.liveOnly ? "" : "textBigger"
                         text: qsTr("A+")
                         implicitHeight: 28
                         radius: 6
@@ -573,7 +652,7 @@ Rectangle {
                         onClicked: root.controller.changeTextSize(1)
                     }
                     LButton {
-                        objectName: "textSizeReset"
+                        objectName: root.liveOnly ? "" : "textSizeReset"
                         visible: root.controller.itemTextScale !== 100
                         text: qsTr("%1% · Reset").arg(root.controller.itemTextScale)
                         implicitHeight: 28
@@ -584,6 +663,7 @@ Rectangle {
                 }
             }
             RowLayout {
+                visible: !root.liveOnly
                 width: parent.width
                 spacing: 8
 
@@ -598,7 +678,7 @@ Rectangle {
                         color: Theme.textMuted
                     }
                     Rectangle {
-                        objectName: "transitionBox"
+                        objectName: root.liveOnly ? "" : "transitionBox"
                         Layout.fillWidth: true
                         implicitHeight: 36
                         radius: 6
@@ -633,7 +713,7 @@ Rectangle {
                     }
                 }
                 LButton {
-                    objectName: "showMessageButton"
+                    objectName: root.liveOnly ? "" : "showMessageButton"
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignBottom
