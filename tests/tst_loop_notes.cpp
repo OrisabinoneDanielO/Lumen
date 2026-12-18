@@ -153,7 +153,8 @@ private slots:
                                           choices.first().toMap().value("id").toString(), "topRight", "m"));
         QVERIFY(m_ui->props->show(0));
 
-        QVERIFY(m_ui->controller->setShownLoopStopAt(now.addSecs(2).toString(QStringLiteral("HH:mm:ss"))));
+        // The time taken just before (the set-up above can take seconds on a slow machine).
+        QVERIFY(m_ui->controller->setShownLoopStopAt(QTime::currentTime().addSecs(2).toString(QStringLiteral("HH:mm:ss"))));
         QVERIFY(m_ui->controller->startLoop());
         QVERIFY(m_ui->controller->loopStatus().contains(QLatin1String("stops at")));
         QTRY_VERIFY_WITH_TIMEOUT(!m_ui->controller->loopRunning(), 4000);
