@@ -5399,6 +5399,114 @@ Título o cargo</translation>
     <message>
         <source>Also list languages not fully translated</source>
         <translation>Mostrar también idiomas no traducidos del todo</translation>
+</context>
+<context>
+    <name>AudioStrip</name>
+    <message>
+        <source>AUDIO</source>
+        <translation>AUDIO</translation>
+    </message>
+    <message>
+        <source>Previous song</source>
+        <translation>Canción anterior</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pausa</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Reproducir</translation>
+    </message>
+    <message>
+        <source>Next song</source>
+        <translation>Canción siguiente</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s</source>
+        <translation>Desvanecer %1 s</translation>
+    </message>
+    <message>
+        <source>Nothing playing</source>
+        <translation>Nada en reproducción</translation>
+    </message>
+    <message>
+        <source>Shuffle</source>
+        <translation>Aleatorio</translation>
+    </message>
+    <message>
+        <source>Repeat all</source>
+        <translation>Repetir todo</translation>
+    </message>
+    <message>
+        <source>Repeat one</source>
+        <translation>Repetir una</translation>
+    </message>
+    <message>
+        <source>Repeat off</source>
+        <translation>Sin repetir</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volumen</translation>
+    </message>
+    <message>
+        <source>No playlist</source>
+        <translation>Sin lista</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nueva</translation>
+    </message>
+    <message>
+        <source>Add songs…</source>
+        <translation>Añadir canciones…</translation>
+    </message>
+    <message>
+        <source>Audio output: %1</source>
+        <translation>Salida de audio: %1</translation>
+    </message>
+    <message>
+        <source>Hide the audio player</source>
+        <translation>Ocultar el reproductor de audio</translation>
+    </message>
+    <message>
+        <source>Add songs to the playlist</source>
+        <translation>Añadir canciones a la lista</translation>
+    </message>
+    <message>
+        <source>Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)</source>
+        <translation>Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)</translation>
+    </message>
+    <message>
+        <source>All files (*)</source>
+        <translation>Todos los archivos (*)</translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::AudioPlayer</name>
+    <message numerus="yes">
+        <source>%n file(s) are not audio and were skipped</source>
+        <translation>
+            <numerusform>%n archivo no es audio y se omitió</numerusform>
+            <numerusform>%n archivos no son audio y se omitieron</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Make a playlist first</source>
+        <translation>Cree primero una lista</translation>
+    </message>
+    <message>
+        <source>Cannot play %1: %2</source>
+        <translation>No se puede reproducir %1: %2</translation>
+    </message>
+    <message>
+        <source>Add songs to the playlist first</source>
+        <translation>Añada primero canciones a la lista</translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation>Predeterminada del sistema</translation>
     </message>
 </context>
 </TS>

@@ -525,3 +525,7 @@ set_tests_properties(tst_pjlink PROPERTIES TIMEOUT 120)
 lumen_add_test(tst_song_formats tst_song_formats.cpp)
 target_link_libraries(tst_song_formats PRIVATE Lumen::Songs)
 target_compile_definitions(tst_song_formats PRIVATE LUMEN_IMPORT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/import")
+
+# The audio player (0.4): playlists, play order and fade timing, no sound device.
+lumen_add_test(tst_audio_player tst_audio_player.cpp)
+target_link_libraries(tst_audio_player PRIVATE Lumen::Operator Qt6::Gui Qt6::Sql)

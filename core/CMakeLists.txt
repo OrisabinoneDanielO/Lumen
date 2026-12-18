@@ -68,8 +68,10 @@ add_library(lumen_data STATIC
     include/lumen/core/data/database.h
     include/lumen/core/data/entities.h
     include/lumen/core/data/repository.h
+    include/lumen/core/data/audioplaylists.h
     src/data/database.cpp
     src/data/repository.cpp
+    src/data/audioplaylists.cpp
     src/data/sqlhelpers.h
 )
 add_library(Lumen::Data ALIAS lumen_data)
@@ -149,4 +151,5 @@ qt_add_resources(lumen_data "lumen_migrations"
         src/data/migrations/0006_corner_countdown.sql
         src/data/migrations/0007_centre_text.sql
         src/data/migrations/0008_plan_extras.sql
+        src/data/migrations/0009_audio_playlists.sql
 )

@@ -37,6 +37,7 @@ qt_add_qml_module(lumen_ui
         ScripturePanel.qml
         ThemeEditorPanel.qml
         TimersPopover.qml
+        AudioStrip.qml
         MessagePopover.qml
         StagePopover.qml
         ProjectorsPopover.qml
