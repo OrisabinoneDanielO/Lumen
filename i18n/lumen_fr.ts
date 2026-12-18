@@ -5399,6 +5399,7 @@ Titre ou fonction</translation>
     <message>
         <source>Also list languages not fully translated</source>
         <translation>Lister aussi les langues pas entièrement traduites</translation>
+    </message>
 </context>
 <context>
     <name>AudioStrip</name>

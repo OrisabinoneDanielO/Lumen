@@ -5399,6 +5399,7 @@ Título o cargo</translation>
     <message>
         <source>Also list languages not fully translated</source>
         <translation>Mostrar también idiomas no traducidos del todo</translation>
+    </message>
 </context>
 <context>
     <name>AudioStrip</name>
