@@ -9,6 +9,8 @@ qt_add_qml_module(lumen_ui
     URI Lumen.Ui
     VERSION 1.0
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Lumen/Ui
+    SOURCES
+        colourstore.h
     QML_FILES
         Main.qml
         DragHandle.qml

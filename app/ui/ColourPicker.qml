@@ -1,4 +1,3 @@
-import QtCore
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -21,11 +20,13 @@ Popup {
         "#7E57C2", "#BFD3FF", "#5B8DEF", "#1E88E5", "#0D47A1", "#4DD0E1",
         "#26A69A", "#A5D6A7", "#70AD47", "#2E7D32", "#9E9E9E", "#000000"]
 
-    Settings {
+    // Kept in the app's settings by C++ (ColourStore).
+    QtObject {
         id: store
-        category: "colours"
-        property string recent: "[]"
-        property string saved: "[]"
+        property string recent: ColourStore.read("recent")
+        property string saved: ColourStore.read("saved")
+        onRecentChanged: ColourStore.write("recent", recent)
+        onSavedChanged: ColourStore.write("saved", saved)
     }
     function list(json) { try { const l = JSON.parse(json); return Array.isArray(l) ? l : [] } catch (e) { return [] } }
     property var recent: list(store.recent)
