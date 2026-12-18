@@ -93,7 +93,8 @@ GlassPopup {
                 model: [{ name: "plan", label: qsTr("Service plan") },
                         { name: "preview", label: qsTr("Preview and Live") },
                         { name: "library", label: qsTr("Library") },
-                        { name: "mini", label: qsTr("Small live tile") }]
+                        { name: "mini", label: qsTr("Small live tile") },
+                        { name: "libpreview", label: qsTr("Library preview") }]
                 delegate: Row30 {
                     required property var modelData
                     objectName: "layoutPanel-" + modelData.name
@@ -102,6 +103,7 @@ GlassPopup {
                     checked: modelData.name === "plan" ? root.host.showPlan
                            : modelData.name === "preview" ? root.host.showPreview
                            : modelData.name === "library" ? root.host.showLibrary
+                           : modelData.name === "libpreview" ? root.host.libPreviewVisible
                            : root.host.miniVisible
                     onTriggered: root.host.setPanel(modelData.name, !checked)
                 }

@@ -28,6 +28,22 @@ Rectangle {
         deckDetails.visible = false
         return open
     }
+    // The library item preview sits beside the table: a click then only
+    // previews there (Preview and Live stay as they are); double-click or
+    // Enter sends it on. Without it, a click shows the item in the slide grid.
+    property bool previewOnly: false
+    // The collections as a sidebar left of the table (wide library), else the
+    // button bar.
+    readonly property bool sidebarShown: width >= 760
+    property int sidebarWidth: 150
+    // Enter in the Songs tab: the chosen song goes on (as a double-click).
+    function activateChosen() {
+        if (page === 0 && controller.chosenSong >= 0)
+            return controller.playSong(controller.chosenSong)
+        if (page === 2 && controller.selectedMedia >= 0)
+            return controller.playMedia(controller.selectedMedia)
+        return false
+    }
     // Scripture and Themes are separate parts (null when not loaded).
     property bool scriptureAvailable: true
     property bool themesAvailable: true
@@ -149,8 +165,11 @@ Rectangle {
         property bool header: false
         property bool selected: false
         property int dragRow: -1 // a song row: dragged onto the plan
+        property int sortColumn: -1 // header: the column the table is sorted by
+        property bool sortDescending: false
         signal doubleClicked()
         signal clicked()
+        signal headerClicked(int column)
 
         width: parent ? parent.width : 0
         height: header ? 34 : 30
@@ -169,10 +188,20 @@ Rectangle {
                     leftPadding: 6
                     rightPadding: 6
                     verticalAlignment: Text.AlignVCenter
-                    text: modelData
+                    objectName: tableRow.header ? "songHeader-" + index : ""
+                    text: modelData + (tableRow.header && index === tableRow.sortColumn
+                                       ? (tableRow.sortDescending ? " ▼" : " ▲") : "")
                     font.pixelSize: 12
                     font.weight: tableRow.header ? Font.DemiBold : Font.Normal
-                    color: tableRow.header ? Theme.textMuted : Theme.text
+                    color: tableRow.header ? (index === tableRow.sortColumn ? Theme.text : Theme.textMuted) : Theme.text
+                    Accessible.role: tableRow.header ? Accessible.Button : Accessible.StaticText
+                    Accessible.name: text
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: tableRow.header
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: tableRow.headerClicked(index)
+                    }
                 }
             }
         }
@@ -531,8 +560,8 @@ Rectangle {
                     implicitHeight: 32
                     radius: 6
                     text: qsTr("Add to plan")
-                    enabled: root.controller.selectedSong >= 0
-                    onClicked: root.controller.addSongToPlan(root.controller.selectedSong)
+                    enabled: root.controller.chosenSong >= 0
+                    onClicked: root.controller.addSongToPlan(root.controller.chosenSong)
                 }
                 LButton {
                     objectName: "importSongs"
@@ -739,7 +768,8 @@ Rectangle {
             visible: root.page === 0 && root.controller.libraryAvailable
             spacing: 6
             LButton {
-                objectName: "collection-all"
+                objectName: root.sidebarShown ? "collectionBarAll" : "collection-all"
+                visible: !root.sidebarShown
                 text: qsTr("All songs")
                 variant: root.controller.songCollection === "" ? "primary" : "default"
                 implicitHeight: 26
@@ -751,7 +781,8 @@ Rectangle {
                 model: root.controller.songCollections
                 delegate: LButton {
                     required property string modelData
-                    objectName: "collection-" + modelData
+                    objectName: (root.sidebarShown ? "collectionBar-" : "collection-") + modelData
+                    visible: !root.sidebarShown
                     text: modelData
                     variant: root.controller.songCollection === modelData ? "primary" : "default"
                     implicitHeight: 26
@@ -773,7 +804,7 @@ Rectangle {
                 objectName: "secondLanguageButton"
                 text: qsTr("Second language…")
                 variant: pairEditor.shown ? "primary" : "ghost"
-                enabled: root.controller.selectedSong >= 0
+                enabled: root.controller.chosenSong >= 0
                 implicitHeight: 26
                 radius: 13
                 fontSize: 11
@@ -790,17 +821,17 @@ Rectangle {
             LButton {
                 objectName: "editWordsButton"
                 text: qsTr("Edit words…")
-                enabled: root.controller.selectedSong >= 0
+                enabled: root.controller.chosenSong >= 0
                 implicitHeight: 26
                 radius: 13
                 fontSize: 11
-                onClicked: root.controller.songWords.openSong(root.controller.selectedSong)
+                onClicked: root.controller.songWords.openSong(root.controller.chosenSong)
             }
             LButton {
                 objectName: "songCollectionsButton"
                 text: qsTr("Collections for this song…")
                 variant: collectionEditor.visible ? "primary" : "ghost"
-                enabled: root.controller.selectedSong >= 0
+                enabled: root.controller.chosenSong >= 0
                 implicitHeight: 26
                 radius: 13
                 fontSize: 11
@@ -954,8 +985,8 @@ Rectangle {
                     refresh()
             }
             function refresh() {
-                current = root.controller.secondLanguageOf(root.controller.selectedSong)
-                found = root.controller.songsToPair(root.controller.selectedSong, pairSearch.text)
+                current = root.controller.secondLanguageOf(root.controller.chosenSong)
+                found = root.controller.songsToPair(root.controller.chosenSong, pairSearch.text)
             }
             visible: shown && root.page === 0
             // Another song picked while open: about that song now.
@@ -963,7 +994,7 @@ Rectangle {
                 target: root.controller
                 enabled: pairEditor.shown
                 function onStateChanged() {
-                    pairEditor.current = root.controller.secondLanguageOf(root.controller.selectedSong)
+                    pairEditor.current = root.controller.secondLanguageOf(root.controller.chosenSong)
                 }
             }
             Layout.fillWidth: true
@@ -995,7 +1026,7 @@ Rectangle {
                         implicitHeight: 26
                         radius: 6
                         fontSize: 11
-                        onClicked: if (root.controller.setSecondLanguage(root.controller.selectedSong, "")) pairEditor.refresh()
+                        onClicked: if (root.controller.setSecondLanguage(root.controller.chosenSong, "")) pairEditor.refresh()
                     }
                 }
                 SearchField {
@@ -1018,7 +1049,7 @@ Rectangle {
                             implicitHeight: 26
                             radius: 13
                             fontSize: 11
-                            onClicked: if (root.controller.setSecondLanguage(root.controller.selectedSong, modelData.id)) pairEditor.refresh()
+                            onClicked: if (root.controller.setSecondLanguage(root.controller.chosenSong, modelData.id)) pairEditor.refresh()
                         }
                     }
                 }
@@ -1031,11 +1062,11 @@ Rectangle {
             function toggle() {
                 shown = !shown
                 if (shown)
-                    current = root.controller.collectionsOfSong(root.controller.selectedSong)
+                    current = root.controller.collectionsOfSong(root.controller.chosenSong)
             }
             function set(name, inIt) {
-                if (root.controller.setSongInCollection(root.controller.selectedSong, name, inIt))
-                    current = root.controller.collectionsOfSong(root.controller.selectedSong)
+                if (root.controller.setSongInCollection(root.controller.chosenSong, name, inIt))
+                    current = root.controller.collectionsOfSong(root.controller.chosenSong)
             }
             property bool shown: false
             visible: shown && root.page === 0
@@ -1078,36 +1109,156 @@ Rectangle {
             }
         }
 
-        // A ListView, not a Repeater: only the rows on screen are made, so a
-        // library of 1,200 songs does not make 500 rows on every keystroke
-        // in the search (about 100 ms each, measured by tst_library_scale).
-        ListView {
-            id: songTable
-            objectName: "songTable"
+        // The songs: a sidebar of collections (when the library is wide), the
+        // table, and under it "N of M songs".
+        RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: root.page === 0
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            model: root.controller.songs
-            header: TableRow {
-                width: songTable.width
-                header: true
-                cells: [qsTr("Title"), qsTr("Author"), qsTr("Copyright"), qsTr("Default key")]
+            spacing: 0
+
+            // Collections as a tree: All songs, then each collection.
+            Rectangle {
+                id: sidebar
+                objectName: "collectionSidebar"
+                visible: root.sidebarShown && root.controller.libraryAvailable
+                Layout.preferredWidth: root.sidebarWidth
+                Layout.fillHeight: true
+                Layout.topMargin: 6
+                color: "transparent"
+                border.width: 0
+                clip: true
+
+                Flickable {
+                    anchors.fill: parent
+                    anchors.rightMargin: 4
+                    contentHeight: sidebarColumn.height
+                    boundsBehavior: Flickable.StopAtBounds
+                    clip: true
+                    Column {
+                        id: sidebarColumn
+                        width: parent.width
+                        spacing: 2
+                        component SideItem: Rectangle {
+                            id: side
+                            property string text
+                            property bool current: false
+                            property bool heading: false
+                            property int indent: 0
+                            signal activated()
+                            width: parent ? parent.width : 0
+                            height: 28
+                            radius: 6
+                            color: current ? Theme.rowSelected : sideMouse.containsMouse && !heading ? Theme.raised : "transparent"
+                            Accessible.role: Accessible.Button
+                            Accessible.name: text
+                            LText {
+                                anchors.fill: parent
+                                anchors.leftMargin: 8 + side.indent
+                                anchors.rightMargin: 6
+                                verticalAlignment: Text.AlignVCenter
+                                text: side.text
+                                font.pixelSize: 12
+                                font.weight: side.heading || side.current ? Font.DemiBold : Font.Normal
+                                color: side.heading ? Theme.textMuted : Theme.text
+                            }
+                            MouseArea {
+                                id: sideMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                enabled: !side.heading
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: side.activated()
+                            }
+                        }
+                        SideItem {
+                            objectName: root.sidebarShown ? "collection-all" : "sidebarAll"
+                            text: qsTr("All songs")
+                            current: root.controller.songCollection === ""
+                            onActivated: root.controller.songCollection = ""
+                        }
+                        SideItem {
+                            visible: root.controller.songCollections.length > 0
+                            heading: true
+                            text: qsTr("Collections")
+                        }
+                        Repeater {
+                            model: root.controller.songCollections
+                            delegate: SideItem {
+                                required property string modelData
+                                objectName: (root.sidebarShown ? "collection-" : "sidebar-") + modelData
+                                indent: 10
+                                text: modelData
+                                current: root.controller.songCollection === modelData
+                                onActivated: root.controller.songCollection = modelData
+                            }
+                        }
+                    }
+                }
             }
-            delegate: TableRow {
-                required property int index
-                required property string title
-                required property string author
-                required property string copyright
-                required property string key
-                width: songTable.width
-                objectName: "songRow-" + index
-                cells: [title, author, copyright, key]
-                dragRow: index
-                selected: index === root.controller.selectedSong
-                onClicked: { root.picked(); root.controller.showSong(index) }
-                onDoubleClicked: root.controller.playSong(index)
+            DragHandle {
+                objectName: "sidebarHandle"
+                visible: sidebar.visible
+                Layout.fillHeight: true
+                onMoved: delta => root.sidebarWidth = Math.max(100, Math.min(300, root.sidebarWidth + delta))
+                onReset: root.sidebarWidth = 150
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 0
+
+                // A ListView, not a Repeater: only the rows on screen are made, so a
+                // library of 1,200 songs does not make 500 rows on every keystroke
+                // in the search (about 100 ms each, measured by tst_library_scale).
+                ListView {
+                    id: songTable
+                    objectName: "songTable"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    model: root.controller.songs
+                    header: TableRow {
+                        objectName: "songHeader"
+                        width: songTable.width
+                        header: true
+                        cells: [qsTr("Title"), qsTr("Author"), qsTr("Copyright"), qsTr("Default key")]
+                        sortColumn: root.controller.songSortColumn
+                        sortDescending: root.controller.songSortDescending
+                        onHeaderClicked: column => root.controller.sortSongsBy(column)
+                    }
+                    delegate: TableRow {
+                        required property int index
+                        required property string title
+                        required property string author
+                        required property string copyright
+                        required property string key
+                        width: songTable.width
+                        objectName: "songRow-" + index
+                        cells: [title, author, copyright, key]
+                        dragRow: index
+                        selected: index === root.controller.chosenSong
+                        onClicked: {
+                            root.picked()
+                            if (root.previewOnly)
+                                root.controller.previewLibraryItem("song", index)
+                            else
+                                root.controller.showSong(index)
+                        }
+                        onDoubleClicked: root.controller.playSong(index)
+                    }
+                }
+                LText {
+                    objectName: "songCount"
+                    Layout.fillWidth: true
+                    Layout.topMargin: 4
+                    visible: root.controller.libraryAvailable
+                    text: qsTr("%1 of %2 songs").arg(root.controller.songs.count).arg(root.controller.songTotal)
+                    font.pixelSize: 11
+                    color: Theme.textMuted
+                }
             }
         }
 
@@ -1147,7 +1298,7 @@ Rectangle {
                         // Click: in Preview. Double-click: on the screen now.
                         // Pointed at: the output opens it already, so it
                         // starts at once when it goes live.
-                        onClicked: { root.picked(); root.controller.showMedia(index) }
+                        onClicked: { root.picked(); root.controller.showMedia(index); root.controller.previewLibraryItem("media", index) }
                         onDoubleClicked: root.controller.playMedia(index)
                         onHovered: root.controller.preloadMedia(index)
                     }
@@ -1182,7 +1333,7 @@ Rectangle {
                         dragRow: index
                         badge: slides === 1 ? qsTr("1 slide") : qsTr("%1 slides").arg(slides)
                         selected: index === root.controller.selectedDeck
-                        onClicked: { root.picked(); root.controller.showDeck(index) }
+                        onClicked: { root.picked(); root.controller.showDeck(index); root.controller.previewLibraryItem("deck", index) }
                     }
                 }
             }

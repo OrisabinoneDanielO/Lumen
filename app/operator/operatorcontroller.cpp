@@ -202,9 +202,81 @@ void OperatorController::setSongs(const std::vector<SongRow> &songs)
                             {"copyright", song.copyright}, {"key", song.key},
                             {"presentationId", song.presentationId}};
     }
+    if (m_songSortColumn >= 0) {
+        static const char *const columns[] = {"title", "author", "copyright", "key"};
+        const QString name = QLatin1String(columns[std::min(m_songSortColumn, 3)]);
+        const bool down = m_songSortDescending;
+        std::stable_sort(rows.begin(), rows.end(), [&](const QVariantMap &a, const QVariantMap &b) {
+            const int order = QString::localeAwareCompare(a.value(name).toString(), b.value(name).toString());
+            return down ? order > 0 : order < 0;
+        });
+    }
     m_songModel.setRows(rows);
     m_selectedSong = -1;
+    m_chosenSong = -1;
     emit stateChanged();
+}
+
+int OperatorController::songTotal() const
+{
+    return std::max(m_songTotal, m_songModel.rowCount());
+}
+
+void OperatorController::sortSongsBy(int column)
+{
+    if (column < 0 || column > 3)
+        return;
+    if (column == m_songSortColumn)
+        m_songSortDescending = !m_songSortDescending;
+    else {
+        m_songSortColumn = column;
+        m_songSortDescending = false;
+    }
+    searchSongs(m_search);
+}
+
+bool OperatorController::previewLibraryItem(const QString &kind, int row)
+{
+    QVariantMap preview{{"kind", kind}, {"row", row}};
+    QVariantList slides;
+    QString title;
+    QColor background(Qt::black);
+    if (kind == QLatin1String("media")) {
+        const QVariantMap media = m_mediaModel.get(row);
+        if (media.isEmpty())
+            return false;
+        title = media.value(QStringLiteral("title")).toString();
+        slides << QVariantMap{{"group", media.value(QStringLiteral("kind")).toString()}, {"text", QString()},
+                              {"thumbnail", media.value(QStringLiteral("thumbnail"))}};
+    } else {
+        const RowModel &model = kind == QLatin1String("deck") ? m_deckModel : m_songModel;
+        const QString id = model.get(row).value(QStringLiteral("presentationId")).toString();
+        if (!m_db || id.isEmpty())
+            return false;
+        auto view = loadPresentationView(*m_db, id);
+        if (!view.ok())
+            return false;
+        const ItemView &v = view.value();
+        title = v.title;
+        if (const auto bg = backgroundContent(v.background); bg && bg->kind == Content::Kind::Colour)
+            background = bg->colour;
+        for (const SlideView &slide : v.slides) {
+            slides << QVariantMap{{"group", slide.group}, {"colour", slide.colour}, {"text", slide.text},
+                                  {"footer", slide.footer},
+                                  {"style", v.style ? styleWithSize(*v.style, slide.fontSize).toVariantMap() : QVariantMap()},
+                                  {"elements", slide.elements.toVariantList()},
+                                  {"thumbnail", slide.thumbnail.isEmpty() ? QUrl() : QUrl::fromLocalFile(slide.thumbnail)}};
+        }
+        if (kind == QLatin1String("song"))
+            m_chosenSong = row;
+    }
+    preview.insert(QStringLiteral("title"), title);
+    preview.insert(QStringLiteral("slides"), slides);
+    preview.insert(QStringLiteral("background"), background);
+    m_libraryPreview = preview;
+    emit libraryPreviewChanged();
+    emit stateChanged();
+    return true;
 }
 
 void OperatorController::attachLibrary(core::data::Database &db, core::songs::SongLibrary &songs)
@@ -278,6 +350,12 @@ void OperatorController::searchSongs(const QString &query)
     if (!m_songCollection.isEmpty()) {
         auto in = m_songs->collectionMembers(m_songCollection);
         members = in.ok() ? in.value() : QStringList();
+    }
+    if (query.simplified().isEmpty() && m_songCollection.isEmpty())
+        m_songTotal = int(hits.value().size());
+    else if (m_songTotal < 0) {
+        auto all = m_songs->search(QString());
+        m_songTotal = all.ok() ? int(all.value().size()) : 0;
     }
     std::vector<SongRow> rows;
     for (const auto &hit : hits.value())
@@ -444,8 +522,10 @@ bool OperatorController::showSong(int row)
     }
     m_librarySong = std::move(view).value();
     m_selectedSong = row;
+    m_chosenSong = row;
     m_current = libraryItem;
     showSelected();
+    previewLibraryItem(QStringLiteral("song"), row);
     return true;
 }
 

@@ -683,11 +683,12 @@ private slots:
             ui.settle();
             QVERIFY(shown(ui, "servicePlan") && shown(ui, "miniLive"));
             QVERIFY(std::abs(ui.item(QStringLiteral("servicePlan"))->width() - planWidth) <= 2);
-            // Reset: Standard, and nothing of the old layout kept.
+            // Reset: Classic (the default since 0.3.2; it was Standard), and
+            // nothing of the old layout kept.
             QVERIFY(ui.click(QStringLiteral("layoutReset")));
             ui.settle();
-            QVERIFY(shown(ui, "servicePlan") && shown(ui, "previewLive") && shown(ui, "library") && !shown(ui, "miniLive"));
-            QVERIFY(std::abs(ui.window->property("planShare").toDouble() - 0.19) < 0.001);
+            QVERIFY(shown(ui, "servicePlan") && shown(ui, "liveOutput") && shown(ui, "library") && !shown(ui, "miniLive"));
+            QVERIFY(std::abs(ui.window->property("planShare").toDouble() - 0.17) < 0.001);
             QCOMPARE(appearance.panelShare(QStringLiteral("plan"), 0.19), 0.19);
             // The saved layout stays after Reset; remove it (two clicks).
             QCOMPARE(appearance.savedLayouts().size(), 1);
@@ -695,15 +696,17 @@ private slots:
             QVERIFY(ui.click(QStringLiteral("layoutRemove-0")));
             QTRY_VERIFY(appearance.savedLayouts().isEmpty());
         }
-        lumen::app::Appearance appearance; // after Reset, a start is Standard
+        lumen::app::Appearance appearance; // after Reset, a start is Classic
         OperatorHarness ui;
+        ui.classicLayout = true;
         ui.appearance = &appearance;
         QString error;
         QVERIFY2(ui.load(false, &error), qPrintable(error));
         ui.window->resize(1440, 900);
         QTRY_COMPARE(ui.window->size(), QSize(1440, 900));
         ui.settle();
-        QVERIFY(shown(ui, "servicePlan") && shown(ui, "previewLive") && shown(ui, "library") && !shown(ui, "miniLive"));
+        QVERIFY(shown(ui, "servicePlan") && shown(ui, "liveOutput") && !shown(ui, "previewLive") && shown(ui, "library")
+                && shown(ui, "libraryPreview") && !shown(ui, "miniLive"));
     }
 
     // Settings with Preview and the library both hidden (a broken file) still

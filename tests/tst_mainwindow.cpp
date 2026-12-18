@@ -59,6 +59,9 @@ private:
         QCOMPARE(m_engine->rootObjects().size(), 1);
         m_window = qobject_cast<QQuickWindow *>(m_engine->rootObjects().constFirst());
         QVERIFY(m_window);
+        // The window opens in Classic; these tests are about the Standard
+        // layout (design/mockups/Main.html), so they ask for it.
+        QVERIFY(QMetaObject::invokeMethod(m_window, "applyPreset", Q_ARG(QVariant, QStringLiteral("standard"))));
         QVERIFY(QTest::qWaitForWindowExposed(m_window));
     }
 

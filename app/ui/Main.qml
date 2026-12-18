@@ -110,6 +110,7 @@ Window {
     Component.onCompleted: {
         Motion.windowOpened() // nothing animates while the window opens
         normaliseLayout()
+        layoutReady = true
         if (window.appearance)
             window.appearance.watchFrames(window)
     }
@@ -132,16 +133,39 @@ Window {
     // Panel sizes follow the window; dragging a border between panels sets
     // the share it takes (double-click a border for the default). The shares
     // are kept for the next start (in the Appearance's settings).
-    property real planShare: savedShare("plan", 0.19, 0.12, 0.32)
-    property real previewShare: savedShare("preview", 0.25, 0.18, 0.45)
-    property real libraryShare: savedShare("library", 0.26, 0.15, 0.5)
+    // A profile that never chose a layout opens in Classic (library at half
+    // height, Live large at the top right, the library item's preview beside
+    // the table); one that did keeps its own, and its saved panels.
+    readonly property bool classicDefaults: window.appearance === null || !window.appearance.hasLayoutChoice()
+    property bool layoutReady: false
+    property real planShare: savedShare("plan", classicDefaults ? 0.17 : 0.19, 0.12, 0.32)
+    property real previewShare: savedShare("preview", classicDefaults ? 0.3 : 0.25, 0.18, 0.45)
+    property real libraryShare: savedShare("library", classicDefaults ? 0.5 : 0.26, 0.15, 0.5)
+    property real libPreviewShare: savedShare("libpreview", 0.3, 0.15, 0.5)
     function savedShare(name, fallback, low, high) {
         const share = window.appearance ? window.appearance.panelShare(name, fallback) : fallback
         return Math.max(low, Math.min(high, share))
     }
     function keepShare(name, share) {
-        if (window.appearance)
-            window.appearance.setPanelShare(name, share)
+        if (window.appearance && layoutReady)
+            keepLayout()
+    }
+    // Every flag and share, written together, so a profile that changed one
+    // thing keeps the rest as it was shown (and stays out of "never chose").
+    function keepLayout() {
+        const a = window.appearance
+        if (!a || !layoutReady)
+            return
+        a.setLayoutFlag("plan", showPlan)
+        a.setLayoutFlag("preview", showPreview)
+        a.setLayoutFlag("library", showLibrary)
+        a.setLayoutFlag("mini", showMini)
+        a.setLayoutFlag("liveonly", showLiveOnly)
+        a.setLayoutFlag("libpreview", showLibPreview)
+        a.setPanelShare("plan", planShare)
+        a.setPanelShare("preview", previewShare)
+        a.setPanelShare("library", libraryShare)
+        a.setPanelShare("libpreview", libPreviewShare)
     }
     // Flexible layout (Layout button in the toolbar): which panels show. The
     // slides always do; Preview and Live (one panel) and the library may be
@@ -151,14 +175,21 @@ Window {
     property bool showPreview: savedFlag("preview", true)
     property bool showLibrary: savedFlag("library", true)
     property bool showMini: savedFlag("mini", false)
+    // Classic: the right column is the large Live output (no Preview frame),
+    // and the library item's preview panel sits beside the table.
+    property bool showLiveOnly: savedFlag("liveonly", classicDefaults)
+    property bool showLibPreview: savedFlag("libpreview", classicDefaults)
+    readonly property bool libPreviewVisible: showLibrary && showLibPreview
     readonly property bool miniVisible: showLibrary && (showMini || !showPreview)
     function savedFlag(name, fallback) {
         return window.appearance ? window.appearance.layoutFlag(name, fallback) : fallback
     }
-    onShowPlanChanged: if (appearance) appearance.setLayoutFlag("plan", showPlan)
-    onShowPreviewChanged: if (appearance) appearance.setLayoutFlag("preview", showPreview)
-    onShowLibraryChanged: if (appearance) appearance.setLayoutFlag("library", showLibrary)
-    onShowMiniChanged: if (appearance) appearance.setLayoutFlag("mini", showMini)
+    onShowPlanChanged: keepLayout()
+    onShowPreviewChanged: keepLayout()
+    onShowLibraryChanged: keepLayout()
+    onShowMiniChanged: keepLayout()
+    onShowLiveOnlyChanged: keepLayout()
+    onShowLibPreviewChanged: keepLayout()
     // Show or hide one panel ("plan", "preview", "library", "mini"), keeping
     // the rules: hiding Preview and Live brings the library (and so the small
     // live tile) back, hiding the library brings Preview and Live back, and
@@ -178,6 +209,10 @@ Window {
             showMini = on
             if (on)
                 showLibrary = true
+        } else if (name === "libpreview") {
+            showLibPreview = on
+            if (on)
+                showLibrary = true
         }
     }
     function normaliseLayout() {
@@ -185,18 +220,26 @@ Window {
             showPreview = true
     }
     readonly property var layoutPresets: [
+        { id: "classic", name: qsTr("Classic"), plan: true, preview: true, library: true, mini: false,
+          liveOnly: true, libPreview: true,
+          planShare: 0.17, previewShare: 0.3, libraryShare: 0.5, libPreviewShare: 0.3 },
         { id: "standard", name: qsTr("Standard"), plan: true, preview: true, library: true, mini: false,
-          planShare: 0.19, previewShare: 0.25, libraryShare: 0.26 },
+          liveOnly: false, libPreview: false,
+          planShare: 0.19, previewShare: 0.25, libraryShare: 0.26, libPreviewShare: 0.3 },
         { id: "liveFocus", name: qsTr("Live focus"), plan: true, preview: true, library: true, mini: false,
-          planShare: 0.12, previewShare: 0.45, libraryShare: 0.18 },
+          liveOnly: false, libPreview: false,
+          planShare: 0.12, previewShare: 0.45, libraryShare: 0.18, libPreviewShare: 0.3 },
         { id: "compact", name: qsTr("Compact"), plan: true, preview: true, library: true, mini: true,
-          planShare: 0.17, previewShare: 0.25, libraryShare: 0.2 }
+          liveOnly: false, libPreview: false,
+          planShare: 0.17, previewShare: 0.25, libraryShare: 0.2, libPreviewShare: 0.3 }
     ]
     // The layouts the operator saved (names), for the Layout popover.
     property var savedLayoutNames: window.appearance ? window.appearance.savedLayouts() : []
     function currentLayout() {
         return { plan: showPlan, preview: showPreview, library: showLibrary, mini: showMini,
-                 planShare: planShare, previewShare: previewShare, libraryShare: libraryShare }
+                 liveOnly: showLiveOnly, libPreview: showLibPreview,
+                 planShare: planShare, previewShare: previewShare, libraryShare: libraryShare,
+                 libPreviewShare: libPreviewShare }
     }
     function applyLayout(layout) {
         if (!layout)
@@ -206,6 +249,9 @@ Window {
         planShare = share("planShare", 0.19, 0.12, 0.32)
         previewShare = share("previewShare", 0.25, 0.18, 0.45)
         libraryShare = share("libraryShare", 0.26, 0.15, 0.5)
+        libPreviewShare = share("libPreviewShare", 0.3, 0.15, 0.5)
+        showLiveOnly = layout.liveOnly === true || layout.liveOnly === "true"
+        showLibPreview = layout.libPreview === true || layout.libPreview === "true"
         showPlan = layout.plan !== false && layout.plan !== "false"
         showMini = layout.mini === true || layout.mini === "true"
         const preview = layout.preview !== false && layout.preview !== "false"
@@ -235,7 +281,7 @@ Window {
         savedLayoutNames = window.appearance.savedLayouts()
     }
     function resetLayout() {
-        applyPreset("standard")
+        applyPreset("classic")
         if (window.appearance)
             window.appearance.resetLayout()
     }
@@ -248,12 +294,16 @@ Window {
             && (layout.preview !== false && layout.preview !== "false") === showPreview
             && (layout.library !== false && layout.library !== "false") === showLibrary
             && (layout.mini === true || layout.mini === "true") === showMini
+            && (layout.liveOnly === true || layout.liveOnly === "true") === showLiveOnly
+            && (layout.libPreview === true || layout.libPreview === "true") === showLibPreview
             && same(layout.planShare, planShare) && same(layout.previewShare, previewShare)
             && same(layout.libraryShare, libraryShare)
+            && (!showLibPreview || layout.libPreviewShare === undefined || same(layout.libPreviewShare, libPreviewShare))
     }
     onPlanShareChanged: keepShare("plan", planShare)
     onPreviewShareChanged: keepShare("preview", previewShare)
     onLibraryShareChanged: keepShare("library", libraryShare)
+    onLibPreviewShareChanged: keepShare("libpreview", libPreviewShare)
     // Whatever share was saved (on a bigger window, too), the slides keep at
     // least 400 px across and the panels above the library at least 460 px
     // down, so a smaller window never cuts their buttons off.
@@ -262,7 +312,10 @@ Window {
     readonly property int previewWidth: Math.round(Math.max(280, Math.min(width * 0.45, width * previewShare,
                                                                           width - planWidth - 412)))
     readonly property int libraryHeight: Math.round(Math.max(130, Math.min(height * 0.5, height * libraryShare,
-                                                                           height - 460)))
+                                                                           height - (showLiveOnly ? 360 : 460))))
+    // The library item's preview, beside the table: its width.
+    readonly property int libPreviewWidth: Math.round(Math.max(220, Math.min(width * 0.5, width * libPreviewShare,
+                                                                              width - 420 - (miniVisible ? miniWidth : 0))))
     // The small live tile's width: its picture is 16:9 and fills the height
     // under its "LIVE" label.
     readonly property int miniWidth: Math.round(Math.max(150, Math.min(300, (libraryHeight - 50) * 16 / 9 + 16)))
@@ -388,6 +441,11 @@ Window {
             // the show, and the button's focus ring goes.
             if (event.key === Qt.Key_Escape && window.activeFocusItem !== keyRoot) {
                 window.focusShow()
+                event.accepted = true
+                return;
+            }
+            if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && window.libPreviewVisible
+                    && window.controller.mode === "show" && library.activateChosen()) {
                 event.accepted = true
                 return;
             }
@@ -540,7 +598,7 @@ Window {
                 PreviewLivePanel {
                     id: previewLivePanel
                     objectName: "previewLive"
-                    visible: window.controller.mode !== "edit" && window.showPreview
+                    visible: window.controller.mode !== "edit" && window.showPreview && !window.showLiveOnly
                     Layout.preferredWidth: window.previewWidth
                     placementWarning: window.screenSetup ? window.screenSetup.placementWarning : ""
                     onMessageRequested: {
@@ -550,6 +608,15 @@ Window {
                     Layout.fillHeight: true
                     controller: window.controller
                     propsController: window.propsController
+                }
+                // Classic: the large Live output instead.
+                LiveOutputPanel {
+                    objectName: "liveOutput"
+                    visible: window.controller.mode !== "edit" && window.showPreview && window.showLiveOnly
+                    Layout.preferredWidth: window.previewWidth
+                    Layout.fillHeight: true
+                    controller: window.controller
+                    placementWarning: window.screenSetup ? window.screenSetup.placementWarning : ""
                 }
             }
 
@@ -579,6 +646,7 @@ Window {
                     controller: window.controller
                     scripture: window.scripture
                     dragGhost: dragGhost
+                    previewOnly: window.libPreviewVisible
                     scriptureAvailable: window.scripture !== null
                     themesAvailable: window.themes !== null
                     onSearchDone: keyRoot.forceActiveFocus()
@@ -588,6 +656,20 @@ Window {
                         if (themePanel.item)
                             themePanel.item.show()
                     }
+                }
+                DragHandle {
+                    objectName: "libraryPreviewHandle"
+                    visible: window.libPreviewVisible
+                    Layout.fillHeight: true
+                    onMoved: delta => window.libPreviewShare = Math.max(0.15, Math.min(0.5, window.libPreviewShare - delta / window.width))
+                    onReset: window.libPreviewShare = 0.3
+                }
+                LibraryPreviewPanel {
+                    objectName: "libraryPreview"
+                    visible: window.libPreviewVisible
+                    Layout.preferredWidth: window.libPreviewWidth
+                    Layout.fillHeight: true
+                    controller: window.controller
                 }
                 MiniLivePanel {
                     objectName: "miniLive"

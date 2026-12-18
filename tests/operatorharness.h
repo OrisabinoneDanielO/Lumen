@@ -189,6 +189,10 @@ public:
             return false;
         }
         window = qobject_cast<QQuickWindow *>(engine->rootObjects().constFirst());
+        // The window opens in Classic; the tests were written for the
+        // Standard layout, so they ask for it (see docs/decisions.md).
+        if (!classicLayout && window->property("classicDefaults").toBool())
+            QMetaObject::invokeMethod(window, "applyPreset", Q_ARG(QVariant, QStringLiteral("standard")));
         window->requestActivate();
         if (!QTest::qWaitForWindowExposed(window) || !QTest::qWaitForWindowActive(window)) {
             *error = QStringLiteral("the window did not appear");
@@ -323,6 +327,8 @@ public:
     core::scripture::BibleStore *bibles = nullptr;
     // Set before load() to give the window an app::Appearance (else none).
     QObject *appearance = nullptr;
+    // Set before load() to keep the window's own default layout (Classic).
+    bool classicLayout = false;
 
     core::show::ShowController show;
     std::unique_ptr<core::songs::SongLibrary> songs;

@@ -115,6 +115,9 @@ public:
 
     // Which panels are shown (the operator layout): "plan", "preview",
     // "library", "mini" (the small live tile), kept in "ui/layout/<name>".
+    // True once the operator has changed the layout (any saved flag or share);
+    // until then the window opens in Classic.
+    Q_INVOKABLE bool hasLayoutChoice() const;
     Q_INVOKABLE bool layoutFlag(const QString &name, bool fallback) const;
     Q_INVOKABLE void setLayoutFlag(const QString &name, bool on);
     // Saved layouts, kept in "ui/layouts/<layout name>/<key>": the four flags

@@ -482,6 +482,10 @@
         <source>Reset layout</source>
         <translation>Rétablir la disposition</translation>
     </message>
+    <message>
+        <source>Library preview</source>
+        <translation>Aperçu de la bibliothèque</translation>
+    </message>
 </context>
 <context>
     <name>LibraryPanel</name>
@@ -845,6 +849,14 @@
         <source>Import every song in a folder</source>
         <translation>Importer tous les chants d&apos;un dossier</translation>
     </message>
+    <message>
+        <source>Collections</source>
+        <translation>Collections</translation>
+    </message>
+    <message>
+        <source>%1 of %2 songs</source>
+        <translation>%1 sur %2 chants</translation>
+    </message>
 </context>
 <context>
     <name>Main</name>
@@ -891,6 +903,10 @@
     <message>
         <source>Not used</source>
         <translation>Non utilisé</translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation>Classique</translation>
     </message>
 </context>
 <context>
@@ -5177,6 +5193,64 @@ Titre ou fonction</translation>
     <message>
         <source>Chapter and verse not understood; try John 3:16-18</source>
         <translation>Chapitre et verset non compris ; essayez Jean 3:16-18</translation>
+    </message>
+</context>
+<context>
+    <name>LiveOutputPanel</name>
+    <message>
+        <source>Live</source>
+        <translation>Direct</translation>
+    </message>
+    <message>
+        <source>Black (F7)</source>
+        <translation>Noir (F7)</translation>
+    </message>
+    <message>
+        <source>Logo (F6)</source>
+        <translation>Logo (F6)</translation>
+    </message>
+    <message>
+        <source>Previous (←)</source>
+        <translation>Précédent (←)</translation>
+    </message>
+    <message>
+        <source>Next slide (Space)</source>
+        <translation>Diapositive suivante (Espace)</translation>
+    </message>
+    <message>
+        <source>Slide %1 of %2</source>
+        <translation>Diapositive %1 sur %2</translation>
+    </message>
+    <message>
+        <source>No slides</source>
+        <translation>Aucune diapositive</translation>
+    </message>
+</context>
+<context>
+    <name>LibraryPreviewPanel</name>
+    <message>
+        <source>Library preview</source>
+        <translation>Aperçu de la bibliothèque</translation>
+    </message>
+    <message>
+        <source>PREVIEW</source>
+        <translation>APERÇU</translation>
+    </message>
+    <message>
+        <source>Previous slide</source>
+        <translation>Diapositive précédente</translation>
+    </message>
+    <message>
+        <source>Next slide</source>
+        <translation>Diapositive suivante</translation>
+    </message>
+    <message>
+        <source>Slide %1 of %2</source>
+        <translation>Diapositive %1 sur %2</translation>
+    </message>
+    <message>
+        <source>Click a row to preview it here.</source>
+        <translation>Cliquez sur une ligne pour l’aperçu ici.</translation>
     </message>
 </context>
 </TS>
