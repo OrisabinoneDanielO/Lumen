@@ -201,6 +201,42 @@ Status ensureStreamTheme(Database &db)
     return success();
 }
 
+Result<int> addSampleThemes(Database &db)
+{
+    auto themes = Repository<Theme>(db).list();
+    if (!themes.ok())
+        return themes.error();
+    const auto has = [&](const QString &name) {
+        return std::any_of(themes.value().begin(), themes.value().end(),
+                           [&](const Theme &t) { return t.name == name; });
+    };
+    int added = 0;
+    const auto add = [&](const QString &name, auto change) -> Status {
+        if (has(name))
+            return success();
+        ThemeView view = builtInTheme(ThemeTarget::Song);
+        view.name = name;
+        view.isDefault = false;
+        change(view.style);
+        if (auto saved = saveTheme(db, view); !saved.ok())
+            return saved.error();
+        ++added;
+        return success();
+    };
+    if (auto s = add(QStringLiteral("Large print"), [](TextStyle &st) { st.maxSize = 96; st.weight = 700; }); !s.ok())
+        return s.error();
+    if (auto s = add(QStringLiteral("Serif song"), [](TextStyle &st) { st.font = QStringLiteral("Noto Serif"); st.weight = 400; });
+        !s.ok())
+        return s.error();
+    if (auto s = add(QStringLiteral("Two languages"), [](TextStyle &st) {
+            st.secondUppercase = true;
+            st.secondLineHeight = 1.1;
+        });
+        !s.ok())
+        return s.error();
+    return added;
+}
+
 Result<std::vector<ThemeView>> listThemes(Database &db)
 {
     auto themes = Repository<Theme>(db).list();

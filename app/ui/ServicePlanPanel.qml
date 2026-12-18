@@ -25,6 +25,7 @@ Rectangle {
     property QtObject language: null
     // Plan ▾ → Appearance: saved through this when given, else only Theme.mode.
     property QtObject appearance: null
+    property QtObject extras: null // Settings (Show advanced options), or null
     function chooseAppearance(mode) {
         if (appearance)
             appearance.mode = mode
@@ -800,6 +801,11 @@ Rectangle {
                         onTriggered: root.menuPage = "appearance"
                     }
                     MenuEntry {
+                        objectName: "planSettings"
+                        text: qsTr("Settings…")
+                        onTriggered: root.menuPage = "settings"
+                    }
+                    MenuEntry {
                         objectName: "planScreens"
                         text: qsTr("Screens…")
                         onTriggered: {
@@ -969,6 +975,48 @@ Rectangle {
                                                                      root.appearance.systemHighContrast)
                                                 : (Theme.highContrast ? qsTr("On") : qsTr("Off"))
                         onTriggered: root.menuPage = "contrast"
+                    }
+                }
+
+                // Settings: a short list; "Show advanced options" adds the
+                // experimental settings below it.
+                Column {
+                    width: parent.width
+                    visible: root.menuPage === "settings"
+                    MenuEntry {
+                        text: qsTr("◂ Back")
+                        onTriggered: root.menuPage = "main"
+                    }
+                    MenuEntry {
+                        objectName: "settingVideoPreview"
+                        text: (root.controller.liveVideoPreview ? "✓ " : "") + qsTr("Moving video in Preview and Live")
+                        detail: root.controller.liveVideoPreview ? "" : qsTr("Still frame")
+                        onTriggered: root.controller.liveVideoPreview = !root.controller.liveVideoPreview
+                    }
+                    MenuEntry {
+                        objectName: "settingShowAdvanced"
+                        visible: root.extras !== null
+                        text: (root.extras && root.extras.showAdvanced ? "✓ " : "") + qsTr("Show advanced options")
+                        onTriggered: root.extras.showAdvanced = !root.extras.showAdvanced
+                    }
+                    Repeater {
+                        model: root.extras ? root.extras.advancedOptions : []
+                        delegate: MenuEntry {
+                            required property var modelData
+                            objectName: "advanced-" + modelData.key
+                            text: (modelData.on ? "✓ " : "") + modelData.label
+                            detail: modelData.detail
+                            onTriggered: root.extras.setAdvancedOption(modelData.key, !modelData.on)
+                        }
+                    }
+                    LText {
+                        x: 10
+                        visible: root.extras !== null && root.extras.showAdvanced
+                        height: 26
+                        verticalAlignment: Text.AlignVCenter
+                        text: qsTr("Advanced options apply the next time Lumen starts.")
+                        font.pixelSize: 11
+                        color: Theme.textMuted
                     }
                 }
 

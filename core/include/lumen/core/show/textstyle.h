@@ -45,6 +45,11 @@ struct TextStyle
     // The words in capitals (ALL CAPS), drawn and fitted that way; the text
     // itself is kept as typed (in JSON only when true).
     bool uppercase = false;
+    // The second language line of a two-language song (bilingual slides):
+    // ALL CAPS on or off, and its own line spacing (0: the same as the
+    // words). In JSON only when not the default.
+    bool secondUppercase = false;
+    double secondLineHeight = 0.0;
 
     QJsonObject toJson() const;
     static TextStyle fromJson(const QJsonObject &json); // missing fields keep defaults

@@ -146,10 +146,14 @@ QJsonArray twoLanguageLayout(const TextStyle &style, const QString &first, const
     const QRectF body = areas.body;
     const bool both = !second.trimmed().isEmpty();
     const double wrap = body.width() * 0.97 - 2.0 * style.outline;
+    TextStyle secondMeasure = style;
+    secondMeasure.uppercase = style.secondUppercase;
+    if (style.secondLineHeight > 0)
+        secondMeasure.lineHeight = style.secondLineHeight;
     int firstSize = qMax(8, style.minSize / 2);
     for (int size = style.maxSize; size >= qMax(8, style.minSize / 2); size -= 2) {
         const double need = textHeight(first, style, size, wrap)
-                            + (both ? gap + textHeight(second, style, size * 3 / 4, wrap) : 0);
+                            + (both ? gap + textHeight(second, secondMeasure, size * 3 / 4, wrap) : 0);
         if (need <= body.height()) {
             firstSize = size;
             break;
@@ -157,7 +161,7 @@ QJsonArray twoLanguageLayout(const TextStyle &style, const QString &first, const
     }
     const int secondSize = both ? firstSize * 3 / 4 : 0;
     const double h1 = std::ceil(textHeight(first, style, firstSize, wrap)) + 4;
-    const double h2 = both ? std::ceil(textHeight(second, style, secondSize, wrap)) + 4 : 0;
+    const double h2 = both ? std::ceil(textHeight(second, secondMeasure, secondSize, wrap)) + 4 : 0;
     const double block = h1 + (h2 > 0 ? gap + h2 : 0);
     const double top = style.valign == QLatin1String("top")      ? body.top()
                        : style.valign == QLatin1String("bottom") ? body.bottom() - block
@@ -176,6 +180,10 @@ QJsonArray twoLanguageLayout(const TextStyle &style, const QString &first, const
         secondStyle.insert("size", secondSize);
         secondStyle.insert("colour", colourName(style.footerColour));
         secondStyle.insert("bold", false);
+        if (style.secondUppercase)
+            secondStyle.insert("uppercase", true);
+        if (style.secondLineHeight > 0)
+            secondStyle.insert("lineHeight", style.secondLineHeight);
         elements.append(QJsonObject{{"type", "text"}, {"frame", frameOf(QRectF(body.left(), top + h1 + gap, body.width(), h2))},
                                     {"style", secondStyle}, {"text", second}, {"language", 2}});
     }

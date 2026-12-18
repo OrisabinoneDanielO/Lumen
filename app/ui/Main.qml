@@ -50,6 +50,8 @@ Window {
     // System, Light or Dark (Plan > Appearance), saved; or null (Theme.mode
     // is then left as it is, "system" unless a test sets it).
     property QtObject appearance: null
+    // Settings: "Show advanced options" and the first-start Extras page, or null.
+    property QtObject extras: null
     Binding {
         target: Theme
         property: "mode"
@@ -488,6 +490,7 @@ Window {
                     dragGhost: dragGhost
                     language: window.language
                     appearance: window.appearance
+                    extras: window.extras
                     scriptureAvailable: window.scripture !== null
                     onAddRequested: what => {
                         if (what === "scripture")
@@ -772,6 +775,31 @@ Window {
                 fontSize: 11
                 onClicked: window.upgradeNoticeDismissed = true
             }
+        }
+    }
+
+    // The first-start Extras page (once, on the very first launch).
+    Rectangle {
+        anchors.fill: parent
+        z: 59
+        visible: extrasPage.active
+        color: Theme.scrim
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onWheel: wheel => wheel.accepted = true
+        }
+    }
+    Loader {
+        id: extrasPage
+        objectName: "extrasPage"
+        active: window.extras !== null && window.extras.firstStart
+        anchors.centerIn: parent
+        z: 60
+        onLoaded: window.requestActivate()
+        onActiveChanged: if (!active) keyRoot.forceActiveFocus()
+        sourceComponent: ExtrasPage {
+            extras: window.extras
         }
     }
 
