@@ -231,6 +231,8 @@ QJsonObject RenderServer::handle(const QJsonObject &request)
                                     {"loops", qint64(video.loops)},
                                     {"stalls", qint64(video.stalls)},
                                     {"gpuFrames", qint64(video.gpuFrames)},
+                                    {"gaps", qint64(video.gaps)},
+                                    {"lateFrames", qint64(video.lateFrames)},
                                     {"maxGapMs", video.maxGapMs},
                                     {"startMs", video.startMs},
                                     {"starts", qint64(video.starts)},

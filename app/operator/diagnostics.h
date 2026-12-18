@@ -41,6 +41,18 @@ public:
     QString savedPath() const { return m_savedPath; }
     QString status() const { return m_status; }
 
+    enum class VideoDecode { Unknown, Hardware, Software };
+    // The last "video decode:" line in a render log tail.
+    static VideoDecode videoDecodeFromLog(const QString &renderLogTail);
+    // The hardware decoder family Qt's FFmpeg backend uses on this OS.
+    static QString expectedHardwareDecoder();
+    // The "Video" section text; the plain-words warning is added when `decode` is Software.
+    static QString videoSection(VideoDecode decode);
+    // The operator window's graphics API as a name (Direct3D 11, Metal, Vulkan, OpenGL, Software).
+    static QString rhiBackendName();
+    // "name: 1.25, name2: 1" for every screen, and QT_SCALE_FACTOR when set.
+    static QString scaleFactorsText();
+
     // Desktop, else Documents, else the home folder.
     static QString defaultTargetDirectory();
     // `text` with the home folder written as "~".

@@ -80,6 +80,46 @@ private slots:
         QVERIFY(QDir::homePath().size() < 2 || !Diagnostics().report().contains(QDir::homePath()));
     }
 
+    void reportHasVideoDecodeGraphicsAndScaleFields()
+    {
+        QTemporaryDir logs;
+        QVERIFY(logs.isValid());
+        const auto reportWith = [&](const QString &line) {
+            QFile render(logs.filePath(QStringLiteral("lumen-render.log")));
+            if (!render.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                return QString();
+            render.write(("2026-12-18 10:00:00.000 [info] default: " + line + "\n").toUtf8());
+            render.close();
+            Diagnostics::Options options;
+            options.logDirectory = logs.path();
+            options.targetDirectory = logs.path();
+            Diagnostics diagnostics(options);
+            return diagnostics.report();
+        };
+        // Nothing logged yet: the section is there, no warning.
+        QString report = reportWith(QStringLiteral("lumen-render starting"));
+        QVERIFY(!report.isEmpty());
+        QVERIFY(report.contains(QStringLiteral("== Video ==")));
+        QVERIFY(report.contains(QStringLiteral("Hardware decoder expected here: ")));
+        QVERIFY(report.contains(QStringLiteral("no video has been shown yet")));
+        QVERIFY(!report.contains(QStringLiteral("WARNING: video is being decoded in software")));
+        QVERIFY(report.contains(QStringLiteral("GPU/RHI backend: ")));
+        QVERIFY(report.contains(QStringLiteral("Display scale factors: ")));
+        // Hardware.
+        report = reportWith(QStringLiteral("video decode: hardware (frames arrive as GPU textures)"));
+        QVERIFY(report.contains(QStringLiteral("decoded with the graphics card (hardware)")));
+        QVERIFY(!report.contains(QStringLiteral("WARNING")));
+        // Software: the plain-words warning.
+        report = reportWith(QStringLiteral("video decode: software (frames are copied by the CPU)"));
+        QVERIFY(report.contains(QStringLiteral("decoded in software")));
+        QVERIFY(report.contains(QStringLiteral("WARNING: video is being decoded in software")));
+        QCOMPARE(Diagnostics::videoDecodeFromLog(QStringLiteral("x\n[info] video decode: software (a)\n[info] video decode: hardware (b)")),
+                 Diagnostics::VideoDecode::Hardware);
+        QVERIFY(!Diagnostics::expectedHardwareDecoder().isEmpty());
+        QVERIFY(!Diagnostics::rhiBackendName().isEmpty());
+        QVERIFY(Diagnostics::scaleFactorsText().contains(QLatin1Char(':')));
+    }
+
     void saveWritesTheFileAndCopiesThePath()
     {
         QTemporaryDir target;

@@ -249,6 +249,8 @@ void add(VideoStats &into, const VideoStats &from)
     into.stalls += from.stalls;
     into.gpuFrames += from.gpuFrames;
     into.starts += from.starts;
+    into.gaps += from.gaps;
+    into.lateFrames += from.lateFrames;
     into.maxGapMs = std::max(into.maxGapMs, from.maxGapMs);
 }
 

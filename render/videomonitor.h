@@ -17,6 +17,8 @@ struct VideoStats
     quint64 loops = 0;     // times a looping video started again
     quint64 stalls = 0;    // pauses in delivery long enough to see (> 100 ms)
     quint64 gpuFrames = 0; // frames that arrived as GPU textures (hardware path)
+    quint64 gaps = 0;      // wall-clock intervals between frames measured
+    quint64 lateFrames = 0; // of those, intervals longer than twice the video's frame time
     double maxGapMs = 0;   // longest wall-clock gap between frames
     qint64 startMs = -1;   // last video: from being sent live to its first frame
     quint64 starts = 0;    // videos that showed their first frame
