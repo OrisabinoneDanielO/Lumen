@@ -21,19 +21,17 @@ GlassPopup {
     property string datePreset: "newYear"
     readonly property bool toDate: newMode === "countdownToDateTime"
 
-    width: 420
+    width: Theme.popoverNarrow
     height: Math.min(column.implicitHeight + 24, 640, roomBelow)
 
     component Small: LButton {
-        implicitHeight: 28
-        radius: 6
-        fontSize: 11
+        size: "small"
     }
 
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: Theme.popoverPadding
         // As wide as the popover: long words (French, Portuguese) wrap or
         // shorten instead of pushing the column past its right side.
         contentWidth: width
@@ -47,21 +45,13 @@ GlassPopup {
             width: flick.width
             spacing: 8
 
-            RowLayout {
-                Layout.fillWidth: true
-                SectionLabel {
-                    Layout.fillWidth: true
-                    text: qsTr("TIMERS")
-                }
+            PopoverHeader {
+                title: qsTr("TIMERS")
+                onCloseRequested: root.closeRequested()
                 Small {
                     objectName: "timerHide"
                     text: qsTr("Off the stage display")
                     onClicked: root.timers.hide()
-                }
-                Small {
-                    text: "✕"
-                    variant: "ghost"
-                    onClicked: root.closeRequested()
                 }
             }
             LText {
@@ -70,7 +60,7 @@ GlassPopup {
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
                 text: qsTr("The stage display is the screen facing the pastor and band. The audience sees a timer through Props → Corner countdown (Show in a corner…) or a countdown slide (below).")
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
 
@@ -115,7 +105,7 @@ GlassPopup {
                                 LText {
                                     Layout.fillWidth: true
                                     text: row.setting
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontCaption
                                     color: Theme.textMuted
                                 }
                             }
@@ -203,7 +193,7 @@ GlassPopup {
                     : root.newMode === "countdownToTime" ? qsTr("Counts down to a time of day (the service start); it always counts.")
                     : root.toDate ? qsTr("Counts down to a date and time, days first (New Year); it always counts.")
                                   : qsTr("Counts up from when you start it.")
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
             RowLayout {
@@ -310,7 +300,7 @@ GlassPopup {
                 text: root.newMode === "countdown" ? qsTr("Give a name and the number of minutes.")
                     : root.toDate ? qsTr("Give a name and a date still to come, such as 31/12/2026.")
                                   : qsTr("Give a name and a time such as 10:30.")
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.liveText
             }
 
@@ -327,7 +317,7 @@ GlassPopup {
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
                 text: qsTr("A full-screen countdown to the start time over a video, with music: added first in the plan, or shown now.")
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
             // The library's videos and audio, to choose from.
@@ -355,7 +345,7 @@ GlassPopup {
                 spacing: 6
                 LText {
                     text: qsTr("Starts at")
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                 }
                 SearchField {
@@ -404,7 +394,7 @@ GlassPopup {
                     Layout.fillWidth: true
                     visible: false
                     text: qsTr("Give the start time, such as 10:00.")
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.liveText
                 }
                 Item { Layout.fillWidth: !countdownError.visible }

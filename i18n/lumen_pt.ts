@@ -4036,6 +4036,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
 <context>
     <name>Toolbar</name>
     <message>
+        <source>Background</source>
+        <translation>Plano de fundo</translation>
+    </message>
+    <message>
         <source>Show</source>
         <translation>Apresentar</translation>
     </message>
@@ -4150,6 +4154,13 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source> not connected</source>
         <translation> não conectado</translation>
+    </message>
+</context>
+<context>
+    <name>PopoverHeader</name>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
     </message>
 </context>
 <context>

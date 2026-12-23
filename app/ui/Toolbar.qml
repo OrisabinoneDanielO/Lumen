@@ -1,9 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 
-// Top toolbar: logo, Show/Edit switch, plan name, Timers and Message
-// (batch 12), Clear buttons, Logo, Black and output status lights (click
-// Main to turn the output on or off).
+// Top toolbar, in groups: logo | Show/Edit | plan name | Timers, Props,
+// Message | Clear ▾ (Background, Slide, Props, Message, All), Logo, Black |
+// output status lights (click Main to turn the output on or off).
 Rectangle {
     id: root
 
@@ -28,67 +29,42 @@ Rectangle {
     // as in design/mockups/Appearance.html. Without glass, the solid bar.
     color: Theme.panelFill
 
-    // Narrower windows: first the F-key hints go (the keys still work and
-    // are named for screen readers), then the Clear buttons shorten to
-    // "Clear: BG Slide Props Msg All" and the name next to the logo goes.
-    // Every button and the output lights stay on screen.
-    // Translations are often longer than English: the widths where this
-    // happens move by how much wider the translated labels are, and a third
-    // step ("tight", never needed in English) uses short words.
+    // Narrower windows: first the F-key hints go (the keys still work, are
+    // named for screen readers and are shown in the Clear menu), then the
+    // name next to the logo goes. Every button and the output lights stay on
+    // screen, with their full words. Translations are often longer than
+    // English: the widths where this happens move by how much wider the
+    // translated labels are.
     // Where the popovers that open from the bar sit: under their button.
     readonly property Item timersItem: timersButton
     readonly property Item propsItem: propsButton
     readonly property Item messageItem: messageButton
     readonly property bool compact: width < 1500 + extraLong
     readonly property bool narrow: width < 1320 + extraLong
-    readonly property bool tight: width < 1024 + extraShort
+    // Smaller than the bar's words allow for (the window's minimum is wider;
+    // this is a screen smaller than that): the outputs show only their
+    // lights (named for screen readers), so no button is ever cut off.
+    readonly property bool crowded: width < 940 + extraLong
     FontMetrics {
         id: metrics
         font.family: Theme.fontFamily
-        font.pixelSize: 12
+        font.pixelSize: Theme.fontCaption
     }
     function widthOf(texts) {
         return texts.reduce((sum, t) => sum + metrics.advanceWidth(t), 0)
     }
     readonly property real extraLong: Math.max(0,
-        widthOf([qsTr("Show"), qsTr("Edit"), qsTr("Timers"), qsTr("Props"), qsTr("Message"), qsTr("Clear BG"),
-                 qsTr("Clear Slide"), qsTr("Clear Props"), qsTr("Clear Msg"), qsTr("Clear All"), qsTr("Logo"),
-                 qsTr("Black"), qsTr("Main"), qsTr("Stage"), qsTr("Stream")])
-        - widthOf(["Show", "Edit", "Timers", "Props", "Message", "Clear BG", "Clear Slide", "Clear Props",
-                   "Clear Msg", "Clear All", "Logo", "Black", "Main", "Stage", "Stream"]))
-    readonly property real extraShort: Math.max(0,
         widthOf([qsTr("Show"), qsTr("Edit"), qsTr("Timers"), qsTr("Props"), qsTr("Message"), qsTr("Clear"),
-                 qsTr("BG"), qsTr("Slide"), qsTr("Props"), qsTr("Msg"), qsTr("All"), qsTr("Logo"), qsTr("Black"),
-                 qsTr("Main"), qsTr("Stage"), qsTr("Stream")])
-        - widthOf(["Show", "Edit", "Timers", "Props", "Message", "Clear", "BG", "Slide", "Props", "Msg", "All",
-                   "Logo", "Black", "Main", "Stage", "Stream"]))
-
-    // Last resort, for a window narrower than the steps above allow for
-    // (a long translation, a font that measures wider on some computer):
-    // Clear BG, Slide, Props and Msg fold into a "Clear" menu. Clear All,
-    // Logo, Black and the output lights always stay on the bar. Worked out
-    // from the label widths, not from where the buttons ended up, so it
-    // never flips back and forth.
-    readonly property real clearGroupWidth: {
-        const labels = root.narrow ? [qsTr("BG"), qsTr("Slide"), qsTr("Props"), qsTr("Msg")]
-                                   : [qsTr("Clear BG"), qsTr("Clear Slide"), qsTr("Clear Props"), qsTr("Clear Msg")]
-        const hint = root.compact ? 0 : metrics.advanceWidth("F1") + 5
-        return labels.reduce((sum, t) => sum + metrics.advanceWidth(t) + hint + 24 + 6, 0)
-               + (root.narrow && !root.tight ? metrics.advanceWidth(qsTr("Clear")) + 6 : 0)
-    }
-    readonly property real neededWidth: 2 * edge + 4 * gap + brand.implicitWidth + modeSwitch.implicitWidth
-        + (root.narrow ? 40 : 80) + timersButton.implicitWidth + propsButton.implicitWidth
-        + messageButton.implicitWidth + 2 * 6 + 6 + 6 + 6 + clearGroupWidth + clearAllButton.implicitWidth
-        + logoButton.implicitWidth + blackButton.implicitWidth + 2 * 6 + outputs.implicitWidth
-        + (Theme.glass ? capsuleExtra : 0)
+                 qsTr("Logo"), qsTr("Black"), qsTr("Main"), qsTr("Stage"), qsTr("Stream")])
+        - widthOf(["Show", "Edit", "Timers", "Props", "Message", "Clear", "Logo", "Black", "Main", "Stage",
+                   "Stream"]))
+    // Space around and between the groups: less on narrow windows.
+    readonly property int edge: narrow ? Theme.space3 : Theme.space4
+    readonly property int gap: narrow ? Theme.space2 + 2 : Theme.space4
     // The capsules' own padding (glass only): brand, the two button groups
     // and the lights.
     readonly property real capsuleExtra: 2 * 14 + 2 * 4 + 2 * 4 + 2 * 14
-    readonly property bool clearsFolded: width > 0 && neededWidth > width
-    // Space around and between the groups: less on narrow windows.
-    readonly property int edge: narrow ? 12 : 16
-    readonly property int gap: narrow ? 10 : 16
-    onClearsFoldedChanged: if (!clearsFolded) clearMenu.visible = false
+    onWidthChanged: if (clearMenu.visible) clearMenu.visible = false
 
     Rectangle {
         visible: !Theme.glass // glass has its own rim
@@ -109,8 +85,8 @@ Rectangle {
         readonly property bool active: root.controller.mode === mode
 
         width: modeLabel.implicitWidth + 28
-        height: 30
-        radius: Theme.glass ? height / 2 : 6
+        height: Theme.controlSmall + 2
+        radius: Theme.glass ? height / 2 : Theme.controlRadius - 2
         color: active ? (Theme.glass ? Theme.glassSegmentOn : Theme.border) : "transparent"
         Accessible.role: Accessible.RadioButton
         Accessible.name: label
@@ -158,7 +134,7 @@ Rectangle {
             y: modeButton.height + 8
             width: Math.min(300, hintText.implicitWidth + 20)
             height: hintText.implicitHeight + 14
-            radius: 6
+            radius: Theme.controlRadius - 2
             color: Theme.popupFill
             border.color: Theme.popupStroke
             LText {
@@ -167,7 +143,7 @@ Rectangle {
                 anchors.margins: 7
                 text: modeButton.hint
                 wrapMode: Text.WordWrap
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
                 color: Theme.text
             }
         }
@@ -192,7 +168,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !root.narrow
                 text: "Lumen"
-                font.pixelSize: 16
+                font.pixelSize: Theme.fontTitle
                 font.bold: true
             }
         }
@@ -204,7 +180,7 @@ Rectangle {
             objectName: "modeSwitch"
             implicitWidth: modes.implicitWidth + 8
             implicitHeight: modes.implicitHeight + 8
-            radius: Theme.glass ? height / 2 : 8
+            radius: Theme.glass ? height / 2 : Theme.controlRadius
             color: Theme.glass ? Theme.clear : Theme.window
             border.color: Theme.glass ? Theme.clear : Theme.border
             // With glass, a capsule of its own.
@@ -249,7 +225,7 @@ Rectangle {
             LText {
                 Layout.fillWidth: true
                 text: root.controller.planDetail
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
         }
@@ -265,8 +241,7 @@ Rectangle {
             BarButton {
                 id: timersButton
                 objectName: "timersButton"
-                text: root.timerSummary !== "" ? root.timerSummary
-                      : root.tight ? qsTr("Timers", "toolbar, short") : qsTr("Timers")
+                text: root.timerSummary !== "" ? root.timerSummary : qsTr("Timers")
                 onClicked: root.timersRequested()
             }
             BarButton {
@@ -278,7 +253,7 @@ Rectangle {
             BarButton {
                 id: messageButton
                 objectName: "messageButton"
-                text: root.tight ? qsTr("Msg") : qsTr("Message")
+                text: qsTr("Message")
                 variant: root.controller.messageShown !== "" ? "primary" : "default"
                 onClicked: root.messageRequested()
             }
@@ -288,50 +263,13 @@ Rectangle {
             id: clearCapsule
             objectName: "clearCapsule"
             spacing: 6
-            LText {
-                visible: root.narrow && !root.tight && !root.clearsFolded
-                anchors.verticalCenter: parent.verticalCenter
-                text: qsTr("Clear")
-                font.pixelSize: 12
-                color: Theme.textMuted
-            }
-            BarButton {
-                objectName: "clearBackground"
-                visible: !root.clearsFolded
-                text: root.narrow ? qsTr("BG") : qsTr("Clear BG"); hint: "F1"; showHint: !root.compact
-                onClicked: root.controller.clearLayer("background")
-            }
-            BarButton {
-                objectName: "clearSlide"
-                visible: !root.clearsFolded
-                text: root.narrow ? qsTr("Slide") : qsTr("Clear Slide"); hint: "F2"; showHint: !root.compact
-                onClicked: root.controller.clearLayer("slide")
-            }
-            BarButton {
-                objectName: "clearProps"
-                visible: !root.clearsFolded
-                text: root.narrow ? qsTr("Props") : qsTr("Clear Props"); hint: "F3"; showHint: !root.compact
-                onClicked: root.controller.clearLayer("props")
-            }
-            BarButton {
-                objectName: "clearMessages"
-                visible: !root.clearsFolded
-                text: root.narrow ? qsTr("Msg") : qsTr("Clear Msg"); hint: "F4"; showHint: !root.compact
-                onClicked: root.controller.clearLayer("messages")
-            }
             BarButton {
                 id: clearMenuButton
                 objectName: "clearMenuButton"
-                visible: root.clearsFolded
                 text: qsTr("Clear") + " \u25BE"
                 variant: clearMenu.visible ? "primary" : "default"
+                Accessible.name: qsTr("Clear")
                 onClicked: clearMenu.visible = !clearMenu.visible
-            }
-            BarButton {
-                id: clearAllButton
-                objectName: "clearAll"
-                text: root.narrow ? qsTr("All") : qsTr("Clear All"); hint: "F5"; showHint: !root.compact; variant: "warn"
-                onClicked: root.controller.clearAll()
             }
             BarButton {
                 id: logoButton
@@ -355,15 +293,15 @@ Rectangle {
         Capsule {
             id: outputs
             objectName: "outputsCapsule"
-            spacing: root.tight ? 6 : root.narrow ? 8 : 12
+            spacing: root.narrow ? Theme.space2 : Theme.space3
             padding: 8
             sidePadding: 14
 
             Repeater {
                 model: [
-                    { name: root.tight ? qsTr("Main", "toolbar, short") : qsTr("Main"), connected: root.controller.outputConnected },
-                    { name: root.tight ? qsTr("Stage", "toolbar, short") : qsTr("Stage"), connected: root.stageConnected },
-                    { name: root.tight ? qsTr("Stream", "toolbar, short") : qsTr("Stream"), connected: root.streamConnected }
+                    { name: qsTr("Main"), connected: root.controller.outputConnected },
+                    { name: qsTr("Stage"), connected: root.stageConnected },
+                    { name: qsTr("Stream"), connected: root.streamConnected }
                 ]
 
                 delegate: Row {
@@ -384,8 +322,9 @@ Rectangle {
                         color: output.modelData.connected ? Theme.ok : Theme.unknown
                     }
                     LText {
+                        visible: !root.crowded
                         text: output.modelData.name
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     // Main turns the output on and off; Stage opens the stage
@@ -403,46 +342,88 @@ Rectangle {
         }
     }
 
-    // The folded Clear buttons (see clearsFolded), under "Clear \u25BE".
+    // Anything outside the menu closes it (a click on the toolbar goes on to
+    // the button under it).
+    MouseArea {
+        id: clearDismiss
+        parent: root.Window.contentItem
+        z: 1000.5 // over a popover, and Main's click-away area, under the menu
+        anchors.fill: parent
+        enabled: clearMenu.visible
+        visible: enabled
+        acceptedButtons: Qt.AllButtons
+        onPressed: mouse => {
+            const m = clearMenu.mapFromItem(clearDismiss, mouse.x, mouse.y)
+            const t = root.mapFromItem(clearDismiss, mouse.x, mouse.y)
+            if ((m.x >= 0 && m.y >= 0 && m.x < clearMenu.width && m.y < clearMenu.height)
+                    || (t.x >= 0 && t.y >= 0 && t.x < root.width && t.y < root.height)) {
+                mouse.accepted = false
+                return
+            }
+            clearMenu.visible = false
+        }
+    }
+
+    // Clear ▾: what to take off the screen. Each item keeps the name of the
+    // button it replaced (clearBackground...), and F1 to F5 still work.
     GlassPopup {
         id: clearMenu
         objectName: "clearMenu"
         visible: false
-        z: 20
-        x: Math.max(8, Math.min(root.width - width - 8,
-                                clearMenuButton.mapToItem(root, 0, 0).x + clearMenuButton.width / 2 - width / 2))
-        y: root.height + 4
-        width: clearColumn.implicitWidth + 16
-        height: clearColumn.implicitHeight + 16
-        solidRadius: 8
+        // Over every popover (the Message popover opens in the same place)
+        // and Main's click-away area, so its items always get the click.
+        parent: root.Window.contentItem
+        z: 1001
+        onVisibleChanged: if (visible) place()
+        function place() {
+            const p = clearMenuButton.mapToItem(parent, clearMenuButton.width / 2, 0)
+            const below = root.mapToItem(parent, 0, root.height).y
+            x = Math.max(8, Math.min(parent.width - width - 8, p.x - width / 2))
+            y = below + 4
+        }
+        width: clearColumn.implicitWidth + 2 * Theme.space2
+        height: clearColumn.implicitHeight + 2 * Theme.space2
+        solidRadius: Theme.controlRadius
         growFrom: Item.Top
 
         Column {
             id: clearColumn
             anchors.centerIn: parent
-            spacing: 4
+            spacing: Theme.space1
+            readonly property real widest: Math.max(...[qsTr("Background"), qsTr("Slide"), qsTr("Props"),
+                                                        qsTr("Message"), qsTr("All")].map(t => metrics.advanceWidth(t)))
+                                           + metrics.advanceWidth("F1") + 5 + 2 * Theme.controlPadding
             Repeater {
                 model: [
-                    { layer: "background", name: qsTr("Clear BG"), hint: "F1" },
-                    { layer: "slide", name: qsTr("Clear Slide"), hint: "F2" },
-                    { layer: "props", name: qsTr("Clear Props"), hint: "F3" },
-                    { layer: "messages", name: qsTr("Clear Msg"), hint: "F4" }
+                    { layer: "background", name: qsTr("Background"), object: "clearBackground", hint: "F1" },
+                    { layer: "slide", name: qsTr("Slide"), object: "clearSlide", hint: "F2" },
+                    { layer: "props", name: qsTr("Props"), object: "clearProps", hint: "F3" },
+                    { layer: "messages", name: qsTr("Message"), object: "clearMessages", hint: "F4" },
+                    { layer: "all", name: qsTr("All"), object: "clearAll", hint: "F5" }
                 ]
-                delegate: LButton {
+                delegate: Item {
+                    id: entry
                     required property var modelData
                     objectName: "clearMenu-" + modelData.layer
-                    width: Math.max(implicitWidth, clearColumn.widest)
-                    text: modelData.name
-                    hint: modelData.hint
-                    onClicked: {
-                        root.controller.clearLayer(modelData.layer)
-                        clearMenu.visible = false
+                    width: clearColumn.widest
+                    height: Theme.controlNormal
+                    LButton {
+                        anchors.fill: parent
+                        objectName: entry.modelData.object
+                        text: entry.modelData.name
+                        hint: entry.modelData.hint
+                        variant: entry.modelData.layer === "all" ? "danger" : "default"
+                        Accessible.name: qsTr("Clear") + " " + entry.modelData.name + " (" + entry.modelData.hint + ")"
+                        onClicked: {
+                            if (entry.modelData.layer === "all")
+                                root.controller.clearAll()
+                            else
+                                root.controller.clearLayer(entry.modelData.layer)
+                            clearMenu.visible = false
+                        }
                     }
                 }
             }
-            readonly property real widest: Math.max(...[qsTr("Clear BG"), qsTr("Clear Slide"), qsTr("Clear Props"),
-                                                        qsTr("Clear Msg")].map(t => metrics.advanceWidth(t)))
-                                           + metrics.advanceWidth("F1") + 5 + 24
         }
     }
 }

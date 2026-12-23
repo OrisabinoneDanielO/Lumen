@@ -234,10 +234,29 @@ public:
         QQuickItem *target = item(name);
         if (!target)
             return false;
+        openClearMenuFor(target);
         scrollIntoView(target);
         const QPointF centre = target->mapToScene(QPointF(target->width() / 2, target->height() / 2));
         QTest::mouseClick(target->window(), Qt::LeftButton, {}, centre.toPoint());
         return true;
+    }
+
+    // As a person would: an item in the toolbar's Clear menu (clearSlide,
+    // clearAll...) is reached by opening the menu first.
+    void openClearMenuFor(QQuickItem *target) const
+    {
+        for (QQuickItem *p = target->parentItem(); p; p = p->parentItem()) {
+            if (p->objectName() != QLatin1String("clearMenu"))
+                continue;
+            if (!p->isVisible()) {
+                QQuickItem *button = item(QStringLiteral("clearMenuButton"));
+                const QPointF c = button->mapToScene(QPointF(button->width() / 2, button->height() / 2));
+                QTest::mouseClick(window, Qt::LeftButton, {}, c.toPoint());
+                QTRY_VERIFY_WITH_TIMEOUT(p->isVisible() && p->opacity() >= 0.99, 2000);
+                settle();
+            }
+            return;
+        }
     }
 
     // As a person would: scroll each Flickable around the item until it shows.

@@ -298,8 +298,8 @@ private slots:
             QQuickItem *item = findItem(m_window->contentItem(), name);
             return item ? item->mapRectToScene(QRectF(0, 0, item->width(), item->height())) : QRectF();
         };
-        const QStringList toolbar{"showMode", "timersButton", "propsButton", "messageButton", "clearBackground",
-                                  "clearSlide", "clearProps", "clearMessages", "clearAll", "logo", "black",
+        const QStringList toolbar{"showMode", "timersButton", "propsButton", "messageButton", "clearMenuButton",
+                                  "logo", "black",
                                   "output-0", "output-1", "output-2"};
         QList<QRectF> placed;
         for (const QString &name : toolbar) {

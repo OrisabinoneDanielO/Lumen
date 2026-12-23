@@ -1,17 +1,24 @@
 import QtQuick
 
-// Button styled as in the mockups: default, primary, ghost and danger variants.
+// Button styled as in the mockups. One system for every button in Lumen:
+//  - size: small (28, in lists and popovers), normal (32, the default) or
+//    large (44, Previous/Next and other buttons pressed in a hurry);
+//  - variant: default, primary (the one action of a group), danger (it
+//    clears or removes something; "warn" is the old name for it), ghost
+//    (no fill: a close x) and black (the Black button).
 Rectangle {
     id: root
 
     property string text
     property string hint            // keyboard shortcut shown after the label, e.g. "F1"
     property bool showHint: true    // false: only named (screen readers), not shown
-    property string variant: "default" // default | warn | black | primary | ghost
-    property int fontSize: 12
+    property string variant: "default" // default | primary | danger (warn) | ghost | black
+    property string size: "normal"     // small | normal | large
+    readonly property bool danger: variant === "danger" || variant === "warn"
+    property int fontSize: size === "large" ? 14 : Theme.fontCaption
     // Words on the button; a button given another fill sets its own.
     property color labelColor: variant === "primary" ? Theme.textOnLive
-                             : variant === "warn" ? Theme.warnText
+                             : danger ? Theme.warnText
                              : variant === "black" ? Theme.textOnBlackButton : Theme.text
     // In a glass capsule (Capsule.qml): with glass the plain button's own
     // fill and border go and it becomes a pill on the capsule; primary, warn
@@ -19,18 +26,22 @@ Rectangle {
     property bool capsule: false
     readonly property bool inCapsule: capsule && Theme.glass
     // The corner size (a pill in a glass capsule).
-    property real solidRadius: 8
+    property real solidRadius: Theme.controlRadius
     // Presses to 97% (Motion). Off for Previous/Next: going live never
     // animates.
     property bool pressMotion: true
     signal clicked
 
-    implicitWidth: labelText.implicitWidth + (hintText.visible ? hintText.implicitWidth + label.spacing : 0) + 24
-    implicitHeight: 36
+    readonly property int sidePadding: size === "small" ? Theme.space2 + 2 : Theme.controlPadding
+    implicitWidth: labelText.implicitWidth + (hintText.visible ? hintText.implicitWidth + label.spacing : 0)
+                   + 2 * sidePadding
+    implicitHeight: size === "small" ? Theme.controlSmall : size === "large" ? Theme.controlLarge
+                                                                             : Theme.controlNormal
     radius: inCapsule ? height / 2 : solidRadius
     color: {
+        if (danger)
+            return Theme.warnBackground;
         switch (variant) {
-        case "warn": return Theme.warnBackground;
         case "black": return Theme.blackButton;
         case "primary": return Theme.live;
         case "ghost": return "transparent";
@@ -38,7 +49,7 @@ Rectangle {
         }
     }
     border.width: variant === "primary" || inCapsule ? 0 : 1
-    border.color: variant === "warn" ? Theme.warnBorder : Theme.border
+    border.color: danger ? Theme.warnBorder : Theme.border
 
     Accessible.role: Accessible.Button
     Accessible.name: hint !== "" ? text + " (" + hint + ")" : text
@@ -59,13 +70,13 @@ Rectangle {
         // little to fit rather than run out of the button.
         LText {
             id: labelText
-            width: Math.min(implicitWidth, Math.max(0, root.width - 24 - (hintText.visible ? hintText.implicitWidth + label.spacing : 0)))
+            width: Math.min(implicitWidth, Math.max(0, root.width - 2 * root.sidePadding - (hintText.visible ? hintText.implicitWidth + label.spacing : 0)))
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: Math.max(8, root.fontSize - 3)
             text: root.text
             font.pixelSize: root.fontSize
             font.weight: root.variant === "primary" ? Font.Bold
-                       : root.variant === "warn" ? Font.DemiBold : Font.Normal
+                       : root.danger ? Font.DemiBold : Font.Normal
             color: root.labelColor
         }
         LText {
@@ -73,7 +84,7 @@ Rectangle {
             visible: root.hint !== "" && root.showHint
             text: root.hint
             font.pixelSize: root.fontSize
-            color: root.variant === "warn" ? Theme.warnHint
+            color: root.danger ? Theme.warnHint
                  : root.variant === "black" ? Theme.hintOnBlackButton : Theme.textMuted
         }
     }

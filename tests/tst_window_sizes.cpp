@@ -118,15 +118,9 @@ private slots:
 
         const QRectF window(0, 0, ui.window->width(), ui.window->height());
         QString problem;
-        const QStringList toolbar{"showMode", "timersButton", "propsButton", "messageButton", "clearAll", "logo",
-                                  "black", "output-0", "output-1", "output-2"};
+        const QStringList toolbar{"showMode", "timersButton", "propsButton", "messageButton", "clearMenuButton",
+                                  "logo", "black", "output-0", "output-1", "output-2"};
         QVERIFY2(checkBar(ui, toolbar, window, true, &problem), qPrintable(problem));
-        // Each Clear button, on the bar or in the Clear menu.
-        if (!ui.item(QStringLiteral("clearMenuButton"))->isVisible())
-            QVERIFY2(checkBar(ui, {"clearBackground", "clearSlide", "clearProps", "clearMessages", "clearAll"}, window,
-                              true, &problem),
-                     qPrintable(problem));
-
         const QRectF plan = rectOf(ui.item(QStringLiteral("servicePlan")));
         QVERIFY2(checkBar(ui, {"planMenuButton", "planItem-0"}, plan, false, &problem), qPrintable(problem));
         QVERIFY2(checkBar(ui, {"planTotal", "planLength-0"}, plan, false, &problem), qPrintable(problem));
@@ -446,7 +440,7 @@ private slots:
             }
             regions.append({QLatin1String(name), r});
         }
-        const QStringList toolbar{"showMode", "timersButton", "propsButton", "messageButton", "clearAll",
+        const QStringList toolbar{"showMode", "timersButton", "propsButton", "messageButton", "clearMenuButton",
                                   "logo", "black", "output-0", "output-1", "output-2"};
         if (!checkBar(ui, toolbar, window, true, problem))
             return false;

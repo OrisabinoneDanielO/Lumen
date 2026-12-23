@@ -18,18 +18,16 @@ GlassPopup {
 
     Component.onCompleted: sharing.discover()
 
-    width: 460
+    width: Theme.popoverWide
     height: Math.min(column.implicitHeight + 24, 720, roomBelow)
 
     component Small: LButton {
-        implicitHeight: 28
-        radius: 6
-        fontSize: 11
+        size: "small"
     }
 
     Flickable {
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: Theme.popoverPadding
         contentHeight: column.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -39,17 +37,9 @@ GlassPopup {
             width: parent.width
             spacing: 8
 
-            RowLayout {
-                Layout.fillWidth: true
-                SectionLabel {
-                    Layout.fillWidth: true
-                    text: qsTr("SHARE WITH OTHER COMPUTERS")
-                }
-                Small {
-                    text: "✕"
-                    variant: "ghost"
-                    onClicked: root.closeRequested()
-                }
+            PopoverHeader {
+                title: qsTr("SHARE WITH OTHER COMPUTERS")
+                onCloseRequested: root.closeRequested()
             }
 
             // This computer.
@@ -60,7 +50,7 @@ GlassPopup {
                     text: root.sharing.enabled ? qsTr("This computer, \"%1\", is shared.").arg(root.sharing.name)
                                                : qsTr("This computer is not shared.")
                     wrapMode: Text.WordWrap
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                 }
                 Small {
                     objectName: "shareToggle"
@@ -82,7 +72,7 @@ GlassPopup {
                     spacing: 2
                     LText {
                         text: qsTr("Code for the other computer")
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     RowLayout {
@@ -112,7 +102,7 @@ GlassPopup {
                               ? qsTr("Addresses: %1").arg(root.sharing.addresses.join("  ·  "))
                               : qsTr("Address: %1").arg(root.sharing.address)
                         wrapMode: Text.WordWrap
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                 }
@@ -129,7 +119,7 @@ GlassPopup {
                           ? qsTr("Other computers with the code can put slides on this screen.")
                           : qsTr("Let another computer (a laptop running scripture, say) put slides on this screen.")
                     wrapMode: Text.WordWrap
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                 }
                 Small {
                     objectName: "shareTakesScreen"
@@ -149,7 +139,7 @@ GlassPopup {
                 Layout.fillWidth: true
                 text: qsTr("Looking… Lumen computers sharing on this network appear here. Or type an address below.")
                 wrapMode: Text.WordWrap
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
             Repeater {
@@ -175,7 +165,7 @@ GlassPopup {
                         }
                         LText {
                             text: peerRow.address
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontCaption
                             color: Theme.textMuted
                         }
                     }
@@ -229,7 +219,7 @@ GlassPopup {
                 text: root.sharing.busy ? qsTr("Working…") : root.sharing.status
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.liveText
             }
 
@@ -246,7 +236,7 @@ GlassPopup {
                             ? qsTr("\"%1\" lets you put your slides on its screen.").arg(root.sharing.remoteName)
                             : qsTr("To put your slides on \"%1\"'s screen, click Allow in its Share panel; this updates by itself.").arg(root.sharing.remoteName)
                     wrapMode: Text.WordWrap
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                 }
                 Small {
                     objectName: "screenLinkToggle"
@@ -278,7 +268,7 @@ GlassPopup {
                     }
                     LText {
                         text: qsTr("%1 · %n item(s)", "", planRow.items).arg(planRow.date)
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     Small {
@@ -306,13 +296,11 @@ GlassPopup {
                 Repeater {
                     model: root.sharing.remoteSongs
                     delegate: LButton {
+                        size: "small"
                         required property int index
                         required property string title
                         objectName: "shareSong-" + index
                         text: title
-                        implicitHeight: 28
-                        radius: 6
-                        fontSize: 11
                         variant: root.chosenSongs.indexOf(index) >= 0 ? "primary" : "default"
                         onClicked: {
                             const chosen = root.chosenSongs.slice()

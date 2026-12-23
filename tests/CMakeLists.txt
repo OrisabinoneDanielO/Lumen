@@ -552,3 +552,9 @@ target_compile_definitions(tst_song_formats PRIVATE LUMEN_IMPORT_DIR="${CMAKE_CU
 # The audio player (0.4): playlists, play order and fade timing, no sound device.
 lumen_add_test(tst_audio_player tst_audio_player.cpp)
 target_link_libraries(tst_audio_player PRIVATE Lumen::Operator Qt6::Gui Qt6::Sql)
+
+# UI consistency pass: every popover opens, fits, has the standard header; the
+# toolbar fits at 1024 with one Clear menu.
+lumen_add_test(tst_ui_consistency tst_ui_consistency.cpp operatorharness.h)
+target_link_libraries(tst_ui_consistency PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+set_tests_properties(tst_ui_consistency PROPERTIES TIMEOUT 180)

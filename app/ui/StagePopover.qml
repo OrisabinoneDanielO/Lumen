@@ -13,7 +13,7 @@ GlassPopup {
 
     property bool editing: false
 
-    width: 420
+    width: Theme.popoverNarrow
     // Scrolls when the layout editor makes it taller than the window.
     height: Math.min(column.implicitHeight + 24, roomBelow)
 
@@ -21,7 +21,7 @@ GlassPopup {
         id: flick
         objectName: "stageScroll"
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: Theme.popoverPadding
         contentWidth: width
         contentHeight: column.implicitHeight
         clip: true
@@ -33,25 +33,15 @@ GlassPopup {
         width: flick.width
         spacing: 8
 
-        RowLayout {
-            Layout.fillWidth: true
-            SectionLabel {
-                Layout.fillWidth: true
-                text: qsTr("STAGE DISPLAY")
-            }
+        PopoverHeader {
+            title: qsTr("STAGE DISPLAY")
+            onCloseRequested: root.closeRequested()
             LButton {
+                size: "small"
                 objectName: "stageToggle"
                 text: root.stage.connected ? qsTr("Turn off") : qsTr("Turn on")
                 variant: root.stage.connected ? "default" : "primary"
-                implicitHeight: 28
-                radius: 6
                 onClicked: root.stage.toggle()
-            }
-            LButton {
-                text: "✕"
-                variant: "ghost"
-                implicitHeight: 28
-                onClicked: root.closeRequested()
             }
         }
         LText {
@@ -61,7 +51,7 @@ GlassPopup {
                   : qsTr("Off. Turn it on to show current and next slides, the time and messages to the stage.")
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.textMuted
         }
 
@@ -85,11 +75,11 @@ GlassPopup {
                     LText {
                         text: choice.name
                         font.weight: Font.Medium
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontCaption
                     }
                     LText {
                         text: choice.description
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                 }
@@ -108,10 +98,9 @@ GlassPopup {
         RowLayout {
             Layout.fillWidth: true
             LButton {
+                size: "small"
                 objectName: "stageCustomise"
                 text: root.editing ? qsTr("Close the layout editor") : qsTr("Make your own layout…")
-                implicitHeight: 28
-                radius: 6
                 onClicked: {
                     root.editing = !root.editing
                     if (root.editing)
@@ -120,11 +109,10 @@ GlassPopup {
             }
             Item { Layout.fillWidth: true }
             LButton {
+                size: "small"
                 objectName: "stageDeleteLayout"
                 visible: root.stage.layoutIsCustom
                 text: qsTr("Delete this layout")
-                implicitHeight: 28
-                radius: 6
                 onClicked: root.stage.deleteLayout(root.stage.layout)
             }
         }
@@ -137,7 +125,7 @@ GlassPopup {
                 text: qsTr("Choose what shows, and its place and size on the screen (per cent: left, top, width, height).")
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
             Repeater {
@@ -163,18 +151,17 @@ GlassPopup {
                         anchors.rightMargin: 6
                         spacing: 4
                         LButton {
+                            size: "small"
                             objectName: "stageElementOn-" + element.elementId
                             text: element.on ? qsTr("On") : qsTr("Off")
                             variant: element.on ? "primary" : "default"
-                            implicitHeight: 24
                             implicitWidth: 44
-                            radius: 6
                             onClicked: root.stage.setDraftShown(element.elementId, !element.on)
                         }
                         LText {
                             Layout.fillWidth: true
                             text: element.name
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontCaption
                         }
                         Repeater {
                             model: [ { key: "px" }, { key: "py" }, { key: "pw" }, { key: "ph" } ]
@@ -191,10 +178,10 @@ GlassPopup {
                                 enabled: element.on
                                 opacity: element.on ? 1 : 0.4
                                 LButton {
+                                    size: "small"
                                     objectName: "stageLess-" + element.elementId + "-" + stepper.modelData.key
                                     text: "−"
                                     variant: "ghost"
-                                    implicitHeight: 24
                                     implicitWidth: 18
                                     onClicked: stepper.move(-5)
                                 }
@@ -204,13 +191,13 @@ GlassPopup {
                                     horizontalAlignment: Text.AlignHCenter
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: stepper.value
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontCaption
                                 }
                                 LButton {
+                                    size: "small"
                                     objectName: "stageMore-" + element.elementId + "-" + stepper.modelData.key
                                     text: "+"
                                     variant: "ghost"
-                                    implicitHeight: 24
                                     implicitWidth: 18
                                     onClicked: stepper.move(5)
                                 }
@@ -234,8 +221,6 @@ GlassPopup {
                     objectName: "stageSaveLayout"
                     text: qsTr("Save layout")
                     variant: "primary"
-                    implicitHeight: 30
-                    radius: 6
                     onClicked: {
                         if (root.stage.saveDraft(layoutName.text))
                             layoutName.text = ""
@@ -250,14 +235,13 @@ GlassPopup {
             LText {
                 Layout.fillWidth: true
                 text: qsTr("Show props on stage")
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
             }
             LButton {
+                size: "small"
                 objectName: "stageShowProps"
                 text: root.stage.showProps ? qsTr("On") : qsTr("Off")
                 variant: root.stage.showProps ? "primary" : "default"
-                implicitHeight: 28
-                radius: 6
                 onClicked: root.stage.showProps = !root.stage.showProps
             }
         }
@@ -266,7 +250,7 @@ GlassPopup {
             text: qsTr("The corner countdown, with the same time as the main output.")
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.textMuted
         }
         RowLayout {
@@ -274,14 +258,13 @@ GlassPopup {
             LText {
                 Layout.fillWidth: true
                 text: qsTr("Also the corner picture")
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
             }
             LButton {
+                size: "small"
                 objectName: "stageShowBugs"
                 text: root.stage.showBugs ? qsTr("On") : qsTr("Off")
                 variant: root.stage.showBugs ? "primary" : "default"
-                implicitHeight: 28
-                radius: 6
                 onClicked: root.stage.showBugs = !root.stage.showBugs
             }
         }
@@ -291,7 +274,7 @@ GlassPopup {
             Layout.fillWidth: true
             visible: root.stage.message !== ""
             text: qsTr("On the stage: %1").arg(root.stage.message)
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.liveText
         }
         SearchField {
@@ -309,8 +292,6 @@ GlassPopup {
             LButton {
                 objectName: "stageMessageClear"
                 text: qsTr("Clear")
-                implicitHeight: 30
-                radius: 6
                 onClicked: root.stage.clearMessage()
             }
             LButton {
@@ -318,8 +299,6 @@ GlassPopup {
                 objectName: "stageMessageSend"
                 text: qsTr("Send to stage")
                 variant: "primary"
-                implicitHeight: 30
-                radius: 6
                 onClicked: {
                     if (root.stage.showMessage(input.text))
                         input.text = ""

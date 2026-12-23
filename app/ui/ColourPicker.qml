@@ -80,11 +80,12 @@ Popup {
     }
 
     width: 284
-    padding: 12
+    padding: Theme.popoverPadding
     modal: false
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    background: Rectangle { color: Theme.raised; border.color: Theme.border; radius: 10 }
+    // The same solid surface as a popover (Basic style: drawn here, not by the platform).
+    background: Rectangle { color: Theme.window; border.color: Theme.border; radius: Theme.glassPopupRadius - 6 }
 
     component Dot: Rectangle {
         id: dot
@@ -109,8 +110,11 @@ Popup {
 
     contentItem: ColumnLayout {
         objectName: "colourPicker" // the popup's own object has no item for tests to find
-        spacing: 8
-        LText { text: qsTr("Colours"); font.pixelSize: 12; font.bold: true }
+        spacing: Theme.popoverGap
+        PopoverHeader {
+            title: qsTr("Colours").toUpperCase()
+            onCloseRequested: picker.close()
+        }
         Grid {
             columns: 8
             spacing: 6
@@ -213,7 +217,7 @@ Popup {
         }
 
         RowLayout {
-            spacing: 6
+            spacing: Theme.space2
             Rectangle {
                 width: 24
                 height: 24
@@ -225,8 +229,21 @@ Popup {
                 id: hexField
                 objectName: "colourHex"
                 Layout.fillWidth: true
-                font.pixelSize: 13
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontBody
+                color: Theme.text
                 placeholderText: "#RRGGBB"
+                placeholderTextColor: Theme.textPlaceholder
+                selectionColor: Theme.next
+                selectedTextColor: Theme.textOnNext
+                leftPadding: 10
+                rightPadding: 10
+                implicitHeight: Theme.controlSmall
+                background: Rectangle {
+                    radius: Theme.controlRadius
+                    color: Theme.sunken
+                    border.color: hexField.activeFocus ? Theme.next : Theme.border
+                }
                 validator: RegularExpressionValidator { regularExpression: /#?[0-9A-Fa-f]{0,6}/ }
                 onAccepted: {
                     const t = text.startsWith("#") ? text : "#" + text
@@ -235,15 +252,14 @@ Popup {
                 }
             }
             LButton {
+                size: "small"
                 objectName: "colourSave"
                 text: qsTr("Save")
-                implicitHeight: 28
-                radius: 6
                 onClicked: picker.save()
             }
         }
 
-        LText { visible: picker.recent.length > 0; text: qsTr("Recent"); font.pixelSize: 11; color: Theme.textMuted }
+        LText { visible: picker.recent.length > 0; text: qsTr("Recent"); font.pixelSize: Theme.fontCaption; color: Theme.textMuted }
         Flow {
             visible: picker.recent.length > 0
             Layout.fillWidth: true
@@ -261,7 +277,7 @@ Popup {
         }
         LText {
             text: picker.saved.length > 0 ? qsTr("Saved (right-click to remove)") : qsTr("Saved: none yet")
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.textMuted
         }
         Flow {
