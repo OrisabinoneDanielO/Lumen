@@ -2,7 +2,7 @@
 
 Free, offline, cross-platform software for showing lyrics, scripture, media and slides in worship services: in the space of EasyWorship and ProPresenter, free for every church, with no accounts, licence keys or internet needed.
 
-![The operator window: service plan, slides, preview and live, library](docs/images/main-window.png)
+![The operator window in the Classic layout: service plan, slides and Live on top, the library and Preview below](docs/images/main-window.png)
 
 Licensed under GPL-3.0 (see [LICENSE](LICENSE)). Built with C++20 and Qt 6 (QML), for Windows, macOS and Linux.
 
@@ -11,11 +11,12 @@ Licensed under GPL-3.0 (see [LICENSE](LICENSE)). Built with C++20 and Qt 6 (QML)
 - **Songs:** about 1,200 free hymns and songs with chords come with every library. Import plain text, Word (`.docx`, `.doc`), LibreOffice (`.odt`), RTF, OpenLyrics, and OpenLP, EasyWorship and ProPresenter 5/6 libraries; parts labelled as people type them (`VERSE ONE`, `Chorus x2`) are recognised, and **+ Verse / + Chorus** buttons name the rest. Slides of 2 or 4 lines, or as many as fit the screen; arrangements (V1 C V2 C B C); a song shown in two languages at once (English with Yoruba under it); collections (Christmas, Youth); find and replace across every song; search by title, author or any words, ignoring accents.
 - **Scripture:** type `jn 3 16-18` and press Enter. 44 free Bibles are bundled (15 English; Yoruba, Hausa, Igbo, Twi, Ewe, Swahili, Lingala, Luganda, Chichewa, Shona, Kikuyu, Dholuo, Ndebele; French, Spanish, Portuguese, German and more), each with its copyright line. Two translations side by side, verses found by their words, **Verse ◀ ▶** to follow a reading, bookmarks and recent passages; add your own USFM, USFX, Zefania, OpenSong or OpenLP Bibles.
 - **Themes:** fonts, colours, outline, shadow, safe area and footers; text shrinks to fit; Yoruba, Igbo and Hausa letters and tone marks drawn correctly.
-- **Media:** videos and pictures as slides or looping backgrounds (play once or loop), hardware-decoded and preloaded; a song's own background dragged onto it; a live camera, capture card or network camera (a phone with a camera app) behind the slides; music beside the slides.
+- **Media:** videos and pictures as slides or looping backgrounds (play once or loop), hardware-decoded and preloaded; a song's own background dragged onto it; a live camera, capture card or network camera (a phone with a camera app) behind the slides; an audio player with playlists for music before and after the service.
 - **Presentations:** PowerPoint and PDF imported as slides in show order.
-- **Service plans:** drag and drop, headers, notes, undo, printing (order of service, lyrics, chord charts), `.lumen` files to carry a plan with its songs and media to another computer; saved as you go, daily backups, crash recovery.
+- **Service plans:** drag and drop, headers, notes, undo, printing (order of service, lyrics, chord charts), `.lumen` files to carry a plan with its songs and media to another computer; saved as you go, automatic backups on a schedule (also to a second folder or USB stick) with one-click restore, crash recovery; **Check before the service…** looks over the screens, media files, fonts and backups and says what to fix.
 - **Live control:** layered output (background, media, slide, props, messages), transitions, Clear per layer, Logo and Black, keyboard shortcuts; text bigger or smaller on the fly; a slide's words fixed in place; timers and countdowns, and a one-step countdown before the service over a looping video with music; messages and templates ("Parent of {number}…") as a banner or ticker; lower thirds that stay up across slides; auto-advancing announcement loops.
-- **Outputs:** the audience screen in a separate process (a crashed or frozen operator window never freezes the screen); a stage display with chords for the band; a stream output with transparency as key and fill (NDI experimental).
+- **Classic layout** (the default): plan, slides and Live on top, the song library with columns and collections below, Preview beside it, much like EasyWorship. Standard, Live focus and Compact are in the Layout menu.
+- **Outputs:** the audience screen in a separate process (a crashed or frozen operator window never freezes the screen); a stage display in Speaker, Band (chords above the words, with transpose and capo) or Notes layouts, or your own; a stream output with transparency as key and fill (NDI experimental).
 - **Slide editor:** text boxes, shapes, pictures, videos, clocks and countdowns placed and styled on a canvas; songs edited as lyrics with chords.
 - **On the local network (all off until turned on):** two operators on one screen (a laptop running scripture sends to the projector computer); share plans and songs between computers; a phone and tablet remote in any browser, with songs and Bible look-up; MIDI controllers (with learn); OSC; an HTTP API. The installers come with firewall rules for these.
 - **In your language:** the interface in English, French, Spanish and Portuguese.
@@ -26,7 +27,7 @@ See the [user guide](docs/user-guide.md) for how to use each part.
 | | |
 | --- | --- |
 | ![Slide editor](docs/images/editor.png) | ![Scripture](docs/images/scripture.png) |
-| The song editor | Scripture, in its own window |
+| The song editor (here with glass) | Scripture, in its own window |
 | ![Theme editor](docs/images/theme-editor.png) | ![Phone remote](docs/images/phone-remote.png) |
 | The theme editor | The phone remote |
 | ![Stage display](docs/images/stage-display.png) | ![Light, with glass](docs/images/main-window-light-glass.png) |
@@ -44,7 +45,7 @@ Download the installer for your computer from the **[Releases page](https://gith
 | Debian 13, Ubuntu 25.04 or newer | `lumen-presenter_<version>_amd64.deb` |
 | Fedora | `lumen-presenter-<version>-1.x86_64.rpm` |
 
-Before the first release, the newest installers are attached to each run of the [Packages workflow](https://github.com/OrisabinoneDanielO/Lumen/actions/workflows/packages.yml) (open a run and scroll to **Artifacts**; you need to be signed in to GitHub).
+The newest build between releases is attached to each run of the [Packages workflow](https://github.com/OrisabinoneDanielO/Lumen/actions/workflows/packages.yml) (open a run and scroll to **Artifacts**; you need to be signed in to GitHub).
 
 The Windows and macOS installers are **not code-signed yet**, so the first time, Windows and macOS warn that the app is from an unknown developer. The steps below say how to get past that warning.
 

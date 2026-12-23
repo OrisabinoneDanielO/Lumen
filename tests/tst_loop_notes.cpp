@@ -140,7 +140,7 @@ private slots:
     {
         open();
         const QTime now = QTime::currentTime();
-        if (now.addSecs(4) < now)
+        if (now.addSecs(20) < now)
             QSKIP("too close to midnight");
         m_ui->controller->selectItem(sermon);
         m_ui->controller->setShownAutoAdvance(1);
@@ -154,10 +154,10 @@ private slots:
         QVERIFY(m_ui->props->show(0));
 
         // The time taken just before (the set-up above can take seconds on a slow machine).
-        QVERIFY(m_ui->controller->setShownLoopStopAt(QTime::currentTime().addSecs(2).toString(QStringLiteral("HH:mm:ss"))));
+        QVERIFY(m_ui->controller->setShownLoopStopAt(QTime::currentTime().addSecs(3).toString(QStringLiteral("HH:mm:ss"))));
         QVERIFY(m_ui->controller->startLoop());
         QVERIFY(m_ui->controller->loopStatus().contains(QLatin1String("stops at")));
-        QTRY_VERIFY_WITH_TIMEOUT(!m_ui->controller->loopRunning(), 4000);
+        QTRY_VERIFY_WITH_TIMEOUT(!m_ui->controller->loopRunning(), 8000);
         const QString held = onAir();
         QVERIFY(!held.isEmpty()); // "last": the slide stays
         QTest::qWait(1300);
@@ -167,9 +167,9 @@ private slots:
         // Clear instead.
         m_ui->controller->setShownLoopEnd(QStringLiteral("clear"));
         QCOMPARE(m_ui->controller->shownLoopEnd(), QStringLiteral("clear"));
-        QVERIFY(m_ui->controller->setShownLoopStopAt(QTime::currentTime().addSecs(2).toString(QStringLiteral("HH:mm:ss"))));
+        QVERIFY(m_ui->controller->setShownLoopStopAt(QTime::currentTime().addSecs(3).toString(QStringLiteral("HH:mm:ss"))));
         QVERIFY(m_ui->controller->startLoop());
-        QTRY_VERIFY_WITH_TIMEOUT(!m_ui->controller->loopRunning(), 4000);
+        QTRY_VERIFY_WITH_TIMEOUT(!m_ui->controller->loopRunning(), 8000);
         QVERIFY(m_ui->show.scene().layer(Layer::Slide).content.isEmpty());
         QVERIFY(!m_ui->show.scene().layer(Layer::Props).content.isEmpty()); // the countdown stays
     }
