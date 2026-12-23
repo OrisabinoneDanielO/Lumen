@@ -391,6 +391,10 @@ target_link_libraries(tst_updates PRIVATE lumen_ui lumen_uiplugin Lumen::Operato
 lumen_add_test(tst_diagnostics tst_diagnostics.cpp operatorharness.h)
 target_link_libraries(tst_diagnostics PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Lumen::Core Qt6::Quick Qt6::QuickTest)
 
+# Scheduled backups: interval, pruning, second folder, media, restore, Settings.
+lumen_add_test(tst_backups tst_backups.cpp operatorharness.h)
+target_link_libraries(tst_backups PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Lumen::Core Qt6::Quick Qt6::QuickTest)
+
 # MIDI timecode: arithmetic (drop-frame too) and the quarter-frame decoder.
 lumen_add_test(tst_mtc tst_mtc.cpp)
 target_link_libraries(tst_mtc PRIVATE Lumen::Core)

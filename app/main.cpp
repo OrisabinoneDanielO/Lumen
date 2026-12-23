@@ -397,7 +397,7 @@ int main(int argc, char *argv[])
     controller.attachLibrary(*library, songLibrary);
     startupStep("song list loaded");
 
-    // Backups (daily, the newest 14) and the session saved every 30 s. An
+    // Backups (weekly by default, the newest 8 automatic ones kept) and the session saved every 30 s. An
     // in-memory library (the user's could not be opened) has neither.
     const QString dataFolder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     std::unique_ptr<app::Backups> backups;
@@ -405,6 +405,10 @@ int main(int argc, char *argv[])
     if (library->path() != data::Database::inMemory()) {
         backups = std::make_unique<app::Backups>(
             *library, settings.value(QLatin1String(backupFolderKey), QDir(dataFolder).filePath(QStringLiteral("backups"))).toString());
+        backups->setInterval(app::Backups::intervalFromName(settings.value(QStringLiteral("backups/interval")).toString(),
+                                                            app::Backups::Interval::Weekly));
+        backups->setExtraFolder(settings.value(QStringLiteral("backups/extraFolder")).toString());
+        backups->setIncludeMedia(settings.value(QStringLiteral("backups/includeMedia"), false).toBool());
         controller.attachBackups(*backups, library->path(), QDir(dataFolder).filePath(QStringLiteral("imported")));
         const auto backUpIfDue = [&backups, &controller] {
             if (auto made = backups->backUpIfDue(); !made.ok())
@@ -413,7 +417,7 @@ int main(int argc, char *argv[])
                 controller.refreshBackups();
         };
         backUpIfDue();
-        backupTimer.setInterval(3600 * 1000); // checks hourly; backs up daily
+        backupTimer.setInterval(3600 * 1000); // checks hourly; backs up when the chosen interval has passed
         QObject::connect(&backupTimer, &QTimer::timeout, &app, backUpIfDue);
         backupTimer.start();
     }

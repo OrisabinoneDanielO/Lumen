@@ -2735,6 +2735,38 @@
         <source>Advanced options apply the next time Lumen starts.</source>
         <translation>Las opciones avanzadas se aplican la próxima vez que inicie Lumen.</translation>
     </message>
+    <message>
+        <source>Automatic backups</source>
+        <translation>Copias automáticas</translation>
+    </message>
+    <message>
+        <source>Also copy backups to a folder…</source>
+        <translation>Copiar también las copias a una carpeta…</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Sin definir</translation>
+    </message>
+    <message>
+        <source>Stop copying backups to that folder</source>
+        <translation>Dejar de copiar las copias a esa carpeta</translation>
+    </message>
+    <message>
+        <source>Include media files in backups</source>
+        <translation>Incluir archivos multimedia en las copias</translation>
+    </message>
+    <message>
+        <source>Uses more space</source>
+        <translation>Usa más espacio</translation>
+    </message>
+    <message>
+        <source>Restore from a backup…</source>
+        <translation>Restaurar una copia…</translation>
+    </message>
+    <message>
+        <source>Also copy backups to this folder</source>
+        <translation>Copiar también las copias a esta carpeta</translation>
+    </message>
 </context>
 <context>
     <name>SharePopover</name>
@@ -4891,6 +4923,63 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>%1 is not connected. Plug it in and press Camera again.</source>
         <translation>%1 no está conectada. Conéctela y pulse Cámara de nuevo.</translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation>Automática</translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation>Manual</translation>
+    </message>
+    <message>
+        <source>Before an update</source>
+        <translation>Antes de una actualización</translation>
+    </message>
+    <message>
+        <source>Before a restore</source>
+        <translation>Antes de una restauración</translation>
+    </message>
+    <message>
+        <source>just now</source>
+        <translation>ahora mismo</translation>
+    </message>
+    <message>
+        <source>Last backup: %1</source>
+        <translation>Última copia: %1</translation>
+    </message>
+    <message>
+        <source>Restore failed: the current library could not be saved first</source>
+        <translation>Falló la restauración: no se pudo guardar antes la biblioteca actual</translation>
+    </message>
+    <message>
+        <source>Daily</source>
+        <translation>Cada día</translation>
+    </message>
+    <message>
+        <source>Weekly</source>
+        <translation>Cada semana</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s) ago</source>
+        <translation>
+            <numerusform>hace %n minuto</numerusform>
+            <numerusform>hace %n minutos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hour(s) ago</source>
+        <translation>
+            <numerusform>hace %n hora</numerusform>
+            <numerusform>hace %n horas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s) ago</source>
+        <translation>
+            <numerusform>hace %n día</numerusform>
+            <numerusform>hace %n días</numerusform>
+        </translation>
     </message>
 </context>
 <context>
