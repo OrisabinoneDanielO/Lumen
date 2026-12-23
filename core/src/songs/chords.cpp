@@ -3,6 +3,7 @@
 #include <QHash>
 #include <QRegularExpression>
 
+#include <algorithm>
 #include <array>
 
 namespace lumen::core::songs {
@@ -150,6 +151,46 @@ QString transposeKey(const QString &key, int semitones)
     if (sharp == flat)
         return sharp;
     return keyUsesFlats(flat) ? flat : sharp;
+}
+
+ChordLine parseChordLine(const QString &line)
+{
+    ChordLine out;
+    qsizetype from = 0;
+    auto it = inlineChord().globalMatch(line);
+    while (it.hasNext()) {
+        const auto m = it.next();
+        if (!isChord(m.captured(1)))
+            continue;
+        out.text += line.mid(from, m.capturedStart() - from);
+        out.chords.append({int(out.text.size()), m.captured(1)});
+        from = m.capturedEnd();
+    }
+    out.text += line.mid(from);
+    return out;
+}
+
+QString capoKey(const QString &key, int semitones, int capo)
+{
+    return transposeKey(key, semitones - std::clamp(capo, 0, 11));
+}
+
+QString chordsForBand(const QString &chordPro, int semitones, int capo, const QString &key)
+{
+    const int shift = std::clamp(semitones, -11, 11) - std::clamp(capo, 0, 11);
+    if (shift % 12 == 0)
+        return chordPro;
+    QString reference = key.trimmed();
+    if (reference.isEmpty()) {
+        // No key: the first chord stands for it.
+        const auto first = inlineChord().match(chordPro);
+        if (first.hasMatch() && isChord(first.captured(1))) {
+            const auto m = chordPattern().match(first.captured(1));
+            reference = m.captured(1) + m.captured(2) + (m.captured(3).startsWith(u'm') && !m.captured(3).startsWith(QLatin1String("maj")) ? QStringLiteral("m") : QString());
+        }
+    }
+    const bool flats = reference.isEmpty() ? chordPro.contains(QLatin1String("b]")) : keyUsesFlats(transposeKey(reference, shift));
+    return transposeChordPro(chordPro, shift, flats);
 }
 
 } // namespace lumen::core::songs

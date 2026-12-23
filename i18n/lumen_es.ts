@@ -1646,6 +1646,10 @@
 <context>
     <name>QObject</name>
     <message>
+        <source>Chords</source>
+        <translation>Acordes</translation>
+    </message>
+    <message>
         <source>The stream output did not start: %1</source>
         <translation>La salida de transmisión no se inició: %1</translation>
     </message>
@@ -3392,6 +3396,34 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
 <context>
     <name>StagePopover</name>
     <message>
+        <source>CHORDS</source>
+        <translation>ACORDES</translation>
+    </message>
+    <message>
+        <source>Show chords on stage</source>
+        <translation>Mostrar acordes en el escenario</translation>
+    </message>
+    <message>
+        <source>Transpose (semitones)</source>
+        <translation>Transposición (semitonos)</translation>
+    </message>
+    <message>
+        <source>Capo (fret)</source>
+        <translation>Cejilla (traste)</translation>
+    </message>
+    <message>
+        <source>Less</source>
+        <translation>Menos</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Más</translation>
+    </message>
+    <message>
+        <source>Transpose and capo are kept with the song shown in the operator window. Chords are typed in Edit words, like [G]Amazing [C]grace.</source>
+        <translation>La transposición y la cejilla se guardan con la canción que se muestra en la ventana del operador. Los acordes se escriben en Editar letra, así: [G]Amazing [C]grace.</translation>
+    </message>
+    <message>
         <source>STAGE DISPLAY</source>
         <translation>MONITOR DE ESCENARIO</translation>
     </message>
@@ -4382,6 +4414,14 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
 </context>
 <context>
     <name>lumen::app::OperatorController</name>
+    <message>
+        <source>Capo %1 (shapes in %2)</source>
+        <translation>Cejilla %1 (posiciones en %2)</translation>
+    </message>
+    <message>
+        <source>Capo %1</source>
+        <translation>Cejilla %1</translation>
+    </message>
     <message>
         <source>Song usage not saved: %1</source>
         <translation>No se guardó el uso de canciones: %1</translation>

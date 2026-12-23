@@ -105,6 +105,7 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
     view.subtitle = subtitle.isEmpty() ? author : subtitle;
     view.key = meta.value(QStringLiteral("key")).toString();
     view.transpose = meta.value(QStringLiteral("transpose")).toInt();
+    view.capo = std::clamp(meta.value(QStringLiteral("capo")).toInt(), 0, 9);
     view.autoAdvance = meta.value(QStringLiteral("autoAdvance")).toInt();
     view.loopStopAt = meta.value(QStringLiteral("loopStopAt")).toString();
     view.loopEnd = meta.value(QStringLiteral("loopEnd")).toString();

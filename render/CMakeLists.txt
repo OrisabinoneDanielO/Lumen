@@ -34,6 +34,7 @@ qt_add_qml_module(lumen_render_lib
     QML_FILES
         Output.qml
         Stage.qml
+        ChordBlock.qml
         LayerStack.qml
         StreamScene.qml
         IdentifyLabel.qml

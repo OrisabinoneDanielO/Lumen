@@ -30,6 +30,7 @@ class StageController : public QObject
     Q_PROPERTY(bool connected READ connected NOTIFY changed)
     Q_PROPERTY(bool showProps READ showProps WRITE setShowProps NOTIFY changed)
     Q_PROPERTY(bool showBugs READ showBugs WRITE setShowBugs NOTIFY changed)
+    Q_PROPERTY(bool showChords READ showChords WRITE setShowChords NOTIFY changed)
     // Custom layouts (0.4): the layout being edited (rows: elementId, name, on, px, py,
     // pw, ph; places in per cent of the screen) and the selected layout's key.
     Q_PROPERTY(QObject *draft READ draft CONSTANT)
@@ -53,6 +54,10 @@ public:
     void setShowProps(bool on);
     bool showBugs() const { return m_showBugs; }
     void setShowBugs(bool on);
+    // Chords above the words on the current and next slide (off by default;
+    // the Band layout always has them). Never on an audience output.
+    bool showChords() const { return m_showChords; }
+    void setShowChords(bool on);
 
     // The elements a custom layout is made of, in order.
     static QStringList elementIds();
@@ -96,6 +101,7 @@ signals:
     void customLayoutsChanged();
 
 private:
+    static bool elementsShow(const QJsonArray &elements, const QString &id);
     void push();
     void rebuildRows();
     QJsonArray elementsOf(const QString &key) const;
@@ -112,6 +118,7 @@ private:
     bool m_connected = false;
     bool m_showProps = true;
     bool m_showBugs = false;
+    bool m_showChords = false;
     std::function<void(const QJsonObject &)> m_sender;
     QJsonObject m_sent;
 };

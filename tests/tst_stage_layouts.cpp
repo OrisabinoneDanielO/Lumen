@@ -117,7 +117,7 @@ private slots:
 
         ui.stage->setLayoutKey(QStringLiteral("speaker"));
         ui.stage->startDraft();
-        QCOMPARE(ui.stage->draft()->property("count").toInt(), 6);
+        QCOMPARE(ui.stage->draft()->property("count").toInt(), 7); // 0.4.1: the Chords element joined the six
         ui.stage->setDraftShown(QStringLiteral("clock"), false);
         ui.stage->setDraftShown(QStringLiteral("next"), true);
         ui.stage->setDraftPlace(QStringLiteral("next"), 60, 50, 50, 60); // too big: kept on the screen

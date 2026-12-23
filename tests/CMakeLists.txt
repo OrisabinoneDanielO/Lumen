@@ -372,6 +372,11 @@ set_tests_properties(tst_screens PROPERTIES TIMEOUT 120)
 
 # Custom stage layouts (which elements show and where) and screen sets (the
 # outputs' screens saved under a name), on three virtual screens.
+lumen_add_test(tst_chords_stage tst_chords_stage.cpp operatorharness.h rendercheck.h)
+target_link_libraries(tst_chords_stage PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Lumen::RenderLink Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_chords_stage PRIVATE LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>")
+add_dependencies(tst_chords_stage lumen-render)
+
 lumen_add_test(tst_stage_layouts tst_stage_layouts.cpp operatorharness.h rendercheck.h)
 target_link_libraries(tst_stage_layouts PRIVATE lumen_render_lib lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Lumen::RenderLink Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_stage_layouts PRIVATE LUMEN_RENDER_PATH="$<TARGET_FILE:lumen-render>")

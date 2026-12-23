@@ -8,6 +8,8 @@ GlassPopup {
     id: root
 
     required property QtObject stage
+    // The operator controller: the shown song's transposition and capo.
+    property QtObject controller: null
     signal closeRequested()
     growFrom: Item.TopRight
 
@@ -242,6 +244,85 @@ GlassPopup {
                     }
                 }
             }
+        }
+
+        // Chords for the band: above the words on Now and Next. The
+        // audience's outputs never show them.
+        SectionLabel { text: qsTr("CHORDS") }
+        RowLayout {
+            Layout.fillWidth: true
+            LText {
+                Layout.fillWidth: true
+                text: qsTr("Show chords on stage")
+                font.pixelSize: 12
+            }
+            LButton {
+                objectName: "stageShowChords"
+                text: root.stage.showChords ? qsTr("On") : qsTr("Off")
+                variant: root.stage.showChords ? "primary" : "default"
+                implicitHeight: 28
+                radius: 6
+                onClicked: root.stage.showChords = !root.stage.showChords
+            }
+        }
+        Repeater {
+            model: [ { name: "chordTranspose", label: qsTr("Transpose (semitones)"), min: -11, max: 11 },
+                     { name: "chordCapo", label: qsTr("Capo (fret)"), min: 0, max: 9 } ]
+            delegate: RowLayout {
+                id: stepRow
+                required property var modelData
+                readonly property bool isCapo: modelData.name === "chordCapo"
+                readonly property int value: !root.controller ? 0 : isCapo ? root.controller.shownCapo : root.controller.shownTranspose
+                objectName: modelData.name
+                Layout.fillWidth: true
+                enabled: !!root.controller && root.controller.shownIsSong
+                opacity: enabled ? 1 : 0.5
+                function set(v) {
+                    v = Math.max(modelData.min, Math.min(modelData.max, v))
+                    if (isCapo)
+                        root.controller.setShownCapo(v)
+                    else
+                        root.controller.setShownTranspose(v)
+                }
+                LText {
+                    Layout.fillWidth: true
+                    text: stepRow.modelData.label
+                    font.pixelSize: 12
+                }
+                LButton {
+                    objectName: stepRow.modelData.name + "Down"
+                    text: "−"
+                    implicitHeight: 28
+                    implicitWidth: 28
+                    radius: 6
+                    Accessible.name: qsTr("Less")
+                    onClicked: stepRow.set(stepRow.value - 1)
+                }
+                LText {
+                    objectName: stepRow.modelData.name + "Value"
+                    Layout.preferredWidth: 30
+                    horizontalAlignment: Text.AlignHCenter
+                    text: (!stepRow.isCapo && stepRow.value > 0 ? "+" : "") + stepRow.value
+                    font.pixelSize: 12
+                }
+                LButton {
+                    objectName: stepRow.modelData.name + "Up"
+                    text: "+"
+                    implicitHeight: 28
+                    implicitWidth: 28
+                    radius: 6
+                    Accessible.name: qsTr("More")
+                    onClicked: stepRow.set(stepRow.value + 1)
+                }
+            }
+        }
+        LText {
+            Layout.fillWidth: true
+            text: qsTr("Transpose and capo are kept with the song shown in the operator window. Chords are typed in Edit words, like [G]Amazing [C]grace.")
+            wrapMode: Text.WordWrap
+            elide: Text.ElideNone
+            font.pixelSize: 11
+            color: Theme.textMuted
         }
 
         SectionLabel { text: qsTr("PROPS") }
