@@ -5609,4 +5609,11 @@ Titre ou fonction</translation>
         <translation>Cliquez sur une ligne pour l’aperçu ici.</translation>
     </message>
 </context>
+<context>
+    <name>VolumeSlider</name>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+</context>
 </TS>

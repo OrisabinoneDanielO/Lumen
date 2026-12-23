@@ -102,6 +102,7 @@ OperatorController::OperatorController(ShowController &show, bool editAvailable,
     m_slideTileWidth = std::clamp(settings.value(QStringLiteral("view/slideTileWidth"), 200).toInt(), 150, 420);
     m_mediaTileWidth = std::clamp(settings.value(QStringLiteral("view/mediaTileWidth"), 168).toInt(), 120, 300);
     m_liveVideoPreview = settings.value(QStringLiteral("view/liveVideoPreview"), true).toBool();
+    m_liveVolume = qBound(0.0, settings.value(QStringLiteral("view/liveVolume"), 1.0).toDouble(), 1.0);
     m_liveCameraInput = settings.value(QStringLiteral("advanced/liveCameraInput"), false).toBool();
     m_verseTimeout.setSingleShot(true);
     m_verseTimeout.setInterval(1500);
@@ -389,6 +390,18 @@ QStringList OperatorController::songCollections() const
         return {};
     auto names = m_songs->collections();
     return names.ok() ? names.value() : QStringList();
+}
+
+QVariantMap OperatorController::collectionCounts() const
+{
+    QVariantMap counts;
+    if (!m_songs)
+        return counts;
+    for (const QString &name : songCollections()) {
+        const auto members = m_songs->collectionMembers(name);
+        counts.insert(name, members.ok() ? int(members.value().size()) : 0);
+    }
+    return counts;
 }
 
 void OperatorController::setSongCollection(const QString &name)
@@ -967,6 +980,33 @@ void OperatorController::setSlideTileWidth(int width)
     m_slideTileWidth = width;
     QSettings().setValue(QStringLiteral("view/slideTileWidth"), width);
     emit slideTileWidthChanged();
+}
+
+bool OperatorController::liveSound() const
+{
+    return liveVideo() || m_show.scene().audio.kind == Content::Kind::Video;
+}
+
+void OperatorController::setLiveVolume(double volume)
+{
+    volume = qBound(0.0, volume, 1.0);
+    if (qFuzzyCompare(volume + 1.0, m_liveVolume + 1.0))
+        return;
+    m_liveVolume = volume;
+    QSettings().setValue(QStringLiteral("view/liveVolume"), volume);
+    // What plays now takes it in place (the output does not restart it).
+    const Content &media = m_show.scene().layer(Layer::Media).content;
+    if (media.kind == Content::Kind::Video && !media.videoPath.startsWith(QLatin1String("camera:"))) {
+        Content changed = media;
+        changed.volume = volume;
+        m_show.setContent(Layer::Media, changed);
+    }
+    if (m_show.scene().audio.kind == Content::Kind::Video) {
+        Content changed = m_show.scene().audio;
+        changed.volume = volume;
+        m_show.setAudio(changed);
+    }
+    emit liveVolumeChanged();
 }
 
 void OperatorController::setLiveVideoPreview(bool on)
@@ -2339,7 +2379,7 @@ bool OperatorController::goLiveFrom(const ItemView &item, int itemIndex, int ind
     // Audio plays beside the slides: they, and where Next goes, stay put.
     if (view->slides[std::size_t(index)].mediaKind == QLatin1String("audio")) {
         const SlideView &track = view->slides[std::size_t(index)];
-        m_show.setAudio(Content::video(track.mediaPath, track.mediaLoop, 1.0));
+        m_show.setAudio(Content::video(track.mediaPath, track.mediaLoop, m_liveVolume));
         emit stateChanged();
         return true;
     }
@@ -2672,7 +2712,7 @@ Content OperatorController::slideContent(const ItemView &view, int index) const
     if (slide.mediaKind == QLatin1String("video")) {
         // In a loop a video plays once, to its end, then the next slide.
         const bool inLoop = view.autoAdvance > 0 && view.slides.size() > 1;
-        Content video = Content::video(slide.mediaPath, slide.mediaLoop && !inLoop, 1.0, slide.thumbnail);
+        Content video = Content::video(slide.mediaPath, slide.mediaLoop && !inLoop, m_liveVolume, slide.thumbnail);
         video.trimInMs = slide.trimInMs;
         video.trimOutMs = slide.trimOutMs;
         video.fit = slide.mediaFit;

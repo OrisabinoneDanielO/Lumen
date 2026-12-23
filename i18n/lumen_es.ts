@@ -5609,4 +5609,11 @@ Título o cargo</translation>
         <translation>Haga clic en una fila para verla aquí.</translation>
     </message>
 </context>
+<context>
+    <name>VolumeSlider</name>
+    <message>
+        <source>Volume</source>
+        <translation>Volumen</translation>
+    </message>
+</context>
 </TS>
