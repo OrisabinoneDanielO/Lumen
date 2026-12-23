@@ -343,7 +343,7 @@ Rectangle {
                             width: parent.width
                             height: 2
                             visible: tab.active
-                            color: Theme.live
+                            color: Theme.accent
                         }
                         MouseArea {
                             anchors.fill: parent

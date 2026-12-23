@@ -3,7 +3,8 @@ import QtQuick
 // Button styled as in the mockups. One system for every button in Lumen:
 //  - size: small (28, in lists and popovers), normal (32, the default) or
 //    large (44, Previous/Next and other buttons pressed in a hurry);
-//  - variant: default, primary (the one action of a group), danger (it
+//  - variant: default, primary (the one action of a group, in the accent
+//    green), live (sends something to air: Next slide, Go live; broadcast red), danger (it
 //    clears or removes something; "warn" is the old name for it), ghost
 //    (no fill: a close x) and black (the Black button).
 Rectangle {
@@ -12,12 +13,13 @@ Rectangle {
     property string text
     property string hint            // keyboard shortcut shown after the label, e.g. "F1"
     property bool showHint: true    // false: only named (screen readers), not shown
-    property string variant: "default" // default | primary | danger (warn) | ghost | black
+    property string variant: "default" // default | primary | live | danger (warn) | ghost | black
     property string size: "normal"     // small | normal | large
     readonly property bool danger: variant === "danger" || variant === "warn"
     property int fontSize: size === "large" ? 14 : Theme.fontCaption
     // Words on the button; a button given another fill sets its own.
-    property color labelColor: variant === "primary" ? Theme.textOnLive
+    property color labelColor: variant === "primary" ? Theme.textOnAccent
+                             : variant === "live" ? Theme.textOnLive
                              : danger ? Theme.warnText
                              : variant === "black" ? Theme.textOnBlackButton : Theme.text
     // In a glass capsule (Capsule.qml): with glass the plain button's own
@@ -43,12 +45,13 @@ Rectangle {
             return Theme.warnBackground;
         switch (variant) {
         case "black": return Theme.blackButton;
-        case "primary": return Theme.live;
+        case "primary": return Theme.accent;
+        case "live": return Theme.live;
         case "ghost": return "transparent";
         default: return root.inCapsule ? "transparent" : Theme.raised;
         }
     }
-    border.width: variant === "primary" || inCapsule ? 0 : 1
+    border.width: variant === "primary" || variant === "live" || inCapsule ? 0 : 1
     border.color: danger ? Theme.warnBorder : Theme.border
 
     Accessible.role: Accessible.Button
@@ -75,7 +78,7 @@ Rectangle {
             minimumPixelSize: Math.max(8, root.fontSize - 3)
             text: root.text
             font.pixelSize: root.fontSize
-            font.weight: root.variant === "primary" ? Font.Bold
+            font.weight: root.variant === "primary" || root.variant === "live" ? Font.Bold
                        : root.danger ? Font.DemiBold : Font.Normal
             color: root.labelColor
         }

@@ -108,7 +108,7 @@ Rectangle {
                     width: parent.width * parent.fraction
                     height: parent.height
                     radius: 3
-                    color: Theme.live
+                    color: Theme.accent
                 }
                 MouseArea {
                     anchors.fill: parent
@@ -153,7 +153,7 @@ Rectangle {
                 width: parent.width * root.player.volume
                 height: parent.height
                 radius: 4
-                color: Theme.live
+                color: Theme.accent
             }
             MouseArea {
                 anchors.fill: parent

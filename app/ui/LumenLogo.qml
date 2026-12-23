@@ -7,7 +7,7 @@ Canvas {
     Accessible.ignored: true
 
     // Drawn again when the appearance changes the accent.
-    readonly property color stroke: Theme.live
+    readonly property color stroke: Theme.accent
     onStrokeChanged: requestPaint()
 
     onPaint: {

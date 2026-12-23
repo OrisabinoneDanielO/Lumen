@@ -2,7 +2,7 @@ pragma Singleton
 import QtQuick
 
 // Operator UI colours, sizes and font: design/mockups/Main.html (Dark) and
-// design/mockups/Appearance.html (Light, the Coral accent).
+// design/mockups/Appearance.html (Light, the neon green accent).
 //
 // Every colour the operator UI draws comes from here (tst_ui_colours fails on
 // a colour written anywhere else in app/ui). Two kinds:
@@ -53,13 +53,14 @@ QtObject {
                                              : highContrast ? "contrast"
                                              : slowFrames ? "slow" : ""
 
-    // Dark: today's look (design/mockups/Main.html), with the Coral accent.
+    // Dark: today's look (design/mockups/Main.html), with the neon green accent and a red Live.
     readonly property var darkPalette: ({
         window: "#0F1115", panel: "#171A20", raised: "#1E222A", sunken: "#12151A",
         border: "#2B303A", selected: "#252B36", rowSelected: "#22304A",
         text: "#E9ECF1", textMuted: "#A3ACBA", textPlaceholder: "#5B6576", link: "#8DB4FF",
         chosenText: "#BFD3FF",
-        live: "#F2685A", liveText: "#FF9286", textOnLive: "#200806", liveLine: "#AAF2685A",
+        accent: "#39FF88", accentText: "#5CFF9D", textOnAccent: "#06210F", accentLine: "#AA39FF88",
+        live: "#E5484D", liveText: "#FF8A8E", textOnLive: "#200806", liveLine: "#AAE5484D",
         next: "#4C8DFF", nextText: "#4C8DFF", textOnNext: "#0F1115", nextTint: "#1A4C8DFF",
         ok: "#3DCB8A", unknown: "#5A6170",
         warnBackground: "#3A2629", warnBorder: "#7A3D3A", warnText: "#FFC2BA", warnHint: "#EBA49A",
@@ -82,15 +83,16 @@ QtObject {
         // The keyboard focus ring (2 px), seen on glass and on solid panels.
         focusRing: "#8DB4FF"
     })
-    // Light: the warm neutrals of design/mockups/Appearance.html. The Coral
-    // fill is a step darker than the mockup's #E2503F so white words on it
-    // pass WCAG AA (docs/decisions.md, 2026-12-02).
+    // Light: the warm neutrals of design/mockups/Appearance.html. The green
+    // and red fills are chosen so the words on them pass WCAG AA
+    // (docs/decisions.md, 2026-12-23).
     readonly property var lightPalette: ({
         window: "#F3F0EA", panel: "#FFFDF9", raised: "#F4F0E9", sunken: "#ECE7DE",
         border: "#DDD5C9", selected: "#EFE7DA", rowSelected: "#E4ECFB",
         text: "#1D1A16", textMuted: "#6A6358", textPlaceholder: "#9A9184", link: "#1D4ED8",
         chosenText: "#1E40AF",
-        live: "#D43F2E", liveText: "#B23526", textOnLive: "#FFFFFF", liveLine: "#AAD43F2E",
+        accent: "#1FA34A", accentText: "#166B38", textOnAccent: "#04210E", accentLine: "#AA1FA34A",
+        live: "#C62828", liveText: "#B71C1C", textOnLive: "#FFFFFF", liveLine: "#AAC62828",
         next: "#2563EB", nextText: "#1D4ED8", textOnNext: "#FFFFFF", nextTint: "#1A2563EB",
         ok: "#1F8A5B", unknown: "#8A8378",
         warnBackground: "#FFEDEA", warnBorder: "#F5B3AA", warnText: "#9E2A1D", warnHint: "#A8402F",
@@ -112,14 +114,14 @@ QtObject {
         window: "#05070A", panel: "#0E1014", raised: "#1B1F27", sunken: "#08090C",
         border: "#A3ACBA", selected: "#2C3442", rowSelected: "#203A66",
         text: "#FFFFFF", textMuted: "#D9DEE6", textPlaceholder: "#AEB6C3", link: "#A9C6FF",
-        chosenText: "#FFFFFF", liveText: "#FFA79D", nextText: "#7FAEFF",
+        chosenText: "#FFFFFF", accentText: "#8CFFB8", liveText: "#FFA3A6", nextText: "#7FAEFF",
         hoverVeil: "#33FFFFFF", focusRing: "#FFD24A"
     })
     readonly property var lightContrastPalette: Object.assign({}, lightPalette, {
         window: "#FFFFFF", panel: "#FFFFFF", raised: "#F2EEE7", sunken: "#EAE5DC",
         border: "#4F483E", selected: "#E3D9C8", rowSelected: "#D3E1FA",
         text: "#000000", textMuted: "#3A352E", textPlaceholder: "#5E574C", link: "#1238B0",
-        chosenText: "#0F2F8F", liveText: "#962A1D", nextText: "#1238B0",
+        chosenText: "#0F2F8F", accentText: "#0B4F26", liveText: "#9B1C1C", nextText: "#1238B0",
         hoverVeil: "#1A000000", focusRing: "#1238B0"
     })
     readonly property var active: highContrast ? (dark ? darkContrastPalette : lightContrastPalette)
@@ -141,8 +143,16 @@ QtObject {
     readonly property color link: active.link
     readonly property color chosenText: active.chosenText // a chosen chip or row (on rowSelected)
 
-    // Live: the warm accent (Coral). live fills and frames; liveText is the
-    // accent as words; textOnLive is words on a live fill (the primary button).
+    // Accent: neon green (2026-12-23). accent fills (primary buttons, chosen
+    // rows, toggles, sliders, the active tab, the logo); accentText is the
+    // accent as words; textOnAccent is words on an accent fill.
+    readonly property color accent: active.accent
+    readonly property color accentText: active.accentText
+    readonly property color textOnAccent: active.textOnAccent
+    readonly property color accentLine: active.accentLine
+    // Live: broadcast red, for what is on air (the LIVE label and frame,
+    // Next slide, Go live) and for errors. liveText is it as words;
+    // textOnLive is words on a live fill.
     readonly property color live: active.live
     readonly property color liveText: active.liveText
     readonly property color textOnLive: active.textOnLive
@@ -198,7 +208,7 @@ QtObject {
 
     // Banners over the Preview/Live frames (which show the slide's own
     // colours), so the same in both modes.
-    readonly property color problemBanner: "#8A1C1C"
+    readonly property color problemBanner: "#6E1414"
     readonly property color remoteBanner: "#CC17325A"
     readonly property color remoteProblemBanner: "#CCB3261E"
     readonly property color textOnBanner: "#FFFFFF"

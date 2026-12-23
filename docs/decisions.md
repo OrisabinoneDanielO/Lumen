@@ -1010,3 +1010,26 @@ One set of sizes, one button, one popover header, so Lumen reads as one app.
 - **What it checks**: each output that is on (main and stage: a screen is connected and not unplugged, main/stage not on the operator's screen; stream: running; main off is a warning); every plan item's files (slide media, theme/own background image or video, the item's music, composed-slide file:// URLs) exist; the theme's font is installed (warning: a fallback is used; Noto Sans/Serif are bundled); songs have slides and scripture passages have text; video decoding (`Diagnostics::lastVideoDecode()`, new, from the render log: unknown says "Play a video once to check", software warns); free space where the library is kept (warning under 1 GiB); the newest backup (only if backups are attached; none or older than 3 days warns); the render process answers a `status` request (fail if not).
 - New small accessors: `OperatorController::planItems()`, `ScreenSetup::operatorScreen()`, `Diagnostics::lastVideoDecode()`.
 - Tests `tst_preservice`: missing media fails naming the item and a row click selects it; all present is ok; missing font warns; output with no screen or unplugged fails; render answering ok / not answering fails; disk, video, backup; popover inside 1024x697 and scrolls. fr, es, pt strings added.
+## 2026-12-23: accent is neon green; Live and danger stay red
+
+The Coral accent was used both as the brand colour and as "on air". They are now two things: `accent` (neon green: brand, chosen, primary non-air actions) and `live` (broadcast red: on air, errors, danger). New tokens in `Theme.qml`: `accent`, `accentText`, `textOnAccent`, `accentLine`, per palette (glass looks share the palettes). `live`, `liveText`, `textOnLive`, `liveLine` stay but are red.
+
+| | Dark | Light |
+|---|---|---|
+| accent | #39FF88 | #1FA34A |
+| accentText | #5CFF9D (high contrast #8CFFB8) | #166B38 (high contrast #0B4F26) |
+| textOnAccent | #06210F | #04210E (white on this green is only 3.3:1) |
+| live | #E5484D | #C62828 |
+| liveText | #FF8A8E | #B71C1C |
+| textOnLive | #200806 (white on this red is 3.9:1) | #FFFFFF |
+
+| Use | Token |
+|---|---|
+| Primary buttons that do not send to air (Save, Add, Done, Continue, Show message...) | accent (`LButton` variant `primary`) |
+| Next slide, Go live (send to air) | red (`LButton` new variant `live`) |
+| Clear / danger / warnings / Output off, validation errors (Timers) | red (`warn*`, `live*`) |
+| LIVE label, Live frame (main window, mini Live), live slide thumbnail border and tag, live plan-row dot, live video progress, live volume, loop status, "On screen" / "On the stage" message text, main output role, emphasis "live" label, scripture reference error border | red (`live*`) |
+| Chosen/selected rows, chips, toggles and checkboxes, focus and open-menu borders, text selection, sliders and progress in the audio strip and reading bar, active tab underline, drag handles, section headings and info text in popovers, the Lumen mark, "unsaved" note, layout button icon | accent (`accent*`) |
+| NEXT (Preview) | blue, unchanged |
+
+Tests: `tst_appearance::modesResolve` now expects the new Dark accent and red Live (it hard-coded the Coral value); `textContrast` adds `accentText` and `textOnAccent`; new `accentIsGreenAndLiveStaysRed`. The mockups (`looks.css`, `Appearance.html`, `Main-light.html`, `Editor-light.html`) use `--accent` the same way.

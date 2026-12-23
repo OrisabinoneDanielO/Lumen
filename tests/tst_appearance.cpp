@@ -179,7 +179,8 @@ private slots:
         theme->setProperty("mode", QStringLiteral("dark"));
         QCOMPARE(theme->property("dark").toBool(), true);
         QCOMPARE(colour(theme, "window"), QColor(0x0F, 0x11, 0x15)); // Dark is today's look
-        QCOMPARE(colour(theme, "live"), QColor(0xF2, 0x68, 0x5A));   // Coral, not orange
+        QCOMPARE(colour(theme, "accent"), QColor(0x39, 0xFF, 0x88)); // neon green
+        QCOMPARE(colour(theme, "live"), QColor(0xE5, 0x48, 0x4D));   // Live stays red
         // System: the computer's setting; Dark when it is not known.
         theme->setProperty("mode", QStringLiteral("system"));
         const Qt::ColorScheme scheme = QGuiApplication::styleHints()->colorScheme();
@@ -216,7 +217,7 @@ private slots:
     }
 
     // WCAG AA (4.5:1) for every text token on each background it is used on,
-    // in both modes; words on the Coral and blue fills included.
+    // in both modes; words on the accent, live and blue fills included.
     void textContrast_data()
     {
         QTest::addColumn<QString>("mode");
@@ -238,9 +239,11 @@ private slots:
             {"text", {"window", "panel", "raised", "sunken", "selected", "rowSelected"}},
             {"textMuted", {"window", "panel", "raised", "sunken", "selected", "rowSelected"}},
             {"link", {"window", "panel", "raised"}},
+            {"accentText", {"window", "panel", "raised", "selected", "sunken"}},
             {"liveText", {"window", "panel", "raised"}},
             {"nextText", {"window", "panel", "raised"}},
             {"chosenText", {"rowSelected", "panel", "raised"}},
+            {"textOnAccent", {"accent"}},
             {"textOnLive", {"live"}},
             {"textOnNext", {"next"}},
             {"warnText", {"warnBackground"}},
@@ -807,7 +810,42 @@ private slots:
         QVERIFY2(failures.isEmpty(), qPrintable(failures.join(u'\n')));
     }
 
-    // Live (warm), Next (blue) and problems (red banners, warnings) cannot
+    // The accent is neon green and Live is red, in every palette (the glass
+    // looks use the same palettes), and the words on each pass WCAG AA.
+    void accentIsGreenAndLiveStaysRed_data()
+    {
+        QTest::addColumn<QString>("mode");
+        QTest::addColumn<bool>("high");
+        QTest::newRow("dark") << QStringLiteral("dark") << false;
+        QTest::newRow("light") << QStringLiteral("light") << false;
+        QTest::newRow("dark high contrast") << QStringLiteral("dark") << true;
+        QTest::newRow("light high contrast") << QStringLiteral("light") << true;
+    }
+    void accentIsGreenAndLiveStaysRed()
+    {
+        QFETCH(QString, mode);
+        QFETCH(bool, high);
+        QQmlEngine engine;
+        QObject *theme = themeOf(engine);
+        theme->setProperty("mode", mode);
+        theme->setProperty("highContrast", high);
+        for (const char *glass : {"off", "on"}) {
+            theme->setProperty("glassWanted", QByteArray(glass) == "on");
+            for (const char *name : {"accent", "accentText", "textOnAccent", "accentLine"})
+                QVERIFY2(colour(theme, name).isValid() && colour(theme, name).alpha() > 0, name);
+            const QColor accent = colour(theme, "accent"), live = colour(theme, "live");
+            QVERIFY(accent != live);
+            QVERIFY2(hueDistance(accent, live) >= 90, qPrintable(QString::number(hueDistance(accent, live))));
+            QVERIFY2(accent.hslHue() >= 100 && accent.hslHue() <= 160, "accent is green");
+            QVERIFY2(live.hslHue() < 15 || live.hslHue() > 345, "live is red");
+            QVERIFY2(contrast(colour(theme, "textOnAccent"), accent) >= 4.5, "textOnAccent on accent");
+            QVERIFY2(contrast(colour(theme, "textOnLive"), live) >= 4.5, "textOnLive on live");
+            QVERIFY2(contrast(colour(theme, "accentText"), colour(theme, "panel")) >= 4.5, "accentText on panel");
+            QVERIFY2(contrast(colour(theme, "liveText"), colour(theme, "panel")) >= 4.5, "liveText on panel");
+        }
+    }
+
+    // Live (red), Next (blue) and problems (red banners, warnings) cannot
     // be mistaken for each other, nor lost on the panels, in both modes and
     // with high contrast.
     void stateColoursStandApart_data()

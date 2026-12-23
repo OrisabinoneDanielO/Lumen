@@ -155,7 +155,7 @@ GlassPopup {
                     font.pixelSize: Theme.fontTitle
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
-                    color: Theme.liveText
+                    color: Theme.accentText
                 }
                 Item { Layout.fillWidth: true }
                 Small {
@@ -178,7 +178,7 @@ GlassPopup {
                 text: root.cues.message
                 wrapMode: Text.WordWrap
                 font.pixelSize: Theme.fontCaption
-                color: Theme.liveText
+                color: Theme.accentText
             }
 
             Repeater {

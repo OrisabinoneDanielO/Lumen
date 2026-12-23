@@ -19,7 +19,7 @@ Item {
         anchors.centerIn: parent
         width: root.horizontal ? parent.width : 2
         height: root.horizontal ? 2 : parent.height
-        color: area.pressed ? Theme.live : area.containsMouse ? Theme.border : "transparent"
+        color: area.pressed ? Theme.accent : area.containsMouse ? Theme.border : "transparent"
     }
 
     MouseArea {

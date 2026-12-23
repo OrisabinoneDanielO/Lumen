@@ -116,7 +116,7 @@ Item {
         radius: 13
         color: swatch
         border.width: chosen ? 2 : 1
-        border.color: chosen ? Theme.live : Theme.border
+        border.color: chosen ? Theme.accent : Theme.border
         Accessible.role: Accessible.Button
         Accessible.name: String(swatch)
         MouseArea {
@@ -475,7 +475,7 @@ Item {
                                 height: 32
                                 radius: 6
                                 color: Theme.window
-                                border.color: nameInput.activeFocus ? Theme.live : Theme.border
+                                border.color: nameInput.activeFocus ? Theme.accent : Theme.border
                                 TextInput {
                                     id: nameInput
                                     objectName: "themeName"
@@ -761,7 +761,7 @@ Item {
                                     radius: 4
                                     color: Theme.sunken
                                     border.width: chosen ? 2 : 1
-                                    border.color: chosen ? Theme.live : Theme.border
+                                    border.color: chosen ? Theme.accent : Theme.border
                                     Accessible.role: Accessible.Button
                                     Accessible.name: (modelData.kind === "video" ? qsTr("Motion video: %1") : qsTr("Picture: %1"))
                                                      .arg(modelData.title)
