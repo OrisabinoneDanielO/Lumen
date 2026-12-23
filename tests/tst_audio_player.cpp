@@ -388,7 +388,9 @@ private:
     static QStringList orderInDatabaseOf(Panel &p, const QString &id)
     {
         QStringList titles;
-        for (const auto &track : AudioPlaylists(p.h.database()).get(id).value().tracks)
+        // Keep the playlist alive: a range-for over get(id).value().tracks dangles.
+        const auto playlist = AudioPlaylists(p.h.database()).get(id).value();
+        for (const auto &track : playlist.tracks)
             titles << track.title;
         return titles;
     }
@@ -412,8 +414,8 @@ private slots:
         QVERIFY(p.h.item(QStringLiteral("audioPlaylist-0")));
         QVERIFY(p.h.item(QStringLiteral("audioPlaylist-1")));
         QVERIFY(!p.h.item(QStringLiteral("audioPlaylist-2")));
-        for (int i = 0; i < 3; ++i)
-            QVERIFY(p.h.item(QStringLiteral("audioTrack-%1").arg(i)));
+        for (int i = 0; i < 3; ++i) // the list builds its rows a frame later on slow machines
+            QTRY_VERIFY(p.h.item(QStringLiteral("audioTrack-%1").arg(i)));
         QVERIFY(!p.h.item(QStringLiteral("audioTrack-3")));
         // Choosing the other playlist shows its (no) tracks.
         QVERIFY(p.h.click(QStringLiteral("audioPlaylist-1")));
