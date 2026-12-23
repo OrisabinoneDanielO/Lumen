@@ -6,6 +6,7 @@
 #include "lumen/core/data/database.h"
 
 #include <QElapsedTimer>
+#include <QHash>
 #include <QObject>
 #include <QTimer>
 #include <QUrl>
@@ -94,6 +95,8 @@ class AudioPlayer : public QObject
     Q_PROPERTY(bool playing READ playing NOTIFY stateChanged)
     Q_PROPERTY(bool fading READ fading NOTIFY stateChanged)
     Q_PROPERTY(QString title READ title NOTIFY stateChanged)
+    Q_PROPERTY(qint64 positionMs READ positionMs NOTIFY positionChanged)
+    Q_PROPERTY(qint64 durationMs READ durationMs NOTIFY positionChanged)
     Q_PROPERTY(double volume READ volume WRITE setVolume NOTIFY volumeChanged)
     Q_PROPERTY(bool shuffle READ shuffle WRITE setShuffle NOTIFY modeChanged)
     Q_PROPERTY(QString repeat READ repeat WRITE setRepeat NOTIFY modeChanged)
@@ -118,6 +121,8 @@ public:
     bool playing() const { return m_playing; }
     bool fading() const { return m_fade.active(); }
     QString title() const;
+    qint64 positionMs() const { return m_position; }
+    qint64 durationMs() const { return m_duration; }
     double volume() const { return m_volume; }
     void setVolume(double volume);
     bool shuffle() const { return m_order.shuffle(); }
@@ -144,6 +149,12 @@ public:
     Q_INVOKABLE bool removeTrack(int row);
     Q_INVOKABLE bool moveTrack(int row, int newRow);
 
+    // Moves the playing track to a time (the seek bar).
+    Q_INVOKABLE void seek(qint64 ms);
+    // Reads the length of each track of the playlist that is not known yet
+    // (the playlist panel calls this when it opens).
+    Q_INVOKABLE void loadDurations();
+
     Q_INVOKABLE void play();
     Q_INVOKABLE void playTrack(int row);
     Q_INVOKABLE void pause();
@@ -159,6 +170,9 @@ public:
     void advanceFade(int ms);
     // The current track reached its end (the backend's signal; tests call it).
     void trackEnded();
+    // Where the current track is and how long it is (the backend's signals;
+    // tests call it).
+    void reportPosition(qint64 position, qint64 duration);
 
 signals:
     void enabledChanged();
@@ -168,6 +182,7 @@ signals:
     void playlistChanged();
     void deviceChanged();
     void messageChanged();
+    void positionChanged();
 
 private:
     void loadPlaylists();
@@ -178,6 +193,7 @@ private:
     void setMessage(const QString &text);
     void ensureBackend();
     void refreshTracks();
+    void probeNext();
 
     bool m_useAudio;
     bool m_enabled = false;
@@ -191,7 +207,12 @@ private:
     QTimer m_fadeTimer;
     QElapsedTimer m_fadeClock;
     RowModel m_playlistModel{{"id", "name"}};
-    RowModel m_trackModel{{"title", "current"}};
+    RowModel m_trackModel{{"title", "current", "duration"}};
+    qint64 m_position = 0;
+    qint64 m_duration = 0;
+    QHash<QString, qint64> m_durations; // by file path, in milliseconds
+    QMediaPlayer *m_probe = nullptr;
+    QStringList m_probeQueue;
     RowModel m_deviceModel{{"name"}};
     std::vector<QByteArray> m_deviceIds;
     int m_deviceIndex = 0;

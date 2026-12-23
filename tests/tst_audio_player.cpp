@@ -3,11 +3,14 @@
 // with no sound server Qt may warn about "PulseAudioService"; that is fine.
 
 #include "audioplayer.h"
+#include "operatorharness.h"
 
 #include "lumen/core/data/audioplaylists.h"
 #include "lumen/core/data/database.h"
 
 #include <QGuiApplication>
+#include <QQuickItem>
+#include <QQuickWindow>
 #include <QSettings>
 #include <QSqlQuery>
 #include <QStandardPaths>
@@ -19,6 +22,7 @@
 using namespace lumen;
 using namespace lumen::app;
 using namespace lumen::core::data;
+using lumen::test::OperatorHarness;
 
 class TestAudioPlayer : public QObject
 {
@@ -353,6 +357,210 @@ private slots:
         QCOMPARE(player.deviceIndex(), 0);
         player.chooseDevice(99); // no such row: unchanged
         QCOMPARE(player.deviceIndex(), 0);
+    }
+
+    // ---- the playlist panel and the strip (0.4) ----
+
+private:
+    static void typeText(QWindow *window, const QString &text)
+    {
+        for (const QChar c : text)
+            QTest::keyClick(window, c.toLatin1());
+    }
+
+    // The strip and its panel in the real window, a library of two playlists.
+    struct Panel
+    {
+        AudioPlayer player{false}; // before the window: outlives it
+        OperatorHarness h;
+    };
+
+    static bool open(Panel &p, QString *error)
+    {
+        p.player.setEnabled(true);
+        p.h.audioPlayer = &p.player;
+        if (!p.h.load(false, error))
+            return false;
+        p.player.attach(p.h.database());
+        return true;
+    }
+
+    static QStringList orderInDatabaseOf(Panel &p, const QString &id)
+    {
+        QStringList titles;
+        for (const auto &track : AudioPlaylists(p.h.database()).get(id).value().tracks)
+            titles << track.title;
+        return titles;
+    }
+
+private slots:
+    void panelListsPlaylistsAndTracks()
+    {
+        Panel p;
+        QString error;
+        QVERIFY2(open(p, &error), qPrintable(error));
+        auto &db = p.h.database();
+        AudioPlaylists store(db);
+        const auto one = store.create(QStringLiteral("Before service")).value();
+        const auto two = store.create(QStringLiteral("Walk-in")).value();
+        for (const char *name : {"a.mp3", "b.mp3", "c.mp3"})
+            (void)store.addTrack(one.id, QStringLiteral("/music/") + QString::fromLatin1(name));
+        p.player.attach(db);
+        QVERIFY(p.h.item(QStringLiteral("audioPlaylistPopover")) == nullptr);
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylistButton")));
+        QTRY_VERIFY(p.h.item(QStringLiteral("audioPlaylistPopover")));
+        QVERIFY(p.h.item(QStringLiteral("audioPlaylist-0")));
+        QVERIFY(p.h.item(QStringLiteral("audioPlaylist-1")));
+        QVERIFY(!p.h.item(QStringLiteral("audioPlaylist-2")));
+        for (int i = 0; i < 3; ++i)
+            QVERIFY(p.h.item(QStringLiteral("audioTrack-%1").arg(i)));
+        QVERIFY(!p.h.item(QStringLiteral("audioTrack-3")));
+        // Choosing the other playlist shows its (no) tracks.
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylist-1")));
+        QCOMPARE(p.player.playlistId(), two.id);
+        QTRY_VERIFY(!p.h.item(QStringLiteral("audioTrack-0")));
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylist-0")));
+        QTRY_VERIFY(p.h.item(QStringLiteral("audioTrack-2")));
+        // A click on a track plays it; it is the highlighted one, and the strip names it.
+        QVERIFY(p.h.click(QStringLiteral("audioTrackPlay-1")));
+        QVERIFY(p.player.playing());
+        QCOMPARE(p.player.title(), QStringLiteral("b"));
+        QCOMPARE(p.h.item(QStringLiteral("audioTrack-1"))->property("current").toBool(), true);
+        QCOMPARE(p.h.item(QStringLiteral("audioTrack-0"))->property("current").toBool(), false);
+        QTRY_COMPARE(p.h.item(QStringLiteral("audioTitle"))->property("text").toString(), QStringLiteral("b"));
+        // The button again closes it.
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylistButton")));
+        QTRY_VERIFY(!p.h.item(QStringLiteral("audioPlaylistPopover")));
+    }
+
+    void panelCreatesRenamesAndDeletesPlaylists()
+    {
+        Panel p;
+        QString error;
+        QVERIFY2(open(p, &error), qPrintable(error));
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylistButton")));
+        QTRY_VERIFY(p.h.item(QStringLiteral("audioPlaylistPopover")));
+        auto type = [&](const QString &text) {
+            QQuickItem *input = p.h.item(QStringLiteral("audioPlaylistName"));
+            QVERIFY(input);
+            QTRY_VERIFY(input->hasActiveFocus());
+            typeText(p.h.window, text);
+            QTest::keyClick(p.h.window, Qt::Key_Return);
+        };
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylistNew")));
+        type(QStringLiteral("Sunday"));
+        QCOMPARE(p.player.playlists()->property("count").toInt(), 1);
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylistNew")));
+        type(QStringLiteral("Youth"));
+        QCOMPARE(p.player.playlists()->property("count").toInt(), 2);
+        p.h.settle();
+        QCOMPARE(p.h.item(QStringLiteral("audioPlaylist-1"))->property("text").toString(), QStringLiteral("Youth"));
+        // Rename starts with the old name there, selected (typing replaces it).
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylistRename")));
+        QCOMPARE(p.h.item(QStringLiteral("audioPlaylistName"))->property("text").toString(), QStringLiteral("Youth"));
+        typeText(p.h.window, QStringLiteral("Youth band"));
+        QTest::keyClick(p.h.window, Qt::Key_Return);
+        p.h.settle();
+        QCOMPARE(p.h.item(QStringLiteral("audioPlaylist-1"))->property("text").toString(), QStringLiteral("Youth band"));
+        QCOMPARE(AudioPlaylists(p.h.database()).list().value()[1].name, QStringLiteral("Youth band"));
+        // Delete asks twice.
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylistDelete")));
+        QCOMPARE(p.player.playlists()->property("count").toInt(), 2);
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylistDelete")));
+        QCOMPARE(p.player.playlists()->property("count").toInt(), 1);
+        QCOMPARE(AudioPlaylists(p.h.database()).list().value().size(), size_t(1));
+    }
+
+    void panelReordersRemovesAndAdds()
+    {
+        Panel p;
+        QString error;
+        QVERIFY2(open(p, &error), qPrintable(error));
+        QVERIFY(p.player.createPlaylist(QStringLiteral("Music")));
+        // Adding is a list of files through the invokable (no file window here).
+        QVERIFY(QMetaObject::invokeMethod(&p.player, "addFiles", Q_ARG(QList<QUrl>, files({"a.mp3", "b.mp3", "c.mp3"}))));
+        const QString id = p.player.playlistId();
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylistButton")));
+        QTRY_VERIFY(p.h.item(QStringLiteral("audioTrack-2")));
+        QVERIFY(p.h.click(QStringLiteral("audioAdd"))); // offscreen: no dialog, no crash
+        QCOMPARE(AudioPlaylists(p.h.database()).get(id).value().tracks.size(), size_t(3));
+        // Drag the first track's handle to the last row.
+        QVERIFY(p.h.drag(QStringLiteral("audioTrackHandle-0"), QStringLiteral("audioTrackHandle-2")));
+        QCOMPARE(orderInDatabaseOf(p, id), (QStringList{"b", "c", "a"}));
+        p.h.settle();
+        QCOMPARE(p.player.tracks()->property("count").toInt(), 3);
+        QCOMPARE(p.h.item(QStringLiteral("audioTrack-0"))->property("title").toString(), QStringLiteral("b"));
+        // The one that plays keeps being the highlighted one when moved.
+        p.player.playTrack(2); // "a"
+        QVERIFY(p.h.drag(QStringLiteral("audioTrackHandle-2"), QStringLiteral("audioTrackHandle-0")));
+        QCOMPARE(orderInDatabaseOf(p, id), (QStringList{"a", "b", "c"}));
+        QCOMPARE(p.player.title(), QStringLiteral("a"));
+        QCOMPARE(p.player.currentTrack(), 0);
+        // Remove.
+        QVERIFY(p.h.click(QStringLiteral("audioTrackRemove-1")));
+        QCOMPARE(orderInDatabaseOf(p, id), (QStringList{"a", "c"}));
+        QTRY_VERIFY(!p.h.item(QStringLiteral("audioTrack-2")));
+        // More files add to the end, a text file is skipped.
+        QVERIFY(p.player.addFiles(files({"d.flac", "x.txt"})));
+        QCOMPARE(orderInDatabaseOf(p, id), (QStringList{"a", "c", "d"}));
+    }
+
+    void stripShowsTrackTimeAndSeeks()
+    {
+        Panel p;
+        QString error;
+        QVERIFY2(open(p, &error), qPrintable(error));
+        QVERIFY(p.player.createPlaylist(QStringLiteral("Music")));
+        QVERIFY(p.player.addFiles(files({"hymn.mp3"})));
+        QTRY_COMPARE(p.h.item(QStringLiteral("audioTitle"))->property("text").toString(), QStringLiteral("Nothing playing"));
+        p.player.play();
+        QTRY_COMPARE(p.h.item(QStringLiteral("audioTitle"))->property("text").toString(), QStringLiteral("hymn"));
+        p.player.reportPosition(83000, 200000);
+        QTRY_COMPARE(p.h.item(QStringLiteral("audioTime"))->property("text").toString(), QStringLiteral("1:23  -1:57"));
+        QVERIFY(qAbs(p.h.item(QStringLiteral("audioSeek"))->property("fraction").toDouble() - 0.415) < 1e-9);
+        // A click on the middle of the bar seeks there.
+        p.h.settle();
+        QQuickItem *bar = p.h.item(QStringLiteral("audioSeek"));
+        const QPointF at = bar->mapToScene(QPointF(bar->width() / 2, bar->height() / 2));
+        QTest::mouseClick(p.h.window, Qt::LeftButton, {}, at.toPoint());
+        QVERIFY(qAbs(p.player.positionMs() - 100000) < 2000);
+        p.player.seek(999999999); // past the end: the end
+        QCOMPARE(p.player.positionMs(), qint64(200000));
+        // The track list shows the length once it is known.
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylistButton")));
+        QTRY_COMPARE(p.h.item(QStringLiteral("audioTrackTime-0"))->property("text").toString(), QStringLiteral("3:20"));
+    }
+
+    void panelFitsASmallWindow()
+    {
+        Panel p;
+        QString error;
+        QVERIFY2(open(p, &error), qPrintable(error));
+        QVERIFY(p.player.createPlaylist(QStringLiteral("Music")));
+        QStringList names;
+        for (int i = 0; i < 40; ++i)
+            names << QStringLiteral("song%1.mp3").arg(i);
+        QVERIFY(p.player.addFiles(files(names)));
+        p.h.window->resize(1280, 720);
+        QTest::qWait(50);
+        QVERIFY(p.h.click(QStringLiteral("audioPlaylistButton")));
+        QTRY_VERIFY(p.h.item(QStringLiteral("audioPlaylistPopover")));
+        p.h.settle();
+        QQuickItem *popover = p.h.item(QStringLiteral("audioPlaylistPopover"));
+        const QRectF r = popover->mapRectToScene(QRectF(0, 0, popover->width(), popover->height()));
+        QVERIFY2(r.left() >= 0 && r.top() >= 0 && r.right() <= 1280 && r.bottom() <= 720,
+                 qPrintable(QStringLiteral("popover at %1,%2 %3x%4").arg(r.x()).arg(r.y()).arg(r.width()).arg(r.height())));
+        // It scrolls: 40 tracks do not all show at once.
+        QQuickItem *list = p.h.item(QStringLiteral("audioTrackList"));
+        QVERIFY(list->height() < 40 * 30);
+        QVERIFY(list->property("contentHeight").toReal() > list->height());
+        // The strip itself fits too.
+        for (const char *name : {"audioPlaylistButton", "audioOutput", "audioVolume", "audioFade"}) {
+            QQuickItem *it = p.h.item(QString::fromLatin1(name));
+            QVERIFY(it);
+            const QRectF b = it->mapRectToScene(QRectF(0, 0, it->width(), it->height()));
+            QVERIFY2(b.left() >= 0 && b.right() <= 1280, name);
+        }
     }
 };
 

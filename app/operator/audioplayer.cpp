@@ -301,7 +301,9 @@ void AudioPlayer::refreshTracks()
     QList<QVariantMap> rows;
     const int now = m_order.current();
     for (size_t i = 0; i < m_playlist.tracks.size(); ++i)
-        rows.append({{"title", m_playlist.tracks[i].title}, {"current", int(i) == now}});
+        rows.append({{"title", m_playlist.tracks[i].title},
+                     {"current", int(i) == now},
+                     {"duration", m_durations.value(m_playlist.tracks[i].path, 0)}});
     m_trackModel.setRows(rows);
 }
 
@@ -451,6 +453,10 @@ void AudioPlayer::ensureBackend()
         if (status == QMediaPlayer::EndOfMedia)
             trackEnded();
     });
+    connect(m_player, &QMediaPlayer::positionChanged, this,
+            [this](qint64 position) { reportPosition(position, m_player->duration()); });
+    connect(m_player, &QMediaPlayer::durationChanged, this,
+            [this](qint64 duration) { reportPosition(m_player->position(), duration); });
     connect(m_player, &QMediaPlayer::errorOccurred, this, [this](QMediaPlayer::Error, const QString &text) {
         setMessage(tr("Cannot play %1: %2").arg(title(), text));
         if (m_playing)
@@ -476,6 +482,9 @@ void AudioPlayer::startTrack(int index)
     m_fade.cancel();
     m_fadeTimer.stop();
     m_playing = true;
+    m_position = 0;
+    m_duration = m_durations.value(m_playlist.tracks[size_t(index)].path, 0);
+    emit positionChanged();
     setMessage({});
     ensureBackend();
     applyVolume();
@@ -498,6 +507,10 @@ void AudioPlayer::stopSound(bool rewind)
             m_player->stop();
         else
             m_player->pause();
+    }
+    if (rewind && m_position != 0) {
+        m_position = 0;
+        emit positionChanged();
     }
     applyVolume();
     if (was || rewind) {
@@ -571,6 +584,70 @@ void AudioPlayer::trackEnded()
         stopSound(true);
     else
         startTrack(target);
+}
+
+void AudioPlayer::reportPosition(qint64 position, qint64 duration)
+{
+    position = std::max<qint64>(position, 0);
+    duration = std::max<qint64>(duration, 0);
+    const int now = m_order.current();
+    if (duration > 0 && now >= 0 && now < int(m_playlist.tracks.size())) {
+        qint64 &known = m_durations[m_playlist.tracks[size_t(now)].path];
+        if (known != duration) {
+            known = duration;
+            refreshTracks();
+        }
+    }
+    if (position == m_position && duration == m_duration)
+        return;
+    m_position = position;
+    m_duration = duration;
+    emit positionChanged();
+}
+
+void AudioPlayer::seek(qint64 ms)
+{
+    if (m_order.current() < 0)
+        return;
+    ms = std::clamp<qint64>(ms, 0, m_duration > 0 ? m_duration : std::max<qint64>(ms, 0));
+    if (m_player)
+        m_player->setPosition(ms); // its positionChanged reports it
+    else
+        reportPosition(ms, m_duration);
+}
+
+void AudioPlayer::loadDurations()
+{
+    m_probeQueue.clear();
+    for (const auto &track : m_playlist.tracks)
+        if (!m_durations.contains(track.path) && !m_probeQueue.contains(track.path))
+            m_probeQueue.append(track.path);
+    if (!m_useAudio || m_probeQueue.isEmpty())
+        return;
+    if (!m_probe) {
+        m_probe = new QMediaPlayer(this); // no audio output: it only reads the length
+        connect(m_probe, &QMediaPlayer::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus status) {
+            if (m_probeQueue.isEmpty())
+                return;
+            if (status == QMediaPlayer::LoadedMedia) {
+                m_durations[m_probeQueue.front()] = std::max<qint64>(m_probe->duration(), 0);
+            } else if (status != QMediaPlayer::InvalidMedia) {
+                return;
+            } else {
+                m_durations[m_probeQueue.front()] = 0;
+            }
+            m_probeQueue.pop_front();
+            refreshTracks();
+            probeNext();
+        });
+    }
+    probeNext();
+}
+
+void AudioPlayer::probeNext()
+{
+    if (m_probe && !m_probeQueue.isEmpty())
+        m_probe->setSource(QUrl::fromLocalFile(m_probeQueue.front()));
 }
 
 void AudioPlayer::fadeOut()

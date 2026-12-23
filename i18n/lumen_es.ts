@@ -5551,6 +5551,18 @@ Título o cargo</translation>
         <source>All files (*)</source>
         <translation>Todos los archivos (*)</translation>
     </message>
+    <message>
+        <source>Playlist ▾</source>
+        <translation>Listas ▾</translation>
+    </message>
+    <message>
+        <source>Playlists and tracks</source>
+        <translation>Listas y pistas</translation>
+    </message>
+    <message>
+        <source>Position in the song</source>
+        <translation>Posición en la canción</translation>
+    </message>
 </context>
 <context>
     <name>lumen::app::AudioPlayer</name>
@@ -5607,6 +5619,77 @@ Título o cargo</translation>
     <message>
         <source>Click a row to preview it here.</source>
         <translation>Haga clic en una fila para verla aquí.</translation>
+    </message>
+</context>
+<context>
+    <name>AudioPlaylistPopover</name>
+    <message>
+        <source>PLAYLISTS</source>
+        <translation>LISTAS</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nueva</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Renombrar</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>Delete it?</source>
+        <translation>¿Eliminar?</translation>
+    </message>
+    <message>
+        <source>Playlist name, then Enter</source>
+        <translation>Nombre de la lista, luego Intro</translation>
+    </message>
+    <message>
+        <source>No playlists yet. Use New to make one.</source>
+        <translation>Aún no hay listas. Use Nueva para crear una.</translation>
+    </message>
+    <message>
+        <source>TRACKS</source>
+        <translation>PISTAS</translation>
+    </message>
+    <message>
+        <source>Make a playlist first</source>
+        <translation>Cree primero una lista</translation>
+    </message>
+    <message>
+        <source>Drop audio files here, or use Add music…</source>
+        <translation>Suelte archivos de audio aquí, o use Añadir música…</translation>
+    </message>
+    <message>
+        <source>Add music…</source>
+        <translation>Añadir música…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Add music to the playlist</source>
+        <translation>Añadir música a la lista</translation>
+    </message>
+    <message>
+        <source>Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)</source>
+        <translation>Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)</translation>
+    </message>
+    <message>
+        <source>All files (*)</source>
+        <translation>Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <source>Drag to move %1</source>
+        <translation>Arrastre para mover %1</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>Quitar %1</translation>
     </message>
 </context>
 </TS>

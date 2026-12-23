@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Dialogs
 import QtQuick.Layouts
 
 // The audio player strip (0.4): background music before the service, walk-in
@@ -11,13 +10,20 @@ Rectangle {
 
     required property QtObject player
     signal closeRequested()
+    // The Playlist button: Main opens or closes the playlist panel.
+    signal playlistRequested()
+    property bool playlistOpen: false
 
     objectName: "audioStrip"
     implicitHeight: 44
     color: Theme.panel
     border.color: Theme.border
 
-    property bool naming: false
+    function clock(ms) {
+        const total = Math.max(0, Math.round(ms / 1000))
+        const s = total % 60
+        return Math.floor(total / 60) + ":" + (s < 10 ? "0" : "") + s
+    }
 
     function cycle(model, current, step) {
         return (current + step + model.count) % model.count
@@ -63,13 +69,61 @@ Rectangle {
             onClicked: root.player.fadeOut()
         }
 
-        LText {
-            objectName: "audioTitle"
+        // The track, its time, and the seek bar under them.
+        ColumnLayout {
             Layout.fillWidth: true
             Layout.minimumWidth: 80
-            text: root.player.message !== "" ? root.player.message
-                  : root.player.title !== "" ? root.player.title : qsTr("Nothing playing")
-            color: root.player.message !== "" ? Theme.warnText : Theme.text
+            spacing: 2
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                LText {
+                    objectName: "audioTitle"
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    text: root.player.message !== "" ? root.player.message
+                          : root.player.title !== "" ? root.player.title : qsTr("Nothing playing")
+                    color: root.player.message !== "" ? Theme.warnText : Theme.text
+                }
+                LText {
+                    objectName: "audioTime"
+                    visible: root.player.title !== "" && root.player.message === ""
+                    font.pixelSize: 11
+                    color: Theme.textMuted
+                    text: root.player.durationMs > 0
+                          ? root.clock(root.player.positionMs) + "  -" + root.clock(root.player.durationMs - root.player.positionMs)
+                          : root.clock(root.player.positionMs)
+                }
+            }
+            Rectangle {
+                objectName: "audioSeek"
+                Layout.fillWidth: true
+                Layout.preferredHeight: 6
+                radius: 3
+                color: Theme.sunken
+                border.color: Theme.border
+                Accessible.role: Accessible.Slider
+                Accessible.name: qsTr("Position in the song")
+                readonly property real fraction: root.player.durationMs > 0
+                    ? Math.max(0, Math.min(1, root.player.positionMs / root.player.durationMs)) : 0
+                Rectangle {
+                    width: parent.width * parent.fraction
+                    height: parent.height
+                    radius: 3
+                    color: Theme.live
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.topMargin: -6
+                    anchors.bottomMargin: -6
+                    enabled: root.player.durationMs > 0
+                    function set(x) {
+                        root.player.seek(Math.round(Math.max(0, Math.min(1, x / width)) * root.player.durationMs))
+                    }
+                    onPressed: mouse => set(mouse.x)
+                    onPositionChanged: mouse => set(mouse.x)
+                }
+            }
         }
 
         Small {
@@ -113,50 +167,11 @@ Rectangle {
         }
 
         Small {
-            objectName: "audioPlaylist"
-            Layout.maximumWidth: 150
-            text: root.player.playlists.count === 0 ? qsTr("No playlist")
-                  : root.player.playlists.get(Math.max(0, indexOfCurrent())).name
-            enabled: root.player.playlists.count > 1
-            function indexOfCurrent() {
-                for (let i = 0; i < root.player.playlists.count; ++i)
-                    if (root.player.playlists.get(i).id === root.player.playlistId)
-                        return i
-                return 0
-            }
-            onClicked: root.player.selectPlaylist(root.player.playlists.get(
-                root.cycle(root.player.playlists, indexOfCurrent(), 1)).id)
-        }
-        Small {
-            objectName: "audioNewPlaylist"
-            text: qsTr("New")
-            onClicked: { root.naming = true; nameInput.forceActiveFocus() }
-        }
-        Rectangle {
-            visible: root.naming
-            Layout.preferredWidth: 130
-            Layout.preferredHeight: 28
-            radius: 6
-            color: Theme.raised
-            border.color: Theme.live
-            TextInput {
-                id: nameInput
-                objectName: "audioPlaylistName"
-                anchors.fill: parent
-                anchors.margins: 6
-                color: Theme.text
-                font.pixelSize: 12
-                verticalAlignment: TextInput.AlignVCenter
-                onAccepted: { root.player.createPlaylist(text); text = ""; root.naming = false }
-                Keys.onEscapePressed: { text = ""; root.naming = false }
-            }
-        }
-        Small {
-            objectName: "audioAdd"
-            text: qsTr("Add songs…")
-            enabled: root.player.playlistId !== ""
-            opacity: enabled ? 1 : 0.5
-            onClicked: addDialog.active = true
+            objectName: "audioPlaylistButton"
+            text: qsTr("Playlist ▾")
+            variant: root.playlistOpen ? "primary" : "default"
+            onClicked: root.playlistRequested()
+            Accessible.name: qsTr("Playlists and tracks")
         }
         Small {
             objectName: "audioOutput"
@@ -173,24 +188,6 @@ Rectangle {
             variant: "ghost"
             onClicked: root.closeRequested()
             Accessible.name: qsTr("Hide the audio player")
-        }
-    }
-
-    // Dialogs are created only when used.
-    Loader {
-        id: addDialog
-        active: false
-        sourceComponent: FileDialog {
-            title: qsTr("Add songs to the playlist")
-            fileMode: FileDialog.OpenFiles
-            nameFilters: [qsTr("Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)"),
-                          qsTr("All files (*)")]
-            Component.onCompleted: open()
-            onAccepted: {
-                root.player.addFiles(selectedFiles)
-                addDialog.active = false
-            }
-            onRejected: addDialog.active = false
         }
     }
 }

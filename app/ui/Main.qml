@@ -390,7 +390,8 @@ Window {
         let closed = false
         for (const loader of [timersPopover, cuesPopover, updatePopover, remotePopover, sharePopover,
 
-                              streamPopover, propsPopover, stagePopover, projectorsPopover, layoutPopover]) {
+                              streamPopover, propsPopover, stagePopover, projectorsPopover, layoutPopover,
+                              audioPlaylistPopover]) {
             if (loader.active) {
                 loader.active = false
                 closed = true
@@ -524,7 +525,12 @@ Window {
                 Layout.bottomMargin: active && Theme.glass ? Theme.glassGap : 0
                 sourceComponent: AudioStrip {
                     player: window.audioPlayer
-                    onCloseRequested: window.audioPlayer.enabled = false
+                    playlistOpen: audioPlaylistPopover.active
+                    onPlaylistRequested: audioPlaylistPopover.active = !audioPlaylistPopover.active
+                    onCloseRequested: {
+                        audioPlaylistPopover.active = false
+                        window.audioPlayer.enabled = false
+                    }
                 }
             }
 
@@ -1045,6 +1051,20 @@ Window {
             onCloseRequested: streamPopover.active = false
         }
     }
+    // The audio player's playlists, under its strip.
+    Loader {
+        id: audioPlaylistPopover
+        objectName: "audioPlaylistHost"
+        onActiveChanged: if (!active) keyRoot.forceActiveFocus()
+        active: false
+        x: Math.max(16, window.width - 380 - 16)
+        y: (Theme.glass ? Theme.glassGap : 0) + audioStripLoader.y + audioStripLoader.height + 4
+        z: 50
+        sourceComponent: AudioPlaylistPopover {
+            player: window.audioPlayer
+            onCloseRequested: audioPlaylistPopover.active = false
+        }
+    }
     Loader {
         id: propsPopover
         onActiveChanged: if (!active) keyRoot.forceActiveFocus()
@@ -1102,7 +1122,8 @@ Window {
     readonly property var openAreas: {
         const open = []
         for (const loader of [timersPopover, updatePopover, remotePopover, sharePopover,
-                              streamPopover, propsPopover, stagePopover, projectorsPopover, layoutPopover]) {
+                              streamPopover, propsPopover, stagePopover, projectorsPopover, layoutPopover,
+                              audioPlaylistPopover]) {
             if (loader.active && loader.item)
                 open.push(loader.item)
         }
