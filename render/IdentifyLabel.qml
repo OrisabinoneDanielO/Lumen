@@ -24,7 +24,7 @@ Rectangle {
             objectName: "identifyNumber"
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.visible ? String(root.identify.number) : ""
-            color: "#F08A24"
+            color: "#39FF88"
             font.family: "Inter"
             font.weight: Font.Bold
             font.pixelSize: root.height * 0.4

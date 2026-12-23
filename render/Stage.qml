@@ -101,7 +101,7 @@ Window {
                     visible: box.text !== "" && box.chordLines.length === 0
                     anchors.fill: parent
                     text: box.text
-                    color: box.kind === "timer" || box.kind === "notes" ? "#F2C38B"
+                    color: box.kind === "timer" ? "#39FF88" : box.kind === "notes" ? "#F2C38B"
                          : box.kind === "next" ? "#C3CAD6" : box.kind === "message" ? "#FFE3C4" : "#FFFFFF"
                     wrapMode: box.big ? Text.NoWrap : Text.WordWrap
                     fontSizeMode: Text.Fit
@@ -185,7 +185,7 @@ Window {
                     objectName: "stageTimer"
                     Layout.alignment: Qt.AlignRight
                     text: stageWindow.timer ? stageWindow.scene.timerText(stageWindow.timer.spec, stageWindow.scene.wallMs) : ""
-                    color: "#F2C38B"
+                    color: "#39FF88" // timers in the accent green
                     font.family: "Inter"
                     font.pixelSize: px(stageWindow.layout === "clock" ? 150 : 34)
                     font.weight: Font.Bold
@@ -231,7 +231,7 @@ Window {
                 Text {
                     renderTypeQuality: Text.VeryHighRenderTypeQuality
                     text: qsTr("NOW")
-                    color: "#F08A24"
+                    color: "#39FF88"
                     font.family: "Inter"
                     font.pixelSize: px(14)
                     font.weight: Font.Bold
@@ -242,7 +242,7 @@ Window {
                     objectName: "stageNowTimer"
                     visible: !!stageWindow.stage.nowTimer
                     text: stageWindow.stage.nowTimer ? stageWindow.scene.timerText(stageWindow.stage.nowTimer, stageWindow.scene.wallMs) : ""
-                    color: "#F2C38B"
+                    color: "#39FF88"
                     font.family: "Inter"
                     font.pixelSize: px(stageWindow.layout === "lyrics" ? 96 : 72)
                     font.weight: Font.Bold
