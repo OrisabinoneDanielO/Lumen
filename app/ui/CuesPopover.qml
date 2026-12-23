@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Dialogs
 import QtQuick.Layouts
+import QtQuick.Window
 
 // Timecode cues (batch 20): the selected item's slides following a backing
 // track. Choose the track, Record (send each slide live at its moment while
@@ -14,18 +15,16 @@ GlassPopup {
     signal closeRequested()
     growFrom: Item.BottomRight
 
-    width: 460
-    height: Math.min(column.implicitHeight + 24, 720)
+    width: Theme.popoverWide
+    height: Math.min(column.implicitHeight + 2 * Theme.popoverPadding, 720, Window.height - 120)
 
     component Small: LButton {
-        implicitHeight: 28
-        radius: 6
-        fontSize: 11
+        size: "small"
     }
 
     Flickable {
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: Theme.popoverPadding
         contentHeight: column.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -35,17 +34,9 @@ GlassPopup {
             width: parent.width
             spacing: 8
 
-            RowLayout {
-                Layout.fillWidth: true
-                SectionLabel {
-                    Layout.fillWidth: true
-                    text: qsTr("CUES · %1").arg(root.cues.itemTitle.toUpperCase())
-                }
-                Small {
-                    text: "✕"
-                    variant: "ghost"
-                    onClicked: root.closeRequested()
-                }
+            PopoverHeader {
+                title: qsTr("CUES · %1").arg(root.cues.itemTitle.toUpperCase())
+                onCloseRequested: root.closeRequested()
             }
 
             // What keeps time: a backing track played here, or MIDI
@@ -56,7 +47,7 @@ GlassPopup {
                 LText {
                     Layout.fillWidth: true
                     text: qsTr("Follow")
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                 }
                 Small {
@@ -82,7 +73,7 @@ GlassPopup {
                     text: root.cues.trackName !== "" ? qsTr("Backing track: %1").arg(root.cues.trackName)
                                                     : qsTr("No backing track (cues follow the clock)")
                     elide: Text.ElideMiddle
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                 }
                 Small {
                     objectName: "cuesTrack"
@@ -99,7 +90,7 @@ GlassPopup {
                     text: qsTr("Sound delay (ms), for a mixer or wireless that makes the audience hear the track late")
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                 }
                 SearchField {
@@ -121,7 +112,7 @@ GlassPopup {
                 rowSpacing: 4
                 LText {
                     text: qsTr("Device")
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                 }
                 SearchField {
                     id: deviceField
@@ -135,7 +126,7 @@ GlassPopup {
                 }
                 LText {
                     text: qsTr("Cue 0:00 at")
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                 }
                 SearchField {
                     id: startField
@@ -161,7 +152,7 @@ GlassPopup {
                 LText {
                     visible: root.cues.recording
                     text: root.cues.position
-                    font.pixelSize: 16
+                    font.pixelSize: Theme.fontTitle
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
                     color: Theme.liveText
@@ -186,7 +177,7 @@ GlassPopup {
                 visible: text !== ""
                 text: root.cues.message
                 wrapMode: Text.WordWrap
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.liveText
             }
 
@@ -213,13 +204,13 @@ GlassPopup {
                         LText {
                             Layout.fillWidth: true
                             text: cue.label
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontCaption
                             color: Theme.textMuted
                         }
                         LText {
                             Layout.fillWidth: true
                             text: cue.text
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontCaption
                         }
                     }
                     Small {
@@ -243,7 +234,7 @@ GlassPopup {
                 visible: root.cues.cues.count === 0 && !root.cues.recording
                 text: qsTr("No cues yet. Press Record, then send each slide live (click it, or Space) when its moment comes in the track.")
                 wrapMode: Text.WordWrap
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
         }

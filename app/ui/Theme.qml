@@ -224,6 +224,33 @@ QtObject {
     readonly property color textOnBlackButton: "#E9ECF1"
     readonly property color hintOnBlackButton: "#A3ACBA"
 
+    // ---- Sizes shared by every control (docs/decisions.md, UI consistency pass) ----
+    // Spacing grid: 4 and 8 (and their multiples). Control heights: small
+    // (inside lists and popovers), normal (the toolbar, most buttons) and
+    // large (Previous/Next and other buttons pressed in a hurry).
+    readonly property int space1: 4
+    readonly property int space2: 8
+    readonly property int space3: 12
+    readonly property int space4: 16
+    readonly property int controlSmall: 28
+    readonly property int controlNormal: 32
+    readonly property int controlLarge: 44
+    readonly property int controlRadius: 8     // buttons, inputs and rows
+    readonly property int controlPadding: 12   // across a button, each side
+    // Type scale: title (names, the app), section (upper-case group labels),
+    // body (words), caption (hints, notes, small controls).
+    readonly property int fontTitle: 16
+    readonly property int fontSection: 11
+    readonly property int fontBody: 13
+    readonly property int fontCaption: 12
+    // Popovers: two widths (a form or list; a wider one with a picture or a
+    // table), the space inside their edge, and the room they never use up
+    // at the window's bottom.
+    readonly property int popoverNarrow: 420
+    readonly property int popoverWide: 520
+    readonly property int popoverPadding: 12
+    readonly property int popoverGap: 8
+
     readonly property int planWidth: 280
     readonly property int previewWidth: 360
     readonly property int libraryHeight: 230

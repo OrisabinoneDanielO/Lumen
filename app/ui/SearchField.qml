@@ -20,8 +20,8 @@ Rectangle {
     function leave() { input.focus = false }
 
     implicitWidth: 240
-    implicitHeight: 32
-    radius: 6
+    implicitHeight: Theme.controlNormal
+    radius: Theme.controlRadius
     color: Theme.window
     border.color: input.activeFocus ? Theme.next : Theme.border
 
@@ -38,7 +38,7 @@ Rectangle {
         color: Theme.text
         selectionColor: Theme.next
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.fontBody
         clip: true
         onEditingFinished: root.editingFinished()
         Keys.onReturnPressed: root.accepted()

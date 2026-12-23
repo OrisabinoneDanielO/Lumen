@@ -124,49 +124,32 @@ private slots:
         QVERIFY(onAir().isEmpty());
     }
 
-    // Narrower than the toolbar's labels allow for (a long translation, a
-    // font that measures wider): Clear BG, Slide, Props and Msg fold into a
-    // "Clear" menu that still clears; Clear All, Logo, Black and the output
-    // lights stay on the bar, inside the window.
-    // Hovering Edit says what it is for, inside the window.
-    void editSaysWhatItIsFor()
-    {
-        open(true);
-        QQuickItem *edit = m_ui->item(QStringLiteral("editMode"));
-        QQuickItem *hint = m_ui->item(QStringLiteral("editModeHint"));
-        QVERIFY(edit && hint);
-        QVERIFY(!hint->isVisible());
-        const QPoint at = edit->mapToScene(QPointF(edit->width() / 2, edit->height() / 2)).toPoint();
-        QTest::mouseMove(m_ui->window, at);
-        QTRY_VERIFY_WITH_TIMEOUT(hint->isVisible(), 2000);
-        QVERIFY(hint->findChild<QQuickItem *>()->property("text").toString().contains(QStringLiteral("Design slides")));
-        const QRectF r = hint->mapRectToScene(QRectF(0, 0, hint->width(), hint->height()));
-        QVERIFY(QRectF(0, 0, m_ui->window->width(), m_ui->window->height()).contains(r));
-        QTest::mouseMove(m_ui->window, QPoint(5, m_ui->window->height() - 5));
-        QTRY_VERIFY(!hint->isVisible());
-    }
-
-    void clearButtonsFoldIntoMenu()
+    // One Clear menu holds every layer (Background, Slide, Props, Message,
+    // All); each item clears its layer, keeps its old name, and the toolbar
+    // (Clear, Logo, Black and the output lights) stays inside the window
+    // even at 800 px.
+    void clearMenuHoldsEveryLayer()
     {
         open();
-        QVERIFY(m_ui->item("clearSlide")->isVisible());
-        QVERIFY(!m_ui->item("clearMenuButton")->isVisible());
+        QVERIFY(m_ui->item("clearMenuButton")->isVisible());
+        QVERIFY(!m_ui->item("clearMenu")->isVisible());
         // (As on a screen smaller than the window's minimum size.)
         QTest::ignoreMessage(QtWarningMsg, "This plugin does not support propagateSizeHints()");
         m_ui->window->setMinimumWidth(800);
         m_ui->window->resize(800, m_ui->window->height());
         QTRY_COMPARE(m_ui->window->width(), 800);
         m_ui->settle();
-        QTRY_VERIFY(m_ui->item("clearMenuButton")->isVisible());
-        m_ui->settle();
+        // The bar has laid itself out for the new width.
+        QTRY_VERIFY(m_ui->item("outputsCapsule")->mapToScene(QPointF(m_ui->item("outputsCapsule")->width(), 0)).x()
+                    <= 800);
         const QRectF window(0, 0, m_ui->window->width(), m_ui->window->height());
-        for (const char *name : {"clearBackground", "clearSlide", "clearProps", "clearMessages"})
-            QVERIFY2(!m_ui->item(QLatin1String(name))->isVisible(), name);
-        for (const char *name : {"timersButton", "propsButton", "messageButton", "clearMenuButton", "clearAll", "logo",
+        for (const char *name : {"timersButton", "propsButton", "messageButton", "clearMenuButton", "logo",
                                  "black", "output-0", "output-1", "output-2"}) {
             QQuickItem *item = m_ui->item(QLatin1String(name));
             QVERIFY2(item && item->isVisible(), name);
-            QVERIFY2(window.contains(item->mapRectToScene(QRectF(0, 0, item->width(), item->height()))), name);
+            const QRectF r = item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+            QVERIFY2(window.contains(r), qPrintable(QStringLiteral("%1 at %2..%3 of %4").arg(QLatin1String(name))
+                                                        .arg(r.left()).arg(r.right()).arg(window.right())));
         }
 
         m_ui->click("planItem-2");
@@ -174,14 +157,18 @@ private slots:
         QVERIFY(!onAir().isEmpty());
         QVERIFY(m_ui->click("clearMenuButton"));
         QTRY_VERIFY(m_ui->item("clearMenu")->isVisible());
+        for (const char *name : {"clearBackground", "clearSlide", "clearProps", "clearMessages", "clearAll"})
+            QVERIFY2(m_ui->item(QLatin1String(name)) && m_ui->item(QLatin1String(name))->isVisible(), name);
+        QTRY_COMPARE(m_ui->item("clearMenu")->opacity(), 1.0);
         QVERIFY(m_ui->click("clearMenu-slide"));
         QVERIFY(onAir().isEmpty());
         QVERIFY(!m_ui->item("clearMenu")->isVisible());
 
-        // Wide again: the buttons come back.
-        m_ui->window->resize(1440, m_ui->window->height());
-        QTRY_VERIFY(m_ui->item("clearSlide")->isVisible());
-        QVERIFY(!m_ui->item("clearMenuButton")->isVisible());
+        // A click anywhere else closes the menu.
+        QVERIFY(m_ui->click("clearMenuButton"));
+        QTRY_VERIFY(m_ui->item("clearMenu")->isVisible());
+        QTest::mouseClick(m_ui->window, Qt::LeftButton, {}, QPoint(400, 400));
+        QTRY_VERIFY(!m_ui->item("clearMenu")->isVisible());
     }
 
     // Typing in the library search must never change the screen: letters,

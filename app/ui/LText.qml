@@ -4,6 +4,6 @@ import QtQuick
 Text {
     color: Theme.text
     font.family: Theme.fontFamily
-    font.pixelSize: 13
+    font.pixelSize: Theme.fontBody
     elide: Text.ElideRight
 }

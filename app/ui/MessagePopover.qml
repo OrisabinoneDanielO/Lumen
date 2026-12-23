@@ -29,18 +29,16 @@ GlassPopup {
 
     function focusInput() { input.focusInput() }
 
-    width: 420
+    width: Theme.popoverNarrow
     height: Math.min(column.implicitHeight + 24, roomBelow)
 
     component Small: LButton {
-        implicitHeight: 28
-        radius: 6
-        fontSize: 11
+        size: "small"
     }
     // A label at the start of a Look row.
     component RowLabel: LText {
         Layout.preferredWidth: 72
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontCaption
         color: Theme.textMuted
         elide: Text.ElideRight
     }
@@ -48,7 +46,7 @@ GlassPopup {
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: Theme.popoverPadding
         contentWidth: width
         contentHeight: column.implicitHeight
         clip: true
@@ -60,24 +58,15 @@ GlassPopup {
         width: flick.width
         spacing: 8
 
-        RowLayout {
-            Layout.fillWidth: true
-            SectionLabel {
-                Layout.fillWidth: true
-                text: qsTr("MESSAGE")
-            }
-            LButton {
-                text: "✕"
-                variant: "ghost"
-                implicitHeight: 28
-                onClicked: root.closeRequested()
-            }
+        PopoverHeader {
+            title: qsTr("MESSAGE")
+            onCloseRequested: root.closeRequested()
         }
         LText {
             Layout.fillWidth: true
             visible: root.controller.messageShown !== ""
             text: qsTr("On screen: %1").arg(root.controller.messageShown)
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.liveText
         }
         // Templates with fields.
@@ -88,13 +77,11 @@ GlassPopup {
             Repeater {
                 model: root.templates ? root.templates.templates : null
                 delegate: LButton {
+                    size: "small"
                     required property int index
                     required property string name
                     objectName: "messageTemplate-" + index
                     text: name
-                    implicitHeight: 28
-                    radius: 6
-                    fontSize: 11
                     variant: root.templateRow === index ? "primary" : "default"
                     onClicked: {
                         root.fieldValues = ({})
@@ -108,7 +95,7 @@ GlassPopup {
             visible: root.templateRow >= 0
             text: root.templateRow >= 0 ? root.templates.templates.get(root.templateRow).text : ""
             wrapMode: Text.WordWrap
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.textMuted
         }
         Repeater {
@@ -161,16 +148,12 @@ GlassPopup {
                 objectName: "messageStill"
                 text: qsTr("Still")
                 variant: !root.ticker ? "primary" : "default"
-                implicitHeight: 30
-                radius: 6
                 onClicked: root.controller.setMessageOption("ticker", false)
             }
             LButton {
                 objectName: "messageTicker"
                 text: qsTr("Scroll")
                 variant: root.ticker ? "primary" : "default"
-                implicitHeight: 30
-                radius: 6
                 onClicked: root.controller.setMessageOption("ticker", true)
             }
             LButton {
@@ -182,16 +165,12 @@ GlassPopup {
                 Layout.maximumWidth: implicitWidth
                 text: qsTr("Colours & size…")
                 variant: root.styling ? "primary" : "default"
-                implicitHeight: 30
-                radius: 6
                 onClicked: root.styling = !root.styling
             }
             Item { Layout.fillWidth: true }
             LButton {
                 objectName: "messageHide"
                 text: qsTr("Hide")
-                implicitHeight: 30
-                radius: 6
                 onClicked: root.controller.hideMessage()
             }
             LButton {
@@ -199,8 +178,6 @@ GlassPopup {
                 objectName: "messageShow"
                 text: qsTr("Show")
                 variant: "primary"
-                implicitHeight: 30
-                radius: 6
                 onClicked: {
                     if (root.templateRow >= 0)
                         root.templates.show(root.templateRow, root.fieldValues, root.ticker)
@@ -292,7 +269,7 @@ GlassPopup {
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             color: Theme.warnText
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
         }
         // The alert queue: urgent lines that wait their turn and show one at
         // a time over everything, each a few times.
@@ -302,7 +279,7 @@ GlassPopup {
             text: qsTr("Type above, then add to the queue. Each alert shows in turn over the slides and video, a few times, then the next.")
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.textMuted
         }
         RowLayout {
@@ -367,14 +344,14 @@ GlassPopup {
                     text: alertRow.index === 0 && root.controller.alertOnScreen
                           ? qsTr("On screen (%1 of %2): %3").arg(root.controller.alertShownTimes).arg(root.controller.alertRepeat).arg(alertRow.modelData)
                           : alertRow.modelData
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: alertRow.index === 0 && root.controller.alertOnScreen ? Theme.liveText : Theme.text
                 }
                 LButton {
+                    size: "small"
                     objectName: "alertRemove-" + alertRow.index
                     text: "✕"
                     variant: "ghost"
-                    implicitHeight: 28
                     onClicked: root.controller.removeAlert(alertRow.index)
                 }
             }
@@ -399,7 +376,7 @@ GlassPopup {
                     anchors.leftMargin: 8
                     verticalAlignment: Text.AlignVCenter
                     text: recent.modelData
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                 }
                 MouseArea {
                     id: recentMouse

@@ -53,7 +53,7 @@ GlassPopup {
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
             text: (entry.tick ? (entry.checked ? "✓ " : "  ") : "") + entry.text
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontCaption
             font.weight: entry.checked && !entry.tick ? Font.DemiBold : Font.Normal
         }
         MouseArea {
@@ -115,7 +115,7 @@ GlassPopup {
                 text: qsTr("The slides always stay. Hiding Preview and Live shows the small live tile.")
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
 
@@ -182,9 +182,6 @@ GlassPopup {
                 LButton {
                     objectName: "layoutSave"
                     text: qsTr("Save layout as…")
-                    implicitHeight: 32
-                    radius: 6
-                    fontSize: 12
                     variant: "primary"
                     enabled: nameField.text.trim() !== ""
                     opacity: enabled ? 1 : 0.5

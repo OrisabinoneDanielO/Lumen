@@ -89,13 +89,11 @@ GlassPopup {
         pictureDialog.active = true
     }
 
-    width: 420
+    width: Theme.popoverNarrow
     height: Math.min(column.implicitHeight + 24, 640, roomBelow)
 
     component Small: LButton {
-        implicitHeight: 28
-        radius: 6
-        fontSize: 11
+        size: "small"
     }
 
     // A labelled line of choices, wrapping within the popover.
@@ -109,7 +107,7 @@ GlassPopup {
             Layout.preferredWidth: 84
             Layout.alignment: Qt.AlignTop
             Layout.topMargin: 6
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.textMuted
         }
         Flow {
@@ -219,7 +217,7 @@ GlassPopup {
             elide: Text.ElideNone
             topPadding: 6
             text: qsTr("No timers yet. Add one in Timers (for example Until a date: New Year).")
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.textMuted
         }
         Repeater {
@@ -305,7 +303,7 @@ GlassPopup {
                         return p.title
                 return pictureChoice.current.startsWith("file:") ? "" : pictureChoice.currentName
             }
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.textMuted
         }
     }
@@ -331,7 +329,7 @@ GlassPopup {
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: Theme.popoverPadding
         contentWidth: width // never wider than the popover (long names were cut off)
         contentHeight: column.implicitHeight
         clip: true
@@ -343,15 +341,9 @@ GlassPopup {
             width: flick.width
             spacing: 8
 
-            RowLayout {
-                Layout.fillWidth: true
-                SectionLabel {
-                    Layout.fillWidth: true
-                    text: qsTr("PROPS")
-                }
-                // The sermon (a centre text) and the minister (a lower
-                // third) as one card over the whole screen; again: back.
-                // Move & resize: the Preview becomes a canvas to drag props on.
+            PopoverHeader {
+                title: qsTr("PROPS")
+                onCloseRequested: root.closeRequested()
                 Small {
                     objectName: "propArrange"
                     enabled: root.props.props.count > 0
@@ -370,11 +362,6 @@ GlassPopup {
                                      : qsTr("Full screen needs a centre text and a lower third")
                     onClicked: root.props.toggleFullScreen()
                 }
-                Small {
-                    text: "✕"
-                    variant: "ghost"
-                    onClicked: root.closeRequested()
-                }
             }
             LText {
                 Layout.fillWidth: true
@@ -383,7 +370,7 @@ GlassPopup {
                 text: root.props.props.count === 0
                       ? qsTr("No props yet. Make one under + New prop below: it stays on the screen over the slides until you hide it.")
                       : qsTr("Stay on the screen over the slides. Show or hide each one; Edit changes it, even while it shows. Full screen shows a centre text (the sermon) and a lower third (the minister) together across the screen.")
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
 
@@ -476,7 +463,7 @@ GlassPopup {
                                 Layout.fillWidth: true
                                 visible: text !== ""
                                 text: row.summary
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontCaption
                                 color: Theme.textMuted
                             }
                         }
@@ -618,7 +605,7 @@ GlassPopup {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 40
                                     horizontalAlignment: Text.AlignRight
-                                    font.pixelSize: 11
+                                    font.pixelSize: Theme.fontCaption
                                     text: scaleTrack.shown + "%"
                                 }
                             }
@@ -770,7 +757,7 @@ GlassPopup {
                             wrapMode: Text.WordWrap
                             maximumLineCount: 2
                             text: tab.modelData.t
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontCaption
                             font.weight: tab.chosen ? Font.DemiBold : Font.Normal
                             color: tab.chosen ? Theme.textOnLive : Theme.text
                             lineHeight: 0.9
@@ -793,7 +780,7 @@ GlassPopup {
                     : root.newKind === "centre" ? qsTr("A topic and some text in a box across the screen.")
                     : root.newKind === "bug" ? qsTr("A small picture or logo in a corner (not the full-screen Logo, F6).")
                     : qsTr("A heading and a live timer in a corner, e.g. Countdown to the New Year. Timers are made in Timers.")
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
 
@@ -997,7 +984,7 @@ GlassPopup {
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
                 color: Theme.warnText
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
             }
         }
     }

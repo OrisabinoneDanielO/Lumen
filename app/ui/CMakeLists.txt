@@ -21,6 +21,7 @@ qt_add_qml_module(lumen_ui
         UpdatePopover.qml
         Theme.qml
         LText.qml
+        PopoverHeader.qml
         SectionLabel.qml
         LButton.qml
         LumenLogo.qml

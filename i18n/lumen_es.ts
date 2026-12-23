@@ -4036,6 +4036,10 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
 <context>
     <name>Toolbar</name>
     <message>
+        <source>Background</source>
+        <translation>Fondo</translation>
+    </message>
+    <message>
         <source>Show</source>
         <translation>Presentar</translation>
     </message>
@@ -4150,6 +4154,13 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source> not connected</source>
         <translation> no conectada</translation>
+    </message>
+</context>
+<context>
+    <name>PopoverHeader</name>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
     </message>
 </context>
 <context>

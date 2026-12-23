@@ -17,7 +17,7 @@ GlassPopup {
     property int inputsFor: -1
     property bool adding: false
 
-    width: 460
+    width: Theme.popoverWide
     height: Math.min(column.implicitHeight + 24, roomBelow)
 
     Component.onCompleted: projectors.polling = true
@@ -31,7 +31,7 @@ GlassPopup {
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: Theme.popoverPadding
         contentWidth: width
         contentHeight: column.implicitHeight
         clip: true
@@ -43,24 +43,14 @@ GlassPopup {
         width: flick.width
         spacing: 8
 
-        RowLayout {
-            Layout.fillWidth: true
-            SectionLabel {
-                Layout.fillWidth: true
-                text: qsTr("PROJECTORS")
-            }
+        PopoverHeader {
+            title: qsTr("PROJECTORS")
+            onCloseRequested: root.closeRequested()
             LButton {
+                size: "small"
                 objectName: "projectorAdd"
                 text: root.adding ? qsTr("Cancel") : qsTr("Add projector")
-                implicitHeight: 28
-                radius: 6
                 onClicked: root.adding = !root.adding
-            }
-            LButton {
-                text: "✕"
-                variant: "ghost"
-                implicitHeight: 28
-                onClicked: root.closeRequested()
             }
         }
         LText {
@@ -69,7 +59,7 @@ GlassPopup {
             text: qsTr("No projectors yet. Add one by its IP address (it must support PJLink and be on the same network).")
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.textMuted
         }
 
@@ -108,15 +98,14 @@ GlassPopup {
                     text: root.projectors.message
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.warnText
                 }
                 LButton {
+                    size: "small"
                     objectName: "projectorSave"
                     text: qsTr("Add")
                     variant: "primary"
-                    implicitHeight: 28
-                    radius: 6
                     onClicked: {
                         if (root.projectors.addProjector(nameField.text, hostField.text, passwordField.text)) {
                             nameField.text = hostField.text = passwordField.text = ""
@@ -155,13 +144,13 @@ GlassPopup {
                     LText {
                         Layout.fillWidth: true
                         text: row.name
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.fontBody
                         font.weight: Font.DemiBold
                     }
                     LText {
                         objectName: "projectorStatus-" + row.index
                         text: row.statusText
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontCaption
                         color: root.statusColour(row.status)
                     }
                 }
@@ -171,42 +160,36 @@ GlassPopup {
                     LText {
                         Layout.fillWidth: true
                         text: row.host
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     LButton {
+                        size: "small"
                         objectName: "projectorPower-" + row.index
                         text: row.status === "on" || row.status === "warming" ? qsTr("Power off") : qsTr("Power on")
                         variant: row.status === "on" || row.status === "warming" ? "default" : "primary"
-                        implicitHeight: 28
-                        radius: 6
-                        fontSize: 11
                         onClicked: root.projectors.togglePower(row.index)
                     }
                     LButton {
+                        size: "small"
                         objectName: "projectorInput-" + row.index
                         text: qsTr("Input")
                         variant: root.inputsFor === row.index ? "primary" : "default"
                         enabled: row.inputs.length > 0
-                        implicitHeight: 28
-                        radius: 6
-                        fontSize: 11
                         onClicked: root.inputsFor = root.inputsFor === row.index ? -1 : row.index
                     }
                     LButton {
+                        size: "small"
                         objectName: "projectorBlank-" + row.index
                         text: row.blank ? qsTr("Show picture") : qsTr("Blank")
                         variant: row.blank ? "primary" : "default"
-                        implicitHeight: 28
-                        radius: 6
-                        fontSize: 11
                         onClicked: root.projectors.toggleBlank(row.index)
                     }
                     LButton {
+                        size: "small"
                         objectName: "projectorRemove-" + row.index
                         text: "✕"
                         variant: "ghost"
-                        implicitHeight: 28
                         onClicked: {
                             root.inputsFor = -1
                             root.projectors.removeProjector(row.index)
@@ -217,7 +200,7 @@ GlassPopup {
                     Layout.fillWidth: true
                     visible: row.detail !== ""
                     text: row.detail
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.warnText
                 }
                 Flow {
@@ -227,13 +210,11 @@ GlassPopup {
                     Repeater {
                         model: row.inputs
                         delegate: LButton {
+                            size: "small"
                             required property var modelData
                             objectName: "projectorInputChoice-" + row.index + "-" + modelData.code
                             text: modelData.name
                             variant: row.input === modelData.code ? "primary" : "default"
-                            implicitHeight: 26
-                            radius: 6
-                            fontSize: 11
                             onClicked: root.projectors.selectInput(row.index, modelData.code)
                         }
                     }
@@ -247,7 +228,7 @@ GlassPopup {
             text: root.projectors.message
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.warnText
         }
 
@@ -265,14 +246,13 @@ GlassPopup {
                     text: option.modelData.label
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                 }
                 LButton {
+                    size: "small"
                     objectName: "projectorOption-" + option.modelData.key
                     text: root.projectors[option.modelData.key] ? qsTr("On") : qsTr("Off")
                     variant: root.projectors[option.modelData.key] ? "primary" : "default"
-                    implicitHeight: 28
-                    radius: 6
                     onClicked: root.projectors[option.modelData.key] = !root.projectors[option.modelData.key]
                 }
             }

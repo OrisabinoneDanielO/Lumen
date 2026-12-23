@@ -13,18 +13,16 @@ GlassPopup {
     signal closeRequested()
     growFrom: Item.TopLeft
 
-    width: 460
+    width: Theme.popoverWide
     height: Math.min(column.implicitHeight + 24, 760, roomBelow)
 
     component Small: LButton {
-        implicitHeight: 28
-        radius: 6
-        fontSize: 11
+        size: "small"
     }
 
     Flickable {
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: Theme.popoverPadding
         contentHeight: column.implicitHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -34,17 +32,9 @@ GlassPopup {
             width: parent.width
             spacing: 8
 
-            RowLayout {
-                Layout.fillWidth: true
-                SectionLabel {
-                    Layout.fillWidth: true
-                    text: qsTr("REMOTE CONTROL")
-                }
-                Small {
-                    text: "✕"
-                    variant: "ghost"
-                    onClicked: root.closeRequested()
-                }
+            PopoverHeader {
+                title: qsTr("REMOTE CONTROL")
+                onCloseRequested: root.closeRequested()
             }
 
             // ---- phone and tablet ----
@@ -75,7 +65,7 @@ GlassPopup {
                     spacing: 4
                     LText {
                         text: qsTr("On a phone on this network, open:")
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     Repeater {
@@ -106,7 +96,7 @@ GlassPopup {
                     }
                     LText {
                         text: qsTr("and enter the code")
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     RowLayout {
@@ -121,11 +111,9 @@ GlassPopup {
                         }
                         // Kept until changed here (phones then enter it again).
                         LButton {
+                            size: "small"
                             objectName: "remoteNewCode"
                             text: qsTr("New code")
-                            implicitHeight: 28
-                            radius: 6
-                            fontSize: 11
                             onClicked: root.remote.newCode()
                         }
                     }
@@ -148,7 +136,7 @@ GlassPopup {
                         text: root.osc.enabled ? root.osc.status
                                                : qsTr("For show control and tablet apps: /lumen/next, /lumen/previous, /lumen/slide 3, …")
                         wrapMode: Text.WordWrap
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                 }
@@ -178,7 +166,7 @@ GlassPopup {
                               : root.midi.devices.length === 0 ? qsTr("No MIDI device found yet; plug one in")
                               : qsTr("Listening to: %1").arg(root.midi.devices.join(", "))
                         wrapMode: Text.WordWrap
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                 }
@@ -193,7 +181,7 @@ GlassPopup {
             LText {
                 visible: root.midi.enabled && root.midi.last !== ""
                 text: qsTr("Last: %1").arg(root.midi.last)
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.liveText
             }
             Repeater {
@@ -208,11 +196,11 @@ GlassPopup {
                     LText {
                         Layout.fillWidth: true
                         text: mapping.label
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontCaption
                     }
                     LText {
                         text: root.midi.learning === mapping.action ? qsTr("Press a key or pad…") : mapping.message
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontCaption
                         color: root.midi.learning === mapping.action ? Theme.liveText : Theme.textMuted
                     }
                     Small {
