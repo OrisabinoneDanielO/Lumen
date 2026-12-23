@@ -140,7 +140,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 visible: element.modelData.type === "shape"
-                color: element.s.fill || "#F08A24"
+                color: element.s.fill || "#39FF88"
                 radius: element.s.shape === "ellipse" ? Math.min(width, height) / 2 : (element.s.radius || 0) * root.unit
                 border.color: element.s.border || "transparent"
                 border.width: (element.s.borderWidth || 0) * root.unit

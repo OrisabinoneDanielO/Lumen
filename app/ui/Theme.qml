@@ -222,7 +222,7 @@ QtObject {
     readonly property color slideGuide: "#40FFFFFF"       // the editor's title-safe area
     readonly property color slideGuideStrong: "#55FFFFFF" // the theme editor's safe area
     readonly property color slideHandle: "#30FFFFFF"      // an element not chosen in the editor
-    readonly property color slideShapeFill: "#F08A24"     // a new shape's fill (a slide colour)
+    readonly property color slideShapeFill: "#39FF88"     // a new shape's fill (a slide colour)
     readonly property color slideThemeSwatch: "#14213D"   // "Theme's" background in the song words picker
     // Feedback drawn over a slide picture.
     readonly property color slideHoverVeil: "#14FFFFFF"

@@ -564,7 +564,7 @@ bool EditorController::addElement(const QString &type, const QUrl &media)
         break;
     case ElementType::Shape:
         e.frame = QRectF(660, 340, 600, 400);
-        e.style = {{"fill", "#F08A24"}, {"shape", "rect"}, {"radius", 24}};
+        e.style = {{"fill", "#39FF88"}, {"shape", "rect"}, {"radius", 24}};
         break;
     case ElementType::Image:
     case ElementType::Video:

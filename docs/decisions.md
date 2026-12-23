@@ -1047,3 +1047,7 @@ The user asked for the stage display's NOW label and timers in the neon green (#
 ## 2026-12-23: A lower third's bar is green unless chosen
 
 The user asked for the lower third's bar in the neon green. Its default (when no colour is chosen for the prop) is now #39FF88; a colour chosen per prop is kept.
+
+## 2026-12-23: A new shape is filled green
+
+The user asked for a new slide-editor shape to start filled with the neon green (#39FF88) instead of orange. The orange stays among the colours offered to pick.
