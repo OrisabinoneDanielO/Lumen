@@ -700,22 +700,46 @@ QString OperatorController::shownKey() const
     return core::songs::transposeKey(selected()->key, selected()->transpose);
 }
 
+int OperatorController::shownCapo() const
+{
+    return shownIsSong() ? selected()->capo : 0;
+}
+
 void OperatorController::transposeShown(int semitones)
 {
-    if (!shownIsSong() || !m_db || semitones == 0)
+    if (shownIsSong() && semitones != 0)
+        setShownTranspose(selected()->transpose + semitones);
+}
+
+void OperatorController::setShownTranspose(int semitones)
+{
+    if (!shownIsSong() || !m_db)
         return;
-    const int transpose = std::clamp(selected()->transpose + semitones, -11, 11);
+    saveShownChordSetting(QStringLiteral("transpose"), std::clamp(semitones, -11, 11));
+}
+
+void OperatorController::setShownCapo(int fret)
+{
+    if (!shownIsSong() || !m_db)
+        return;
+    saveShownChordSetting(QStringLiteral("capo"), std::clamp(fret, 0, 9));
+}
+
+// Stores "transpose" or "capo" with the song and updates every view of it.
+void OperatorController::saveShownChordSetting(const QString &name, int value)
+{
     const QString presentationId = selected()->presentationId;
     using core::data::Presentation;
     using core::data::Repository;
     if (auto p = Repository<Presentation>(*m_db).get(presentationId); p.ok()) {
-        p.value().metadata.insert(QStringLiteral("transpose"), transpose);
+        p.value().metadata.insert(name, value);
         if (auto updated = Repository<Presentation>(*m_db).update(p.value()); !updated.ok())
-            qWarning("Transposition not saved: %s", qPrintable(updated.error().message));
+            qWarning("Chord setting not saved: %s", qPrintable(updated.error().message));
     }
     const auto apply = [&](ItemView &view) {
-        if (view.presentationId == presentationId)
-            view.transpose = transpose;
+        if (view.presentationId != presentationId)
+            return;
+        (name == QLatin1String("capo") ? view.capo : view.transpose) = value;
     };
     if (m_plan) {
         for (ItemView &item : m_plan->items)
@@ -726,13 +750,27 @@ void OperatorController::transposeShown(int semitones)
     emit stateChanged();
 }
 
-QString OperatorController::chordsForStage(const QString &chordPro, int transpose, const QString &key)
+QJsonArray OperatorController::chordLinesForStage(const QString &chordPro, int transpose, const QString &key, int capo)
+{
+    QJsonArray lines;
+    if (chordPro.isEmpty())
+        return lines;
+    const QString moved = core::songs::chordsForBand(chordPro, transpose, capo, key);
+    for (const QString &line : moved.split(u'\n')) {
+        const auto parsed = core::songs::parseChordLine(line);
+        QJsonArray chords;
+        for (const auto &mark : parsed.chords)
+            chords.append(QJsonObject{{"at", mark.at}, {"name", mark.name}});
+        lines.append(QJsonObject{{"text", parsed.text}, {"chords", chords}});
+    }
+    return lines;
+}
+
+QString OperatorController::chordsForStage(const QString &chordPro, int transpose, const QString &key, int capo)
 {
     if (chordPro.isEmpty())
         return {};
-    const bool flats = key.isEmpty() ? chordPro.contains(QLatin1String("b]")) || chordPro.contains(QLatin1String("b/"))
-                                     : core::songs::keyUsesFlats(core::songs::transposeKey(key, transpose));
-    const QString moved = core::songs::transposeChordPro(chordPro, transpose, flats);
+    const QString moved = core::songs::chordsForBand(chordPro, transpose, capo, key);
     static const QRegularExpression chord(QStringLiteral(R"(\[([^\[\]\s]{1,12})\])"));
     QStringList lines;
     for (const QString &line : moved.split(u'\n')) {
@@ -3881,6 +3919,10 @@ QJsonObject OperatorController::stageState() const
             detail << tr("Key of %1 (written in %2)").arg(core::songs::transposeKey(live->key, live->transpose), live->key);
         else if (!live->key.isEmpty())
             detail << tr("Key of %1").arg(live->key);
+        if (live->capo > 0 && !live->key.isEmpty())
+            detail << tr("Capo %1 (shapes in %2)").arg(live->capo).arg(core::songs::capoKey(live->key, live->transpose, live->capo));
+        else if (live->capo > 0)
+            detail << tr("Capo %1").arg(live->capo);
         if (!live->notes.isEmpty())
             detail << live->notes; // the plan item's notes, in the header
         state.insert("detail", detail.join(QStringLiteral(" · ")));
@@ -3913,7 +3955,10 @@ QJsonObject OperatorController::stageState() const
         }
         // For the band (the Chords layout): the same lines with chords.
         if (!slide.chords.isEmpty())
-            state.insert("nowChords", chordsForStage(slide.chords, live->transpose, live->key));
+        {
+            state.insert("nowChords", chordsForStage(slide.chords, live->transpose, live->key, live->capo));
+            state.insert("nowChordLines", chordLinesForStage(slide.chords, live->transpose, live->key, live->capo));
+        }
         // The arrangement, with the part on air marked: each change of group
         // in play order is the next chip.
         int chip = 0;
@@ -3930,8 +3975,10 @@ QJsonObject OperatorController::stageState() const
         const SlideView &next = view->slides[size_t(previewSlide())];
         state.insert("next", next.text.isEmpty() && !next.mediaKind.isEmpty() ? view->title : next.text);
         state.insert("nextGroup", next.group);
-        if (!next.chords.isEmpty())
-            state.insert("nextChords", chordsForStage(next.chords, view->transpose, view->key));
+        if (!next.chords.isEmpty()) {
+            state.insert("nextChords", chordsForStage(next.chords, view->transpose, view->key, view->capo));
+            state.insert("nextChordLines", chordLinesForStage(next.chords, view->transpose, view->key, view->capo));
+        }
     }
     // Corner props on the output: the stage may show them too (its own
     // switches decide). The countdown carries the timer's wall-clock times,

@@ -45,6 +45,8 @@ QString elementName(const QString &id)
         return QObject::tr("Timer");
     if (id == QLatin1String("notes"))
         return QObject::tr("Notes");
+    if (id == QLatin1String("chords"))
+        return QObject::tr("Chords");
     return QObject::tr("Message");
 }
 
@@ -59,10 +61,18 @@ QJsonObject placed(const QString &id, bool on, int x, int y, int w, int h)
 
 } // namespace
 
+bool StageController::elementsShow(const QJsonArray &elements, const QString &id)
+{
+    for (const QJsonValue &e : elements)
+        if (e.toObject().value("id").toString() == id)
+            return true;
+    return false;
+}
+
 QStringList StageController::elementIds()
 {
     return {QStringLiteral("now"), QStringLiteral("next"), QStringLiteral("clock"), QStringLiteral("timer"),
-            QStringLiteral("notes"), QStringLiteral("message")};
+            QStringLiteral("notes"), QStringLiteral("chords"), QStringLiteral("message")};
 }
 
 StageController::StageController(OperatorController &op, TimerController &timers, QObject *parent)
@@ -296,6 +306,15 @@ void StageController::setShowProps(bool on)
     push();
 }
 
+void StageController::setShowChords(bool on)
+{
+    if (on == m_showChords)
+        return;
+    m_showChords = on;
+    emit changed();
+    push();
+}
+
 void StageController::setShowBugs(bool on)
 {
     if (on == m_showBugs)
@@ -356,6 +375,14 @@ QJsonObject StageController::state() const
         // Placed by the operator: the renderer draws only these elements.
         state.insert("layout", QStringLiteral("custom"));
         state.insert("elements", elements);
+    }
+    // Chords above the words on Now and Next: by the option, and always in
+    // the Band layout. The audience's outputs never get them.
+    const bool chordsOn = m_showChords || key == QLatin1String("band");
+    state.insert("chordsOn", chordsOn);
+    if (!chordsOn && !elementsShow(elements, QStringLiteral("chords"))) {
+        state.remove("nowChordLines");
+        state.remove("nextChordLines");
     }
     if (!m_message.isEmpty())
         state.insert("message", m_message);

@@ -38,6 +38,11 @@ Window {
     readonly property real topClear: layout === "custom" || layout === "lyrics" ? 0 : px(layout === "clock" ? 230 : 92)
     readonly property real bottomClear: layout !== "custom" && (stage.message || "") !== "" ? px(96) : 0
 
+    // Chords above the words on Now and Next (the stage option, or the Band
+    // layout): the operator sends the lines with their chords.
+    readonly property bool chordsNow: !!stage.chordsOn && (stage.nowChordLines || []).length > 0
+    readonly property bool chordsNext: !!stage.chordsOn && (stage.nextChordLines || []).length > 0
+
     function px(value) { return Math.max(1, Math.round(value * unit)) }
     function clockText(wallMs) {
         const now = new Date(wallMs)
@@ -68,19 +73,32 @@ Window {
                 width: placed.width * modelData.w / 100
                 height: placed.height * modelData.h / 100
                 visible: kind === "now" || kind === "next" || kind === "clock" || kind === "timer"
-                         || kind === "notes" || kind === "message"
+                         || kind === "notes" || kind === "chords" || kind === "message"
                 // Timers and messages are shown only when there is one.
-                readonly property string text: kind === "now" ? (stageWindow.stage.now || "")
+                // The chord block takes over from the words where there are chords.
+                readonly property var chordLines: kind === "chords" ? (stageWindow.stage.nowChordLines || [])
+                    : kind === "now" && stageWindow.chordsNow ? stageWindow.stage.nowChordLines
+                    : kind === "next" && stageWindow.chordsNext ? stageWindow.stage.nextChordLines : []
+                readonly property string text: kind === "now" || kind === "chords" ? (stageWindow.stage.now || "")
                     : kind === "next" ? (stageWindow.stage.next || "")
                     : kind === "clock" ? stageWindow.clockText(stageWindow.scene.wallMs)
                     : kind === "timer" ? (stageWindow.timer ? stageWindow.scene.timerText(stageWindow.timer.spec, stageWindow.scene.wallMs) : "")
                     : kind === "notes" ? (stageWindow.stage.notes || "")
                     : (stageWindow.stage.message || "")
                 readonly property bool big: kind === "clock" || kind === "timer"
+                ChordBlock {
+                    objectName: "stage" + box.kind.charAt(0).toUpperCase() + box.kind.slice(1) + "Chords"
+                    visible: box.chordLines.length > 0
+                    anchors.fill: parent
+                    lines: box.chordLines
+                    basePixelSize: stageWindow.px(box.kind === "next" ? 32 : 54)
+                    weight: box.kind === "next" ? Font.DemiBold : Font.Bold
+                    textColor: box.kind === "next" ? "#C3CAD6" : "#FFFFFF"
+                }
                 Text {
                     renderTypeQuality: Text.VeryHighRenderTypeQuality
                     objectName: "stage" + box.kind.charAt(0).toUpperCase() + box.kind.slice(1)
-                    visible: box.text !== ""
+                    visible: box.text !== "" && box.chordLines.length === 0
                     anchors.fill: parent
                     text: box.text
                     color: box.kind === "timer" || box.kind === "notes" ? "#F2C38B"
@@ -234,11 +252,12 @@ Window {
                 Text {
                     renderTypeQuality: Text.VeryHighRenderTypeQuality
                     objectName: "stageNow"
+                    visible: !stageWindow.chordsNow
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     // The Chords layout: the lines with their chords (styled
                     // text from the operator window, already escaped).
-                    readonly property bool chorded: stageWindow.layout === "chords" && (stageWindow.stage.nowChords || "") !== ""
+                    readonly property bool chorded: stageWindow.layout === "chords" && !stageWindow.chordsNow && (stageWindow.stage.nowChords || "") !== ""
                     // Words emphasised on the output (scripture): the same
                     // emphasis, built here from spans with the words escaped.
                     readonly property var emphasis: stageWindow.stage.nowEmphasis || []
@@ -256,6 +275,14 @@ Window {
                     font.pixelSize: px(stageWindow.layout === "lyrics" ? 72 : stageWindow.layout === "clock" ? 36 : 54)
                     font.weight: Font.Bold
                     lineHeight: 1.25
+                }
+                ChordBlock {
+                    objectName: "stageNowChords"
+                    visible: stageWindow.chordsNow
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    lines: stageWindow.stage.nowChordLines || []
+                    basePixelSize: px(stageWindow.layout === "lyrics" ? 72 : stageWindow.layout === "clock" ? 36 : 54)
                 }
             }
 
@@ -285,9 +312,10 @@ Window {
                 Text {
                     renderTypeQuality: Text.VeryHighRenderTypeQuality
                     objectName: "stageNext"
+                    visible: !stageWindow.chordsNext
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    readonly property bool chorded: stageWindow.layout === "chords" && (stageWindow.stage.nextChords || "") !== ""
+                    readonly property bool chorded: stageWindow.layout === "chords" && !stageWindow.chordsNext && (stageWindow.stage.nextChords || "") !== ""
                     textFormat: chorded ? Text.StyledText : Text.PlainText
                     text: chorded ? stageWindow.stage.nextChords : (stageWindow.stage.next || "")
                     color: "#C3CAD6"
@@ -299,6 +327,16 @@ Window {
                     font.pixelSize: px(stageWindow.layout === "lyrics" ? 48 : 32)
                     font.weight: Font.DemiBold
                     lineHeight: 1.3
+                }
+                ChordBlock {
+                    objectName: "stageNextChords"
+                    visible: stageWindow.chordsNext
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    lines: stageWindow.stage.nextChordLines || []
+                    basePixelSize: px(stageWindow.layout === "lyrics" ? 48 : 32)
+                    weight: Font.DemiBold
+                    textColor: "#C3CAD6"
                 }
                 // The operator's private notes: here only, never on an output.
                 Text {

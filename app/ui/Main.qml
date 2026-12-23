@@ -1085,6 +1085,7 @@ Window {
         z: 50
         sourceComponent: StagePopover {
             stage: window.stageController
+            controller: window.controller
             onCloseRequested: stagePopover.active = false
         }
     }

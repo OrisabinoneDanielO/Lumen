@@ -13,6 +13,7 @@
 #include "lumen/core/show/showcontroller.h"
 #include "lumen/core/songs/songlibrary.h"
 
+#include <QJsonArray>
 #include <QObject>
 #include <QUrl>
 #include <QElapsedTimer>
@@ -154,6 +155,7 @@ class OperatorController : public QObject
     Q_PROPERTY(QString shownLoopEnd READ shownLoopEnd NOTIFY stateChanged)
     Q_PROPERTY(QString shownKey READ shownKey NOTIFY stateChanged)
     Q_PROPERTY(int shownTranspose READ shownTranspose NOTIFY stateChanged)
+    Q_PROPERTY(int shownCapo READ shownCapo NOTIFY stateChanged)
     Q_PROPERTY(QString shownVideoStart READ shownVideoStart NOTIFY stateChanged)
     Q_PROPERTY(QString shownVideoEnd READ shownVideoEnd NOTIFY stateChanged)
     // The video on the screen now (the Media layer), as its output reports.
@@ -417,9 +419,16 @@ public:
     // Moves the shown song's chords (and key) up or down by semitones, for
     // the stage display; kept with the song. Within an octave either way.
     Q_INVOKABLE void transposeShown(int semitones);
+    // The capo (0..9) the shown song's chord shapes are for; saved with it.
+    int shownCapo() const;
+    Q_INVOKABLE void setShownCapo(int fret);
+    // Sets the transposition outright (-11..11), saved with the song.
+    Q_INVOKABLE void setShownTranspose(int semitones);
     // ChordPro lines as styled text for the stage: chords in colour before
     // their syllable, transposed.
-    static QString chordsForStage(const QString &chordPro, int transpose, const QString &key);
+    static QString chordsForStage(const QString &chordPro, int transpose, const QString &key, int capo = 0);
+    // The same lines for the stage's chord drawing: [{text, chords: [{at, name}]}].
+    static QJsonArray chordLinesForStage(const QString &chordPro, int transpose, const QString &key, int capo);
     QString shownVideoStart() const;
     QString shownVideoEnd() const;
     // Sets the shown video's start and end ("1:05", "65", "1:05.5"; an empty
@@ -776,6 +785,7 @@ signals:
     void readingChanged();
 
 private:
+    void saveShownChordSetting(const QString &name, int value);
     void stepItem(int direction);
     static constexpr int libraryItem = -2; // m_current when showing a library song
 

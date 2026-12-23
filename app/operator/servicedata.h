@@ -86,6 +86,7 @@ struct ItemView
     QString notes;          // the plan item's notes
     QString key;            // a song's key ("G"), for the stage display
     int transpose = 0;      // semitones the band plays it up (+) or down (-)
+    int capo = 0;           // capo fret (0..9): the stage shows the shapes for it
     int autoAdvance = 0;    // seconds per slide when live (looping); 0: by hand
     QString loopStopAt;     // "HH:mm" (or "HH:mm:ss"): the loop stops then; empty: never
     QString loopEnd;        // when it stops: "last" (leave the slide) or "clear"; empty: last

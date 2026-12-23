@@ -1646,6 +1646,10 @@
 <context>
     <name>QObject</name>
     <message>
+        <source>Chords</source>
+        <translation>Accords</translation>
+    </message>
+    <message>
         <source>The stream output did not start: %1</source>
         <translation>La sortie flux n&apos;a pas démarré : %1</translation>
     </message>
@@ -3392,6 +3396,34 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
 <context>
     <name>StagePopover</name>
     <message>
+        <source>CHORDS</source>
+        <translation>ACCORDS</translation>
+    </message>
+    <message>
+        <source>Show chords on stage</source>
+        <translation>Afficher les accords sur scène</translation>
+    </message>
+    <message>
+        <source>Transpose (semitones)</source>
+        <translation>Transposition (demi-tons)</translation>
+    </message>
+    <message>
+        <source>Capo (fret)</source>
+        <translation>Capodastre (case)</translation>
+    </message>
+    <message>
+        <source>Less</source>
+        <translation>Moins</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Plus</translation>
+    </message>
+    <message>
+        <source>Transpose and capo are kept with the song shown in the operator window. Chords are typed in Edit words, like [G]Amazing [C]grace.</source>
+        <translation>La transposition et le capodastre sont gardés avec le chant affiché dans la fenêtre de l&apos;opérateur. Les accords se saisissent dans Modifier les paroles, comme [G]Amazing [C]grace.</translation>
+    </message>
+    <message>
         <source>STAGE DISPLAY</source>
         <translation>RETOUR SCÈNE</translation>
     </message>
@@ -4393,6 +4425,14 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
 </context>
 <context>
     <name>lumen::app::OperatorController</name>
+    <message>
+        <source>Capo %1 (shapes in %2)</source>
+        <translation>Capodastre %1 (positions en %2)</translation>
+    </message>
+    <message>
+        <source>Capo %1</source>
+        <translation>Capodastre %1</translation>
+    </message>
     <message>
         <source>Song usage not saved: %1</source>
         <translation>Utilisation des chants non enregistrée : %1</translation>

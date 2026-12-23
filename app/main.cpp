@@ -654,9 +654,11 @@ int main(int argc, char *argv[])
     stageController.setCustomLayoutsJson(settings.value(QLatin1String(stageCustomKey)).toByteArray());
     if (const QString key = settings.value(QLatin1String(stageLayoutNameKey)).toString(); !key.isEmpty())
         stageController.setLayoutKey(key);
+    stageController.setShowChords(settings.value(QStringLiteral("stage/showChords"), false).toBool());
     QObject::connect(&stageController, &app::StageController::changed, &app, [&stageController] {
         QSettings().setValue(QLatin1String(stageLayoutKey), stageController.layout());
         QSettings().setValue(QLatin1String(stageLayoutNameKey), stageController.layoutKey());
+        QSettings().setValue(QLatin1String("stage/showChords"), stageController.showChords());
     });
     QObject::connect(&stageController, &app::StageController::customLayoutsChanged, &app, [&stageController] {
         QSettings().setValue(QLatin1String(stageCustomKey), stageController.customLayoutsJson());

@@ -39,4 +39,27 @@ QString transposeKey(const QString &key, int semitones);
 // Bbm, Ebm). F# is written with sharps.
 bool keyUsesFlats(const QString &key);
 
+
+// A lyric line split for drawing: the words with no chords in them, and each
+// chord with the character index in the words it sits before.
+struct ChordMark
+{
+    int at = 0;
+    QString name;
+};
+struct ChordLine
+{
+    QString text;
+    QList<ChordMark> chords;
+};
+ChordLine parseChordLine(const QString &line);
+// Chords as the band plays them: the song moved by `semitones` and shown as
+// shapes for a capo on fret `capo` (0..9), so the shape is `semitones - capo`
+// from the written chord. Sharps or flats follow the key the shapes are in
+// (the song's key if it has one, else the first chord): Bb not A#, F# not Gb.
+// Text that is not a chord is left alone.
+QString chordsForBand(const QString &chordPro, int semitones, int capo, const QString &key);
+// The key the capo shapes are in ("G" with a capo on 2 for a song in A).
+QString capoKey(const QString &key, int semitones, int capo);
+
 } // namespace lumen::core::songs
