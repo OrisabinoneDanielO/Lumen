@@ -66,6 +66,13 @@ class OperatorController : public QObject
     Q_PROPERTY(QString planId READ planId NOTIFY stateChanged)
     Q_PROPERTY(QString lastBackup READ lastBackup NOTIFY stateChanged)
     Q_PROPERTY(bool backupsAvailable READ backupsAvailable NOTIFY stateChanged)
+    // Scheduled backups (0.4.1): "daily", "weekly" (default) or "off"; an
+    // optional second folder; and whether media files are copied too.
+    Q_PROPERTY(QString backupInterval READ backupInterval WRITE setBackupInterval NOTIFY stateChanged)
+    Q_PROPERTY(QString backupIntervalText READ backupIntervalText NOTIFY stateChanged)
+    Q_PROPERTY(QString backupFolder READ backupFolder WRITE setBackupFolder NOTIFY stateChanged)
+    Q_PROPERTY(bool backupIncludeMedia READ backupIncludeMedia WRITE setBackupIncludeMedia NOTIFY stateChanged)
+    Q_PROPERTY(QString backupWarning READ backupWarning NOTIFY stateChanged)
     // Timers on Preview and Live (countdown slides), updated as they tick.
     Q_PROPERTY(QString previewTimerText READ previewTimerText NOTIFY timersTicked)
     Q_PROPERTY(QString liveTimerText READ liveTimerText NOTIFY timersTicked)
@@ -263,6 +270,14 @@ public:
     Q_INVOKABLE bool setPlanTimes(const QString &start, const QString &end);
     QString lastBackup() const;
     bool backupsAvailable() const { return m_backups != nullptr; }
+    QString backupInterval() const;
+    void setBackupInterval(const QString &name);
+    QString backupIntervalText() const;
+    QString backupFolder() const;
+    void setBackupFolder(const QString &folder); // a path or a file: URL; empty clears
+    bool backupIncludeMedia() const;
+    void setBackupIncludeMedia(bool on);
+    QString backupWarning() const;
     QString planId() const { return m_plan ? m_plan->id : QString(); }
     QString previewTimerText() const;
     QString liveTimerText() const;
@@ -879,6 +894,7 @@ private:
     void reloadPlan(int select);
     QList<QVariantMap> planRows() const;
     bool planFailed(const core::Status &status, const QString &what);
+    QString backupKindText(Backups::Kind kind) const;
 
     QString m_planMessage;
     TimerSource m_timerSource;
@@ -903,7 +919,7 @@ private:
     RowModel m_templatesModel{{"templateId", "name", "items"}};
     std::function<bool(const QString &)> m_scriptureAdder;
     bool importPlanList(const QString &path);
-    RowModel m_backupModel{{"path", "made", "size", "contents"}};
+    RowModel m_backupModel{{"path", "made", "size", "contents", "kind"}};
 
     PresentationLibrary *m_decks = nullptr;
     DeckImporter::Options m_deckOptions;

@@ -3455,6 +3455,7 @@ void OperatorController::attachBackups(Backups &backups, const QString &libraryP
     m_backups = &backups;
     m_libraryPath = libraryPath;
     m_importFolder = importFolder;
+    backups.setMediaFolder(importFolder);
     refreshBackups();
 }
 
@@ -3494,18 +3495,102 @@ void OperatorController::refreshBackups()
             rows << QVariantMap{{"path", entry.path},
                                 {"made", QLocale().toString(entry.made.toLocalTime(), QLocale::ShortFormat)},
                                 {"size", QLocale().formattedDataSize(entry.bytes)},
-                                {"contents", libraryContents(entry.path)}};
+                                {"contents", libraryContents(entry.path)},
+                                {"kind", backupKindText(entry.kind)}};
         }
     }
     m_backupModel.setRows(rows);
     emit stateChanged();
 }
 
+QString OperatorController::backupKindText(Backups::Kind kind) const
+{
+    switch (kind) {
+    case Backups::Kind::Auto:
+        return tr("Automatic");
+    case Backups::Kind::Manual:
+        return tr("Manual");
+    case Backups::Kind::BeforeUpgrade:
+        return tr("Before an update");
+    case Backups::Kind::BeforeRestore:
+        return tr("Before a restore");
+    }
+    return {};
+}
+
+// "2 days ago", "just now".
+static QString ageText(qint64 seconds)
+{
+    if (seconds < 90)
+        return OperatorController::tr("just now");
+    if (seconds < 90 * 60)
+        return OperatorController::tr("%n minute(s) ago", nullptr, int((seconds + 30) / 60));
+    if (seconds < 36 * 3600)
+        return OperatorController::tr("%n hour(s) ago", nullptr, int((seconds + 1800) / 3600));
+    return OperatorController::tr("%n day(s) ago", nullptr, int((seconds + 43200) / 86400));
+}
+
 QString OperatorController::lastBackup() const
 {
-    if (m_backupModel.rowCount() == 0)
+    const QDateTime last = m_backups ? m_backups->lastBackup() : QDateTime();
+    if (!last.isValid())
         return tr("No backups yet");
-    return tr("Last backup %1").arg(m_backupModel.get(0).value(QStringLiteral("made")).toString());
+    return tr("Last backup: %1").arg(ageText(last.secsTo(QDateTime::currentDateTimeUtc())));
+}
+
+QString OperatorController::backupInterval() const
+{
+    return m_backups ? Backups::intervalName(m_backups->interval()) : QStringLiteral("weekly");
+}
+
+void OperatorController::setBackupInterval(const QString &name)
+{
+    if (!m_backups)
+        return;
+    m_backups->setInterval(Backups::intervalFromName(name, m_backups->interval()));
+    QSettings().setValue(QStringLiteral("backups/interval"), backupInterval());
+    emit stateChanged();
+}
+
+QString OperatorController::backupIntervalText() const
+{
+    const QString name = backupInterval();
+    return name == QLatin1String("daily") ? tr("Daily") : name == QLatin1String("off") ? tr("Off") : tr("Weekly");
+}
+
+QString OperatorController::backupFolder() const
+{
+    return m_backups ? m_backups->extraFolder() : QString();
+}
+
+void OperatorController::setBackupFolder(const QString &folder)
+{
+    if (!m_backups)
+        return;
+    const QUrl url(folder);
+    const QString path = url.isLocalFile() ? url.toLocalFile() : folder;
+    m_backups->setExtraFolder(path);
+    QSettings().setValue(QStringLiteral("backups/extraFolder"), path);
+    emit stateChanged();
+}
+
+bool OperatorController::backupIncludeMedia() const
+{
+    return m_backups && m_backups->includeMedia();
+}
+
+void OperatorController::setBackupIncludeMedia(bool on)
+{
+    if (!m_backups)
+        return;
+    m_backups->setIncludeMedia(on);
+    QSettings().setValue(QStringLiteral("backups/includeMedia"), on);
+    emit stateChanged();
+}
+
+QString OperatorController::backupWarning() const
+{
+    return m_backups ? m_backups->warning() : QString();
 }
 
 bool OperatorController::backUpNow()
@@ -3517,6 +3602,7 @@ bool OperatorController::backUpNow()
         return !planFailed(made.error(), tr("Backup failed"));
     m_planMessage = tr("Backed up to %1").arg(QDir::toNativeSeparators(made.value().path));
     refreshBackups();
+    emit stateChanged();
     return true;
 }
 
@@ -3525,6 +3611,9 @@ bool OperatorController::restoreBackup(int row)
     const QString path = m_backupModel.get(row).value(QStringLiteral("path")).toString();
     if (!m_backups || path.isEmpty() || m_libraryPath.isEmpty())
         return false;
+    // The library as it is now is saved first, whatever happens next.
+    if (auto safety = m_backups->backUpNow(Backups::Kind::BeforeRestore); !safety.ok())
+        return !planFailed(safety.error(), tr("Restore failed: the current library could not be saved first"));
     if (planFailed(Backups::scheduleRestore(m_libraryPath, path), tr("Restore failed")))
         return false;
     m_planMessage = tr("Restarting to restore the backup…");

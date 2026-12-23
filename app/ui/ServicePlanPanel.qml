@@ -76,6 +76,7 @@ Rectangle {
     readonly property bool planBarTight: planLabel.implicitWidth + (undoButton.visible ? undoButton.implicitWidth + 5 : 0)
                                          + addMetrics.width + 24 + 5 + menuButton.implicitWidth + 5 > root.width - 33
     property int restoreRow: -1 // the backup waiting for confirmation
+    property string restoreBack: "main" // the page the restore list goes back to
     property string inputAction: ""
     property int inputItem: -1
     // The item whose menu is open (right-click), or -1.
@@ -861,7 +862,10 @@ Rectangle {
                         visible: root.controller.backupsAvailable
                         text: qsTr("Restore a backup")
                         detail: "▸"
-                        onTriggered: root.menuPage = "restore"
+                        onTriggered: {
+                            root.restoreBack = "main"
+                            root.menuPage = "restore"
+                        }
                     }
                     LText {
                         x: 10
@@ -1000,6 +1004,66 @@ Rectangle {
                         text: (root.audioPlayer && root.audioPlayer.enabled ? "✓ " : "") + qsTr("Audio player")
                         detail: qsTr("Music before and after the service")
                         onTriggered: root.audioPlayer.enabled = !root.audioPlayer.enabled
+                    }
+                    // Backups: automatic, local; a second folder is optional.
+                    MenuEntry {
+                        objectName: "settingBackupInterval"
+                        visible: root.controller.backupsAvailable
+                        text: qsTr("Automatic backups")
+                        detail: root.controller.backupIntervalText
+                        onTriggered: root.controller.backupInterval =
+                            root.controller.backupInterval === "weekly" ? "daily"
+                            : root.controller.backupInterval === "daily" ? "off" : "weekly"
+                    }
+                    MenuEntry {
+                        objectName: "settingBackupNow"
+                        visible: root.controller.backupsAvailable
+                        text: qsTr("Back up now")
+                        onTriggered: root.controller.backUpNow()
+                    }
+                    MenuEntry {
+                        objectName: "settingBackupFolder"
+                        visible: root.controller.backupsAvailable
+                        text: qsTr("Also copy backups to a folder…")
+                        detail: root.controller.backupFolder !== "" ? root.controller.backupFolder : qsTr("Not set")
+                        onTriggered: {
+                            if (Qt.platform.pluginName !== "offscreen")
+                                backupFolderDialog.active = true
+                        }
+                    }
+                    MenuEntry {
+                        objectName: "settingBackupFolderClear"
+                        visible: root.controller.backupsAvailable && root.controller.backupFolder !== ""
+                        text: qsTr("Stop copying backups to that folder")
+                        onTriggered: root.controller.backupFolder = ""
+                    }
+                    MenuEntry {
+                        objectName: "settingBackupMedia"
+                        visible: root.controller.backupsAvailable
+                        text: (root.controller.backupIncludeMedia ? "✓ " : "") + qsTr("Include media files in backups")
+                        detail: qsTr("Uses more space")
+                        onTriggered: root.controller.backupIncludeMedia = !root.controller.backupIncludeMedia
+                    }
+                    MenuEntry {
+                        objectName: "settingRestore"
+                        visible: root.controller.backupsAvailable
+                        text: qsTr("Restore from a backup…")
+                        detail: "▸"
+                        onTriggered: {
+                            root.restoreBack = "settings"
+                            root.menuPage = "restore"
+                        }
+                    }
+                    LText {
+                        objectName: "settingBackupStatus"
+                        x: 10
+                        width: parent.width - 20
+                        visible: root.controller.backupsAvailable
+                        text: root.controller.lastBackup + (root.controller.backupWarning !== "" ? "\n" + root.controller.backupWarning : "")
+                        wrapMode: Text.WordWrap
+                        elide: Text.ElideNone
+                        font.pixelSize: 11
+                        color: root.controller.backupWarning !== "" ? Theme.warnText : Theme.textMuted
                     }
                     MenuEntry {
                         objectName: "settingShowAdvanced"
@@ -1307,7 +1371,7 @@ Rectangle {
                     visible: root.menuPage === "restore"
                     MenuEntry {
                         text: qsTr("◂ Back")
-                        onTriggered: root.menuPage = "main"
+                        onTriggered: root.menuPage = root.restoreBack
                     }
                     LText {
                         x: 10
@@ -1325,8 +1389,9 @@ Rectangle {
                             required property string made
                             required property string size
                             required property string contents
+                            required property string kind
                             objectName: "backup-" + index
-                            text: made
+                            text: made + " · " + kind
                             detail: contents !== "" ? contents : size
                             onTriggered: {
                                 // Never at once: say what it holds, then confirm.
@@ -1632,6 +1697,19 @@ Rectangle {
                 importDialog.active = false
             }
             onRejected: importDialog.active = false
+        }
+    }
+    Loader {
+        id: backupFolderDialog
+        active: false
+        sourceComponent: FolderDialog {
+            title: qsTr("Also copy backups to this folder")
+            Component.onCompleted: open()
+            onAccepted: {
+                root.controller.backupFolder = selectedFolder
+                backupFolderDialog.active = false
+            }
+            onRejected: backupFolderDialog.active = false
         }
     }
 }
