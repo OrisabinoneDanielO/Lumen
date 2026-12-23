@@ -1043,3 +1043,7 @@ Tests changed with it (tst_appearance): `accentIsGreenAndLiveStaysRed` became `a
 ## 2026-12-23: The stage's NOW label and timers are green too
 
 The user asked for the stage display's NOW label and timers in the neon green (#39FF88), like Live in the operator window; the screen-identify number follows. Notes, messages and chords stay amber so the band can tell them apart from the timer.
+
+## 2026-12-23: A lower third's bar is green unless chosen
+
+The user asked for the lower third's bar in the neon green. Its default (when no colour is chosen for the prop) is now #39FF88; a colour chosen per prop is kept.

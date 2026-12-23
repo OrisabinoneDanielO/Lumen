@@ -650,7 +650,7 @@ Item {
             width: Math.max(2, Math.round(lowerThirdBand.u * 0.008))
             height: parent.height
             x: lowerThirdBand.atRight ? parent.width - width : 0
-            color: view.lowerThird && view.lowerThird.accentColour ? view.lowerThird.accentColour : "#F08A24"
+            color: view.lowerThird && view.lowerThird.accentColour ? view.lowerThird.accentColour : "#39FF88" // the accent green
         }
         // A logo beside the words (data "logo"), as tall as the words: it
         // follows the lower third's size. At the outer side.
