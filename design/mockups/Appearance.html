@@ -14,7 +14,7 @@
   --surface: #171A20; --surface-raised: #1E222A; --surface-sunken: #0F1115;
   --stroke: #2B303A; --selected: #252B36;
   --text: #E9ECF1; --text-2: #A3ACBA;
-  --live: #F08A24; --live-text: #F08A24; --next: #4C8DFF;
+  --live: #39FF88; --live-text: #5CFF9D; --next: #4C8DFF;
   --warn-bg: #3A2A1E; --warn-stroke: #6B4523; --warn-text: #FFD8B0;
   --glass-blur: 0px; --glass-highlight: transparent; --shadow: none; --radius: 0px;
 }
@@ -62,18 +62,17 @@
   --lg-sheen: rgba(255, 255, 255, 0.65); --lg-sheen-2: rgba(255, 255, 255, 0.25);
   --content: rgba(255, 255, 255, 0.72);
 }
-/* ---- The warm accent (was orange #F08A24). Live, the primary button and
-   the brand mark use it; Next stays blue. Coral is the suggestion: warm, and
-   red is what "on air" means on broadcast and stage equipment. ---- */
-/* Neon green is the chosen accent (2026-12-23): --accent is the brand colour
-   (primary buttons, chosen things, the active tab, the Lumen mark); Live stays
-   broadcast red. The other options below set only --live, so for them the
-   accent falls back to it. */
+/* ---- Neon green is the accent and the Live colour (it replaced the old
+   orange, 2026-12-23): the primary button, chosen things, the active tab, the
+   Lumen mark and Live all use it, with dark text on green in dark looks and
+   white text in light ones. Next stays blue; warnings and problems are red.
+   The other options below set only --live, so for them the accent falls back
+   to it. ---- */
 [data-accent="green"][data-look^="dark"]  { --accent: #39FF88; --accent-text: #5CFF9D; --on-accent: #06210F;
-  --live: #E5484D; --live-text: #FF8A8E; --on-live: #200806;
+  --live: #39FF88; --live-text: #5CFF9D; --on-live: #06210F;
   --warn-bg: rgba(229, 72, 77, 0.16); --warn-stroke: rgba(229, 72, 77, 0.45); --warn-text: #FFC2BA; }
-[data-accent="green"][data-look^="light"] { --accent: #1FA34A; --accent-text: #166B38; --on-accent: #04210E;
-  --live: #C62828; --live-text: #B71C1C; --on-live: #FFFFFF;
+[data-accent="green"][data-look^="light"] { --accent: #137A35; --accent-text: #166B38; --on-accent: #FFFFFF;
+  --live: #137A35; --live-text: #166B38; --on-live: #FFFFFF;
   --warn-bg: #FFEDEA; --warn-stroke: #F5B3AA; --warn-text: #9E2A1D; }
 [data-accent="coral"][data-look^="dark"]  { --live: #F2685A; --live-text: #FF9286; --on-live: #200806;
   --warn-bg: rgba(242, 104, 90, 0.16); --warn-stroke: rgba(242, 104, 90, 0.45); --warn-text: #FFC2BA; }
