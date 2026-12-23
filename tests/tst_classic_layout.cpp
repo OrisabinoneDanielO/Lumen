@@ -2,6 +2,8 @@
 #include "operatorharness.h"
 #include "rowmodel.h"
 
+#include <lumen/core/show/scene.h>
+
 #include <QJsonObject>
 #include <QQuickItem>
 #include <QSettings>
@@ -106,6 +108,7 @@ private slots:
         QSettings().remove(QLatin1String(lumen::app::Appearance::panelsGroup));
         QSettings().remove(QLatin1String(lumen::app::Appearance::layoutGroup));
         QSettings().remove(QLatin1String(lumen::app::Appearance::layoutsGroup));
+        QSettings().remove(QStringLiteral("view/liveVolume"));
     }
 
     // A fresh profile opens in Classic; a profile that chose a layout keeps it.
@@ -397,6 +400,170 @@ private slots:
         }
         if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
             ui.window->grabWindow().save(QStringLiteral("%1/classic-tools-%2x%3.png").arg(dir).arg(width).arg(height));
+    }
+
+    // A video on air, as an output reports it (the transport shows).
+    static void putVideoLive(OperatorHarness &ui)
+    {
+        QCOMPARE(ui.controller->importMedia({QUrl::fromLocalFile(QStringLiteral(LUMEN_MEDIA_DIR "/loop-1080p-vp9.webm"))}),
+                 QStringLiteral("1 imported"));
+        auto *cards = qobject_cast<lumen::app::RowModel *>(ui.controller->media());
+        QVERIFY(cards && cards->count() > 0);
+        int clip = -1;
+        for (int row = 0; row < cards->count(); ++row)
+            if (cards->get(row).value(QStringLiteral("title")).toString() == QLatin1String("loop-1080p-vp9"))
+                clip = row;
+        QVERIFY(clip >= 0);
+        QVERIFY(ui.controller->playMedia(clip));
+        const QString path = ui.show.scene().layer(lumen::core::show::Layer::Media).content.videoPath;
+        ui.controller->setOutputStatus({{"videoPosition", QJsonObject{{"path", path}, {"positionMs", 1000},
+                                                                       {"durationMs", 8000}, {"playing", true}}}});
+        ui.settle();
+        QTRY_VERIFY(ui.controller->liveVideo());
+    }
+    static double sceneVolume(OperatorHarness &ui)
+    {
+        const auto json = lumen::core::show::contentToJson(ui.show.scene().layer(lumen::core::show::Layer::Media).content);
+        return json.value(QStringLiteral("volume")).toDouble(-1);
+    }
+    static bool liveFlickAtTop(OperatorHarness &ui, QQuickItem **flickOut = nullptr)
+    {
+        QQuickItem *flick = nullptr;
+        for (QQuickItem *child : ui.item(QStringLiteral("liveOutput"))->findChildren<QQuickItem *>())
+            if (child->inherits("QQuickFlickable"))
+                flick = child;
+        if (flickOut)
+            *flickOut = flick;
+        return flick && flick->property("contentY").toDouble() == 0.0;
+    }
+
+    // A volume slider beside the video transport; it reaches the output at
+    // once, without a second send of the video, and is remembered.
+    void liveVolumeSliderControlsTheVideo()
+    {
+        {
+            OperatorHarness ui;
+            openClassic(ui);
+            QVERIFY(!shown(ui, "liveVolume"));
+            putVideoLive(ui);
+            QTRY_VERIFY(shown(ui, "liveVolume"));
+            QCOMPARE(sceneVolume(ui), 1.0);
+            const QRectF transport = rectOf(ui.item(QStringLiteral("videoTransport")));
+            const QRectF slider = rectOf(ui.item(QStringLiteral("liveVolume")));
+            QVERIFY(transport.adjusted(-0.5, -0.5, 0.5, 0.5).contains(slider));
+            const QString path = ui.show.scene().layer(lumen::core::show::Layer::Media).content.videoPath;
+            const quint64 before = ui.show.scene().sequence;
+            // Click half-way along it.
+            const QPointF at = slider.center() + QPointF(slider.width() * 0.2, 0);
+            QTest::mouseClick(ui.window, Qt::LeftButton, {}, at.toPoint());
+            QTRY_VERIFY(ui.controller->liveVolume() > 0.2 && ui.controller->liveVolume() < 0.8);
+            QCOMPARE(sceneVolume(ui), ui.controller->liveVolume());
+            QVERIFY(ui.show.scene().sequence > before);
+            // Same video, same place: only the volume changed.
+            QCOMPARE(ui.show.scene().layer(lumen::core::show::Layer::Media).content.videoPath, path);
+            QVERIFY(ui.controller->liveVideo());
+            QCOMPARE(ui.controller->liveVideoPositionMs(), 1000.0);
+            ui.controller->setLiveVolume(0.35);
+            QCOMPARE(sceneVolume(ui), 0.35);
+            if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+                ui.window->grabWindow().save(QStringLiteral("%1/classic-video-1366x768.png").arg(dir));
+        }
+        QCOMPARE(QSettings().value(QStringLiteral("view/liveVolume")).toDouble(), 0.35);
+        {
+            OperatorHarness ui;
+            openClassic(ui);
+            QCOMPARE(ui.controller->liveVolume(), 0.35);
+            putVideoLive(ui);
+            QCOMPARE(sceneVolume(ui), 0.35); // the next video starts at it
+        }
+    }
+
+    // Collections: a tree with counts that opens and closes.
+    void collectionsTreeCountsAndCollapses()
+    {
+        OperatorHarness ui;
+        openClassic(ui);
+        auto *songs = qobject_cast<lumen::app::RowModel *>(ui.controller->songs());
+        const int all = songs->count();
+        QVERIFY(all > 3);
+        QVERIFY(ui.controller->setSongInCollection(0, QStringLiteral("Christmas"), true));
+        QVERIFY(ui.controller->setSongInCollection(1, QStringLiteral("Christmas"), true));
+        QVERIFY(ui.controller->setSongInCollection(1, QStringLiteral("Easter"), true));
+        ui.settle();
+        QCOMPARE(text(ui, "count-All songs"), QString::number(all));
+        QCOMPARE(text(ui, "count-Christmas"), QStringLiteral("2"));
+        QCOMPARE(text(ui, "count-Easter"), QStringLiteral("1"));
+        QVERIFY(shown(ui, "collection-Christmas") && shown(ui, "collection-Easter"));
+        // Collapse: the collections go, All songs and the + stay.
+        QVERIFY(ui.click(QStringLiteral("sidebarCollectionsHeading")));
+        ui.settle();
+        QVERIFY(!shown(ui, "collection-Christmas") && !shown(ui, "collection-Easter"));
+        QVERIFY(shown(ui, "collection-all") && shown(ui, "collectionAdd"));
+        QVERIFY(ui.click(QStringLiteral("collectionAdd"))); // not a collapse/expand click
+        ui.settle();
+        QVERIFY(shown(ui, "collectionEditor"));
+        QVERIFY(!shown(ui, "collection-Christmas"));
+        QVERIFY(ui.click(QStringLiteral("sidebarCollectionsHeading")));
+        ui.settle();
+        QVERIFY(shown(ui, "collection-Christmas"));
+        QVERIFY(ui.click(QStringLiteral("collection-Christmas")));
+        QCOMPARE(songs->count(), 2);
+    }
+
+    // The Next caption sits right under the Live frame, at every size.
+    void captionUnderTheFrame_data() { presetAndPanels_data(); }
+    void captionUnderTheFrame()
+    {
+        QFETCH(int, width);
+        QFETCH(int, height);
+        OperatorHarness ui;
+        openClassic(ui, width, height);
+        ui.controller->selectItem(7);
+        QVERIFY(ui.controller->goLive(0));
+        ui.settle();
+        QTRY_VERIFY(shown(ui, "liveOutputNextCaption"));
+        const QRectF frame = rectOf(ui.item(QStringLiteral("liveOutputFrame")));
+        const QRectF count = rectOf(ui.item(QStringLiteral("liveOutputCount")));
+        const QRectF caption = rectOf(ui.item(QStringLiteral("liveOutputNextCaption")));
+        QVERIFY2(count.top() - frame.bottom() < 12, qPrintable(QString::number(count.top() - frame.bottom())));
+        QVERIFY2(caption.top() - frame.bottom() < 12 + count.height() + 6,
+                 qPrintable(QString::number(caption.top() - frame.bottom())));
+        // No empty strip: the frame is centred and as big as the room allows.
+        const QRectF panel = rectOf(ui.item(QStringLiteral("liveOutput")));
+        QVERIFY(std::abs(frame.center().x() - panel.center().x()) < 14);
+        if (width >= 1920) {
+            QVERIFY2(frame.width() > 380, qPrintable(QString::number(frame.width())));
+            QVERIFY2(caption.top() - frame.bottom() < 12 + count.height() + 6, "caption right under the frame");
+        }
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            ui.window->grabWindow().save(QStringLiteral("%1/classic-live-%2x%3.png").arg(dir).arg(width).arg(height));
+    }
+
+    // A video live, with notes or the loop row: the tools and the transport
+    // still need no scrolling (the frame shrinks first).
+    void videoLiveWithNotesNeedsNoScrolling_data() { presetAndPanels_data(); }
+    void videoLiveWithNotesNeedsNoScrolling()
+    {
+        QFETCH(int, width);
+        QFETCH(int, height);
+        OperatorHarness ui;
+        openClassic(ui, width, height);
+        ui.controller->selectItem(7);
+        QVERIFY(ui.controller->goLive(0));
+        putVideoLive(ui);
+        ui.settle();
+        QQuickItem *flick = nullptr;
+        QVERIFY(liveFlickAtTop(ui, &flick));
+        const QRectF view = rectOf(flick).adjusted(-0.5, -0.5, 0.5, 0.5);
+        for (const char *name : {"videoTransport", "videoPlayPause", "videoSeekBar", "liveVolume", "transitionBox",
+                                 "textBigger", "showMessageButton", "liveOutputNext", "liveOutputFrame"}) {
+            QQuickItem *item = ui.item(QLatin1String(name));
+            QVERIFY2(item && item->isVisible(), name);
+            QVERIFY2(view.contains(rectOf(item)), name);
+        }
+        QVERIFY(rectOf(ui.item(QStringLiteral("liveOutputFrame"))).width() >= 199.5);
+        if (const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR"); !dir.isEmpty())
+            ui.window->grabWindow().save(QStringLiteral("%1/classic-video-%2x%3.png").arg(dir).arg(width).arg(height));
     }
 
     void enterSendsTheChosenSong()

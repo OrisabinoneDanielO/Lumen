@@ -5692,4 +5692,11 @@ Título o cargo</translation>
         <translation>Quitar %1</translation>
     </message>
 </context>
+<context>
+    <name>VolumeSlider</name>
+    <message>
+        <source>Volume</source>
+        <translation>Volumen</translation>
+    </message>
+</context>
 </TS>

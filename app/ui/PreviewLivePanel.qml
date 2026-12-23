@@ -31,8 +31,23 @@ Rectangle {
     // fit: the two frames shrink to the room left (about 210 px of labels,
     // gaps, buttons and the transition row); the layers scroll below them.
     // (Glass: the Previous/Next capsule takes 8 px more.)
+    // Classic: the Live frame takes what the rows around it leave (measured, not
+    // guessed), from 200 px wide up to the panel's width; a video's transport,
+    // notes or the loop row make it smaller before anything scrolls.
+    readonly property real liveChrome: {
+        let total = 0, n = 0
+        const kids = liveColumn.children
+        for (let i = 0; i < kids.length; ++i) {
+            const kid = kids[i]
+            if (kid === liveFrame || !kid.visible)
+                continue
+            total += kid.height
+            ++n
+        }
+        return total + liveColumn.spacing * n
+    }
     readonly property real frameWidth: liveOnly
-        ? Math.max(200, Math.min(flick.width, (root.height - 32 - 150 - (Theme.glass ? 8 : 0)) * 16 / 9))
+        ? Math.max(200, Math.min(flick.width, (flick.height - liveChrome) * 16 / 9))
         : Math.max(160, Math.min(flick.width, (root.height - 32 - 210 - (Theme.glass ? 8 : 0)) / 2 * 16 / 9))
     signal messageRequested()
     // Escape: closes the Transition list (true if it was open).
@@ -189,6 +204,7 @@ Rectangle {
             }
 
             Column {
+                id: liveColumn
                 width: parent.width
                 spacing: 6
 
@@ -238,6 +254,7 @@ Rectangle {
                     }
                 }
                 SlideFrame {
+                    id: liveFrame
                     objectName: root.liveOnly ? "liveOutputFrame" : "liveFrame"
                     width: root.frameWidth
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -470,6 +487,28 @@ Rectangle {
                         font.pixelSize: 11
                         font.features: { "tnum": 1 }
                         color: Theme.textMuted
+                    }
+                    VolumeSlider {
+                        objectName: "liveVolume"
+                        controller: root.controller
+                    }
+                }
+                // Music or another sound on air without a picture: only its volume.
+                RowLayout {
+                    objectName: "soundRow"
+                    visible: root.controller.liveSound && !root.controller.liveVideo
+                    width: parent.width
+                    spacing: 8
+                    LText {
+                        text: root.controller.liveLabel
+                        font.pixelSize: 11
+                        color: Theme.textMuted
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                    }
+                    VolumeSlider {
+                        objectName: "liveVolume"
+                        controller: root.controller
                     }
                 }
                 // Previous / Next: a glass capsule with glass on. They

@@ -48,6 +48,7 @@ Rectangle {
     // button bar.
     readonly property bool sidebarShown: width >= 760
     property int sidebarWidth: 150
+    property bool collectionsOpen: true // the COLLECTIONS group in the Songs sidebar
     // Enter in the Songs tab: the chosen song goes on (as a double-click).
     function activateChosen() {
         if (page === 0 && controller.chosenSong >= 0)
@@ -1256,7 +1257,10 @@ Rectangle {
                             property bool heading: false
                             property bool addable: false // a "+" at the right of a heading
                             property int indent: 0
+                            property int count: -1 // shown at the right when 0 or more
+                            property int arrow: 0  // 1 open, -1 closed: a ▾ / ▸ before the name
                             signal activated()
+                            signal headingClicked()
                             signal addClicked()
                             width: parent ? parent.width : 0
                             height: 28
@@ -1267,12 +1271,23 @@ Rectangle {
                             LText {
                                 anchors.fill: parent
                                 anchors.leftMargin: 8 + side.indent
-                                anchors.rightMargin: 6
+                                anchors.rightMargin: side.count >= 0 ? 40 : 6
                                 verticalAlignment: Text.AlignVCenter
-                                text: side.text
+                                text: (side.arrow > 0 ? "▾ " : side.arrow < 0 ? "▸ " : "") + side.text
+                                elide: Text.ElideRight
                                 font.pixelSize: 12
                                 font.weight: side.heading || side.current ? Font.DemiBold : Font.Normal
                                 color: side.heading ? Theme.textMuted : Theme.text
+                            }
+                            LText {
+                                objectName: side.count >= 0 ? "count-" + side.text : ""
+                                visible: side.count >= 0
+                                anchors.right: parent.right
+                                anchors.rightMargin: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: side.count
+                                font.pixelSize: 11
+                                color: Theme.textMuted
                             }
                             LText {
                                 objectName: side.addable ? "collectionAdd" : ""
@@ -1299,10 +1314,10 @@ Rectangle {
                             MouseArea {
                                 id: sideMouse
                                 anchors.fill: parent
+                                anchors.rightMargin: side.addable ? 30 : 0 // the + is its own button
                                 hoverEnabled: true
-                                enabled: !side.heading
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: side.activated()
+                                cursorShape: side.heading && !side.arrow ? Qt.ArrowCursor : Qt.PointingHandCursor
+                                onClicked: side.heading ? side.headingClicked() : side.activated()
                             }
                         }
                         SideItem {
@@ -1314,6 +1329,7 @@ Rectangle {
                             objectName: root.sidebarShown ? "collection-all" : "sidebarAll"
                             indent: 10
                             text: qsTr("All songs")
+                            count: root.controller.songTotal >= 0 ? root.controller.songTotal : -1
                             current: root.controller.songCollection === ""
                             onActivated: root.controller.songCollection = ""
                         }
@@ -1321,15 +1337,18 @@ Rectangle {
                             objectName: "sidebarCollectionsHeading"
                             heading: true
                             addable: true
+                            arrow: root.collectionsOpen ? 1 : -1
+                            onHeadingClicked: root.collectionsOpen = !root.collectionsOpen
                             text: qsTr("Collections").toUpperCase()
                             // New collection: name it in the box that opens
                             // (it holds the chosen song).
                             onAddClicked: collectionEditor.toggle()
                         }
                         Repeater {
-                            model: root.controller.songCollections
+                            model: root.collectionsOpen ? root.controller.songCollections : []
                             delegate: SideItem {
                                 required property string modelData
+                                count: root.controller.collectionCounts[modelData] ?? 0
                                 objectName: (root.sidebarShown ? "collection-" : "sidebar-") + modelData
                                 indent: 10
                                 text: modelData

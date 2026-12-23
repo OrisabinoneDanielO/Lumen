@@ -112,6 +112,8 @@ class OperatorController : public QObject
     Q_PROPERTY(bool canUndoPlan READ canUndoPlan NOTIFY stateChanged)
     // Song collections: every name, and the one the Songs list shows ("": all).
     Q_PROPERTY(QStringList songCollections READ songCollections NOTIFY stateChanged)
+    // How many songs each collection holds: {name: count}.
+    Q_PROPERTY(QVariantMap collectionCounts READ collectionCounts NOTIFY stateChanged)
     // The library search also finds videos, pictures and presentations by
     // name: [{kind: "media" | "deck", row, title}], at most 8.
     Q_PROPERTY(QVariantList otherMatches READ otherMatches NOTIFY stateChanged)
@@ -121,6 +123,11 @@ class OperatorController : public QObject
     // Videos play (silent) in the Live frame; off: their posters show, and
     // the operator's computer decodes nothing (setting view/liveVideoPreview,
     // on by default).
+    // Volume of the video or audio item on air, 0..1 (setting view/liveVolume,
+    // 1 by default): goes to the output with the content and takes effect at
+    // once, without restarting what plays. liveSound: such media is on air.
+    Q_PROPERTY(double liveVolume READ liveVolume WRITE setLiveVolume NOTIFY liveVolumeChanged)
+    Q_PROPERTY(bool liveSound READ liveSound NOTIFY stateChanged)
     Q_PROPERTY(bool liveVideoPreview READ liveVideoPreview WRITE setLiveVideoPreview NOTIFY liveVideoPreviewChanged)
     // The library's video, picture and presentation cards (S 120 to L 300; remembered).
     Q_PROPERTY(int mediaTileWidth READ mediaTileWidth WRITE setMediaTileWidth NOTIFY mediaTileWidthChanged)
@@ -451,6 +458,7 @@ public:
     int slideTileWidth() const { return m_slideTileWidth; }
     bool itemHasOwnBackground() const;
     QStringList songCollections() const;
+    QVariantMap collectionCounts() const;
     QVariantList otherMatches() const;
     QString songCollection() const { return m_songCollection; }
     void setSongCollection(const QString &name);
@@ -459,6 +467,9 @@ public:
     void setSlideTileWidth(int width);
     int mediaTileWidth() const { return m_mediaTileWidth; }
     void setMediaTileWidth(int width);
+    double liveVolume() const { return m_liveVolume; }
+    void setLiveVolume(double volume);
+    bool liveSound() const;
     bool liveVideoPreview() const { return m_liveVideoPreview; }
     void setLiveVideoPreview(bool on);
     void setTransitionMs(int ms);
@@ -744,6 +755,7 @@ signals:
     void slideTileWidthChanged();
     void mediaTileWidthChanged();
     void liveVideoPreviewChanged();
+    void liveVolumeChanged();
     void liveCameraChanged();
     void transitionChanged();
     void stateChanged();
@@ -835,6 +847,7 @@ private:
     bool setPresentationMeta(const QString &key, const QJsonValue &value); // removed if undefined
     int m_slideTileWidth = 200;
     bool m_liveVideoPreview = true;
+    double m_liveVolume = 1.0;
     bool m_liveCameraInput = false;
     QString m_liveCameraMessage;
     int m_mediaTileWidth = 168;

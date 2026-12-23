@@ -95,6 +95,7 @@ void LayerModel::show(const Content &content, const Transition &transition, qint
     // once (a transition would start a second copy of the video).
     Content same = content;
     same.fit = m_current.content().fit;
+    same.volume = m_current.content().volume; // louder or softer: in place too
     if (m_progress >= 1.0 && same == m_current.content()) {
         m_current.set(content);
         return;

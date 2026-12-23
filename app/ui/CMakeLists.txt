@@ -42,6 +42,7 @@ qt_add_qml_module(lumen_ui
         TimersPopover.qml
         AudioStrip.qml
         AudioPlaylistPopover.qml
+        VolumeSlider.qml
         MessagePopover.qml
         StagePopover.qml
         ProjectorsPopover.qml

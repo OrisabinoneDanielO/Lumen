@@ -5692,4 +5692,11 @@ Título ou função</translation>
         <translation>Remover %1</translation>
     </message>
 </context>
+<context>
+    <name>VolumeSlider</name>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+</context>
 </TS>
