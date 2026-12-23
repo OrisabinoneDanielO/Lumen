@@ -140,6 +140,12 @@ Diagnostics::Diagnostics(const Options &options, QObject *parent) : QObject(pare
         m_options.home = QDir::homePath();
 }
 
+Diagnostics::VideoDecode Diagnostics::lastVideoDecode() const
+{
+    const QString renderLog = QDir(m_options.logDirectory).filePath(QStringLiteral("lumen-render.log"));
+    return videoDecodeFromLog(core::tailOfLog(renderLog, m_options.logLines));
+}
+
 QString Diagnostics::defaultTargetDirectory()
 {
     for (const auto location : {QStandardPaths::DesktopLocation, QStandardPaths::DocumentsLocation}) {

@@ -62,6 +62,8 @@ public:
     int mainScreen() const { return indexOf(QStringLiteral("main")); }
     int stageScreen() const { return indexOf(QStringLiteral("stage")); }
     QString role(int index) const;
+    // The operator's own screen (its index), or -1.
+    int operatorScreen() const { return operatorIndex(); }
 
     // More than one screen, and this set of screens has not been set up.
     bool needsSetup() const;

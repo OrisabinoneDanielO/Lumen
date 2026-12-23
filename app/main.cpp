@@ -7,6 +7,7 @@
 #include "themecontroller.h"
 #include "deckimporter.h"
 #include "diagnostics.h"
+#include "preservicecheck.h"
 #include "themes.h"
 #include "editorcontroller.h"
 #include "audioplayer.h"
@@ -992,6 +993,47 @@ int main(int argc, char *argv[])
     diagnosticsOptions.language = [&language] { return language.current(); };
     app::Diagnostics diagnostics(diagnosticsOptions);
 
+    // "Check before the service" (Plan menu): reads the live state when run.
+    app::PreServiceCheck::Inputs checkInputs;
+    checkInputs.items = [&controller] { return controller.planItems(); };
+    checkInputs.outputs = [&] {
+        const auto make = [&](const QString &name, bool on, int screen, bool lost) {
+            app::PreServiceCheck::Output o;
+            o.name = name;
+            o.on = on;
+            o.screen = screen;
+            o.lost = lost;
+            o.onOperatorScreen = screen >= 0 && screen == screenSetup.operatorScreen();
+            return o;
+        };
+        QList<app::PreServiceCheck::Output> outputs;
+        outputs << make(QStringLiteral("Main"), output != nullptr, screenSetup.mainScreen(), lostMain);
+        outputs << make(QStringLiteral("Stage"), stage != nullptr, screenSetup.stageScreen(), lostStage);
+        app::PreServiceCheck::Output streamOutput;
+        streamOutput.name = QStringLiteral("Stream");
+        streamOutput.on = stream != nullptr;
+        streamOutput.needsScreen = false;
+        outputs << streamOutput;
+        return outputs;
+    };
+    checkInputs.libraryFolder = [&library] {
+        return library->path() == data::Database::inMemory() ? QString() : QFileInfo(library->path()).absolutePath();
+    };
+    checkInputs.videoDecode = [&diagnostics] { return diagnostics.lastVideoDecode(); };
+    checkInputs.backupsAvailable = [&controller] { return controller.backupsAvailable(); };
+    checkInputs.lastBackup = [&backups] {
+        if (!backups)
+            return QDateTime();
+        const auto entries = backups->list();
+        return entries.empty() ? QDateTime() : entries.front().made;
+    };
+    checkInputs.renderState = [&output] {
+        if (!output)
+            return -1;
+        return output->link->request({{QStringLiteral("cmd"), QStringLiteral("status")}}, 1500).ok() ? 1 : 0;
+    };
+    app::PreServiceCheck preServiceCheck(checkInputs);
+
     QQmlApplicationEngine engine;
     language.setEngine(&engine);
     QObject::connect(
@@ -1020,6 +1062,7 @@ int main(int argc, char *argv[])
                                  {QStringLiteral("screenSetup"), QVariant::fromValue<QObject *>(&screenSetup)},
                                  {QStringLiteral("updates"), QVariant::fromValue<QObject *>(&updates)},
                                  {QStringLiteral("diagnostics"), QVariant::fromValue<QObject *>(&diagnostics)},
+                                 {QStringLiteral("preServiceCheck"), QVariant::fromValue<QObject *>(&preServiceCheck)},
                                  {QStringLiteral("language"), QVariant::fromValue<QObject *>(&language)},
                                  {QStringLiteral("upgradeBackup"), QDir::toNativeSeparators(upgradeBackup)},
                                  {QStringLiteral("extras"), QVariant::fromValue<QObject *>(&extras)},

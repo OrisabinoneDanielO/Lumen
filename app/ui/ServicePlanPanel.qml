@@ -12,6 +12,7 @@ Rectangle {
 
     required property QtObject controller
     signal itemClicked(int index)
+    signal preServiceCheckRequested() // the pre-service check popover
     signal shareRequested() // batch 18: the Share popover
     signal remoteRequested() // batch 19: the Remote control popover
     signal screensRequested() // the Screens setup
@@ -775,6 +776,14 @@ Rectangle {
                         text: qsTr("Song usage (CCLI)…")
                         detail: ".csv"
                         onTriggered: root.menuPage = "usage"
+                    }
+                    MenuEntry {
+                        objectName: "planPreServiceCheck"
+                        text: qsTr("Check before the service…")
+                        onTriggered: {
+                            root.menuPage = ""
+                            root.preServiceCheckRequested()
+                        }
                     }
                     MenuEntry {
                         objectName: "planShare"

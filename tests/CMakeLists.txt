@@ -568,3 +568,10 @@ set_tests_properties(tst_audio_player PROPERTIES TIMEOUT 120)
 lumen_add_test(tst_ui_consistency tst_ui_consistency.cpp operatorharness.h)
 target_link_libraries(tst_ui_consistency PRIVATE lumen_ui lumen_uiplugin lumen_render_lib Lumen::Operator lumen_test_support Qt6::Gui Qt6::Sql Qt6::Quick Qt6::QuickTest)
 set_tests_properties(tst_ui_consistency PROPERTIES TIMEOUT 180)
+
+# The pre-service check (Plan menu): outputs, files, fonts, slides, disk,
+# backup and render process, and its popover.
+lumen_add_test(tst_preservice tst_preservice.cpp operatorharness.h)
+target_link_libraries(tst_preservice PRIVATE lumen_ui lumen_uiplugin lumen_render_lib Lumen::Operator lumen_test_support Qt6::Gui Qt6::Sql Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_preservice PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
+set_tests_properties(tst_preservice PROPERTIES TIMEOUT 120)

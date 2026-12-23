@@ -184,6 +184,7 @@ public:
              {QStringLiteral("upgradeBackup"), upgradeBackup},
              {QStringLiteral("extras"), QVariant::fromValue<QObject *>(extras)},
              {QStringLiteral("audioPlayer"), QVariant::fromValue<QObject *>(audioPlayer)},
+             {QStringLiteral("preServiceCheck"), QVariant::fromValue<QObject *>(preServiceCheck)},
              {QStringLiteral("appearance"), QVariant::fromValue<QObject *>(appearance)}});
         engine->loadFromModule("Lumen.Ui", "Main");
         if (engine->rootObjects().isEmpty()) {
@@ -352,6 +353,8 @@ public:
     QObject *extras = nullptr;
     // Set before load() to give it the audio player strip (else none).
     QObject *audioPlayer = nullptr;
+    // Set before load() to give it the pre-service check (else none).
+    QObject *preServiceCheck = nullptr;
     // Set before load() to keep the window's own default layout (Classic).
     bool classicLayout = false;
 
