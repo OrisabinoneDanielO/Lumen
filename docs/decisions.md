@@ -1033,3 +1033,9 @@ The Coral accent was used both as the brand colour and as "on air". They are now
 | NEXT (Preview) | blue, unchanged |
 
 Tests: `tst_appearance::modesResolve` now expects the new Dark accent and red Live (it hard-coded the Coral value); `textContrast` adds `accentText` and `textOnAccent`; new `accentIsGreenAndLiveStaysRed`. The mockups (`looks.css`, `Appearance.html`, `Main-light.html`, `Editor-light.html`) use `--accent` the same way.
+
+## 2026-12-23: Live uses the neon green too
+
+The user changed the rule above: everything uses the neon green accent, Live included (the LIVE label and frame, Next slide, Go live). The `live*` tokens now equal the `accent*` tokens in every palette. Problems keep their red (`warn*`, `problemBanner`): warnings, errors, Clear All, "Output off" and the pre-service check's ✗ rows (its ⚠ rows use `warnHint`).
+
+Tests changed with it (tst_appearance): `accentIsGreenAndLiveStaysRed` became `accentIsGreenAndLiveSharesIt` (Live equals the accent; problems stay red and at least 90° of hue from Live); `stateColoursStandApart` keeps Live vs Next apart at 60° (green vs blue; was 90° when Live was red), drops Live vs OK (both green now) and adds Live vs problems at 90°. Every contrast check is unchanged.

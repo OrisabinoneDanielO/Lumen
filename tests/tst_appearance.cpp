@@ -180,7 +180,7 @@ private slots:
         QCOMPARE(theme->property("dark").toBool(), true);
         QCOMPARE(colour(theme, "window"), QColor(0x0F, 0x11, 0x15)); // Dark is today's look
         QCOMPARE(colour(theme, "accent"), QColor(0x39, 0xFF, 0x88)); // neon green
-        QCOMPARE(colour(theme, "live"), QColor(0xE5, 0x48, 0x4D));   // Live stays red
+        QCOMPARE(colour(theme, "live"), QColor(0x39, 0xFF, 0x88));   // Live is the neon green too (2026-12-23)
         // System: the computer's setting; Dark when it is not known.
         theme->setProperty("mode", QStringLiteral("system"));
         const Qt::ColorScheme scheme = QGuiApplication::styleHints()->colorScheme();
@@ -812,7 +812,7 @@ private slots:
 
     // The accent is neon green and Live is red, in every palette (the glass
     // looks use the same palettes), and the words on each pass WCAG AA.
-    void accentIsGreenAndLiveStaysRed_data()
+    void accentIsGreenAndLiveSharesIt_data()
     {
         QTest::addColumn<QString>("mode");
         QTest::addColumn<bool>("high");
@@ -821,7 +821,7 @@ private slots:
         QTest::newRow("dark high contrast") << QStringLiteral("dark") << true;
         QTest::newRow("light high contrast") << QStringLiteral("light") << true;
     }
-    void accentIsGreenAndLiveStaysRed()
+    void accentIsGreenAndLiveSharesIt()
     {
         QFETCH(QString, mode);
         QFETCH(bool, high);
@@ -833,11 +833,14 @@ private slots:
             theme->setProperty("glassWanted", QByteArray(glass) == "on");
             for (const char *name : {"accent", "accentText", "textOnAccent", "accentLine"})
                 QVERIFY2(colour(theme, name).isValid() && colour(theme, name).alpha() > 0, name);
+            // 2026-12-23, the user's choice: Live is the neon green accent
+            // too; problems (warnings, errors, Clear All) stay red.
             const QColor accent = colour(theme, "accent"), live = colour(theme, "live");
-            QVERIFY(accent != live);
-            QVERIFY2(hueDistance(accent, live) >= 90, qPrintable(QString::number(hueDistance(accent, live))));
+            QCOMPARE(live, accent);
             QVERIFY2(accent.hslHue() >= 100 && accent.hslHue() <= 160, "accent is green");
-            QVERIFY2(live.hslHue() < 15 || live.hslHue() > 345, "live is red");
+            const QColor problem = colour(theme, "warnText");
+            QVERIFY2(problem.hslHue() < 20 || problem.hslHue() > 340, "problems stay red");
+            QVERIFY2(hueDistance(live, problem) >= 90, qPrintable(QString::number(hueDistance(live, problem))));
             QVERIFY2(contrast(colour(theme, "textOnAccent"), accent) >= 4.5, "textOnAccent on accent");
             QVERIFY2(contrast(colour(theme, "textOnLive"), live) >= 4.5, "textOnLive on live");
             QVERIFY2(contrast(colour(theme, "accentText"), colour(theme, "panel")) >= 4.5, "accentText on panel");
@@ -845,7 +848,7 @@ private slots:
         }
     }
 
-    // Live (red), Next (blue) and problems (red banners, warnings) cannot
+    // Live (green), Next (blue) and problems (red banners, warnings) cannot
     // be mistaken for each other, nor lost on the panels, in both modes and
     // with high contrast.
     void stateColoursStandApart_data()
@@ -866,9 +869,12 @@ private slots:
         theme->setProperty("mode", mode);
         theme->setProperty("highContrast", high);
         const QColor live = colour(theme, "live"), next = colour(theme, "next"), ok = colour(theme, "ok");
-        QVERIFY2(hueDistance(live, next) >= 90, qPrintable(QString::number(hueDistance(live, next))));
-        QVERIFY2(hueDistance(live, ok) >= 90, qPrintable(QString::number(hueDistance(live, ok))));
+        // Live is green (the accent) and Next blue: still told apart. OK (✓)
+        // shares Live's green since 2026-12-23; problems stay red, far from both.
+        QVERIFY2(hueDistance(live, next) >= 60, qPrintable(QString::number(hueDistance(live, next))));
         QVERIFY2(hueDistance(next, ok) >= 60, qPrintable(QString::number(hueDistance(next, ok))));
+        const QColor problem = colour(theme, "warnText");
+        QVERIFY2(hueDistance(live, problem) >= 90, qPrintable(QString::number(hueDistance(live, problem))));
         // A problem banner is a much darker red than Live, with white words.
         QVERIFY2(contrast(live, colour(theme, "problemBanner")) >= 1.8,
                  qPrintable(QString::number(contrast(live, colour(theme, "problemBanner")))));

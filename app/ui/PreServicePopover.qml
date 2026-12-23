@@ -22,7 +22,7 @@ GlassPopup {
     Component.onCompleted: check.run()
 
     function glyph(status) { return status === "ok" ? "✓" : status === "warn" ? "⚠" : "✗" }
-    function colour(status) { return status === "ok" ? Theme.ok : status === "warn" ? Theme.warnText : Theme.liveText } // a fail is red, a warning amber
+    function colour(status) { return status === "ok" ? Theme.ok : status === "warn" ? Theme.warnHint : Theme.warnText } // a fail keeps the warning red (Live is green)
 
     ColumnLayout {
         id: column

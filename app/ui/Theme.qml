@@ -60,7 +60,7 @@ QtObject {
         text: "#E9ECF1", textMuted: "#A3ACBA", textPlaceholder: "#5B6576", link: "#8DB4FF",
         chosenText: "#BFD3FF",
         accent: "#39FF88", accentText: "#5CFF9D", textOnAccent: "#06210F", accentLine: "#AA39FF88",
-        live: "#E5484D", liveText: "#FF8A8E", textOnLive: "#200806", liveLine: "#AAE5484D",
+        live: "#39FF88", liveText: "#5CFF9D", textOnLive: "#06210F", liveLine: "#AA39FF88", // Live is the neon green too (2026-12-23)
         next: "#4C8DFF", nextText: "#4C8DFF", textOnNext: "#0F1115", nextTint: "#1A4C8DFF",
         ok: "#3DCB8A", unknown: "#5A6170",
         warnBackground: "#3A2629", warnBorder: "#7A3D3A", warnText: "#FFC2BA", warnHint: "#EBA49A",
@@ -91,8 +91,8 @@ QtObject {
         border: "#DDD5C9", selected: "#EFE7DA", rowSelected: "#E4ECFB",
         text: "#1D1A16", textMuted: "#6A6358", textPlaceholder: "#9A9184", link: "#1D4ED8",
         chosenText: "#1E40AF",
-        accent: "#1FA34A", accentText: "#166B38", textOnAccent: "#04210E", accentLine: "#AA1FA34A",
-        live: "#C62828", liveText: "#B71C1C", textOnLive: "#FFFFFF", liveLine: "#AAC62828",
+        accent: "#137A35", accentText: "#166B38", textOnAccent: "#FFFFFF", accentLine: "#AA137A35",
+        live: "#137A35", liveText: "#166B38", textOnLive: "#FFFFFF", liveLine: "#AA137A35",
         next: "#2563EB", nextText: "#1D4ED8", textOnNext: "#FFFFFF", nextTint: "#1A2563EB",
         ok: "#1F8A5B", unknown: "#8A8378",
         warnBackground: "#FFEDEA", warnBorder: "#F5B3AA", warnText: "#9E2A1D", warnHint: "#A8402F",
@@ -114,14 +114,14 @@ QtObject {
         window: "#05070A", panel: "#0E1014", raised: "#1B1F27", sunken: "#08090C",
         border: "#A3ACBA", selected: "#2C3442", rowSelected: "#203A66",
         text: "#FFFFFF", textMuted: "#D9DEE6", textPlaceholder: "#AEB6C3", link: "#A9C6FF",
-        chosenText: "#FFFFFF", accentText: "#8CFFB8", liveText: "#FFA3A6", nextText: "#7FAEFF",
+        chosenText: "#FFFFFF", accentText: "#8CFFB8", liveText: "#8CFFB8", nextText: "#7FAEFF",
         hoverVeil: "#33FFFFFF", focusRing: "#FFD24A"
     })
     readonly property var lightContrastPalette: Object.assign({}, lightPalette, {
         window: "#FFFFFF", panel: "#FFFFFF", raised: "#F2EEE7", sunken: "#EAE5DC",
         border: "#4F483E", selected: "#E3D9C8", rowSelected: "#D3E1FA",
         text: "#000000", textMuted: "#3A352E", textPlaceholder: "#5E574C", link: "#1238B0",
-        chosenText: "#0F2F8F", accentText: "#0B4F26", liveText: "#9B1C1C", nextText: "#1238B0",
+        chosenText: "#0F2F8F", accentText: "#0B4F26", liveText: "#0B4F26", nextText: "#1238B0",
         hoverVeil: "#1A000000", focusRing: "#1238B0"
     })
     readonly property var active: highContrast ? (dark ? darkContrastPalette : lightContrastPalette)

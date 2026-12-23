@@ -12,7 +12,7 @@
   --text: #E9ECF1; --text-muted: #A3ACBA; --text-placeholder: #5B6576; --link: #8DB4FF;
   --chosen-text: #BFD3FF;
   --accent: #39FF88; --accent-text: #5CFF9D; --text-on-accent: #06210F;
-  --live: #E5484D; --live-text: #FF8A8E; --text-on-live: #200806;
+  --live: #39FF88; --live-text: #5CFF9D; --text-on-live: #06210F; /* Live is the accent green too */
   --next: #4C8DFF; --next-text: #4C8DFF; --text-on-next: #0F1115;
   --ok: #3DCB8A; --unknown: #5A6170;
   --warn-bg: #3A2629; --warn-border: #7A3D3A; --warn-text: #FFC2BA; --warn-hint: #EBA49A;
@@ -23,8 +23,8 @@
   --border: #DDD5C9; --selected: #EFE7DA; --row-selected: #E4ECFB;
   --text: #1D1A16; --text-muted: #6A6358; --text-placeholder: #9A9184; --link: #1D4ED8;
   --chosen-text: #1E40AF;
-  --accent: #1FA34A; --accent-text: #166B38; --text-on-accent: #04210E;
-  --live: #C62828; --live-text: #B71C1C; --text-on-live: #FFFFFF;
+  --accent: #137A35; --accent-text: #166B38; --text-on-accent: #FFFFFF;
+  --live: #137A35; --live-text: #166B38; --text-on-live: #FFFFFF;
   --next: #2563EB; --next-text: #1D4ED8; --text-on-next: #FFFFFF;
   --ok: #1F8A5B; --unknown: #8A8378;
   --warn-bg: #FFEDEA; --warn-border: #F5B3AA; --warn-text: #9E2A1D; --warn-hint: #A8402F;
