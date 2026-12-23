@@ -2241,6 +2241,10 @@
 <context>
     <name>ServicePlanPanel</name>
     <message>
+        <source>Check before the service…</source>
+        <translation>Comprobar antes del culto…</translation>
+    </message>
+    <message>
         <source>Audio player</source>
         <translation>Reproductor de audio</translation>
     </message>
@@ -5697,6 +5701,176 @@ Título o cargo</translation>
     <message>
         <source>Volume</source>
         <translation>Volumen</translation>
+    </message>
+</context>
+<context>
+    <name>PreServicePopover</name>
+    <message>
+        <source>CHECK BEFORE THE SERVICE</source>
+        <translation>COMPROBAR ANTES DEL CULTO</translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation>Comprobar de nuevo</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Everything looks ready.</source>
+        <translation>Todo parece listo.</translation>
+    </message>
+    <message>
+        <source>%1 thing(s) to look at.</source>
+        <translation>%1 cosa(s) que revisar.</translation>
+    </message>
+</context>
+<context>
+    <name>PreServiceCheck</name>
+    <message>
+        <source>The main output is off</source>
+        <translation>La salida principal está apagada</translation>
+    </message>
+    <message>
+        <source>Nothing will show on the projector. Turn on Output in the toolbar when you are ready.</source>
+        <translation>No se mostrará nada en el proyector. Active Salida en la barra de herramientas cuando esté listo.</translation>
+    </message>
+    <message>
+        <source>%1 output is running</source>
+        <translation>La salida %1 está funcionando</translation>
+    </message>
+    <message>
+        <source>%1 output: its screen was unplugged</source>
+        <translation>Salida %1: su pantalla fue desconectada</translation>
+    </message>
+    <message>
+        <source>Plug the screen back in. The output comes back by itself.</source>
+        <translation>Vuelva a conectar la pantalla. La salida vuelve sola.</translation>
+    </message>
+    <message>
+        <source>%1 output has no screen</source>
+        <translation>La salida %1 no tiene pantalla</translation>
+    </message>
+    <message>
+        <source>Connect the screen or projector, then choose it in Screens.</source>
+        <translation>Conecte la pantalla o el proyector y elíjalo en Pantallas.</translation>
+    </message>
+    <message>
+        <source>%1 output is on your own screen</source>
+        <translation>La salida %1 está en su propia pantalla</translation>
+    </message>
+    <message>
+        <source>The audience would see the whole show on this screen. Choose another screen in Screens.</source>
+        <translation>El público vería todo en esta pantalla. Elija otra pantalla en Pantallas.</translation>
+    </message>
+    <message>
+        <source>%1 output is on its screen</source>
+        <translation>La salida %1 está en su pantalla</translation>
+    </message>
+    <message>
+        <source>"%1": a file is missing</source>
+        <translation>«%1»: falta un archivo</translation>
+    </message>
+    <message>
+        <source>%1 is not on this computer. Put the file back where it was, or replace it in this item.</source>
+        <translation>%1 no está en este equipo. Vuelva a poner el archivo donde estaba, o reemplácelo en este elemento.</translation>
+    </message>
+    <message>
+        <source>"%1": the font %2 is not installed</source>
+        <translation>«%1»: la fuente %2 no está instalada</translation>
+    </message>
+    <message>
+        <source>Another font will be used, so the words may look different. Install %1, or choose another font in the theme.</source>
+        <translation>Se usará otra fuente, así que el texto puede verse distinto. Instale %1, o elija otra fuente en el tema.</translation>
+    </message>
+    <message>
+        <source>"%1" has no slides</source>
+        <translation>«%1» no tiene diapositivas</translation>
+    </message>
+    <message>
+        <source>"%1": the passage was not found</source>
+        <translation>«%1»: no se encontró el pasaje</translation>
+    </message>
+    <message>
+        <source>Add the words in the song editor, or take it off the plan.</source>
+        <translation>Añada la letra en el editor de canciones, o quítela del plan.</translation>
+    </message>
+    <message>
+        <source>Check the book, chapter and verses, and that the Bible is installed, then add it again.</source>
+        <translation>Revise el libro, el capítulo y los versículos, y que la Biblia esté instalada, y vuelva a añadirlo.</translation>
+    </message>
+    <message>
+        <source>All %1 file(s) in the plan are on disk</source>
+        <translation>Los %1 archivo(s) del plan están en el disco</translation>
+    </message>
+    <message>
+        <source>The fonts the plan uses are installed</source>
+        <translation>Las fuentes que usa el plan están instaladas</translation>
+    </message>
+    <message>
+        <source>Every song and passage has its slides</source>
+        <translation>Cada canción y pasaje tiene sus diapositivas</translation>
+    </message>
+    <message>
+        <source>Videos are decoded by the graphics card</source>
+        <translation>Los vídeos los decodifica la tarjeta gráfica</translation>
+    </message>
+    <message>
+        <source>Videos are decoded by the processor</source>
+        <translation>Los vídeos los decodifica el procesador</translation>
+    </message>
+    <message>
+        <source>Big videos can stutter. Update the graphics driver, or use a smaller video (720p H.264).</source>
+        <translation>Los vídeos grandes pueden entrecortarse. Actualice el controlador gráfico, o use un vídeo más pequeño (720p H.264).</translation>
+    </message>
+    <message>
+        <source>Video decoding is not known yet</source>
+        <translation>Aún no se sabe cómo se decodifican los vídeos</translation>
+    </message>
+    <message>
+        <source>Play a video once to check.</source>
+        <translation>Reproduzca un vídeo una vez para comprobarlo.</translation>
+    </message>
+    <message>
+        <source>Low disk space: %1 free</source>
+        <translation>Poco espacio en disco: %1 libres</translation>
+    </message>
+    <message>
+        <source>Free up some space where the library is kept, or imports and backups may fail.</source>
+        <translation>Libere espacio donde se guarda la biblioteca, o las importaciones y copias de seguridad pueden fallar.</translation>
+    </message>
+    <message>
+        <source>%1 free where the library is kept</source>
+        <translation>%1 libres donde se guarda la biblioteca</translation>
+    </message>
+    <message>
+        <source>No backup of the library yet</source>
+        <translation>Aún no hay copia de seguridad de la biblioteca</translation>
+    </message>
+    <message>
+        <source>Open Plan, then Backups, and choose Back up now.</source>
+        <translation>Abra Plan, luego Copias de seguridad, y elija Hacer copia ahora.</translation>
+    </message>
+    <message>
+        <source>The last backup is %1 day(s) old</source>
+        <translation>La última copia de seguridad tiene %1 día(s)</translation>
+    </message>
+    <message>
+        <source>The library was backed up recently</source>
+        <translation>La biblioteca tiene una copia de seguridad reciente</translation>
+    </message>
+    <message>
+        <source>The output program is running and answering</source>
+        <translation>El programa de salida funciona y responde</translation>
+    </message>
+    <message>
+        <source>The output program is not answering</source>
+        <translation>El programa de salida no responde</translation>
+    </message>
+    <message>
+        <source>Turn Output off and on again in the toolbar. If that does not help, restart Lumen before the service.</source>
+        <translation>Apague y vuelva a encender Salida en la barra de herramientas. Si no ayuda, reinicie Lumen antes del culto.</translation>
     </message>
 </context>
 </TS>

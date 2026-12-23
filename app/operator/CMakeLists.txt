@@ -82,6 +82,8 @@ add_library(lumen_operator STATIC
     midiinput.h
     midiinput.cpp
     diagnostics.h
+    preservicecheck.h
+    preservicecheck.cpp
     diagnostics.cpp
     cuecontroller.h
     cuecontroller.cpp

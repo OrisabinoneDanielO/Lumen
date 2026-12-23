@@ -45,6 +45,7 @@ qt_add_qml_module(lumen_ui
         VolumeSlider.qml
         MessagePopover.qml
         StagePopover.qml
+        PreServicePopover.qml
         ProjectorsPopover.qml
         PropsArranger.qml
         PropsPopover.qml

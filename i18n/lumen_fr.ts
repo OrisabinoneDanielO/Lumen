@@ -2241,6 +2241,10 @@
 <context>
     <name>ServicePlanPanel</name>
     <message>
+        <source>Check before the service…</source>
+        <translation>Vérifier avant le culte…</translation>
+    </message>
+    <message>
         <source>Audio player</source>
         <translation>Lecteur audio</translation>
     </message>
@@ -5697,6 +5701,176 @@ Titre ou fonction</translation>
     <message>
         <source>Volume</source>
         <translation>Volume</translation>
+    </message>
+</context>
+<context>
+    <name>PreServicePopover</name>
+    <message>
+        <source>CHECK BEFORE THE SERVICE</source>
+        <translation>VÉRIFIER AVANT LE CULTE</translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation>Revérifier</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Everything looks ready.</source>
+        <translation>Tout semble prêt.</translation>
+    </message>
+    <message>
+        <source>%1 thing(s) to look at.</source>
+        <translation>%1 point(s) à regarder.</translation>
+    </message>
+</context>
+<context>
+    <name>PreServiceCheck</name>
+    <message>
+        <source>The main output is off</source>
+        <translation>La sortie principale est désactivée</translation>
+    </message>
+    <message>
+        <source>Nothing will show on the projector. Turn on Output in the toolbar when you are ready.</source>
+        <translation>Rien ne s'affichera sur le projecteur. Activez Sortie dans la barre d'outils quand vous êtes prêt.</translation>
+    </message>
+    <message>
+        <source>%1 output is running</source>
+        <translation>La sortie %1 fonctionne</translation>
+    </message>
+    <message>
+        <source>%1 output: its screen was unplugged</source>
+        <translation>Sortie %1 : son écran a été débranché</translation>
+    </message>
+    <message>
+        <source>Plug the screen back in. The output comes back by itself.</source>
+        <translation>Rebranchez l'écran. La sortie revient toute seule.</translation>
+    </message>
+    <message>
+        <source>%1 output has no screen</source>
+        <translation>La sortie %1 n'a pas d'écran</translation>
+    </message>
+    <message>
+        <source>Connect the screen or projector, then choose it in Screens.</source>
+        <translation>Branchez l'écran ou le projecteur, puis choisissez-le dans Écrans.</translation>
+    </message>
+    <message>
+        <source>%1 output is on your own screen</source>
+        <translation>La sortie %1 est sur votre propre écran</translation>
+    </message>
+    <message>
+        <source>The audience would see the whole show on this screen. Choose another screen in Screens.</source>
+        <translation>L'assemblée verrait tout le spectacle sur cet écran. Choisissez un autre écran dans Écrans.</translation>
+    </message>
+    <message>
+        <source>%1 output is on its screen</source>
+        <translation>La sortie %1 est sur son écran</translation>
+    </message>
+    <message>
+        <source>"%1": a file is missing</source>
+        <translation>« %1 » : un fichier est introuvable</translation>
+    </message>
+    <message>
+        <source>%1 is not on this computer. Put the file back where it was, or replace it in this item.</source>
+        <translation>%1 n'est pas sur cet ordinateur. Remettez le fichier à sa place, ou remplacez-le dans cet élément.</translation>
+    </message>
+    <message>
+        <source>"%1": the font %2 is not installed</source>
+        <translation>« %1 » : la police %2 n'est pas installée</translation>
+    </message>
+    <message>
+        <source>Another font will be used, so the words may look different. Install %1, or choose another font in the theme.</source>
+        <translation>Une autre police sera utilisée, le texte peut donc paraître différent. Installez %1, ou choisissez une autre police dans le thème.</translation>
+    </message>
+    <message>
+        <source>"%1" has no slides</source>
+        <translation>« %1 » n'a pas de diapositives</translation>
+    </message>
+    <message>
+        <source>"%1": the passage was not found</source>
+        <translation>« %1 » : le passage est introuvable</translation>
+    </message>
+    <message>
+        <source>Add the words in the song editor, or take it off the plan.</source>
+        <translation>Ajoutez les paroles dans l'éditeur de chants, ou retirez-le du plan.</translation>
+    </message>
+    <message>
+        <source>Check the book, chapter and verses, and that the Bible is installed, then add it again.</source>
+        <translation>Vérifiez le livre, le chapitre et les versets, et que la Bible est installée, puis ajoutez-le de nouveau.</translation>
+    </message>
+    <message>
+        <source>All %1 file(s) in the plan are on disk</source>
+        <translation>Les %1 fichier(s) du plan sont sur le disque</translation>
+    </message>
+    <message>
+        <source>The fonts the plan uses are installed</source>
+        <translation>Les polices utilisées par le plan sont installées</translation>
+    </message>
+    <message>
+        <source>Every song and passage has its slides</source>
+        <translation>Chaque chant et passage a ses diapositives</translation>
+    </message>
+    <message>
+        <source>Videos are decoded by the graphics card</source>
+        <translation>Les vidéos sont décodées par la carte graphique</translation>
+    </message>
+    <message>
+        <source>Videos are decoded by the processor</source>
+        <translation>Les vidéos sont décodées par le processeur</translation>
+    </message>
+    <message>
+        <source>Big videos can stutter. Update the graphics driver, or use a smaller video (720p H.264).</source>
+        <translation>Les grosses vidéos peuvent saccader. Mettez à jour le pilote graphique, ou utilisez une vidéo plus petite (720p H.264).</translation>
+    </message>
+    <message>
+        <source>Video decoding is not known yet</source>
+        <translation>Le décodage vidéo n'est pas encore connu</translation>
+    </message>
+    <message>
+        <source>Play a video once to check.</source>
+        <translation>Lancez une vidéo une fois pour vérifier.</translation>
+    </message>
+    <message>
+        <source>Low disk space: %1 free</source>
+        <translation>Peu d'espace disque : %1 libres</translation>
+    </message>
+    <message>
+        <source>Free up some space where the library is kept, or imports and backups may fail.</source>
+        <translation>Libérez de la place là où la bibliothèque est conservée, sinon les imports et les sauvegardes peuvent échouer.</translation>
+    </message>
+    <message>
+        <source>%1 free where the library is kept</source>
+        <translation>%1 libres là où la bibliothèque est conservée</translation>
+    </message>
+    <message>
+        <source>No backup of the library yet</source>
+        <translation>Pas encore de sauvegarde de la bibliothèque</translation>
+    </message>
+    <message>
+        <source>Open Plan, then Backups, and choose Back up now.</source>
+        <translation>Ouvrez Plan, puis Sauvegardes, et choisissez Sauvegarder maintenant.</translation>
+    </message>
+    <message>
+        <source>The last backup is %1 day(s) old</source>
+        <translation>La dernière sauvegarde date de %1 jour(s)</translation>
+    </message>
+    <message>
+        <source>The library was backed up recently</source>
+        <translation>La bibliothèque a été sauvegardée récemment</translation>
+    </message>
+    <message>
+        <source>The output program is running and answering</source>
+        <translation>Le programme de sortie fonctionne et répond</translation>
+    </message>
+    <message>
+        <source>The output program is not answering</source>
+        <translation>Le programme de sortie ne répond pas</translation>
+    </message>
+    <message>
+        <source>Turn Output off and on again in the toolbar. If that does not help, restart Lumen before the service.</source>
+        <translation>Désactivez puis réactivez Sortie dans la barre d'outils. Si cela ne suffit pas, redémarrez Lumen avant le culte.</translation>
     </message>
 </context>
 </TS>

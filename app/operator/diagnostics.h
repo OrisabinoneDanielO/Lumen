@@ -42,6 +42,8 @@ public:
     QString status() const { return m_status; }
 
     enum class VideoDecode { Unknown, Hardware, Software };
+    // What the render log says about the last video shown (reads the log tail).
+    VideoDecode lastVideoDecode() const;
     // The last "video decode:" line in a render log tail.
     static VideoDecode videoDecodeFromLog(const QString &renderLogTail);
     // The hardware decoder family Qt's FFmpeg backend uses on this OS.

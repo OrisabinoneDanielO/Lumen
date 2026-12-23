@@ -680,6 +680,8 @@ public:
     bool editAvailable() const { return m_editAvailable; }
     bool libraryAvailable() const { return m_songs != nullptr; }
     core::songs::SongLibrary *songLibrary() const { return m_songs; }
+    // The open plan's items (null with no plan), for the pre-service check.
+    const std::vector<ItemView> *planItems() const { return m_plan ? &m_plan->items : nullptr; }
     int planCount() const { return m_plan ? int(m_plan->items.size()) : 0; }
     const ItemView *selectedView() const { return item(m_current); } // the item shown in the grid
     const ItemView *planItemView(int index) const { return index >= 0 ? item(index) : nullptr; }

@@ -43,6 +43,8 @@ Window {
     property QtObject updates: null
     // "Copy diagnostics" (in the Updates popover), or null.
     property QtObject diagnostics: null
+    // The pre-service check (Plan menu), or null.
+    property QtObject preServiceCheck: null
     // One-time notice after an upgrade changed the library's schema: where the
     // copy made first was saved. Empty when there is nothing to say.
     property string upgradeBackup: ""
@@ -391,7 +393,7 @@ Window {
         for (const loader of [timersPopover, cuesPopover, updatePopover, remotePopover, sharePopover,
 
                               streamPopover, propsPopover, stagePopover, projectorsPopover, layoutPopover,
-                              audioPlaylistPopover]) {
+                              audioPlaylistPopover, preServicePopover]) {
             if (loader.active) {
                 loader.active = false
                 closed = true
@@ -547,6 +549,7 @@ Window {
                     Layout.fillHeight: true
                     controller: window.controller
                     onItemClicked: keyRoot.forceActiveFocus()
+                    onPreServiceCheckRequested: preServicePopover.active = window.preServiceCheck !== null
                     // One of Share, Remote and Updates at a time (they open
                     // in the same place).
                     onShareRequested: {
@@ -979,6 +982,20 @@ Window {
                     font.pixelSize: Math.max(14, parent.parent.height * 0.045)
                 }
             }
+        }
+    }
+    Loader {
+        id: preServicePopover
+        objectName: "preServiceHost"
+        onActiveChanged: if (!active) keyRoot.forceActiveFocus()
+        active: false
+        x: Math.max(16, window.width - 460 - 16)
+        y: window.popoverTop
+        z: 50
+        sourceComponent: PreServicePopover {
+            check: window.preServiceCheck
+            onCloseRequested: preServicePopover.active = false
+            onItemRequested: index => window.controller.selectItem(index)
         }
     }
     Loader {
