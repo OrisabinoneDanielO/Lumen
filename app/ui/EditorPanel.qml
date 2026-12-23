@@ -166,7 +166,7 @@ Rectangle {
                           : root.editor.message !== "" && !root.editor.dirty ? root.editor.message
                           : root.editor.dirty ? qsTr("Unsaved changes. Nothing reaches the screen until you save.")
                           : qsTr("Nothing here reaches the screen until you save.")
-                    color: root.ready && root.editor.dirty ? Theme.liveText : Theme.textMuted
+                    color: root.ready && root.editor.dirty ? Theme.accentText : Theme.textMuted
                     font.pixelSize: 12
                 }
                 Small {

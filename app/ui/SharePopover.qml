@@ -220,7 +220,7 @@ GlassPopup {
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
                 font.pixelSize: Theme.fontCaption
-                color: Theme.liveText
+                color: Theme.accentText
             }
 
             // Send what goes live here to the connected computer's screen.

@@ -65,6 +65,16 @@
 /* ---- The warm accent (was orange #F08A24). Live, the primary button and
    the brand mark use it; Next stays blue. Coral is the suggestion: warm, and
    red is what "on air" means on broadcast and stage equipment. ---- */
+/* Neon green is the chosen accent (2026-12-23): --accent is the brand colour
+   (primary buttons, chosen things, the active tab, the Lumen mark); Live stays
+   broadcast red. The other options below set only --live, so for them the
+   accent falls back to it. */
+[data-accent="green"][data-look^="dark"]  { --accent: #39FF88; --accent-text: #5CFF9D; --on-accent: #06210F;
+  --live: #E5484D; --live-text: #FF8A8E; --on-live: #200806;
+  --warn-bg: rgba(229, 72, 77, 0.16); --warn-stroke: rgba(229, 72, 77, 0.45); --warn-text: #FFC2BA; }
+[data-accent="green"][data-look^="light"] { --accent: #1FA34A; --accent-text: #166B38; --on-accent: #04210E;
+  --live: #C62828; --live-text: #B71C1C; --on-live: #FFFFFF;
+  --warn-bg: #FFEDEA; --warn-stroke: #F5B3AA; --warn-text: #9E2A1D; }
 [data-accent="coral"][data-look^="dark"]  { --live: #F2685A; --live-text: #FF9286; --on-live: #200806;
   --warn-bg: rgba(242, 104, 90, 0.16); --warn-stroke: rgba(242, 104, 90, 0.45); --warn-text: #FFC2BA; }
 [data-accent="coral"][data-look^="light"] { --live: #E2503F; --live-text: #B23526; --on-live: #FFFFFF;
@@ -121,7 +131,8 @@ header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding
 .btn { font: inherit; font-size: 12px; min-height: 34px; padding: 0 12px; border-radius: 9px; color: var(--text);
        background: var(--surface-raised); border: 1px solid var(--stroke); }
 .btn.warn { background: var(--warn-bg); border-color: var(--warn-stroke); color: var(--warn-text); font-weight: 600; }
-.btn.primary { background: var(--live); border-color: var(--live); color: var(--on-live); font-weight: 600; }
+.btn.primary { background: var(--accent, var(--live)); border-color: var(--accent, var(--live)); color: var(--on-accent, var(--on-live)); font-weight: 600; }
+.btn.live { background: var(--live); border-color: var(--live); color: var(--on-live); font-weight: 600; }
 .btn.black { background: #000; color: #E9ECF1; border-color: #333; }
 .muted { color: var(--text-2); }
 .grow { flex: 1; }
@@ -156,7 +167,7 @@ aside, section { padding: 14px; overflow: hidden; }
 
 footer { padding: 10px 14px; }
 .tabs { display: flex; gap: 18px; align-items: center; border-bottom: 1px solid var(--stroke); padding-bottom: 8px; margin-bottom: 8px; }
-.tabs span.on { font-weight: 600; box-shadow: 0 2px 0 var(--live); padding-bottom: 6px; }
+.tabs span.on { font-weight: 600; box-shadow: 0 2px 0 var(--accent, var(--live)); padding-bottom: 6px; }
 table { width: 100%; border-collapse: collapse; }
 td, th { text-align: left; padding: 6px 4px; }
 th { color: var(--text-2); font-weight: 600; font-size: 12px; }
@@ -185,7 +196,7 @@ th { color: var(--text-2); font-weight: 600; font-size: 12px; }
 [data-look$="glass"] .capsule.lg .btn { background: transparent; border-color: transparent; border-radius: 999px; }
 [data-look$="glass"] .capsule.lg .btn.warn { background: var(--warn-bg); color: var(--warn-text); }
 [data-look$="glass"] .capsule.lg .btn.black { background: #000; color: #E9ECF1; }
-[data-look$="glass"] .capsule.lg .btn.primary { background: var(--live); color: var(--on-live); }
+[data-look$="glass"] .capsule.lg .btn.primary { background: var(--accent, var(--live)); color: var(--on-accent, var(--on-live)); }
 [data-look$="glass"] .seg { background: transparent; border: 0; }
 [data-look$="glass"] .seg span { border-radius: 999px; }
 [data-look$="glass"] .seg span.on { background: rgba(255, 255, 255, 0.22); box-shadow: inset 1px 1px 0 var(--lg-rim-soft); }
@@ -244,6 +255,7 @@ aside, section { padding: 12px; }
 [data-look$="glass"] .pop { border-radius: 16px; }
 
 /* The one signature: Live glows like a tally light. */
+[data-accent="green"] { --live-glow: rgba(229, 72, 77, 0.5); }
 [data-accent="coral"] { --live-glow: rgba(242, 104, 90, 0.5); }
 [data-accent="amber"] { --live-glow: rgba(237, 176, 69, 0.5); }
 [data-accent="rose"]  { --live-glow: rgba(238, 103, 130, 0.5); }
@@ -310,7 +322,8 @@ aside, section { padding: 12px; }
 </div>
 <div class="picker" role="group" aria-label="Warm colour">
   <b>Warm colour:</b>
-  <button data-accent-set="coral" aria-pressed="true">Coral (suggested)</button>
+  <button data-accent-set="green" aria-pressed="true">Neon green (chosen)</button>
+  <button data-accent-set="coral" aria-pressed="false">Coral</button>
   <button data-accent-set="amber" aria-pressed="false">Amber</button>
   <button data-accent-set="rose" aria-pressed="false">Rose</button>
   <button id="replay" aria-pressed="false" style="margin-left: 16px">Open Timers again (motion)</button>
@@ -332,12 +345,12 @@ aside, section { padding: 12px; }
   <button data-font-set="atkinson" aria-pressed="false">Atkinson Hyperlegible</button>
 </div>
 
-<div id="look" data-look="dark" data-accent="coral" data-backdrop="neutral" data-font="inter" data-view="main" style="position: relative">
+<div id="look" data-look="dark" data-accent="green" data-backdrop="neutral" data-font="inter" data-view="main" style="position: relative">
 <div class="window main-view">
 
   <header class="glass bar">
     <div class="brand capsule lg" style="padding: 6px 14px">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke: var(--live); stroke-width: 2; stroke-linecap: round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="stroke: var(--accent, var(--live)); stroke-width: 2; stroke-linecap: round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg>
       Lumen
     </div>
     <div class="seg capsule lg"><span class="on">Show</span><span>Edit</span></div>
@@ -393,7 +406,7 @@ aside, section { padding: 12px; }
       <div class="frame live"><div class="slide">Amazing grace! How sweet the sound<br>That saved a wretch like me!</div></div>
       <div class="capsule lg">
         <button class="btn" style="flex: 1">Previous (←)</button>
-        <button class="btn primary" style="flex: 2">Next slide (Space)</button>
+        <button class="btn live" style="flex: 2">Next slide (Space)</button>
       </div>
     </aside>
   </main>
@@ -498,7 +511,7 @@ aside, section { padding: 12px; }
   </ul>
   <h2>The warm colour</h2>
   <ul>
-    <li>Orange is replaced by a warm accent used for Live, the main button (Next slide), the selected tile size and the Lumen mark. <b>Coral</b> is suggested: warm, and red means "on air" on broadcast and stage equipment; <b>Amber</b> and <b>Rose</b> are there to compare. Next stays blue, so Live and Next are never confused.</li>
+    <li>Orange is replaced by an accent used for the main buttons, the selected tile size, the active tab and the Lumen mark. <b>Neon green</b> is chosen; Live (and Next slide) stay broadcast red. Earlier suggestion: <b>Coral</b>: warm, and red means "on air" on broadcast and stage equipment; <b>Amber</b> and <b>Rose</b> are there to compare. Next stays blue, so Live and Next are never confused.</li>
     <li>Each colour has a darker version for text in the light looks, so it stays readable on white.</li>
   </ul>
   <h2>Motion and detail (after Emil Kowalski)</h2>

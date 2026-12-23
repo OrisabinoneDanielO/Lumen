@@ -39,9 +39,9 @@ Item {
         Accessible.description: qsTr("Show or hide panels, save and switch layouts.")
         onClicked: root.layoutRequested()
         // Three panels: a tall one, and two stacked.
-        Rectangle { x: 9; y: 7; width: 6; height: 14; radius: 1; color: root.layoutOpen ? Theme.textOnLive : Theme.textMuted }
-        Rectangle { x: 18; y: 7; width: 7; height: 6; radius: 1; color: root.layoutOpen ? Theme.textOnLive : Theme.textMuted }
-        Rectangle { x: 18; y: 15; width: 7; height: 6; radius: 1; color: root.layoutOpen ? Theme.textOnLive : Theme.textMuted }
+        Rectangle { x: 9; y: 7; width: 6; height: 14; radius: 1; color: root.layoutOpen ? Theme.textOnAccent : Theme.textMuted }
+        Rectangle { x: 18; y: 7; width: 7; height: 6; radius: 1; color: root.layoutOpen ? Theme.textOnAccent : Theme.textMuted }
+        Rectangle { x: 18; y: 15; width: 7; height: 6; radius: 1; color: root.layoutOpen ? Theme.textOnAccent : Theme.textMuted }
     }
 
     Flickable {

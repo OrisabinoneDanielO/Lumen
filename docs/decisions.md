@@ -983,3 +983,27 @@ One set of sizes, one button, one popover header, so Lumen reads as one app.
 - **Toolbar:** Show/Edit | Timers, Props, Message | one **Clear ▾** menu (Background F1, Slide F2, Props F3, Message F4, All F5), then Logo and Black, then the outputs. The four Clear buttons and Clear All are no longer on the bar, at any width, so there is no folding and no "BG"/"Msg" short words. The menu items keep the old object names (`clearBackground`, `clearSlide`, `clearProps`, `clearMessages`, `clearAll`; each inside an item named `clearMenu-<layer>`); F1 to F7 are unchanged. A click outside the menu closes it. The tests that clicked the old buttons now go through the menu (the test harness opens it first); `clearButtonsFoldIntoMenu` became `clearMenuHoldsEveryLayer`, and the toolbar lists in `tst_mainwindow` and `tst_window_sizes` name `clearMenuButton`.
 - **Popovers:** one header (`PopoverHeader`: the title, the popover's own buttons, a close ✕ named `popoverClose`), two widths (420 for a form, 520 for lists and pictures: `popoverNarrow`, `popoverWide`), 12 px inside the edge, and a height capped to the room left in the window with a scrolling column (Stream, Updates, Screens and Cues scrolled nothing before). Layout is a menu, so it has no header. The Colours picker (still Qt Quick Controls Basic: the native macOS style needs QApplication) has a solid popover surface, a Lumen text box and the same header.
 - **Left for later (files not touched here):** Main.qml's "Turn off the output?" box (buttons left-aligned, 30 high), PreviewLivePanel's Previous/Next (use `size: "large"`), LibraryPanel and AudioStrip buttons with their own heights, and the audio playlist popover (header and width).
+
+## 2026-12-23: accent is neon green; Live and danger stay red
+
+The Coral accent was used both as the brand colour and as "on air". They are now two things: `accent` (neon green: brand, chosen, primary non-air actions) and `live` (broadcast red: on air, errors, danger). New tokens in `Theme.qml`: `accent`, `accentText`, `textOnAccent`, `accentLine`, per palette (glass looks share the palettes). `live`, `liveText`, `textOnLive`, `liveLine` stay but are red.
+
+| | Dark | Light |
+|---|---|---|
+| accent | #39FF88 | #1FA34A |
+| accentText | #5CFF9D (high contrast #8CFFB8) | #166B38 (high contrast #0B4F26) |
+| textOnAccent | #06210F | #04210E (white on this green is only 3.3:1) |
+| live | #E5484D | #C62828 |
+| liveText | #FF8A8E | #B71C1C |
+| textOnLive | #200806 (white on this red is 3.9:1) | #FFFFFF |
+
+| Use | Token |
+|---|---|
+| Primary buttons that do not send to air (Save, Add, Done, Continue, Show message...) | accent (`LButton` variant `primary`) |
+| Next slide, Go live (send to air) | red (`LButton` new variant `live`) |
+| Clear / danger / warnings / Output off, validation errors (Timers) | red (`warn*`, `live*`) |
+| LIVE label, Live frame (main window, mini Live), live slide thumbnail border and tag, live plan-row dot, live video progress, live volume, loop status, "On screen" / "On the stage" message text, main output role, emphasis "live" label, scripture reference error border | red (`live*`) |
+| Chosen/selected rows, chips, toggles and checkboxes, focus and open-menu borders, text selection, sliders and progress in the audio strip and reading bar, active tab underline, drag handles, section headings and info text in popovers, the Lumen mark, "unsaved" note, layout button icon | accent (`accent*`) |
+| NEXT (Preview) | blue, unchanged |
+
+Tests: `tst_appearance::modesResolve` now expects the new Dark accent and red Live (it hard-coded the Coral value); `textContrast` adds `accentText` and `textOnAccent`; new `accentIsGreenAndLiveStaysRed`. The mockups (`looks.css`, `Appearance.html`, `Main-light.html`, `Editor-light.html`) use `--accent` the same way.

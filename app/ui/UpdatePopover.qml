@@ -43,7 +43,7 @@ GlassPopup {
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
                 font.pixelSize: Theme.fontCaption
-                color: root.updates.available ? Theme.liveText : Theme.text
+                color: root.updates.available ? Theme.accentText : Theme.text
             }
             RowLayout {
                 Layout.fillWidth: true

@@ -957,7 +957,7 @@ Window {
                 LText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: number
-                    color: Theme.liveText
+                    color: Theme.accentText
                     font.weight: Font.Bold
                     font.pixelSize: Math.max(48, parent.parent.height * 0.4)
                 }

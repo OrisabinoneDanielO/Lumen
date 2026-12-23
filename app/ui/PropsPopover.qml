@@ -265,7 +265,7 @@ GlassPopup {
                 radius: 4
                 color: Theme.sunken
                 border.width: chosen ? 2 : 1
-                border.color: chosen ? Theme.live : Theme.border
+                border.color: chosen ? Theme.accent : Theme.border
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.title
                 Image {
@@ -411,7 +411,7 @@ GlassPopup {
                     implicitHeight: 52 + (editing ? editColumn.implicitHeight + 12 : 0)
                     radius: 8
                     color: shown ? Theme.selected : rowMouse.containsMouse ? Theme.raised : "transparent"
-                    border.color: shown ? Theme.live : editing ? Theme.border : "transparent"
+                    border.color: shown ? Theme.accent : editing ? Theme.border : "transparent"
 
                     // A click on the row shows or hides it, as Show / Hide does.
                     MouseArea {
@@ -448,7 +448,7 @@ GlassPopup {
                                 text: qsTr("ON AIR")
                                 font.pixelSize: 10
                                 font.weight: Font.Bold
-                                color: Theme.liveText
+                                color: Theme.accentText
                             }
                         }
                         ColumnLayout {
@@ -743,7 +743,7 @@ GlassPopup {
                         Layout.preferredWidth: 1 // four equal tabs
                         implicitHeight: 36
                         radius: 6
-                        color: chosen ? Theme.live : tabMouse.containsMouse ? Theme.selected : Theme.raised
+                        color: chosen ? Theme.accent : tabMouse.containsMouse ? Theme.selected : Theme.raised
                         border.width: chosen ? 0 : 1
                         border.color: Theme.border
                         Accessible.role: Accessible.PageTab
@@ -759,7 +759,7 @@ GlassPopup {
                             text: tab.modelData.t
                             font.pixelSize: Theme.fontCaption
                             font.weight: tab.chosen ? Font.DemiBold : Font.Normal
-                            color: tab.chosen ? Theme.textOnLive : Theme.text
+                            color: tab.chosen ? Theme.textOnAccent : Theme.text
                             lineHeight: 0.9
                         }
                         MouseArea {

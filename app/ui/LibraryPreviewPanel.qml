@@ -155,7 +155,7 @@ Rectangle {
                 y: pager.y + pager.height + 6
                 width: parent.width
                 text: qsTr("Go live")
-                variant: "primary"
+                variant: "live"
                 enabled: root.slide !== null
                 onClicked: root.goLive()
             }

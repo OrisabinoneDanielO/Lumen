@@ -532,7 +532,7 @@ Rectangle {
                         pressMotion: false
                         width: parent.width - parent.spacing - previousButton.width
                         size: root.liveOnly ? "normal" : "large"
-                        variant: "primary"
+                        variant: "live"
                         text: qsTr("Next slide (Space)")
                         onClicked: root.controller.next()
                     }
@@ -551,7 +551,7 @@ Rectangle {
                         height: 28
                         radius: 6
                         color: compactTransitionArea.containsMouse ? Theme.selected : Theme.raised
-                        border.color: transitionMenu.visible ? Theme.live : Theme.border
+                        border.color: transitionMenu.visible ? Theme.accent : Theme.border
                         Accessible.role: Accessible.ComboBox
                         Accessible.name: qsTr("Transition: %1").arg(root.transitionName)
                         LText {
@@ -700,7 +700,7 @@ Rectangle {
                         implicitHeight: 36
                         radius: 6
                         color: transitionArea.containsMouse ? Theme.selected : Theme.raised
-                        border.color: transitionMenu.visible ? Theme.live : Theme.border
+                        border.color: transitionMenu.visible ? Theme.accent : Theme.border
                         Accessible.role: Accessible.ComboBox
                         Accessible.name: qsTr("Transition: %1").arg(root.transitionName)
 

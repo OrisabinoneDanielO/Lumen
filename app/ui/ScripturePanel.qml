@@ -1100,7 +1100,7 @@ Window {
                         visible: root.scripture.emphasisWhere !== ""
                         radius: 6
                         color: Theme.sunken
-                        border.color: emphasisEdit.activeFocus ? Theme.live : Theme.border
+                        border.color: emphasisEdit.activeFocus ? Theme.accent : Theme.border
                         Flickable {
                             anchors.fill: parent
                             anchors.margins: 8
@@ -1118,8 +1118,8 @@ Window {
                                 persistentSelection: true
                                 wrapMode: TextEdit.Wrap
                                 color: Theme.text
-                                selectionColor: Theme.live
-                                selectedTextColor: Theme.textOnLive
+                                selectionColor: Theme.accent
+                                selectedTextColor: Theme.textOnAccent
                                 font.pixelSize: 13
                             }
                         }
@@ -1248,7 +1248,7 @@ Window {
                             id: readingBar
                             height: parent.height
                             radius: 2
-                            color: Theme.live
+                            color: Theme.accent
                             property real progress: 0
                             width: parent.width * progress
                         }

@@ -182,7 +182,7 @@ GlassPopup {
                 visible: root.midi.enabled && root.midi.last !== ""
                 text: qsTr("Last: %1").arg(root.midi.last)
                 font.pixelSize: Theme.fontCaption
-                color: Theme.liveText
+                color: Theme.accentText
             }
             Repeater {
                 model: root.midi.enabled ? root.midi.mappings : null
@@ -201,7 +201,7 @@ GlassPopup {
                     LText {
                         text: root.midi.learning === mapping.action ? qsTr("Press a key or pad…") : mapping.message
                         font.pixelSize: Theme.fontCaption
-                        color: root.midi.learning === mapping.action ? Theme.liveText : Theme.textMuted
+                        color: root.midi.learning === mapping.action ? Theme.accentText : Theme.textMuted
                     }
                     Small {
                         objectName: "midiLearn-" + mapping.action

@@ -107,7 +107,7 @@ GlassPopup {
             Layout.preferredHeight: 30
             radius: 6
             color: Theme.raised
-            border.color: Theme.live
+            border.color: Theme.accent
             TextInput {
                 id: nameInput
                 objectName: "audioPlaylistName"
@@ -163,7 +163,7 @@ GlassPopup {
             Layout.fillHeight: true
             radius: 6
             color: Theme.sunken
-            border.color: drop.containsDrag ? Theme.live : Theme.border
+            border.color: drop.containsDrag ? Theme.accent : Theme.border
             clip: true
 
             ListView {
@@ -187,8 +187,8 @@ GlassPopup {
                     objectName: "audioTrack-" + index
                     width: ListView.view.width
                     height: root.rowHeight
-                    color: current ? Theme.live : (rowArea.containsMouse ? Theme.raised : "transparent")
-                    property color ink: current ? Theme.textOnLive : Theme.text
+                    color: current ? Theme.accent : (rowArea.containsMouse ? Theme.raised : "transparent")
+                    property color ink: current ? Theme.textOnAccent : Theme.text
 
                     MouseArea {
                         id: rowArea
@@ -268,7 +268,7 @@ GlassPopup {
                     x: 0
                     width: list.width
                     height: 2
-                    color: Theme.live
+                    color: Theme.accent
                     y: list.dropRow * root.rowHeight
                     z: 5
                 }
