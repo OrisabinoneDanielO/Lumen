@@ -157,7 +157,7 @@ Rectangle {
             anchors.bottomMargin: 8
             width: parent.width - 16
             text: card.title
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontCaption
         }
         DragMouse {
             anchors.fill: parent
@@ -205,7 +205,7 @@ Rectangle {
                     objectName: tableRow.header ? "songHeader-" + index : ""
                     text: modelData + (tableRow.header && index === tableRow.sortColumn
                                        ? (tableRow.sortDescending ? " ▼" : " ▲") : "")
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     font.weight: tableRow.header ? Font.DemiBold : Font.Normal
                     color: tableRow.header ? (index === tableRow.sortColumn ? Theme.text : Theme.textMuted) : Theme.text
                     Accessible.role: tableRow.header ? Accessible.Button : Accessible.StaticText
@@ -256,7 +256,7 @@ Rectangle {
             anchors.rightMargin: 10
             verticalAlignment: Text.AlignVCenter
             text: entry.text
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontCaption
         }
         MouseArea {
             id: entryMouse
@@ -390,7 +390,7 @@ Rectangle {
                     elide: Text.ElideRight
                     visible: text !== "" && root.page === 0
                     text: root.controller.importSummary
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                     MouseArea {
                         anchors.fill: parent
@@ -407,14 +407,12 @@ Rectangle {
                     elide: Text.ElideRight
                     visible: text !== "" && root.page === 2
                     text: root.controller.mediaSummary
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                 }
                 LButton {
                     objectName: "mediaToPlan"
                     visible: root.page === 2
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("Add to plan")
                     enabled: root.mediaRow >= 0
                     onClicked: root.controller.addMediaToPlan(root.mediaRow)
@@ -422,8 +420,6 @@ Rectangle {
                 LButton {
                     objectName: "useAsBackground"
                     visible: root.page === 2
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("Use as background")
                     enabled: root.mediaRow >= 0
                     onClicked: root.controller.useAsBackground(root.mediaRow)
@@ -433,8 +429,6 @@ Rectangle {
                 LButton {
                     objectName: "useForAllSongs"
                     visible: root.page === 2
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("For all songs")
                     enabled: root.mediaRow >= 0
                     onClicked: root.controller.useForAllSongs(root.mediaRow)
@@ -442,8 +436,6 @@ Rectangle {
                 LButton {
                     objectName: "useForAllScriptures"
                     visible: root.page === 2
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("For all scriptures")
                     enabled: root.mediaRow >= 0
                     onClicked: root.controller.useForAllScriptures(root.mediaRow)
@@ -458,23 +450,19 @@ Rectangle {
                         height: 32
                         verticalAlignment: Text.AlignVCenter
                         text: qsTr("When it ends:")
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     LButton {
                         objectName: "mediaVideoOnce"
                         text: qsTr("Play once")
                         variant: root.controller.shownVideoLoops ? "default" : "primary"
-                        implicitHeight: 32
-                        radius: 6
                         onClicked: root.controller.shownVideoLoops = false
                     }
                     LButton {
                         objectName: "mediaVideoLoop"
                         text: qsTr("Loop")
                         variant: root.controller.shownVideoLoops ? "primary" : "default"
-                        implicitHeight: 32
-                        radius: 6
                         onClicked: root.controller.shownVideoLoops = true
                     }
                 }
@@ -488,7 +476,7 @@ Rectangle {
                         verticalAlignment: Text.AlignVCenter
                         rightPadding: 2
                         text: qsTr("Size:")
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     Repeater {
@@ -501,8 +489,6 @@ Rectangle {
                             text: modelData.name
                             Accessible.description: modelData.tip
                             variant: root.controller.shownMediaFit === modelData.key ? "primary" : "default"
-                            implicitHeight: 32
-                            radius: 6
                             onClicked: root.controller.shownMediaFit = modelData.key
                         }
                     }
@@ -511,8 +497,6 @@ Rectangle {
                 LButton {
                     objectName: "cameraButton"
                     visible: root.page === 2
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("Camera ▾")
                     variant: cameraChooser.visible ? "primary" : "default"
                     onClicked: cameraChooser.toggle()
@@ -521,8 +505,6 @@ Rectangle {
                 LButton {
                     objectName: "useAsLogo"
                     visible: root.page === 2
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("Use as logo")
                     enabled: root.mediaRow >= 0
                     onClicked: root.controller.useAsLogo(root.mediaRow)
@@ -530,8 +512,6 @@ Rectangle {
                 LButton {
                     objectName: "resetLogo"
                     visible: root.page === 2 && root.controller.logoMedia !== ""
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("Reset logo")
                     onClicked: root.controller.resetLogo()
                 }
@@ -555,9 +535,6 @@ Rectangle {
                             objectName: "mediaSize-" + modelData.t
                             text: modelData.t
                             variant: root.controller.mediaTileWidth === modelData.w ? "primary" : "default"
-                            implicitHeight: 32
-                            radius: 6
-                            fontSize: 11
                             onClicked: root.controller.mediaTileWidth = modelData.w
                         }
                     }
@@ -565,8 +542,6 @@ Rectangle {
                 LButton {
                     objectName: "importMedia"
                     visible: root.page === 2
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("Import media…")
                     onClicked: mediaDialog.active = true
                 }
@@ -578,7 +553,7 @@ Rectangle {
                     elide: Text.ElideRight
                     visible: text !== "" && root.page === 3
                     text: root.controller.deckSummary
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                     MouseArea {
                         anchors.fill: parent
@@ -590,8 +565,6 @@ Rectangle {
                 LButton {
                     objectName: "deckToPlan"
                     visible: root.page === 3
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("Add to plan")
                     enabled: root.deckRow >= 0
                     onClicked: root.controller.addDeckToPlan(root.deckRow)
@@ -599,8 +572,6 @@ Rectangle {
                 LButton {
                     objectName: "importDecks"
                     visible: root.page === 3
-                    implicitHeight: 32
-                    radius: 6
                     text: root.controller.decksBusy ? qsTr("Importing…") : qsTr("Import presentation…")
                     opacity: root.controller.decksBusy ? 0.5 : 1.0
                     onClicked: if (!root.controller.decksBusy) deckDialog.active = true
@@ -608,8 +579,6 @@ Rectangle {
                 LButton {
                     objectName: root.compactActions ? "" : "addToPlan"
                     visible: root.controller.libraryAvailable && root.page === 0 && !root.compactActions
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("Add to plan")
                     enabled: root.controller.chosenSong >= 0
                     onClicked: root.controller.addSongToPlan(root.controller.chosenSong)
@@ -617,16 +586,12 @@ Rectangle {
                 LButton {
                     objectName: root.compactActions ? "" : "importSongs"
                     visible: root.controller.libraryAvailable && root.page === 0 && !root.compactActions
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("Import songs…")
                     onClicked: fileDialog.active = true
                 }
                 LButton {
                     objectName: root.compactActions ? "" : "importFolder"
                     visible: root.controller.libraryAvailable && root.page === 0 && !root.compactActions
-                    implicitHeight: 32
-                    radius: 6
                     text: qsTr("Import folder…")
                     onClicked: folderDialog.active = true
                 }
@@ -636,7 +601,7 @@ Rectangle {
                     verticalAlignment: Text.AlignVCenter
                     visible: root.page === 0
                     text: qsTr("Search")
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                 }
                 SearchField {
@@ -678,28 +643,26 @@ Rectangle {
                 height: 26
                 verticalAlignment: Text.AlignVCenter
                 text: qsTr("Also found:")
-                font.pixelSize: 11
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
             LButton {
+                size: "small"
                 objectName: "matchScripture"
                 visible: parent.reference
                 text: qsTr("Bible: %1").arg(search.text)
-                implicitHeight: 26
                 radius: 13
-                fontSize: 11
                 onClicked: { root.scripture.previewTyped(search.text); root.picked() }
             }
             Repeater {
                 model: root.controller.otherMatches
                 delegate: LButton {
+                    size: "small"
                     required property var modelData
                     required property int index
                     objectName: "match-" + index
                     text: (modelData.kind === "media" ? qsTr("Media: %1") : qsTr("Presentation: %1")).arg(modelData.title)
-                    implicitHeight: 26
                     radius: 13
-                    fontSize: 11
                     onClicked: {
                         if (modelData.kind === "media")
                             root.controller.showMedia(modelData.row)
@@ -739,17 +702,16 @@ Rectangle {
                     height: 26
                     verticalAlignment: Text.AlignVCenter
                     text: qsTr("No camera found. Connect a webcam, a USB camera or an HDMI capture card, then press Camera ▾ again.")
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                 }
                 // Advanced: a camera Live on the Media layer. Off by default.
                 LButton {
+                    size: "small"
                     objectName: "liveCameraToggle"
                     text: root.controller.liveCameraInput ? qsTr("Live camera input: on") : qsTr("Live camera input: off")
                     variant: root.controller.liveCameraInput ? "primary" : "default"
-                    implicitHeight: 26
                     radius: 13
-                    fontSize: 11
                     Accessible.role: Accessible.CheckBox
                     Accessible.checked: root.controller.liveCameraInput
                     onClicked: root.controller.liveCameraInput = !root.controller.liveCameraInput
@@ -760,38 +722,35 @@ Rectangle {
                     height: 26
                     verticalAlignment: Text.AlignVCenter
                     text: root.controller.liveCameraMessage
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                 }
                 LButton {
+                    size: "small"
                     objectName: "liveCameraStop"
                     visible: root.controller.liveCameraInput && root.controller.liveCameraShown
                     text: qsTr("Stop live camera")
                     variant: "primary"
-                    implicitHeight: 26
                     radius: 13
-                    fontSize: 11
                     onClicked: root.controller.stopCameraLive()
                 }
                 LButton {
+                    size: "small"
                     objectName: "cameraStopInChooser"
                     visible: root.controller.cameraBackground
                     text: qsTr("Stop camera")
                     variant: "primary"
-                    implicitHeight: 26
                     radius: 13
-                    fontSize: 11
                     onClicked: root.controller.stopCamera()
                 }
                 Repeater {
                     model: cameraChooser.names
                     delegate: LButton {
+                        size: "small"
                         required property string modelData
                         objectName: "cameraDevice-" + modelData
                         text: qsTr("Show %1 as background").arg(modelData)
-                        implicitHeight: 26
                         radius: 13
-                        fontSize: 11
                         onClicked: {
                             root.controller.useCameraAsBackground(modelData)
                             cameraChooser.shown = false
@@ -801,12 +760,11 @@ Rectangle {
                 Repeater {
                     model: root.controller.liveCameraInput ? cameraChooser.names : []
                     delegate: LButton {
+                        size: "small"
                         required property string modelData
                         objectName: "cameraLive-" + modelData
                         text: qsTr("Show %1 live").arg(modelData)
-                        implicitHeight: 26
                         radius: 13
-                        fontSize: 11
                         onClicked: {
                             if (root.controller.showCameraLive(modelData))
                                 cameraChooser.shown = false
@@ -823,23 +781,21 @@ Rectangle {
                     onAccepted: if (root.controller.useStreamAsBackground(text)) cameraChooser.shown = false
                 }
                 LButton {
+                    size: "small"
                     objectName: "streamShow"
                     text: qsTr("Show network camera")
                     enabled: streamAddress.text.trim() !== ""
-                    implicitHeight: 26
                     radius: 13
-                    fontSize: 11
                     onClicked: if (root.controller.useStreamAsBackground(streamAddress.text)) cameraChooser.shown = false
                 }
                 Repeater {
                     model: root.controller.recentStreams
                     delegate: LButton {
+                        size: "small"
                         required property string modelData
                         text: modelData
                         variant: "ghost"
-                        implicitHeight: 26
                         radius: 13
-                        fontSize: 11
                         onClicked: if (root.controller.useStreamAsBackground(modelData)) cameraChooser.shown = false
                     }
                 }
@@ -849,7 +805,7 @@ Rectangle {
                     height: 26
                     verticalAlignment: Text.AlignVCenter
                     text: root.controller.streamProblem
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.warnText
                 }
             }
@@ -865,78 +821,71 @@ Rectangle {
             visible: root.page === 0 && root.controller.libraryAvailable && (!root.compactActions || !root.sidebarShown)
             spacing: 6
             LButton {
+                size: "small"
                 objectName: root.sidebarShown ? "collectionBarAll" : "collection-all"
                 visible: !root.sidebarShown
                 text: qsTr("All songs")
                 variant: root.controller.songCollection === "" ? "primary" : "default"
-                implicitHeight: 26
                 radius: 13
-                fontSize: 11
                 onClicked: root.controller.songCollection = ""
             }
             Repeater {
                 model: root.controller.songCollections
                 delegate: LButton {
+                    size: "small"
                     required property string modelData
                     objectName: (root.sidebarShown ? "collectionBar-" : "collection-") + modelData
                     visible: !root.sidebarShown
                     text: modelData
                     variant: root.controller.songCollection === modelData ? "primary" : "default"
-                    implicitHeight: 26
                     radius: 13
-                    fontSize: 11
                     onClicked: root.controller.songCollection = modelData
                 }
             }
             LButton {
+                size: "small"
                 objectName: root.compactActions ? "" : "findReplaceButton"
                 visible: !root.compactActions
                 text: qsTr("Find & replace…")
                 variant: findReplace.shown ? "primary" : "ghost"
-                implicitHeight: 26
                 radius: 13
-                fontSize: 11
                 onClicked: findReplace.shown = !findReplace.shown
             }
             LButton {
+                size: "small"
                 objectName: root.compactActions ? "" : "secondLanguageButton"
                 visible: !root.compactActions
                 text: qsTr("Second language…")
                 variant: pairEditor.shown ? "primary" : "ghost"
                 enabled: root.controller.chosenSong >= 0
-                implicitHeight: 26
                 radius: 13
-                fontSize: 11
                 onClicked: pairEditor.toggle()
             }
             LButton {
+                size: "small"
                 objectName: root.compactActions ? "" : "newSongButton"
                 visible: !root.compactActions
                 text: qsTr("New song…")
-                implicitHeight: 26
                 radius: 13
-                fontSize: 11
                 onClicked: root.controller.songWords.openNew()
             }
             LButton {
+                size: "small"
                 objectName: root.compactActions ? "" : "editWordsButton"
                 visible: !root.compactActions
                 text: qsTr("Edit words…")
                 enabled: root.controller.chosenSong >= 0
-                implicitHeight: 26
                 radius: 13
-                fontSize: 11
                 onClicked: root.controller.songWords.openSong(root.controller.chosenSong)
             }
             LButton {
+                size: "small"
                 objectName: root.compactActions ? "" : "songCollectionsButton"
                 visible: !root.compactActions
                 text: qsTr("Collections for this song…")
                 variant: collectionEditor.visible ? "primary" : "ghost"
                 enabled: root.controller.chosenSong >= 0
-                implicitHeight: 26
                 radius: 13
-                fontSize: 11
                 onClicked: collectionEditor.toggle()
             }
         }
@@ -988,49 +937,41 @@ Rectangle {
                     Layout.fillWidth: true
                     spacing: 6
                     LButton {
+                        size: "small"
                         id: matchCase
                         objectName: "findMatchCase"
                         property bool checked: false
                         text: qsTr("Match case")
                         variant: checked ? "primary" : "default"
-                        implicitHeight: 26
-                        radius: 6
-                        fontSize: 11
                         onClicked: { checked = !checked; findReplace.find() }
                     }
                     LButton {
+                        size: "small"
                         id: wholeWords
                         objectName: "findWholeWords"
                         property bool checked: true
                         text: qsTr("Whole words")
                         variant: checked ? "primary" : "default"
-                        implicitHeight: 26
-                        radius: 6
-                        fontSize: 11
                         onClicked: { checked = !checked; findReplace.find() }
                     }
                     LText {
                         Layout.fillWidth: true
                         text: findReplace.summary
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     LButton {
+                        size: "small"
                         objectName: "findGo"
                         text: qsTr("Find")
-                        implicitHeight: 26
-                        radius: 6
-                        fontSize: 11
                         onClicked: findReplace.find()
                     }
                     LButton {
+                        size: "small"
                         objectName: "replaceGo"
                         text: qsTr("Replace in %1").arg(findReplace.chosen.length)
                         variant: "primary"
                         enabled: findReplace.chosen.length > 0 && findText.text !== ""
-                        implicitHeight: 26
-                        radius: 6
-                        fontSize: 11
                         onClicked: {
                             const n = root.controller.replaceInLyrics(findReplace.chosen, findText.text, replaceText.text,
                                                                       matchCase.checked, wholeWords.checked)
@@ -1058,7 +999,7 @@ Rectangle {
                             width: parent.width - 16
                             text: (parent.on ? "✓ " : "   ") + modelData.title + " (" + modelData.count + ") — " + modelData.sample
                             elide: Text.ElideRight
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontCaption
                         }
                         MouseArea {
                             anchors.fill: parent
@@ -1119,15 +1060,13 @@ Rectangle {
                               ? qsTr("Shown on its own. Choose the same song in another language to show it under each slide.")
                               : qsTr("Shown with \"%1\" under it.").arg(pairEditor.current)
                         wrapMode: Text.WordWrap
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontCaption
                     }
                     LButton {
+                        size: "small"
                         objectName: "pairRemove"
                         visible: pairEditor.current !== ""
                         text: qsTr("On its own")
-                        implicitHeight: 26
-                        radius: 6
-                        fontSize: 11
                         onClicked: if (root.controller.setSecondLanguage(root.controller.chosenSong, "")) pairEditor.refresh()
                     }
                 }
@@ -1144,13 +1083,12 @@ Rectangle {
                     Repeater {
                         model: pairEditor.found.slice(0, 12)
                         delegate: LButton {
+                            size: "small"
                             required property var modelData
                             required property int index
                             objectName: "pairChoice-" + index
                             text: modelData.title
-                            implicitHeight: 26
                             radius: 13
-                            fontSize: 11
                             onClicked: if (root.controller.setSecondLanguage(root.controller.chosenSong, modelData.id)) pairEditor.refresh()
                         }
                     }
@@ -1188,20 +1126,19 @@ Rectangle {
                     height: 26
                     verticalAlignment: Text.AlignVCenter
                     text: qsTr("Choose a song first: a new collection starts with it.")
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                 }
                 Repeater {
                     model: root.controller.songCollections
                     delegate: LButton {
+                        size: "small"
                         required property string modelData
                         readonly property bool inIt: collectionEditor.current.indexOf(modelData) >= 0
                         objectName: "inCollection-" + modelData
                         text: (inIt ? "✓ " : "+ ") + modelData
                         variant: inIt ? "primary" : "default"
-                        implicitHeight: 26
                         radius: 13
-                        fontSize: 11
                         onClicked: collectionEditor.set(modelData, !inIt)
                     }
                 }
@@ -1275,7 +1212,7 @@ Rectangle {
                                 verticalAlignment: Text.AlignVCenter
                                 text: (side.arrow > 0 ? "▾ " : side.arrow < 0 ? "▸ " : "") + side.text
                                 elide: Text.ElideRight
-                                font.pixelSize: 12
+                                font.pixelSize: Theme.fontCaption
                                 font.weight: side.heading || side.current ? Font.DemiBold : Font.Normal
                                 color: side.heading ? Theme.textMuted : Theme.text
                             }
@@ -1286,7 +1223,7 @@ Rectangle {
                                 anchors.rightMargin: 8
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: side.count
-                                font.pixelSize: 11
+                                font.pixelSize: Theme.fontCaption
                                 color: Theme.textMuted
                             }
                             LText {
@@ -1443,10 +1380,11 @@ Rectangle {
                         objectName: "songCount"
                         Layout.fillWidth: true
                         text: qsTr("%1 of %2 songs").arg(root.controller.songs.count).arg(root.controller.songTotal)
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     LButton {
+                        size: "small"
                         id: addButton
                         objectName: "libraryAddButton"
                         visible: root.compactActions
@@ -1454,12 +1392,11 @@ Rectangle {
                         Accessible.name: qsTr("New song or import")
                         variant: addMenu.visible ? "primary" : "default"
                         implicitWidth: 30
-                        implicitHeight: 26
-                        radius: 6
                         fontSize: 15
                         onClicked: root.openMenuAt(addMenu, addButton, 0, 0)
                     }
                     LButton {
+                        size: "small"
                         id: moreButton
                         objectName: "libraryMoreButton"
                         visible: root.compactActions
@@ -1467,8 +1404,6 @@ Rectangle {
                         Accessible.name: qsTr("Actions for the chosen song")
                         variant: songMenu.visible ? "primary" : "default"
                         implicitWidth: 30
-                        implicitHeight: 26
-                        radius: 6
                         fontSize: 15
                         onClicked: root.openMenuAt(songMenu, moreButton, 0, 0)
                     }
@@ -1706,7 +1641,7 @@ Rectangle {
             text: root.controller.importDetails
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontCaption
         }
         MouseArea {
             anchors.fill: parent
@@ -1735,7 +1670,7 @@ Rectangle {
             text: root.controller.deckDetails
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontCaption
         }
         MouseArea {
             anchors.fill: parent

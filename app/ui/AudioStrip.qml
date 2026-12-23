@@ -30,9 +30,7 @@ Rectangle {
     }
 
     component Small: LButton {
-        implicitHeight: 28
-        radius: 6
-        fontSize: 11
+        size: "small"
     }
 
     RowLayout {
@@ -88,7 +86,7 @@ Rectangle {
                 LText {
                     objectName: "audioTime"
                     visible: root.player.title !== "" && root.player.message === ""
-                    font.pixelSize: 11
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                     text: root.player.durationMs > 0
                           ? root.clock(root.player.positionMs) + "  -" + root.clock(root.player.durationMs - root.player.positionMs)

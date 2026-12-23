@@ -55,25 +55,22 @@ GlassPopup {
     }
 
     objectName: "audioPlaylistPopover"
-    width: 380
+    width: Theme.popoverNarrow
     height: Math.min(column.implicitHeight + 24, 560, roomBelow)
 
     component Small: LButton {
-        implicitHeight: 28
-        radius: 6
-        fontSize: 11
+        size: "small"
     }
 
     ColumnLayout {
         id: column
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: Theme.popoverPadding
         spacing: 8
 
-        RowLayout {
-            Layout.fillWidth: true
-            SectionLabel { text: qsTr("PLAYLISTS") }
-            Item { Layout.fillWidth: true }
+        PopoverHeader {
+            title: qsTr("PLAYLISTS")
+            onCloseRequested: root.closeRequested()
             Small {
                 objectName: "audioPlaylistNew"
                 text: qsTr("New")
@@ -117,7 +114,7 @@ GlassPopup {
                 anchors.fill: parent
                 anchors.margins: 6
                 color: Theme.text
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
                 verticalAlignment: TextInput.AlignVCenter
                 onAccepted: root.finishNaming()
                 Keys.onEscapePressed: root.naming = ""
@@ -129,7 +126,7 @@ GlassPopup {
                 visible: nameInput.text === ""
                 text: qsTr("Playlist name, then Enter")
                 color: Theme.textMuted
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
             }
         }
 
@@ -153,7 +150,7 @@ GlassPopup {
                 visible: root.player.playlists.count === 0
                 text: qsTr("No playlists yet. Use New to make one.")
                 color: Theme.textMuted
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
             }
         }
 
@@ -247,7 +244,7 @@ GlassPopup {
                             text: root.clock(row.duration)
                             color: row.ink
                             opacity: 0.8
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontCaption
                         }
                         Item {
                             objectName: "audioTrackRemove-" + row.index
@@ -283,7 +280,7 @@ GlassPopup {
                 text: root.player.playlistId === "" ? qsTr("Make a playlist first")
                                                     : qsTr("Drop audio files here, or use Add music…")
                 color: Theme.textMuted
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
             }
 
             DropArea {
@@ -308,11 +305,6 @@ GlassPopup {
                 // No file window without a screen (tests, CI): files come
                 // through player.addFiles then.
                 onClicked: if (Qt.platform.pluginName !== "offscreen") addDialog.active = true
-            }
-            Item { Layout.fillWidth: true }
-            Small {
-                text: qsTr("Close")
-                onClicked: root.closeRequested()
             }
         }
     }

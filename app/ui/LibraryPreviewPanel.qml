@@ -81,7 +81,7 @@ Rectangle {
                 Layout.fillWidth: true
                 horizontalAlignment: Text.AlignRight
                 text: root.preview && root.preview.title ? root.preview.title : ""
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
                 color: Theme.textMuted
             }
         }
@@ -114,7 +114,7 @@ Rectangle {
                 visible: root.slide === null
                 text: qsTr("Click a row to preview it here.")
                 color: Theme.textMuted
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
             }
             RowLayout {
                 id: pager
@@ -122,12 +122,12 @@ Rectangle {
                 width: parent.width
                 spacing: 8
                 LButton {
+                    size: "small"
                     objectName: "libraryPreviewPrevious"
                     text: "‹"
                     Accessible.name: qsTr("Previous slide")
                     enabled: root.index > 0
                     implicitWidth: 34
-                    implicitHeight: 28
                     fontSize: 16
                     onClicked: root.step(-1)
                 }
@@ -136,16 +136,16 @@ Rectangle {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     text: root.slides.length > 0 ? qsTr("Slide %1 of %2").arg(root.index + 1).arg(root.slides.length) : ""
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                 }
                 LButton {
+                    size: "small"
                     objectName: "libraryPreviewNext"
                     text: "›"
                     Accessible.name: qsTr("Next slide")
                     enabled: root.index < root.slides.length - 1
                     implicitWidth: 34
-                    implicitHeight: 28
                     fontSize: 16
                     onClicked: root.step(1)
                 }
@@ -154,7 +154,6 @@ Rectangle {
                 objectName: "libraryPreviewGoLive"
                 y: pager.y + pager.height + 6
                 width: parent.width
-                implicitHeight: 32
                 text: qsTr("Go live")
                 variant: "primary"
                 enabled: root.slide !== null

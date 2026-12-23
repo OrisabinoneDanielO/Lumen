@@ -95,17 +95,11 @@ Item {
     component Choice: LButton {
         property var value
         property var selected
-        implicitHeight: 30
-        radius: 6
-        fontSize: 12
         variant: value === selected ? "primary" : "default"
     }
     // An on/off choice (Bold, Italic, ALL CAPS).
     component Toggle: LButton {
         property bool on: false
-        implicitHeight: 30
-        radius: 6
-        fontSize: 12
         variant: on ? "primary" : "default"
     }
     // "#RRGGBB" from a stored colour ("#AARRGGBB" or a colour value).
@@ -142,7 +136,7 @@ Item {
             y: 7
             width: 104
             text: parent.label
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontCaption
             color: Theme.textMuted
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
@@ -165,9 +159,7 @@ Item {
         property string suffix: " px"
         spacing: 6
         LButton {
-            implicitHeight: 30
             implicitWidth: 30
-            radius: 6
             text: "−"
             Accessible.name: qsTr("Smaller")
             onClicked: root.themes.setStyleValue(parent.key, parent.value - parent.step)
@@ -180,9 +172,7 @@ Item {
             text: Number(parent.value).toFixed(parent.decimals) + parent.suffix
         }
         LButton {
-            implicitHeight: 30
             implicitWidth: 30
-            radius: 6
             text: "+"
             Accessible.name: qsTr("Bigger")
             onClicked: root.themes.setStyleValue(parent.key, parent.value + parent.step)
@@ -190,7 +180,7 @@ Item {
     }
     // A small muted note under a row's choices.
     component Note: LText {
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontCaption
         color: Theme.textMuted
         wrapMode: Text.WordWrap
         elide: Text.ElideNone
@@ -259,29 +249,23 @@ Item {
                 spacing: 8
                 LText {
                     text: qsTr("Save the changes to \"%1\"?").arg(root.themes.name)
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fontBody
                 }
                 LButton {
                     objectName: "themeUnsavedSave"
                     text: qsTr("Save")
                     variant: "primary"
-                    implicitHeight: 30
-                    radius: 6
                     onClicked: root.finishLeave(true)
                 }
                 LButton {
                     objectName: "themeUnsavedDiscard"
                     text: qsTr("Discard")
                     variant: "warn"
-                    implicitHeight: 30
-                    radius: 6
                     onClicked: root.finishLeave(false)
                 }
                 LButton {
                     objectName: "themeUnsavedKeep"
                     text: qsTr("Keep editing")
-                    implicitHeight: 30
-                    radius: 6
                     onClicked: root.pendingLeave = null
                 }
             }
@@ -310,7 +294,7 @@ Item {
                           .arg(root.themes.name)
                           + (root.themes.isDefault ? " " + qsTr("Another theme for %1 becomes the default.")
                                                          .arg(root.kindName(root.themes.appliesTo).toLowerCase()) : "")
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.fontBody
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
                 }
@@ -321,8 +305,6 @@ Item {
                         objectName: "themeDeleteYes"
                         text: qsTr("Delete")
                         variant: "warn"
-                        implicitHeight: 30
-                        radius: 6
                         onClicked: {
                             root.confirmingDelete = false
                             root.themes.deleteTheme()
@@ -331,8 +313,6 @@ Item {
                     LButton {
                         objectName: "themeDeleteNo"
                         text: qsTr("Keep it")
-                        implicitHeight: 30
-                        radius: 6
                         onClicked: root.confirmingDelete = false
                     }
                 }
@@ -415,7 +395,7 @@ Item {
                                             width: entry.width - 20
                                             text: qsTr("For %1").arg(root.kindName(entry.modelData.appliesTo).toLowerCase())
                                                   + (entry.modelData.isDefault ? qsTr(" · default") : "")
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fontCaption
                                             color: Theme.textMuted
                                         }
                                     }
@@ -437,24 +417,18 @@ Item {
                         LButton {
                             objectName: "newTheme"
                             width: parent.width
-                            implicitHeight: 32
-                            radius: 6
                             text: qsTr("New theme")
                             onClicked: root.leaveThen(function() { root.themes.newTheme("") })
                         }
                         LButton {
                             objectName: "duplicateTheme"
                             width: parent.width
-                            implicitHeight: 32
-                            radius: 6
                             text: qsTr("Duplicate theme")
                             onClicked: root.leaveThen(function() { root.themes.duplicate() })
                         }
                         LButton {
                             objectName: "deleteTheme"
                             width: parent.width
-                            implicitHeight: 32
-                            radius: 6
                             text: qsTr("Delete theme…")
                             variant: root.themes.canDelete ? "warn" : "default"
                             opacity: root.themes.canDelete ? 1 : 0.5
@@ -512,7 +486,7 @@ Item {
                                     clip: true
                                     color: Theme.text
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 13
+                                    font.pixelSize: Theme.fontBody
                                     text: root.themes.name
                                     onEditingFinished: root.themes.name = text
                                 }
@@ -563,7 +537,7 @@ Item {
                                         verticalAlignment: TextInput.AlignVCenter
                                         color: Theme.text
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fontCaption
                                         clip: true
                                     }
                                     LText {
@@ -573,7 +547,7 @@ Item {
                                         visible: fontSearch.text === "" && !fontSearch.activeFocus
                                         text: root.themes.fontName
                                         color: Theme.textMuted
-                                        font.pixelSize: 12
+                                        font.pixelSize: Theme.fontCaption
                                         elide: Text.ElideRight
                                     }
                                 }
@@ -595,7 +569,7 @@ Item {
                                         verticalAlignment: Text.AlignVCenter
                                         leftPadding: 6
                                         text: section === "bundled" ? qsTr("Bundled") : qsTr("On this PC")
-                                        font.pixelSize: 11
+                                        font.pixelSize: Theme.fontCaption
                                         font.weight: Font.Medium
                                         color: Theme.textMuted
                                     }
@@ -611,7 +585,7 @@ Item {
                                             anchors.leftMargin: 6
                                             verticalAlignment: Text.AlignVCenter
                                             text: modelData.name
-                                            font.pixelSize: 12
+                                            font.pixelSize: Theme.fontCaption
                                             elide: Text.ElideRight
                                         }
                                         MouseArea {
@@ -630,7 +604,7 @@ Item {
                                     wrapMode: Text.WordWrap
                                     elide: Text.ElideNone
                                     text: qsTr("%1 is not installed on this PC: Noto Sans is used instead").arg(root.themes.fontName)
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontCaption
                                     color: Theme.warnText
                                 }
                             }
@@ -827,9 +801,6 @@ Item {
                             }
                             LButton {
                                 objectName: "themeBackgroundFile"
-                                implicitHeight: 30
-                                radius: 6
-                                fontSize: 12
                                 text: qsTr("From a file…")
                                 onClicked: root.chooseBackgroundFile()
                             }
@@ -971,7 +942,7 @@ Item {
 
                         LText {
                             text: qsTr("Words to try it with")
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontCaption
                             color: Theme.textMuted
                         }
                         Flow {
@@ -998,7 +969,7 @@ Item {
                             width: parent.width
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontCaption
                             color: root.themes.isDefault ? Theme.textMuted : Theme.warnText
                             text: root.themes.isDefault
                                   ? qsTr("The default theme for %1. Saving updates every item that uses it.")
@@ -1011,8 +982,6 @@ Item {
                         LButton {
                             objectName: "makeDefaultTheme"
                             visible: !root.themes.isDefault
-                            radius: 6
-                            implicitHeight: 32
                             text: qsTr("Make default for %1").arg(root.kindName(root.themes.appliesTo).toLowerCase())
                             width: Math.min(implicitWidth, previewColumn.width)
                             onClicked: root.themes.makeDefault()
@@ -1032,7 +1001,7 @@ Item {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     text: qsTr("Use this theme and its background for all %1?").arg(root.kindName(root.themes.appliesTo).toLowerCase())
                 }
                 Flow {
@@ -1042,15 +1011,11 @@ Item {
                     LButton {
                         objectName: "themeForAllYes"
                         variant: "primary"
-                        radius: 6
-                        implicitHeight: 30
                         text: qsTr("Use for all %1").arg(root.kindName(root.themes.appliesTo).toLowerCase())
                         onClicked: root.answerForAll(true)
                     }
                     LButton {
                         objectName: "themeForAllNo"
-                        radius: 6
-                        implicitHeight: 30
                         text: qsTr("Only items I give it")
                         onClicked: root.answerForAll(false)
                     }
@@ -1066,7 +1031,7 @@ Item {
                     Layout.fillWidth: true
                     visible: root.themes.dirty
                     text: qsTr("Unsaved changes")
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.warnHint
                 }
                 Item { Layout.fillWidth: true; visible: !root.themes.dirty }

@@ -158,7 +158,7 @@ Item {
         visible: arranger.selected === ""
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.WordWrap
-        font.pixelSize: 11
+        font.pixelSize: Theme.fontCaption
         color: Theme.textOnNext
         style: Text.Outline
         styleColor: Theme.scrim

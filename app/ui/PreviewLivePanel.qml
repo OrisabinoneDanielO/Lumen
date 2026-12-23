@@ -115,25 +115,22 @@ Rectangle {
                         color: Theme.link
                     }
                     LButton {
+                        size: "small"
                         objectName: "arrangeReset"
-                        implicitHeight: 28
-                        fontSize: 11
                         enabled: arranger.selected !== ""
                         text: qsTr("Preset place")
                         Accessible.name: qsTr("Put the chosen prop back in its preset place")
                         onClicked: arranger.reset()
                     }
                     LButton {
+                        size: "small"
                         objectName: "arrangeCancel"
-                        implicitHeight: 28
-                        fontSize: 11
                         text: qsTr("Cancel")
                         onClicked: arranger.cancel()
                     }
                     LButton {
+                        size: "small"
                         objectName: "arrangeDone"
-                        implicitHeight: 28
-                        fontSize: 11
                         variant: "primary"
                         text: qsTr("Done")
                         onClicked: arranger.done()
@@ -197,7 +194,7 @@ Rectangle {
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
                             color: Theme.textOnBanner
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontCaption
                         }
                     }
                 }
@@ -234,7 +231,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: videoLive
                         text: root.controller.liveVideoPreview ? qsTr("Video here: on") : qsTr("Video here: off")
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                         Accessible.role: Accessible.CheckBox
                         Accessible.checked: root.controller.liveVideoPreview
@@ -249,7 +246,7 @@ Rectangle {
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.controller.liveLabel
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                 }
@@ -323,7 +320,7 @@ Rectangle {
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
                             color: Theme.textOnBanner
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontCaption
                         }
                     }
                     // The output is not where it was put.
@@ -346,7 +343,7 @@ Rectangle {
                             wrapMode: Text.WordWrap
                             elide: Text.ElideNone
                             color: Theme.warnText
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontCaption
                         }
                     }
                     // Live goes to another computer's screen (Share panel).
@@ -370,7 +367,7 @@ Rectangle {
                                   ? qsTr("Not reaching %1's screen: %2").arg(root.controller.remoteScreen, root.controller.remoteScreenProblem)
                                   : qsTr("On %1's screen").arg(root.controller.remoteScreen)
                             color: Theme.textOnBanner
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontCaption
                         }
                     }
                     Rectangle {
@@ -390,7 +387,7 @@ Rectangle {
                             wrapMode: Text.WordWrap
                             text: qsTr("Output off: the audience sees nothing")
                             color: Theme.warnText
-                            font.pixelSize: 11
+                            font.pixelSize: Theme.fontCaption
                         }
                     }
                 }
@@ -404,7 +401,7 @@ Rectangle {
                           : root.slideCount > 0
                           ? qsTr("Slide %1 of %2").arg(root.slideNumber > 0 ? root.slideNumber : "–").arg(root.slideCount)
                           : qsTr("No slides")
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
                 }
                 LText {
@@ -413,7 +410,7 @@ Rectangle {
                     readonly property string first: root.controller.previewText.split("\n")[0]
                     visible: root.liveOnly && root.controller.previewSlide >= 0
                     elide: Text.ElideRight
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.nextText
                     text: qsTr("Next: %1").arg(first !== "" ? first : qsTr("(empty slide)"))
                 }
@@ -445,9 +442,6 @@ Rectangle {
 
                     LButton {
                         objectName: "videoPlayPause"
-                        implicitHeight: 32
-                        radius: 6
-                        fontSize: 12
                         text: root.controller.liveVideoPlaying ? qsTr("Pause") : qsTr("Play")
                         onClicked: root.controller.toggleVideoPlaying()
                     }
@@ -484,7 +478,7 @@ Rectangle {
                     LText {
                         objectName: "videoTime"
                         text: transport.clock(transport.position) + " / " + transport.clock(transport.duration)
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         font.features: { "tnum": 1 }
                         color: Theme.textMuted
                     }
@@ -501,7 +495,7 @@ Rectangle {
                     spacing: 8
                     LText {
                         text: root.controller.liveLabel
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                         Layout.fillWidth: true
                         elide: Text.ElideRight
@@ -528,8 +522,7 @@ Rectangle {
                         // so "Previous (←)" is never cut short.
                         width: Math.min((parent.width - parent.spacing) / 2,
                                         Math.max((parent.width - parent.spacing) / 3, implicitWidth))
-                        implicitHeight: root.liveOnly ? 32 : 44
-                        fontSize: 13
+                        size: root.liveOnly ? "normal" : "large"
                         text: qsTr("Previous (←)")
                         onClicked: root.controller.previous()
                     }
@@ -538,8 +531,7 @@ Rectangle {
                         capsule: true
                         pressMotion: false
                         width: parent.width - parent.spacing - previousButton.width
-                        implicitHeight: root.liveOnly ? 32 : 44
-                        fontSize: 13
+                        size: root.liveOnly ? "normal" : "large"
                         variant: "primary"
                         text: qsTr("Next slide (Space)")
                         onClicked: root.controller.next()
@@ -567,7 +559,7 @@ Rectangle {
                             anchors.left: parent.left
                             anchors.leftMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
-                            font.pixelSize: 12
+                            font.pixelSize: Theme.fontCaption
                             text: root.controller.transition === "cut" ? root.transitionName
                                   : qsTr("%1 · %2 s").arg(root.transitionName).arg((root.controller.transitionMs / 1000).toFixed(1))
                         }
@@ -587,39 +579,32 @@ Rectangle {
                         }
                     }
                     LButton {
+                        size: "small"
                         objectName: root.liveOnly ? "textSmaller" : ""
                         text: qsTr("A−")
-                        implicitHeight: 28
-                        radius: 6
-                        fontSize: 11
                         enabled: root.controller.itemTextScale > 50
                         visible: root.controller.itemTitle !== ""
                         onClicked: root.controller.changeTextSize(-1)
                     }
                     LButton {
+                        size: "small"
                         objectName: root.liveOnly ? "textBigger" : ""
                         text: qsTr("A+")
-                        implicitHeight: 28
-                        radius: 6
                         fontSize: 13
                         enabled: root.controller.itemTextScale < 200
                         visible: root.controller.itemTitle !== ""
                         onClicked: root.controller.changeTextSize(1)
                     }
                     LButton {
+                        size: "small"
                         objectName: root.liveOnly ? "textSizeReset" : ""
                         visible: root.controller.itemTitle !== "" && root.controller.itemTextScale !== 100
                         text: qsTr("%1%").arg(root.controller.itemTextScale)
-                        implicitHeight: 28
-                        radius: 6
-                        fontSize: 11
                         onClicked: root.controller.changeTextSize(0)
                     }
                     LButton {
+                        size: "small"
                         objectName: root.liveOnly ? "showMessageButton" : ""
-                        radius: 6
-                        implicitHeight: 28
-                        fontSize: 11
                         text: qsTr("Message")
                         onClicked: root.messageRequested()
                     }
@@ -634,15 +619,13 @@ Rectangle {
                         height: 28
                         verticalAlignment: Text.AlignVCenter
                         text: root.controller.loopStatus
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.live
                     }
                     LButton {
+                        size: "small"
                         objectName: "liveLoopStop"
                         text: qsTr("Stop loop")
-                        implicitHeight: 28
-                        radius: 6
-                        fontSize: 11
                         onClicked: root.controller.stopLoop()
                     }
                 }
@@ -656,7 +639,7 @@ Rectangle {
                     wrapMode: Text.WordWrap
                     elide: Text.ElideNone
                     maximumLineCount: 3
-                    font.pixelSize: 12
+                    font.pixelSize: Theme.fontCaption
                     color: Theme.warnText
                 }
                 // Text too small or too big for the room: this item's text,
@@ -669,34 +652,29 @@ Rectangle {
                         height: 28
                         verticalAlignment: Text.AlignVCenter
                         text: qsTr("Text size")
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     LButton {
+                        size: "small"
                         objectName: root.liveOnly ? "" : "textSmaller"
                         text: qsTr("A−")
-                        implicitHeight: 28
-                        radius: 6
-                        fontSize: 11
                         enabled: root.controller.itemTextScale > 50
                         onClicked: root.controller.changeTextSize(-1)
                     }
                     LButton {
+                        size: "small"
                         objectName: root.liveOnly ? "" : "textBigger"
                         text: qsTr("A+")
-                        implicitHeight: 28
-                        radius: 6
                         fontSize: 13
                         enabled: root.controller.itemTextScale < 200
                         onClicked: root.controller.changeTextSize(1)
                     }
                     LButton {
+                        size: "small"
                         objectName: root.liveOnly ? "" : "textSizeReset"
                         visible: root.controller.itemTextScale !== 100
                         text: qsTr("%1% · Reset").arg(root.controller.itemTextScale)
-                        implicitHeight: 28
-                        radius: 6
-                        fontSize: 11
                         onClicked: root.controller.changeTextSize(0)
                     }
                 }
@@ -713,7 +691,7 @@ Rectangle {
 
                     LText {
                         text: qsTr("Transition")
-                        font.pixelSize: 12
+                        font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
                     }
                     Rectangle {
@@ -756,7 +734,6 @@ Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     Layout.alignment: Qt.AlignBottom
-                    radius: 6
                     text: qsTr("Show message…")
                     onClicked: root.messageRequested()
                 }
@@ -799,28 +776,24 @@ Rectangle {
                         }
                         // Music beside the slides: stopped here (or Clear All).
                         LButton {
+                            size: "small"
                             id: audioStop
                             objectName: layerRow.modelData.key === "audio" ? "audioStop" : ""
                             visible: layerRow.modelData.key === "audio" && layerRow.modelData.active
                             anchors.right: parent.right
                             anchors.rightMargin: 4
                             anchors.verticalCenter: parent.verticalCenter
-                            implicitHeight: 26
-                            radius: 6
-                            fontSize: 11
                             text: qsTr("Stop")
                             onClicked: root.controller.clearAudio()
                         }
                         // A camera behind the slides: switched off here (or F1).
                         LButton {
+                            size: "small"
                             objectName: layerRow.modelData.key === "background" ? "cameraStop" : ""
                             visible: layerRow.modelData.key === "background" && root.controller.cameraBackground
                             anchors.right: parent.right
                             anchors.rightMargin: 4
                             anchors.verticalCenter: parent.verticalCenter
-                            implicitHeight: 26
-                            radius: 6
-                            fontSize: 11
                             text: qsTr("Stop camera")
                             onClicked: root.controller.stopCamera()
                         }
@@ -901,12 +874,10 @@ Rectangle {
                 Repeater {
                     model: [{ ms: 300, name: qsTr("Fast") }, { ms: 600, name: qsTr("Normal") }, { ms: 1000, name: qsTr("Slow") }]
                     delegate: LButton {
+                        size: "small"
                         required property var modelData
                         objectName: "transitionSpeed-" + modelData.ms
                         text: modelData.name
-                        implicitHeight: 28
-                        radius: 6
-                        fontSize: 11
                         variant: root.controller.transitionMs === modelData.ms ? "primary" : "default"
                         onClicked: {
                             root.controller.transitionMs = modelData.ms

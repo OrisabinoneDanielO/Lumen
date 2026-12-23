@@ -1,4 +1,5 @@
 #include "appearance.h"
+#include "audioplayer.h"
 #include "operatorharness.h"
 #include "streamcontroller.h"
 
@@ -144,6 +145,72 @@ private slots:
             QTRY_VERIFY2(!popupOf(ui, name) || !popupOf(ui, name)->isVisible(), c.name);
         }
     }
+    // The audio playlist popover has the standard header, a standard width,
+    // and stays inside the window (both smallest sizes).
+    void audioPlaylistPopoverIsStandard_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::newRow("1024x697") << QSize(1024, 697);
+        QTest::newRow("1366x768") << QSize(1366, 768);
+    }
+    void audioPlaylistPopoverIsStandard()
+    {
+        QFETCH(QSize, size);
+        app::AudioPlayer player{false};
+        OperatorHarness ui;
+        player.setEnabled(true);
+        ui.audioPlayer = &player;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        player.attach(ui.database());
+        ui.window->resize(size);
+        QTRY_COMPARE(ui.window->size(), size);
+        ui.settle();
+        QVERIFY(ui.click(QStringLiteral("audioPlaylistButton")));
+        QQuickItem *popup = nullptr;
+        QTRY_VERIFY((popup = popupOf(ui, QStringLiteral("audioPlaylistHost"))) && popup->isVisible());
+        QTRY_COMPARE(popup->scale(), 1.0);
+        ui.settle();
+        const QRectF r = sceneRect(popup);
+        QVERIFY(QRectF(0, 0, size.width(), size.height()).contains(r));
+        QVERIFY(qRound(r.width()) == 420 || qRound(r.width()) == 520);
+        QVERIFY(popup->findChild<QQuickItem *>(QStringLiteral("popoverHeader")));
+        QQuickItem *close = popup->findChild<QQuickItem *>(QStringLiteral("popoverClose"));
+        QVERIFY(close && close->isVisible());
+        const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR");
+        if (!dir.isEmpty())
+            QVERIFY(ui.window->grabWindow().save(QDir(dir).filePath(QStringLiteral("ui-audio-%1.png").arg(size.width()))));
+        QVERIFY(ui.click(QStringLiteral("popoverClose")));
+        QTRY_VERIFY(!popupOf(ui, QStringLiteral("audioPlaylistHost")) || !popupOf(ui, QStringLiteral("audioPlaylistHost"))->isVisible());
+    }
+
+    // Classic (the default layout) at the two usual sizes, to look at.
+    void classicScreenshots()
+    {
+        const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR");
+        if (dir.isEmpty())
+            QSKIP("LUMEN_SCREENSHOT_DIR is not set");
+        for (const QString &mode : {QStringLiteral("dark"), QStringLiteral("light")}) {
+            for (const QSize size : {QSize(1280, 720), QSize(1366, 768)}) {
+                app::Appearance appearance;
+                appearance.setMode(mode);
+                OperatorHarness ui;
+                ui.appearance = &appearance;
+                ui.classicLayout = true;
+                QString error;
+                QVERIFY2(ui.load(false, &error), qPrintable(error));
+                ui.window->resize(size);
+                QTRY_COMPARE(ui.window->size(), size);
+                ui.controller->selectItem(2);
+                ui.controller->goLive(2);
+                ui.settle();
+                QTest::qWait(450);
+                QVERIFY(ui.window->grabWindow().save(QDir(dir).filePath(
+                    QStringLiteral("ui-classic-%1x%2-%3.png").arg(size.width()).arg(size.height()).arg(mode))));
+            }
+        }
+    }
+
     // The toolbar fits 1024 wide, in groups, with the single Clear menu.
     void toolbarFitsAt1024()
     {

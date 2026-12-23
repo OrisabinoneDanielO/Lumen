@@ -816,27 +816,25 @@ Window {
                 text: qsTr("Turn the audience output off? The screen goes to the computer's desktop until you turn it on again.")
                 wrapMode: Text.WordWrap
                 elide: Text.ElideNone
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
             }
+            // Right-aligned, Cancel then the action, as in every popover.
             Row {
-                spacing: 6
+                x: parent.width - width
+                spacing: Theme.space2
+                LButton {
+                    objectName: "outputOffCancel"
+                    text: qsTr("Keep it on")
+                    onClicked: outputConfirm.visible = false
+                }
                 LButton {
                     objectName: "outputOffConfirm"
                     text: qsTr("Turn off")
-                    variant: "warn"
-                    implicitHeight: 30
-                    radius: 6
+                    variant: "danger"
                     onClicked: {
                         outputConfirm.visible = false
                         window.controller.toggleOutput()
                     }
-                }
-                LButton {
-                    objectName: "outputOffCancel"
-                    text: qsTr("Keep it on")
-                    implicitHeight: 30
-                    radius: 6
-                    onClicked: outputConfirm.visible = false
                 }
             }
         }
@@ -864,15 +862,13 @@ Window {
                 objectName: "upgradeNoticeText"
                 Layout.fillWidth: true
                 wrapMode: Text.WrapAnywhere
-                font.pixelSize: 12
+                font.pixelSize: Theme.fontCaption
                 text: qsTr("Lumen updated your library. A copy of it from before the update is saved at %1").arg(window.upgradeBackup)
             }
             LButton {
+                size: "small"
                 objectName: "upgradeNoticeDismiss"
                 text: qsTr("OK")
-                implicitHeight: 28
-                radius: 6
-                fontSize: 11
                 onClicked: window.upgradeNoticeDismissed = true
             }
         }
@@ -1057,7 +1053,7 @@ Window {
         objectName: "audioPlaylistHost"
         onActiveChanged: if (!active) keyRoot.forceActiveFocus()
         active: false
-        x: Math.max(16, window.width - 380 - 16)
+        x: Math.max(16, window.width - Theme.popoverNarrow - 16)
         y: (Theme.glass ? Theme.glassGap : 0) + audioStripLoader.y + audioStripLoader.height + 4
         z: 50
         sourceComponent: AudioPlaylistPopover {

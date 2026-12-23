@@ -27,12 +27,10 @@ GlassPopup {
     property bool stage: false
 
     component Choice: LButton {
+        size: "large"
         property bool on: false
         property string detail
         Layout.fillWidth: true
-        implicitHeight: 44
-        radius: 6
-        fontSize: 12
         variant: on ? "primary" : "default"
     }
 
@@ -51,7 +49,7 @@ GlassPopup {
             text: qsTr("Lumen is ready to use. You can add a few extras now, or skip this and add them later. You will not be asked again.")
             wrapMode: Text.WordWrap
             elide: Text.ElideNone
-            font.pixelSize: 11
+            font.pixelSize: Theme.fontCaption
             color: Theme.textMuted
         }
         Choice {
@@ -80,14 +78,12 @@ GlassPopup {
                 objectName: "extrasSkip"
                 text: qsTr("Skip")
                 variant: "ghost"
-                implicitHeight: 30
                 onClicked: root.extras.skipFirstStart()
             }
             LButton {
                 objectName: "extrasContinue"
                 text: qsTr("Continue")
                 variant: "primary"
-                implicitHeight: 30
                 onClicked: root.extras.finishFirstStart(root.bibles, root.samples, root.stage)
             }
         }
