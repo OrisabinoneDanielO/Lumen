@@ -205,10 +205,25 @@ public:
     qint64 frameMs() const { return m_frameMs; }
     // Tests: makes the wall clock read wallMs at clock time nowMs.
     void setWallClock(qint64 wallMs, qint64 nowMs);
-    // How bright and how busy a (small) picture of the background is within
-    // area (fractions of it): {luma: mean relative luminance 0..1, busy:
-    // its spread 0..0.5}. For keeping words readable (SlideContent).
+    // What is behind the words: area (fractions of the picture) is measured
+    // as at most 96x54 cells of relative luminance (WCAG, 0..1):
+    //   luma   their mean,
+    //   bright their 95th percentile (the brightest twentieth: rays, a glow,
+    //          a cross, which a mean hides),
+    //   dark   their 5th percentile,
+    //   busy   local contrast 0..0.5: the spread (standard deviation) within
+    //          a letter-sized window (13x13 cells) round each cell, averaged.
+    //          Fine detail and small bright points count; a smooth gradient
+    //          does not.
     Q_INVOKABLE static QVariantMap backdropStats(const QVariant &image, const QRectF &area);
+    // The one luminance SlideContent judges the words against (backdropLuma),
+    // from backdropStats' result: the part of the backdrop hardest on these
+    // words. Light words: bright. Dark words: dark. choose (Lumen picks white
+    // or near-black): the side is that of the mean (or stats "side", "light"
+    // or "dark", if given), and the value is kept on that side of the point
+    // where the pick changes (0.19 white, 0.195 near-black), where the words
+    // no longer reach 4.5 to 1 and so are helped. -1 if nothing was measured.
+    Q_INVOKABLE static double backdropForWords(const QVariantMap &stats, const QColor &words, bool choose);
     // The same for a picture file, read small once (and remembered): known
     // as the picture goes up, so nothing changes after it is shown.
     Q_INVOKABLE QVariantMap pictureStats(const QString &path, const QRectF &area);
@@ -276,7 +291,7 @@ private:
     QList<QUrl> m_preloads;
     qint64 m_wallBaseMs = -1; // wall clock minus render clock
     bool m_wallFixed = false;
-    QHash<QString, QImage> m_smallPictures; // pictureStats: path -> 64x36  // set by setWallClock (tests)
+    QHash<QString, QImage> m_smallPictures; // pictureStats: path -> 192x108
     std::function<qint64()> m_systemClock; // tests: stands in for the system time
     qint64 m_wallShownMs = 0;
     qint64 m_frameMs = 0;

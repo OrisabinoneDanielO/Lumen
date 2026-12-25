@@ -482,6 +482,20 @@ set_tests_properties(tst_appearance PROPERTIES TIMEOUT 120)
 # renderer) and skip where it cannot draw (tests/support/gpuprobe.h).
 set(lumen_gpu_test_env ${lumen_test_env})
 list(TRANSFORM lumen_gpu_test_env REPLACE "^QT_QUICK_BACKEND=software$" "QT_QUICK_BACKEND=rhi")
+# "Keep readable" on hard backgrounds: what is measured behind the words.
+lumen_add_test(tst_backdrop_measure tst_backdrop_measure.cpp support/gpuprobe.h)
+target_link_libraries(tst_backdrop_measure PRIVATE lumen_render_lib)
+target_compile_definitions(tst_backdrop_measure PRIVATE
+    LUMEN_BACKDROP_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/backdrops")
+target_include_directories(tst_backdrop_measure PRIVATE support)
+target_link_libraries(tst_backdrop_measure PRIVATE Qt6::Quick)
+lumen_uses_gpu_probe(tst_backdrop_measure)
+# Video is drawn through Qt RHI only: the video case runs again with it (and
+# skips where it cannot draw). The rest keeps the software renderer (RHI with
+# the offscreen platform has crashed in-process on macOS).
+add_test(NAME tst_backdrop_measure_video COMMAND tst_backdrop_measure videoBehindTheWords)
+set_tests_properties(tst_backdrop_measure_video PROPERTIES ENVIRONMENT "${lumen_gpu_test_env}" TIMEOUT 120)
+
 lumen_add_test(tst_glass tst_glass.cpp operatorharness.h support/gpuprobe.h)
 target_link_libraries(tst_glass PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_glass PRIVATE LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}")

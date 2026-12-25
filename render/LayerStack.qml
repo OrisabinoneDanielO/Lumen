@@ -7,6 +7,7 @@ import Lumen.Slides
 // some layers (`include`, by name; empty means all).
 Item {
     id: stack
+    objectName: "layerStack"
 
     required property QtObject scene
     property var include: []
@@ -25,12 +26,18 @@ Item {
     // Where a message's banner is: props under it step aside too.
     property var messageAreas: []
 
-    // Keeping words readable: twice a second a tiny picture (32x18) of the
-    // picture or video behind the slide's words (the media layer if it shows
-    // something, else the background) is measured where the words go; SlideContent adds
-    // a band or picks light or dark words from it (style "readable").
-    property real videoLuma: -1 // -1: not measured
-    property real videoBusy: 0
+    // Keeping words readable: the picture or video behind the slide's words
+    // (the media layer if it shows something, else the background) is measured
+    // where the words go (SceneModel::backdropStats: mean, bright, dark,
+    // busy); SlideContent adds a band or picks light or dark words from
+    // backdropLuma and backdropBusy (style "readable"). backdropLuma is the
+    // part hardest on the words (SceneModel::backdropForWords), so bright rays
+    // on a dark video count against white words. A video is measured twice a
+    // second and the worst of the last six measures is held (3 s): help comes
+    // at once and leaves only when the bright part has stayed away, so it
+    // does not flicker.
+    property var videoStats: null // null: not measured
+    property var videoSamples: []
     property var lowerItems: ({})  // "background", "media": their current SlideContent
     function layerNamed(name) {
         const layers = stack.scene.layers
@@ -58,23 +65,47 @@ Item {
                                         ? stack.scene.pictureStats(behind.current.image,
                                                                    Qt.rect(wordsArea.x, wordsArea.y, wordsArea.w, wordsArea.h))
                                         : null
-    readonly property real backdropLuma: pictureStats && pictureStats.luma !== undefined ? pictureStats.luma
-                                         : behindKind === "video" ? videoLuma : -1
-    readonly property real backdropBusy: pictureStats && pictureStats.busy !== undefined ? pictureStats.busy
-                                         : behindKind === "video" ? videoBusy : 0
-    // A video: a tiny picture (32x18) of it, twice a second.
+    readonly property var backdropMeasure: pictureStats && pictureStats.luma !== undefined ? pictureStats
+                                           : behindKind === "video" ? videoStats : null
+    readonly property real backdropLuma: backdropMeasure
+                                         ? stack.scene.backdropForWords(backdropMeasure, wordsStyle && wordsStyle.colour ? wordsStyle.colour : "white",
+                                                                        !!wordsStyle && wordsStyle.readable === "auto")
+                                         : -1
+    readonly property real backdropBusy: backdropMeasure ? backdropMeasure.busy : 0
+    readonly property real backdropBright: backdropMeasure ? backdropMeasure.bright : -1
+    // Another video, or the words moved: the old measures say nothing about
+    // it (the last result stays until the first new one, so nothing blinks).
+    readonly property string videoBehind: behindKind === "video" ? behind.current.video : ""
+    readonly property string wordsAreaKey: [wordsArea.x, wordsArea.y, wordsArea.w, wordsArea.h].join(" ")
+    onVideoBehindChanged: videoSamples = []
+    onWordsAreaKeyChanged: videoSamples = []
+    function holdSample(st) {
+        const samples = videoSamples.concat([st]).slice(-6)
+        const mean = samples.reduce((sum, s) => sum + s.luma, 0) / samples.length
+        // Which side "choose for me" is on only changes well past the point.
+        const was = videoStats ? videoStats.side : mean <= 0.1916 ? "light" : "dark"
+        videoSamples = samples
+        videoStats = {
+            luma: mean,
+            bright: Math.max(...samples.map(s => s.bright)),
+            dark: Math.min(...samples.map(s => s.dark)),
+            busy: Math.max(...samples.map(s => s.busy)),
+            side: mean > 0.23 ? "dark" : mean < 0.16 ? "light" : was
+        }
+    }
+    // A video: a small picture of it, large enough that the words' area is
+    // about 96x54, twice a second. Measuring it takes well under 1 ms.
     function sampleBackdrop() {
         const item = behind && behind.name === "media" ? lowerItems.media : lowerItems.background
         if (!item || item.width <= 0)
             return
         const a = wordsArea
+        const playing = videoBehind
         item.grabToImage(result => {
             const st = stack.scene.backdropStats(result.image, Qt.rect(a.x, a.y, a.w, a.h))
-            if (st.luma !== undefined) {
-                stack.videoLuma = st.luma
-                stack.videoBusy = st.busy
-            }
-        }, Qt.size(32, 18))
+            if (st.luma !== undefined && playing === stack.videoBehind)
+                stack.holdSample(st)
+        }, Qt.size(Math.min(480, Math.ceil(96 / Math.max(0.01, a.w))), Math.min(270, Math.ceil(54 / Math.max(0.01, a.h)))))
     }
     Timer {
         objectName: "backdropSampler"
@@ -83,7 +114,10 @@ Item {
         triggeredOnStart: true
         running: stack.visible && stack.helping && stack.behindKind === "video"
         onTriggered: stack.sampleBackdrop()
-        onRunningChanged: if (!running) stack.videoLuma = -1
+        onRunningChanged: if (!running) {
+            stack.videoSamples = []
+            stack.videoStats = null
+        }
     }
 
     Repeater {

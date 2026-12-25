@@ -7,11 +7,13 @@
 #include <QImageReader>
 #include <QUrl>
 
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <QJsonObject>
 
 #include <algorithm>
+#include <vector>
 
 namespace lumen::render {
 
@@ -264,9 +266,35 @@ void SceneModel::preload(const QString &path)
     emit preloadsChanged();
 }
 
+namespace {
+
+// An sRGB channel made linear, as in WCAG's relative luminance.
+double linearChannel(int c)
+{
+    static const auto table = [] {
+        std::array<double, 256> t{};
+        for (int i = 0; i < 256; ++i) {
+            const double v = i / 255.0;
+            t[std::size_t(i)] = v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
+        }
+        return t;
+    }();
+    return table[std::size_t(c)];
+}
+
+double relativeLuminance(QRgb p)
+{
+    return 0.2126 * linearChannel(qRed(p)) + 0.7152 * linearChannel(qGreen(p)) + 0.0722 * linearChannel(qBlue(p));
+}
+
+// Where Lumen's pick between white and #111111 words changes.
+constexpr double wordsPickPoint = 0.1916;
+
+} // namespace
+
 QVariantMap SceneModel::backdropStats(const QVariant &image, const QRectF &area)
 {
-    const QImage picture = image.value<QImage>().convertToFormat(QImage::Format_RGB32);
+    QImage picture = image.value<QImage>().convertToFormat(QImage::Format_RGB32);
     if (picture.isNull())
         return {};
     const QRect r = QRectF(area.x() * picture.width(), area.y() * picture.height(), area.width() * picture.width(),
@@ -275,24 +303,68 @@ QVariantMap SceneModel::backdropStats(const QVariant &image, const QRectF &area)
                         .intersected(picture.rect());
     if (r.isEmpty())
         return {};
-    // Relative luminance as in WCAG: sRGB channels made linear.
-    const auto linear = [](int c) {
-        const double v = c / 255.0;
-        return v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
-    };
-    double sum = 0, squares = 0;
-    for (int y = r.top(); y <= r.bottom(); ++y) {
+    // Only behind the words, made smaller (never larger) to at most 96x54.
+    const QSize cells(std::min(r.width(), 96), std::min(r.height(), 54));
+    picture = picture.copy(r);
+    if (picture.size() != cells)
+        picture = picture.scaled(cells, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
+                      .convertToFormat(QImage::Format_RGB32);
+    const int w = picture.width(), h = picture.height();
+    const std::size_t n = std::size_t(w) * std::size_t(h);
+    std::vector<double> lumas(n);
+    // Summed area tables of the luminance and its square.
+    std::vector<double> sums(std::size_t(w + 1) * std::size_t(h + 1), 0.0), squares = sums;
+    const auto at = [w](int x, int y) { return std::size_t(y) * std::size_t(w + 1) + std::size_t(x); };
+    double total = 0;
+    for (int y = 0; y < h; ++y) {
         const auto *line = reinterpret_cast<const QRgb *>(picture.constScanLine(y));
-        for (int x = r.left(); x <= r.right(); ++x) {
-            const QRgb p = line[x];
-            const double l = 0.2126 * linear(qRed(p)) + 0.7152 * linear(qGreen(p)) + 0.0722 * linear(qBlue(p));
-            sum += l;
-            squares += l * l;
+        double row = 0, rowSquares = 0;
+        for (int x = 0; x < w; ++x) {
+            const double l = relativeLuminance(line[x]);
+            lumas[std::size_t(y) * std::size_t(w) + std::size_t(x)] = l;
+            total += l;
+            row += l;
+            rowSquares += l * l;
+            sums[at(x + 1, y + 1)] = sums[at(x + 1, y)] + row;
+            squares[at(x + 1, y + 1)] = squares[at(x + 1, y)] + rowSquares;
         }
     }
-    const double n = double(r.width()) * r.height();
-    const double mean = sum / n;
-    return {{"luma", mean}, {"busy", std::sqrt(std::max(0.0, squares / n - mean * mean))}};
+    constexpr int reach = 6; // a 13x13 window
+    double spread = 0;
+    for (int y = 0; y < h; ++y) {
+        const int top = std::max(0, y - reach), bottom = std::min(h, y + reach + 1);
+        for (int x = 0; x < w; ++x) {
+            const int left = std::max(0, x - reach), right = std::min(w, x + reach + 1);
+            const double count = double(right - left) * (bottom - top);
+            const auto window = [&](const std::vector<double> &t) {
+                return t[at(right, bottom)] - t[at(left, bottom)] - t[at(right, top)] + t[at(left, top)];
+            };
+            const double mean = window(sums) / count;
+            spread += std::sqrt(std::max(0.0, window(squares) / count - mean * mean));
+        }
+    }
+    const auto percentile = [&lumas, n](double share) {
+        const auto nth = lumas.begin() + std::ptrdiff_t(share * double(n - 1));
+        std::nth_element(lumas.begin(), nth, lumas.end());
+        return *nth;
+    };
+    const double bright = percentile(0.95);
+    const double dark = percentile(0.05);
+    return {{"luma", total / double(n)}, {"bright", bright}, {"dark", dark}, {"busy", spread / double(n)}};
+}
+
+double SceneModel::backdropForWords(const QVariantMap &stats, const QColor &words, bool choose)
+{
+    if (!stats.contains(QStringLiteral("luma")))
+        return -1;
+    const double bright = stats.value(QStringLiteral("bright")).toDouble();
+    const double dark = stats.value(QStringLiteral("dark")).toDouble();
+    if (!choose)
+        return relativeLuminance(words.rgb()) > wordsPickPoint ? bright : dark;
+    const QString side = stats.value(QStringLiteral("side")).toString();
+    const bool light = side.isEmpty() ? stats.value(QStringLiteral("luma")).toDouble() <= wordsPickPoint
+                                      : side == QLatin1String("light");
+    return light ? std::min(bright, 0.19) : std::max(dark, 0.195);
 }
 
 QVariantMap SceneModel::pictureStats(const QString &path, const QRectF &area)
@@ -302,7 +374,7 @@ QVariantMap SceneModel::pictureStats(const QString &path, const QRectF &area)
     if (found == m_smallPictures.end()) {
         QImageReader reader(file);
         reader.setAutoTransform(true);
-        reader.setScaledSize(QSize(64, 36)); // as stretched over the output (good enough to judge)
+        reader.setScaledSize(QSize(192, 108)); // as stretched over the output (good enough to judge)
         if (m_smallPictures.size() > 64)
             m_smallPictures.clear();
         found = m_smallPictures.insert(file, reader.read());

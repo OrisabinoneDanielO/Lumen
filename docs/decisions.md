@@ -1051,3 +1051,16 @@ The user asked for the lower third's bar in the neon green. Its default (when no
 ## 2026-12-23: A new shape is filled green
 
 The user asked for a new slide-editor shape to start filled with the neon green (#39FF88) instead of orange. The orange stays among the colours offered to pick.
+
+## 2026-12-25: What "Keep readable" measures behind the words
+
+The mean brightness of a 32x18 picture of the whole backdrop hid its bright parts: a dark video with light rays, or a white cross, averaged as dark, so white words over them got no help. Now only the words' area (the theme's safe area) is measured, as at most 96x54 cells of WCAG relative luminance, for pictures (read at 192x108) and videos (grabbed large enough that the area is about 96x54, twice a second). It costs well under 1 ms.
+
+- `bright` = 95th percentile, `dark` = 5th percentile. 95th rather than 90th: a cross or a few rays often cover less than a tenth of the area.
+- `backdropBusy` = local contrast: the standard deviation within a 13x13-cell (letter-sized) window round each cell, averaged. It was the spread of the whole picture, so a smooth gradient read as busy and fine detail was blurred away. SlideContent's thresholds are unchanged.
+- `backdropLuma` = the part hardest on the words. Light words (luminance above 0.19): `bright`. Dark words: `dark`. "Choose for me": the side is that of the mean; white gets `bright` but at most 0.19, near-black gets `dark` but at least 0.195. So the pick does not change, and where the worst part is on the wrong side the contrast is under 4.5 and the words are helped.
+- Video: the worst of the last six measures is held (3 s), and the "Choose for me" side changes only when the average mean goes above 0.23 or below 0.16, so help does not flicker. Another video or another words' area starts the measures again; the last result stays until the first new one.
+
+Limits: sparks or other bright points much smaller than a letter are averaged into their surroundings at this size; a bright part covering less than about a twentieth of the area does not raise `bright`; the area is the whole safe area, not the lines of text actually drawn; a picture that is cropped or fitted is still measured as if stretched.
+
+Test backgrounds: `tests/data/backdrops`, drawn by `make_backdrops.py` there (no downloaded images).
