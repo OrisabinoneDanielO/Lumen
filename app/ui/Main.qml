@@ -317,8 +317,20 @@ Window {
                                                                         width - 280 - 412)))
     readonly property int previewWidth: Math.round(Math.max(280, Math.min(width * 0.45, width * previewShare,
                                                                           width - planWidth - 412)))
-    readonly property int libraryHeight: Math.round(Math.max(130, Math.min(height * 0.5, height * libraryShare,
-                                                                           height - (showLiveOnly ? 360 : 460))))
+    readonly property int libraryHeight: {
+        // The panels above keep their room; on a short Classic window the
+        // library gives some up, so a whole slide shows over it.
+        const room = showLiveOnly ? Math.max(height - 420, Math.min(height - 360, height * 0.39))
+                                  : height - 460
+        let h = Math.min(height * 0.5, height * libraryShare, room)
+        // A short Standard window: enough for three songs (the tabs, the
+        // tools, the table's header, the rows and the count: 248 px), from
+        // the panels above. Not where a layout or a drag chose a smaller
+        // library, nor on a screen with no room for both.
+        if (!showLiveOnly && libraryShare >= 0.25 && height >= 680 && height < 760)
+            h = Math.max(h, 248)
+        return Math.round(Math.max(130, h))
+    }
     // The library item's preview, beside the table: its width.
     readonly property int libPreviewWidth: Math.round(Math.max(220, Math.min(width * 0.5, width * libPreviewShare,
                                                                               width - 420 - (miniVisible ? miniWidth : 0))))
@@ -387,13 +399,42 @@ Window {
         planPanel.menuPage = "main"
     }
 
-    // Escape closes whichever popover is open (true if one was).
+    // Every popover under the toolbar (Cues apart: it stays open while
+    // recording).
+    function popoverLoaders() {
+        return [timersPopover, updatePopover, remotePopover, sharePopover, streamPopover, propsPopover,
+                stagePopover, projectorsPopover, layoutPopover, audioPlaylistPopover, preServicePopover]
+    }
+    // The one way a popover opens: everything else (other popovers, the
+    // Clear menu, the output question) closes first. `keep` stays as it is.
+    function closeOthers(keep) {
+        for (const loader of popoverLoaders())
+            if (loader !== keep)
+                loader.active = false
+        if (keep !== messagePopover)
+            messagePopover.visible = false
+        if (keep !== outputConfirm)
+            outputConfirm.visible = false
+        toolbar.closeMenus()
+    }
+    function openPopover(loader, available) {
+        closeOthers(loader)
+        loader.active = available
+    }
+    // A toolbar button: opens its popover, or closes it when it is open.
+    function togglePopover(loader, available) {
+        openPopover(loader, available && !loader.active)
+    }
+    function openMessage() {
+        closeOthers(messagePopover)
+        messagePopover.visible = true
+        messagePopover.focusInput()
+    }
+
+    // Escape closes whichever popover or menu is open (true if one was).
     function closePopovers() {
         let closed = false
-        for (const loader of [timersPopover, cuesPopover, updatePopover, remotePopover, sharePopover,
-
-                              streamPopover, propsPopover, stagePopover, projectorsPopover, layoutPopover,
-                              audioPlaylistPopover, preServicePopover]) {
+        for (const loader of popoverLoaders().concat([cuesPopover])) {
             if (loader.active) {
                 loader.active = false
                 closed = true
@@ -407,6 +448,8 @@ Window {
             outputConfirm.visible = false
             closed = true
         }
+        if (toolbar.closeMenus())
+            closed = true
         if (planPanel.closeMenus())
             closed = true
         if (previewLivePanel.closeMenus())
@@ -476,43 +519,19 @@ Window {
                 timerSummary: window.timerController ? window.timerController.summary : ""
                 stageConnected: window.stageController ? window.stageController.connected : false
                 streamConnected: window.streamController ? window.streamController.connected : false
-                onOutputOffRequested: outputConfirm.visible = true
-                onStreamRequested: {
-                    timersPopover.active = false
-                    messagePopover.visible = false
-                    stagePopover.active = false
-                    propsPopover.active = false
-                    streamPopover.active = window.streamController !== null && !streamPopover.active
+                onOutputOffRequested: {
+                    window.closeOthers(outputConfirm)
+                    outputConfirm.visible = true
                 }
-                onPropsRequested: {
-                    streamPopover.active = false
-                    timersPopover.active = false
-                    messagePopover.visible = false
-                    stagePopover.active = false
-                    propsPopover.active = window.propsController !== null && !propsPopover.active
-                }
-                onStageRequested: {
-                    streamPopover.active = false
-                    propsPopover.active = false
-                    timersPopover.active = false
-                    messagePopover.visible = false
-                    stagePopover.active = window.stageController !== null && !stagePopover.active
-                }
-                onTimersRequested: {
-                    streamPopover.active = false
-                    propsPopover.active = false
-                    messagePopover.visible = false
-                    stagePopover.active = false
-                    timersPopover.active = window.timerController !== null && !timersPopover.active
-                }
+                onStreamRequested: window.togglePopover(streamPopover, window.streamController !== null)
+                onPropsRequested: window.togglePopover(propsPopover, window.propsController !== null)
+                onStageRequested: window.togglePopover(stagePopover, window.stageController !== null)
+                onTimersRequested: window.togglePopover(timersPopover, window.timerController !== null)
                 onMessageRequested: {
-                    streamPopover.active = false
-                    propsPopover.active = false
-                    timersPopover.active = false
-                    stagePopover.active = false
-                    messagePopover.visible = !messagePopover.visible
                     if (messagePopover.visible)
-                        messagePopover.focusInput()
+                        messagePopover.visible = false
+                    else
+                        window.openMessage()
                 }
             }
 
@@ -528,7 +547,7 @@ Window {
                 sourceComponent: AudioStrip {
                     player: window.audioPlayer
                     playlistOpen: audioPlaylistPopover.active
-                    onPlaylistRequested: audioPlaylistPopover.active = !audioPlaylistPopover.active
+                    onPlaylistRequested: window.togglePopover(audioPlaylistPopover, true)
                     onCloseRequested: {
                         audioPlaylistPopover.active = false
                         window.audioPlayer.enabled = false
@@ -549,27 +568,13 @@ Window {
                     Layout.fillHeight: true
                     controller: window.controller
                     onItemClicked: keyRoot.forceActiveFocus()
-                    onPreServiceCheckRequested: preServicePopover.active = window.preServiceCheck !== null
-                    // One of Share, Remote and Updates at a time (they open
-                    // in the same place).
-                    onShareRequested: {
-                        remotePopover.active = updatePopover.active = projectorsPopover.active = false
-                        sharePopover.active = window.sharing !== null
-                    }
-                    onRemoteRequested: {
-                        sharePopover.active = updatePopover.active = projectorsPopover.active = false
-                        remotePopover.active = window.remote !== null
-                    }
+                    onPreServiceCheckRequested: window.openPopover(preServicePopover, window.preServiceCheck !== null)
+                    onShareRequested: window.openPopover(sharePopover, window.sharing !== null)
+                    onRemoteRequested: window.openPopover(remotePopover, window.remote !== null)
                     onScreensRequested: if (window.screenSetup) window.screenSetup.openSetup()
                     projectorsAvailable: window.projectorController !== null
-                    onProjectorsRequested: {
-                        sharePopover.active = remotePopover.active = updatePopover.active = false
-                        projectorsPopover.active = window.projectorController !== null
-                    }
-                    onUpdatesRequested: {
-                        sharePopover.active = remotePopover.active = projectorsPopover.active = false
-                        updatePopover.active = window.updates !== null
-                    }
+                    onProjectorsRequested: window.openPopover(projectorsPopover, window.projectorController !== null)
+                    onUpdatesRequested: window.openPopover(updatePopover, window.updates !== null)
                     updateVersion: window.updates && window.updates.available ? window.updates.latestVersion : ""
                     dragGhost: dragGhost
                     language: window.language
@@ -596,7 +601,7 @@ Window {
                     id: slideGrid
                     objectName: "slideGrid"
                     layoutOpen: layoutPopover.active
-                    onLayoutRequested: layoutPopover.active = !layoutPopover.active
+                    onLayoutRequested: window.togglePopover(layoutPopover, true)
                     visible: window.controller.mode === "show"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -634,10 +639,7 @@ Window {
                     visible: window.controller.mode !== "edit" && window.showPreview
                     Layout.preferredWidth: window.previewWidth
                     placementWarning: window.screenSetup ? window.screenSetup.placementWarning : ""
-                    onMessageRequested: {
-                        messagePopover.visible = true
-                        messagePopover.focusInput()
-                    }
+                    onMessageRequested: window.openMessage()
                     Layout.fillHeight: true
                     controller: window.controller
                     propsController: window.propsController
@@ -759,7 +761,7 @@ Window {
                 timersPopover.active = false
                 if (window.propsController === null)
                     return
-                propsPopover.active = true
+                window.openPopover(propsPopover, true)
                 if (propsPopover.item)
                     propsPopover.item.newCountdownWith(timerId)
             }
@@ -1137,7 +1139,7 @@ Window {
         const open = []
         for (const loader of [timersPopover, updatePopover, remotePopover, sharePopover,
                               streamPopover, propsPopover, stagePopover, projectorsPopover, layoutPopover,
-                              audioPlaylistPopover]) {
+                              audioPlaylistPopover, preServicePopover]) {
             if (loader.active && loader.item)
                 open.push(loader.item)
         }

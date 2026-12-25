@@ -36,6 +36,7 @@ Item {
         radius: 6
         variant: root.layoutOpen ? "primary" : "default"
         Accessible.name: qsTr("Layout")
+        tip: qsTr("Layout")
         Accessible.description: qsTr("Show or hide panels, save and switch layouts.")
         onClicked: root.layoutRequested()
         // Three panels: a tall one, and two stacked.
@@ -230,6 +231,7 @@ Item {
                         radius: 6
                         fontSize: 12
                         Accessible.name: qsTr("Down a semitone")
+                        tip: qsTr("Down a semitone")
                         onClicked: root.controller.transposeShown(-1)
                     }
                     LButton {
@@ -239,6 +241,7 @@ Item {
                         radius: 6
                         fontSize: 12
                         Accessible.name: qsTr("Up a semitone")
+                        tip: qsTr("Up a semitone")
                         onClicked: root.controller.transposeShown(1)
                     }
                 }

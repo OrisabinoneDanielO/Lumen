@@ -331,6 +331,7 @@ private slots:
         ui.projectors->refresh(1);
         QTRY_COMPARE_WITH_TIMEOUT(ui.item("projectorStatus-1")->property("text").toString(), QStringLiteral("Not reachable"), 10000); // a check already under way keeps the 5 s default
         QVERIFY(ui.click("projectorRemove-1"));
+        QVERIFY(ui.click("projectorRemove-1")); // "Sure?"
         QTRY_COMPARE(ui.projectors->count(), 1);
         // The start and close options are off, and a click turns one on.
         QCOMPARE(ui.item("projectorOption-onAtStart")->property("text").toString(), QStringLiteral("Off"));

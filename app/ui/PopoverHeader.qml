@@ -11,6 +11,7 @@ RowLayout {
     property string title
     signal closeRequested()
     default property alias actions: actionRow.data
+    property string closeName: "popoverClose"
 
     Layout.fillWidth: true
     spacing: Theme.space2
@@ -24,8 +25,9 @@ RowLayout {
         spacing: Theme.space1
     }
     LButton {
-        objectName: "popoverClose"
+        objectName: root.closeName
         text: "✕"
+        tip: qsTr("Close")
         size: "small"
         variant: "ghost"
         Accessible.name: qsTr("Close")

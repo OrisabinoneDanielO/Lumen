@@ -24,6 +24,8 @@ qt_add_qml_module(lumen_ui
         PopoverHeader.qml
         SectionLabel.qml
         LButton.qml
+        LToolTip.qml
+        LScrollBar.qml
         LumenLogo.qml
         SearchField.qml
         Toolbar.qml

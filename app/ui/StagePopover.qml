@@ -110,12 +110,11 @@ GlassPopup {
                 }
             }
             Item { Layout.fillWidth: true }
-            LButton {
-                size: "small"
+            RemoveButton {
                 objectName: "stageDeleteLayout"
                 visible: root.stage.layoutIsCustom
-                text: qsTr("Delete this layout")
-                onClicked: root.stage.deleteLayout(root.stage.layout)
+                label: qsTr("Delete this layout")
+                onConfirmed: root.stage.deleteLayout(root.stage.layout)
             }
         }
         ColumnLayout {
@@ -185,6 +184,7 @@ GlassPopup {
                                     text: "−"
                                     variant: "ghost"
                                     implicitWidth: 18
+                                    tip: qsTr("Less")
                                     onClicked: stepper.move(-5)
                                 }
                                 LText {
@@ -201,6 +201,7 @@ GlassPopup {
                                     text: "+"
                                     variant: "ghost"
                                     implicitWidth: 18
+                                    tip: qsTr("More")
                                     onClicked: stepper.move(5)
                                 }
                             }
@@ -281,6 +282,7 @@ GlassPopup {
                     implicitWidth: 28
                     radius: 6
                     Accessible.name: qsTr("Less")
+                    tip: qsTr("Less")
                     onClicked: stepRow.set(stepRow.value - 1)
                 }
                 LText {
@@ -297,6 +299,7 @@ GlassPopup {
                     implicitWidth: 28
                     radius: 6
                     Accessible.name: qsTr("More")
+                    tip: qsTr("More")
                     onClicked: stepRow.set(stepRow.value + 1)
                 }
             }

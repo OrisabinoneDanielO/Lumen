@@ -21,13 +21,14 @@ Rectangle {
     // What follows the pointer while dragging onto the plan (Main.qml).
     property Item dragGhost: null
     // The import details boxes, for the window's click-outside rule.
-    readonly property var openMenus: [details, deckDetails, addMenu, songMenu].filter(m => m.visible)
+    readonly property var openMenus: [details, deckDetails, addMenu, songMenu, mediaMenu].filter(m => m.visible)
     function closeMenus() {
         const open = openMenus.length > 0
         details.visible = false
         deckDetails.visible = false
         addMenu.visible = false
         songMenu.visible = false
+        mediaMenu.visible = false
         return open
     }
     // The library item preview sits beside the table: a click then only
@@ -38,6 +39,10 @@ Rectangle {
     // buttons are not a bar above the table but a "+" menu and a "⋯" menu in
     // the bar under it (and a right-click menu on the rows).
     readonly property bool compactActions: previewOnly
+    // Narrow (1024 or 1280 wide): the Media tab keeps its main buttons on one
+    // line, so the pictures keep their room; the rest are in its "⋯" menu.
+    readonly property bool mediaFold: width < 1320
+    onPageChanged: mediaMenu.visible = false
     // The media card or presentation chosen: with the preview panel, the one
     // previewed there (a click changes nothing else); otherwise the selected one.
     readonly property var shownPreview: controller.libraryPreview
@@ -405,7 +410,7 @@ Rectangle {
                     height: 32
                     verticalAlignment: Text.AlignVCenter
                     elide: Text.ElideRight
-                    visible: text !== "" && root.page === 2
+                    visible: text !== "" && root.page === 2 && !root.mediaFold
                     text: root.controller.mediaSummary
                     font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
@@ -427,15 +432,15 @@ Rectangle {
                 // The picture or video behind every song, or every passage
                 // (songs with their own keep theirs).
                 LButton {
-                    objectName: "useForAllSongs"
-                    visible: root.page === 2
+                    objectName: root.mediaFold ? "" : "useForAllSongs"
+                    visible: root.page === 2 && !root.mediaFold
                     text: qsTr("For all songs")
                     enabled: root.mediaRow >= 0
                     onClicked: root.controller.useForAllSongs(root.mediaRow)
                 }
                 LButton {
-                    objectName: "useForAllScriptures"
-                    visible: root.page === 2
+                    objectName: root.mediaFold ? "" : "useForAllScriptures"
+                    visible: root.page === 2 && !root.mediaFold
                     text: qsTr("For all scriptures")
                     enabled: root.mediaRow >= 0
                     onClicked: root.controller.useForAllScriptures(root.mediaRow)
@@ -449,6 +454,7 @@ Rectangle {
                     LText {
                         height: 32
                         verticalAlignment: Text.AlignVCenter
+                        visible: !root.mediaFold
                         text: qsTr("When it ends:")
                         font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
@@ -475,6 +481,7 @@ Rectangle {
                         height: 32
                         verticalAlignment: Text.AlignVCenter
                         rightPadding: 2
+                        visible: !root.mediaFold
                         text: qsTr("Size:")
                         font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
@@ -503,36 +510,36 @@ Rectangle {
                 }
                 // The Logo (F6): this picture or video instead of Lumen's own.
                 LButton {
-                    objectName: "useAsLogo"
-                    visible: root.page === 2
+                    objectName: root.mediaFold ? "" : "useAsLogo"
+                    visible: root.page === 2 && !root.mediaFold
                     text: qsTr("Use as logo")
                     enabled: root.mediaRow >= 0
                     onClicked: root.controller.useAsLogo(root.mediaRow)
                 }
                 LButton {
-                    objectName: "resetLogo"
-                    visible: root.page === 2 && root.controller.logoMedia !== ""
+                    objectName: root.mediaFold ? "" : "resetLogo"
+                    visible: root.page === 2 && !root.mediaFold && root.controller.logoMedia !== ""
                     text: qsTr("Reset logo")
                     onClicked: root.controller.resetLogo()
                 }
                 // Out of the library (and its plans); the file stays on disk.
                 RemoveButton {
-                    objectName: "removeMedia"
-                    visible: root.page === 2
+                    objectName: root.mediaFold ? "" : "removeMedia"
+                    visible: root.page === 2 && !root.mediaFold
                     implicitHeight: 32
                     enabled: root.mediaRow >= 0
                     onConfirmed: root.controller.removeMedia(root.mediaRow)
                 }
                 // Card size for videos, pictures and presentations.
                 Row {
-                    objectName: "mediaSizeRow"
-                    visible: root.page === 2 || root.page === 3
+                    objectName: root.mediaFold && root.page === 2 ? "" : "mediaSizeRow"
+                    visible: (root.page === 2 && !root.mediaFold) || root.page === 3
                     spacing: 4
                     Repeater {
                         model: [{ w: 120, t: qsTr("S") }, { w: 168, t: qsTr("M") }, { w: 230, t: qsTr("L") }, { w: 300, t: qsTr("XL") }]
                         delegate: LButton {
                             required property var modelData
-                            objectName: "mediaSize-" + modelData.t
+                            objectName: root.mediaFold && root.page === 2 ? "" : "mediaSize-" + modelData.t
                             text: modelData.t
                             variant: root.controller.mediaTileWidth === modelData.w ? "primary" : "default"
                             onClicked: root.controller.mediaTileWidth = modelData.w
@@ -544,6 +551,27 @@ Rectangle {
                     visible: root.page === 2
                     text: qsTr("Import media…")
                     onClicked: mediaDialog.active = true
+                }
+                LButton {
+                    id: mediaMoreButton
+                    objectName: "mediaMoreButton"
+                    visible: root.page === 2 && root.mediaFold
+                    text: "⋯"
+                    Accessible.name: qsTr("More media actions")
+                    tip: qsTr("More media actions")
+                    variant: mediaMenu.visible ? "primary" : "default"
+                    fontSize: 15
+                    onClicked: {
+                        if (mediaMenu.visible) {
+                            mediaMenu.visible = false
+                            return
+                        }
+                        const at = mediaMoreButton.mapToItem(root, mediaMoreButton.width, 0)
+                        mediaMenu.x = Math.max(4, Math.min(root.width - mediaMenu.width - 4, at.x - mediaMenu.width))
+                        // Over the plan and slides above, where there is room.
+                        mediaMenu.y = at.y - mediaMenu.height - 4
+                        mediaMenu.visible = true
+                    }
                 }
                 LText {
                     objectName: "deckSummary"
@@ -599,7 +627,7 @@ Rectangle {
                     leftPadding: 8
                     height: 32
                     verticalAlignment: Text.AlignVCenter
-                    visible: root.page === 0
+                    visible: root.page === 0 && root.width >= 1100
                     text: qsTr("Search")
                     font.pixelSize: Theme.fontCaption
                     color: Theme.textMuted
@@ -607,6 +635,7 @@ Rectangle {
                 SearchField {
                     id: search
                     objectName: "librarySearch"
+                    width: root.width < 1100 ? 190 : implicitWidth
                     visible: root.page === 0
                     onEscaped: root.searchDone()
                     // Return: the first song found, in Preview; the keyboard goes back to the show.
@@ -1239,6 +1268,11 @@ Rectangle {
                                 color: addMouse.containsMouse ? Theme.text : Theme.textMuted
                                 Accessible.role: Accessible.Button
                                 Accessible.name: qsTr("New collection")
+                                Loader {
+                                    active: addMouse.containsMouse
+                                    anchors.fill: parent
+                                    sourceComponent: LToolTip { text: qsTr("New collection") }
+                                }
                                 MouseArea {
                                     id: addMouse
                                     anchors.fill: parent
@@ -1390,6 +1424,7 @@ Rectangle {
                         visible: root.compactActions
                         text: "+"
                         Accessible.name: qsTr("New song or import")
+                        tip: qsTr("New song or import")
                         variant: addMenu.visible ? "primary" : "default"
                         implicitWidth: 30
                         fontSize: 15
@@ -1402,6 +1437,7 @@ Rectangle {
                         visible: root.compactActions
                         text: "⋯"
                         Accessible.name: qsTr("Actions for the chosen song")
+                        tip: qsTr("Actions for the chosen song")
                         variant: songMenu.visible ? "primary" : "default"
                         implicitWidth: 30
                         fontSize: 15
@@ -1537,6 +1573,69 @@ Rectangle {
         menu.x = Math.max(4, Math.min(root.width - menu.width - 4, rightClick ? at.x : at.x + from.width - menu.width))
         menu.y = Math.max(4, Math.min(root.height - menu.height - 4, rightClick ? at.y : at.y - menu.height - 4))
         menu.visible = true
+    }
+
+    // The Media tab's "⋯" (narrow windows).
+    GlassPopup {
+        id: mediaMenu
+        objectName: "libraryMediaMenu"
+        visible: false
+        z: 20
+        width: 220
+        height: mediaColumn.implicitHeight + 12
+        solidRadius: 8
+        growFrom: Item.BottomRight
+        Column {
+            id: mediaColumn
+            x: 6
+            y: 6
+            width: parent.width - 12
+            spacing: 2
+            MenuEntry {
+                objectName: root.mediaFold ? "useForAllSongs" : ""
+                text: qsTr("For all songs")
+                enabled: root.mediaRow >= 0
+                onTriggered: { mediaMenu.visible = false; root.controller.useForAllSongs(root.mediaRow) }
+            }
+            MenuEntry {
+                objectName: root.mediaFold ? "useForAllScriptures" : ""
+                text: qsTr("For all scriptures")
+                enabled: root.mediaRow >= 0
+                onTriggered: { mediaMenu.visible = false; root.controller.useForAllScriptures(root.mediaRow) }
+            }
+            MenuEntry {
+                objectName: root.mediaFold ? "useAsLogo" : ""
+                text: qsTr("Use as logo")
+                enabled: root.mediaRow >= 0
+                onTriggered: { mediaMenu.visible = false; root.controller.useAsLogo(root.mediaRow) }
+            }
+            MenuEntry {
+                objectName: root.mediaFold ? "resetLogo" : ""
+                visible: root.controller.logoMedia !== ""
+                text: qsTr("Reset logo")
+                onTriggered: { mediaMenu.visible = false; root.controller.resetLogo() }
+            }
+            Row {
+                objectName: root.mediaFold ? "mediaSizeRow" : ""
+                spacing: 4
+                Repeater {
+                    model: [{ w: 120, t: qsTr("S") }, { w: 168, t: qsTr("M") }, { w: 230, t: qsTr("L") }, { w: 300, t: qsTr("XL") }]
+                    delegate: LButton {
+                        required property var modelData
+                        size: "small"
+                        objectName: root.mediaFold ? "mediaSize-" + modelData.t : ""
+                        text: modelData.t
+                        variant: root.controller.mediaTileWidth === modelData.w ? "primary" : "default"
+                        onClicked: root.controller.mediaTileWidth = modelData.w
+                    }
+                }
+            }
+            RemoveButton {
+                objectName: root.mediaFold ? "removeMedia" : ""
+                enabled: root.mediaRow >= 0
+                onConfirmed: { mediaMenu.visible = false; root.controller.removeMedia(root.mediaRow) }
+            }
+        }
     }
 
     // "+": a new song or an import.

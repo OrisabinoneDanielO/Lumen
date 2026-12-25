@@ -185,12 +185,10 @@ GlassPopup {
                         variant: row.blank ? "primary" : "default"
                         onClicked: root.projectors.toggleBlank(row.index)
                     }
-                    LButton {
-                        size: "small"
+                    RemoveButton {
                         objectName: "projectorRemove-" + row.index
-                        text: "✕"
-                        variant: "ghost"
-                        onClicked: {
+                        label: "✕"
+                        onConfirmed: {
                             root.inputsFor = -1
                             root.projectors.removeProjector(row.index)
                         }

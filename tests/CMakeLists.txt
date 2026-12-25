@@ -591,3 +591,13 @@ lumen_add_test(tst_preservice tst_preservice.cpp operatorharness.h)
 target_link_libraries(tst_preservice PRIVATE lumen_ui lumen_uiplugin lumen_render_lib Lumen::Operator lumen_test_support Qt6::Gui Qt6::Sql Qt6::Quick Qt6::QuickTest)
 target_compile_definitions(tst_preservice PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 set_tests_properties(tst_preservice PROPERTIES TIMEOUT 120)
+
+# The window's fixes from the 2026-12-25 layout audit (small windows, long
+# translations, popovers).
+lumen_add_test(tst_layout_audit tst_layout_audit.cpp operatorharness.h)
+target_link_libraries(tst_layout_audit PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_layout_audit PRIVATE
+    LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media"
+    LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}")
+add_dependencies(tst_layout_audit bibles)
+set_tests_properties(tst_layout_audit PROPERTIES TIMEOUT 180)

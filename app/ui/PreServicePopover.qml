@@ -30,28 +30,15 @@ GlassPopup {
         anchors.margins: 12
         spacing: 8
 
-        RowLayout {
-            Layout.fillWidth: true
-            SectionLabel { text: qsTr("CHECK BEFORE THE SERVICE") }
-            Item { Layout.fillWidth: true }
+        PopoverHeader {
+            title: qsTr("CHECK BEFORE THE SERVICE")
+            closeName: "preServiceClose"
+            onCloseRequested: root.closeRequested()
             LButton {
                 objectName: "preServiceAgain"
-                implicitHeight: 28
-                radius: 6
-                fontSize: 11
+                size: "small"
                 text: qsTr("Check again")
                 onClicked: root.check.run()
-            }
-            LButton {
-                objectName: "preServiceClose"
-                implicitHeight: 28
-                implicitWidth: 28
-                radius: 6
-                fontSize: 13
-                variant: "ghost"
-                text: "×"
-                Accessible.name: qsTr("Close")
-                onClicked: root.closeRequested()
             }
         }
 

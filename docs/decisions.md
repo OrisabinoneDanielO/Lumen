@@ -1086,3 +1086,14 @@ tst_extras_settings `outputDrawsTheSecondLineInCapitals` now counts only the wor
 - A prop's "Stay put" button reads **Never move aside**.
 - With nothing on air the Live column says **Nothing live** instead of "Clear", which read like a button. `tst_operator` expects the new text.
 - The `tst_output_clarity` runs share a screens file, so they hold a CTest resource lock.
+
+## Layout audit fixes (2026-12-25)
+
+- **Short Standard window (under 760 high):** the library takes 248 px (three songs) from the panels above, where its share is 0.25 or more and the window at least 680 high; the saved share is unchanged. The Songs header drops the "Search" label under 1100 wide.
+- **Short Classic window:** the library gives up height (height − 420, never under 39%) so a whole slide shows when the tool row wraps.
+- **Media tab under 1320 wide:** For all songs, For all scriptures, Use as logo, Reset logo, Remove and the card sizes move into a "⋯" menu (`mediaMoreButton`, `libraryMediaMenu`); the entries keep the buttons' object names. tst_window_sizes opens the menu to check them.
+- **Plan rows:** the planned length sits on the subtitle line.
+- **Live column:** Live, then Preview, shrink when a video's transport or notes show; a short panel has tighter gaps. "(Space)" and "(←)" are left out where they do not fit.
+- **Popovers:** one way to open them (`openPopover`/`togglePopover`/`openMessage` in Main.qml), closing the others and the Clear menu. Cues stay open.
+- **Removing** a projector, screen set, stage layout or audio track takes two clicks (`RemoveButton`, new `label`); tst_pjlink and tst_audio_player click twice.
+- **LButton** has a `tip` (shown by `LToolTip`); `PopoverHeader` has `closeName`; `LScrollBar` marks the plan menu and the scripture options as scrolling.

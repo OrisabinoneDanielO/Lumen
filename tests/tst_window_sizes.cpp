@@ -160,11 +160,25 @@ private slots:
         QVERIFY(ui.controller->showMedia(clip));
         ui.settle();
         QVERIFY(ui.controller->shownIsVideo());
-        QVERIFY2(checkBar(ui, tabs + QStringList{"mediaToPlan", "useAsBackground", "useForAllSongs", "useForAllScriptures",
-                                                 "mediaTabSize", "mediaVideoEnd", "cameraButton",
-                                                 "useAsLogo", "resetLogo", "removeMedia", "mediaSizeRow", "importMedia"},
-                          libraryArea, true, &problem),
+        const QStringList mediaBar{"mediaToPlan", "useAsBackground", "mediaTabSize", "mediaVideoEnd",
+                                   "cameraButton", "importMedia"};
+        const QStringList secondary{"useForAllSongs", "useForAllScriptures", "useAsLogo", "resetLogo", "removeMedia",
+                                    "mediaSizeRow"};
+        // Under 1320 wide the rest is in the bar's "⋯" menu (one line, so
+        // the pictures keep their room).
+        const bool folded = library->property("mediaFold").toBool();
+        QCOMPARE(folded, size.width() < 1320);
+        QVERIFY2(checkBar(ui, tabs + mediaBar + (folded ? QStringList{"mediaMoreButton"} : secondary), libraryArea,
+                          true, &problem),
                  qPrintable(QStringLiteral("Media: ") + problem));
+        if (folded) {
+            QVERIFY(ui.click(QStringLiteral("mediaMoreButton")));
+            ui.settle();
+            QVERIFY2(checkBar(ui, secondary, window, true, &problem),
+                     qPrintable(QStringLiteral("Media menu: ") + problem));
+            QTest::keyClick(ui.window, Qt::Key_Escape);
+            ui.settle();
+        }
 
         library->setProperty("page", 3);
         ui.settle();

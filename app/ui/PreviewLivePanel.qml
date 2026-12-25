@@ -34,21 +34,39 @@ Rectangle {
     // Classic: the Live frame takes what the rows around it leave (measured, not
     // guessed), from 200 px wide up to the panel's width; a video's transport,
     // notes or the loop row make it smaller before anything scrolls.
-    readonly property real liveChrome: {
+    // The height a column's rows take, its picture apart.
+    function chromeOf(rows, frame) {
         let total = 0, n = 0
-        const kids = liveColumn.children
+        const kids = rows.children
         for (let i = 0; i < kids.length; ++i) {
             const kid = kids[i]
-            if (kid === liveFrame || !kid.visible)
+            if (kid === frame || !kid.visible)
                 continue
             total += kid.height
             ++n
         }
-        return total + liveColumn.spacing * n
+        return total + rows.spacing * n
     }
+    readonly property real liveChrome: chromeOf(liveColumn, liveFrame)
+    // Standard: the two pictures take half the room each; when more rows show
+    // (a video's transport, notes, the loop), Live gives up height first,
+    // then Preview, so Transition stays in sight without scrolling.
+    // A short panel (a 1024x697 window): tighter gaps and lower buttons, so
+    // Transition stays in sight under the smallest pictures.
+    readonly property bool cramped: !liveOnly && height < 440
+    readonly property real evenWidth: Math.max(160, Math.min(flick.width,
+        (root.height - 32 - 210 - (Theme.glass ? 8 : 0)) / 2 * 16 / 9))
+    readonly property real frameRoom: flick.height - liveChrome - chromeOf(previewColumn, previewFrame)
+                                      - transitionRow.height - 2 * column.spacing
     readonly property real frameWidth: liveOnly
         ? Math.max(200, Math.min(flick.width, (flick.height - liveChrome) * 16 / 9))
-        : Math.max(160, Math.min(flick.width, (root.height - 32 - 210 - (Theme.glass ? 8 : 0)) / 2 * 16 / 9))
+        : Math.max(160, Math.min(evenWidth, (frameRoom - evenWidth * 9 / 16) * 16 / 9))
+    readonly property real previewFrameWidth: liveOnly ? frameWidth
+        : Math.max(160, Math.min(evenWidth, (frameRoom - frameWidth * 9 / 16) * 16 / 9))
+    // A button's words, without the "(Space)" where they do not fit with it.
+    function wordsFor(metrics, room) {
+        return metrics.advanceWidth <= room ? metrics.text : metrics.text.replace(/\s*[(（][^()（）]*[)）]\s*$/, "")
+    }
     signal messageRequested()
     // Escape: closes the Transition list (true if it was open).
     readonly property var openMenus: transitionMenu.visible ? [transitionMenu] : []
@@ -80,8 +98,8 @@ Rectangle {
     Flickable {
         id: flick
         anchors.fill: parent
-        anchors.margins: 16
-        anchors.leftMargin: 17
+        anchors.margins: root.cramped ? 8 : 16
+        anchors.leftMargin: root.cramped ? 9 : 17
         clip: true
         contentHeight: column.height
         boundsBehavior: Flickable.StopAtBounds
@@ -89,9 +107,10 @@ Rectangle {
         Column {
             id: column
             width: parent.width
-            spacing: 14
+            spacing: root.cramped ? 6 : 14
 
             Column {
+                id: previewColumn
                 width: parent.width
                 spacing: 6
                 visible: !root.liveOnly
@@ -139,7 +158,7 @@ Rectangle {
                 SlideFrame {
                     id: previewFrame
                     objectName: "previewFrame"
-                    width: root.frameWidth
+                    width: root.previewFrameWidth
                     anchors.horizontalCenter: parent.horizontalCenter
                     // While arranging: the live slide, with the props being moved.
                     readonly property bool live: root.arranging
@@ -521,19 +540,36 @@ Rectangle {
                         // A third, or as wide as its words need (up to half)
                         // so "Previous (←)" is never cut short.
                         width: Math.min((parent.width - parent.spacing) / 2,
-                                        Math.max((parent.width - parent.spacing) / 3, implicitWidth))
-                        size: root.liveOnly ? "normal" : "large"
-                        text: qsTr("Previous (←)")
+                                        Math.max((parent.width - parent.spacing) / 3,
+                                                 previousWords.advanceWidth + 2 * sidePadding))
+                        size: root.liveOnly || root.cramped ? "normal" : "large"
+                        text: root.wordsFor(previousWords, width - 2 * sidePadding)
+                        Accessible.name: previousWords.text
+                        TextMetrics {
+                            id: previousWords
+                            font.family: Theme.fontFamily
+                            font.pixelSize: previousButton.fontSize
+                            text: qsTr("Previous (←)")
+                        }
                         onClicked: root.controller.previous()
                     }
                     LButton {
+                        id: nextButton
                         objectName: root.liveOnly ? "liveOutputNext" : "nextSlide"
                         capsule: true
                         pressMotion: false
                         width: parent.width - parent.spacing - previousButton.width
-                        size: root.liveOnly ? "normal" : "large"
+                        size: root.liveOnly || root.cramped ? "normal" : "large"
                         variant: "live"
-                        text: qsTr("Next slide (Space)")
+                        text: root.wordsFor(nextWords, width - 2 * sidePadding)
+                        Accessible.name: nextWords.text
+                        TextMetrics {
+                            id: nextWords
+                            font.family: Theme.fontFamily
+                            font.pixelSize: nextButton.fontSize
+                            font.weight: Font.Bold
+                            text: qsTr("Next slide (Space)")
+                        }
                         onClicked: root.controller.next()
                     }
                 }
@@ -679,10 +715,21 @@ Rectangle {
                     }
                 }
             }
-            RowLayout {
+            // Side by side while the button's words fit, else one under the
+            // other (a long translation).
+            GridLayout {
+                id: transitionRow
                 visible: !root.liveOnly
                 width: parent.width
-                spacing: 8
+                columnSpacing: 8
+                rowSpacing: 6
+                columns: messageWords.advanceWidth + 16 + columnSpacing + 90 <= width ? 2 : 1
+                TextMetrics {
+                    id: messageWords
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontCaption
+                    text: qsTr("Show message…")
+                }
 
                 ColumnLayout {
                     Layout.fillWidth: true
@@ -690,6 +737,7 @@ Rectangle {
                     spacing: 4
 
                     LText {
+                        visible: !root.cramped // the box names what is chosen
                         text: qsTr("Transition")
                         font.pixelSize: Theme.fontCaption
                         color: Theme.textMuted
@@ -697,7 +745,7 @@ Rectangle {
                     Rectangle {
                         objectName: root.liveOnly ? "" : "transitionBox"
                         Layout.fillWidth: true
-                        implicitHeight: 36
+                        implicitHeight: root.cramped ? Theme.controlNormal : 36
                         radius: 6
                         color: transitionArea.containsMouse ? Theme.selected : Theme.raised
                         border.color: transitionMenu.visible ? Theme.accent : Theme.border
@@ -731,8 +779,11 @@ Rectangle {
                 }
                 LButton {
                     objectName: root.liveOnly ? "" : "showMessageButton"
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
+                    // Half the row, or more for longer words (the
+                    // Transition box then takes the rest).
+                    Layout.fillWidth: transitionRow.columns === 1
+                    Layout.preferredWidth: Math.max((transitionRow.width - transitionRow.columnSpacing) / 2,
+                                                    messageWords.advanceWidth + 16)
                     Layout.alignment: Qt.AlignBottom
                     text: qsTr("Show message…")
                     onClicked: root.messageRequested()

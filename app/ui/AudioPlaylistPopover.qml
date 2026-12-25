@@ -246,17 +246,12 @@ GlassPopup {
                             opacity: 0.8
                             font.pixelSize: Theme.fontCaption
                         }
-                        Item {
+                        RemoveButton {
                             objectName: "audioTrackRemove-" + row.index
-                            Layout.preferredWidth: 22
-                            Layout.fillHeight: true
-                            Accessible.role: Accessible.Button
-                            Accessible.name: qsTr("Remove %1").arg(row.title)
-                            LText { anchors.centerIn: parent; text: "✕"; color: row.ink }
-                            MouseArea {
-                                anchors.fill: parent
-                                onClicked: root.player.removeTrack(row.index)
-                            }
+                            label: "✕"
+                            labelColor: armed ? Theme.warnText : row.ink
+                            Accessible.name: armed ? qsTr("Click again to remove") : qsTr("Remove %1").arg(row.title)
+                            onConfirmed: root.player.removeTrack(row.index)
                         }
                     }
                 }
