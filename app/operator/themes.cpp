@@ -122,6 +122,7 @@ bool applyLook(TextStyle &style, const QString &look)
         s.shadowOpacity = 0.8;
     } else if (look == QLatin1String("softShadow")) {
         softShadow();
+        s.readable = QStringLiteral("off"); // a shadow only: Help would add an outline
     } else if (look == QLatin1String("box")) {
         s.lineBox = true;
         s.shadow = false;

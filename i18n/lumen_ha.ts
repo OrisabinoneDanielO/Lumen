@@ -2,6 +2,148 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ha" sourcelanguage="en">
 <context>
+    <name>AudioPlaylistPopover</name>
+    <message>
+        <source>PLAYLISTS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playlist name, then Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No playlists yet. Use New to make one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>TRACKS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag to move %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click again to remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make a playlist first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drop audio files here, or use Add music…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add music…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add music to the playlist</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AudioStrip</name>
+    <message>
+        <source>AUDIO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous song</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next song</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fade out %1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing playing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position in the song</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shuffle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeat all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeat one</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeat off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playlist ▾</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Playlists and tracks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Audio output: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide the audio player</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BackgroundDrop</name>
     <message>
         <source>Drop to use as background</source>
@@ -360,6 +502,18 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Keep readable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>24-hour</source>
         <translation type="unfinished"></translation>
     </message>
@@ -384,11 +538,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Forward</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To front</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -412,7 +582,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Dissolve</source>
+        <source>Fade</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>NOTES (PRIVATE)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This item in the plan</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -441,6 +623,64 @@
     </message>
 </context>
 <context>
+    <name>ExtrasPage</name>
+    <message>
+        <source>WELCOME TO LUMEN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lumen is ready to use. You can add a few extras now, or skip this and add them later. You will not be asked again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More Bible translations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sample songs and themes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stage display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ExtrasSettings</name>
+    <message>
+        <source>Timecode cues</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cues fired from a timecode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>NDI output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Untested; needs the NDI Runtime</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unfinished translations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also list languages not fully translated</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LayoutPopover</name>
     <message>
         <source>PANELS</source>
@@ -463,6 +703,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Library preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The slides always stay. Hiding Preview and Live shows the small live tile.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -480,6 +724,10 @@
     </message>
     <message>
         <source>Reset layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plan menu (language, screens, remote…)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -594,6 +842,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>More media actions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Importing…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -634,7 +886,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Live camera input: on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Live camera input: off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop live camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Show %1 as background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show %1 live</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -730,7 +998,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Choose a song first: a new collection starts with it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>New collection, then Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New collection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Collections</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -747,6 +1027,18 @@
     </message>
     <message>
         <source>Default key</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 songs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New song or import</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Actions for the chosen song</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -798,6 +1090,34 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OpenSong (*.xml *)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SongSelect (*.usr *.txt)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SongBeamer (*.sng)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ZionWorx (*.csv)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>VideoPsalm (*.json)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Words of Worship (*.wow-song *.wsg)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Videos, pictures and audio (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp3 *.wav *.m4a *.aac *.ogg *.oga *.flac *.opus *.wma)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -811,10 +1131,6 @@
     </message>
     <message>
         <source>Stop camera</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -847,6 +1163,37 @@
     </message>
 </context>
 <context>
+    <name>LibraryPreviewPanel</name>
+    <message>
+        <source>Library preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PREVIEW</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a row to preview it here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slide %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go live</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Standard</source>
@@ -874,6 +1221,18 @@
     </message>
     <message>
         <source>Keep it on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lumen updated your library. A copy of it from before the update is saved at %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -996,6 +1355,46 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>ALERT QUEUE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type above, then add to the queue. Each alert shows in turn over the slides and video, a few times, then the next.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to queue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear queue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1×</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show for</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On screen (%1 of %2): %3</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>RECENT</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1055,6 +1454,32 @@
     </message>
     <message>
         <source>Logo (F6)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PopoverHeader</name>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PreServicePopover</name>
+    <message>
+        <source>CHECK BEFORE THE SERVICE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Everything looks ready.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 thing(s) to look at.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1133,6 +1558,26 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Nothing live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slide %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>(empty slide)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Pause</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1150,6 +1595,22 @@
     </message>
     <message>
         <source>Next slide (Space)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop loop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1206,6 +1667,81 @@
     </message>
     <message>
         <source>Slow</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ProjectorsPopover</name>
+    <message>
+        <source>PROJECTORS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add projector</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No projectors yet. Add one by its IP address (it must support PJLink and be on the same network).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name (Main hall)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>IP address (192.168.1.20)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Password (if it has one)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Power off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Power on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>WITH LUMEN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn projectors on when Lumen starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn projectors off when Lumen closes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1415,6 +1951,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Never move aside</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Never move aside from the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1456,14 +2000,6 @@
     </message>
     <message>
         <source>Words</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Stay put</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Stay put: never move aside from the words</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1725,6 +2261,34 @@
         <source>%1 has no items</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Current slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Timer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chords</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RemotePopover</name>
@@ -1863,7 +2427,31 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Less</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SCREEN SETS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No sets yet. Arrange the screens above, name the arrangement and save it, for example Sunday or Midweek.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name this arrangement, e.g. Sunday</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save set</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2305,6 +2893,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Check before the service…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Share with other computers…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2329,7 +2921,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Settings…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Screens…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Projectors…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2393,6 +2993,58 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Moving video in Preview and Live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Still frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Audio player</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Music before and after the service</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic backups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also copy backups to a folder…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop copying backups to that folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Include media files in backups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uses more space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore from a backup…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show advanced options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced options apply the next time Lumen starts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Order of service</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2414,6 +3066,14 @@
     </message>
     <message>
         <source>e.g. 10:30</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Service must end by (optional)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>e.g. 11:30</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2505,6 +3165,10 @@
     </message>
     <message>
         <source>Lists (*.txt *.csv)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also copy backups to this folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2766,6 +3430,30 @@
     </message>
     <message>
         <source>%1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop loop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start loop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop at</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>12:30</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Then clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Then keep slide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3281,6 +3969,82 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Close the layout editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make your own layout…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete this layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what shows, and its place and size on the screen (per cent: left, top, width, height).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Less</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name this layout, e.g. Pastor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CHORDS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show chords on stage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Transpose (semitones)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Capo (fret)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Transpose and capo are kept with the song shown in the operator window. Chords are typed in Edit words, like [G]Amazing [C]grace.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PROPS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show props on stage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The corner countdown, with the same time as the main output.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also the corner picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>MESSAGE TO THE STAGE</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3341,6 +4105,58 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>NDI is experimental: turn on the experimental/ndi setting and install the NDI Runtime to try it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lyrics as lower third ✓</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lyrics as lower third</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Songs and scripture go out as one or two lines at the bottom of the stream; the main output keeps the whole slide.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference ✓</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Less</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Band</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3487,6 +4303,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Second language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Second language spacing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Outline colour</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3500,6 +4324,62 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Choose for me</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>LOOKS OVER PICTURES AND VIDEO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ready made</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Like EasyWorship</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Soft shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Box behind lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dim the video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blur the video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadow distance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadow blur</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadow strength</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outline strength</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Box strength</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dim behind words</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3568,6 +4448,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>▶ Motion video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show over a busy picture</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3885,39 +4769,11 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>BG</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear BG</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Slide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Clear Slide</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear Props</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Msg</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear Msg</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>All</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear All</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3949,23 +4805,19 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Timers</source>
-        <comment>toolbar, short</comment>
+        <source>Main output: click to turn it on or off</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Main</source>
-        <comment>toolbar, short</comment>
+        <source>Stage display: click for its settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Stage</source>
-        <comment>toolbar, short</comment>
+        <source>Stream output: click for its settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Stream</source>
-        <comment>toolbar, short</comment>
+        <source>Background</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4021,6 +4873,39 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Copy diagnostics</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>VolumeSlider</name>
+    <message>
+        <source>Volume</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::AudioPlayer</name>
+    <message>
+        <source>Make a playlist first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n file(s) are not audio and were skipped</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Cannot play %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add songs to the playlist first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System default</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4320,10 +5205,6 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4471,12 +5352,40 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <source>Slide over</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Turn on Live camera input first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not connected. Plug it in and press Camera again.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>%1 · %n item(s)</source>
         <translation type="unfinished">
             <numerusform></numerusform>
             <numerusform></numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Nothing live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looping · video playing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looping · next in %1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · stops at %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The plan could not be created</source>
@@ -4589,6 +5498,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Total %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> · ends at %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&quot;%1&quot; is not a time: type it like 10:30</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4611,11 +5528,60 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         </translation>
     </message>
     <message>
+        <source>Automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Before an update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Before a restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>just now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n minute(s) ago</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hour(s) ago</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s) ago</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
         <source>No backups yet</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Last backup %1</source>
+        <source>Last backup: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Daily</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Weekly</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4624,6 +5590,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Backed up to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore failed: the current library could not be saved first</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4640,6 +5610,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Key of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Capo %1 (shapes in %2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Capo %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4671,6 +5649,231 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>OSC</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::PjLinkSession</name>
+    <message>
+        <source>Not reachable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wrong password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not a PJLink projector</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::PreServiceCheck</name>
+    <message>
+        <source>The main output is off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing will show on the projector. Turn on Output in the toolbar when you are ready.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 output is running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 output: its screen was unplugged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plug the screen back in. The output comes back by itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 output has no screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect the screen or projector, then choose it in Screens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 output is on your own screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The audience would see the whole show on this screen. Choose another screen in Screens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 output is on its screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot;: a file is missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not on this computer. Put the file back where it was, or replace it in this item.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot;: the font %2 is not installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another font will be used, so the words may look different. Install %1, or choose another font in the theme.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; has no slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot;: the passage was not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add the words in the song editor, or take it off the plan.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the book, chapter and verses, and that the Bible is installed, then add it again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All %1 file(s) in the plan are on disk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The fonts the plan uses are installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every song and passage has its slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Videos are decoded by the graphics card</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Videos are decoded by the processor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Big videos can stutter. Update the graphics driver, or use a smaller video (720p H.264).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Video decoding is not known yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play a video once to check.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Low disk space: %1 free</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Free up some space where the library is kept, or imports and backups may fail.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 free where the library is kept</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No backup of the library yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Plan, then Backups, and choose Back up now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The last backup is %1 day(s) old</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The library was backed up recently</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output program is running and answering</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The output program is not answering</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn Output off and on again in the toolbar. If that does not help, restart Lumen before the service.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::ProjectorController</name>
+    <message>
+        <source>On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Warming up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cooling down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not reachable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wrong password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RGB %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Video %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Digital %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Storage %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type the projector&apos;s IP address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1: the projector did not accept the command (%2)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4781,6 +5984,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
 </context>
 <context>
     <name>lumen::app::ScreenSetup</name>
+    <message>
+        <source>Not connected: %1. That output stays where it was.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Projector disconnected — will return when plugged in</source>
         <translation type="unfinished"></translation>
@@ -5047,6 +6254,34 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Now and next with chords, for the band</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speaker</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clock and timer large, with the slide and message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Band</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The slide large, next beside it, a small clock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The slide, your notes and the timer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your own layout</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

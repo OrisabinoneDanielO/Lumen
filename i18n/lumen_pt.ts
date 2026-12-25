@@ -36,6 +36,10 @@
         <translation>FAIXAS</translation>
     </message>
     <message>
+        <source>Click again to remove</source>
+        <translation>Clique de novo para remover</translation>
+    </message>
+    <message>
         <source>Make a playlist first</source>
         <translation>Crie uma lista primeiro</translation>
     </message>
@@ -498,6 +502,18 @@
         <translation>Reduzir para caber</translation>
     </message>
     <message>
+        <source>Keep readable</source>
+        <translation>Manter legível</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Ajudar</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desligado</translation>
+    </message>
+    <message>
         <source>24-hour</source>
         <translation>24 horas</translation>
     </message>
@@ -840,6 +856,10 @@
     <message>
         <source>Import media…</source>
         <translation>Importar mídia…</translation>
+    </message>
+    <message>
+        <source>More media actions</source>
+        <translation>Mais ações de mídia</translation>
     </message>
     <message>
         <source>Importing…</source>
@@ -1371,6 +1391,10 @@
         <translation>Na tela (%1 de %2): %3</translation>
     </message>
     <message>
+        <source>Remove</source>
+        <translation>Remover</translation>
+    </message>
+    <message>
         <source>RECENT</source>
         <translation>RECENTES</translation>
     </message>
@@ -1449,10 +1473,6 @@
     <message>
         <source>Check again</source>
         <translation>Verificar de novo</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>Fechar</translation>
     </message>
     <message>
         <source>Everything looks ready.</source>
@@ -2407,8 +2427,16 @@
         <translation>Margem de overscan (se a TV corta as bordas)</translation>
     </message>
     <message>
+        <source>Less</source>
+        <translation>Menos</translation>
+    </message>
+    <message>
         <source>%1%</source>
         <translation>%1%</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Mais</translation>
     </message>
     <message>
         <source>Done</source>
@@ -4123,6 +4151,14 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Tamanho do texto</translation>
     </message>
     <message>
+        <source>Less</source>
+        <translation>Menos</translation>
+    </message>
+    <message>
+        <source>More</source>
+        <translation>Mais</translation>
+    </message>
+    <message>
         <source>Band</source>
         <translation>Faixa</translation>
     </message>
@@ -4286,6 +4322,62 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Escolher por mim</translation>
     </message>
     <message>
+        <source>LOOKS OVER PICTURES AND VIDEO</source>
+        <translation>ESTILOS SOBRE IMAGENS E VÍDEO</translation>
+    </message>
+    <message>
+        <source>Ready made</source>
+        <translation>Prontos</translation>
+    </message>
+    <message>
+        <source>Like EasyWorship</source>
+        <translation>Como o EasyWorship</translation>
+    </message>
+    <message>
+        <source>Soft shadow</source>
+        <translation>Sombra suave</translation>
+    </message>
+    <message>
+        <source>Box behind lines</source>
+        <translation>Caixa atrás das linhas</translation>
+    </message>
+    <message>
+        <source>Dim the video</source>
+        <translation>Escurecer o vídeo</translation>
+    </message>
+    <message>
+        <source>Blur the video</source>
+        <translation>Desfocar o vídeo</translation>
+    </message>
+    <message>
+        <source>More…</source>
+        <translation>Mais…</translation>
+    </message>
+    <message>
+        <source>Shadow distance</source>
+        <translation>Distância da sombra</translation>
+    </message>
+    <message>
+        <source>Shadow blur</source>
+        <translation>Desfoque da sombra</translation>
+    </message>
+    <message>
+        <source>Shadow strength</source>
+        <translation>Intensidade da sombra</translation>
+    </message>
+    <message>
+        <source>Outline strength</source>
+        <translation>Intensidade do contorno</translation>
+    </message>
+    <message>
+        <source>Box strength</source>
+        <translation>Intensidade da caixa</translation>
+    </message>
+    <message>
+        <source>Dim behind words</source>
+        <translation>Escurecer atrás do texto</translation>
+    </message>
+    <message>
         <source>BACKGROUND</source>
         <translation>FUNDO</translation>
     </message>
@@ -4352,6 +4444,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>▶ Motion video</source>
         <translation>▶ Vídeo em movimento</translation>
+    </message>
+    <message>
+        <source>Show over a busy picture</source>
+        <translation>Mostrar sobre uma imagem movimentada</translation>
     </message>
     <message>
         <source>Words to try it with</source>
@@ -4714,6 +4810,18 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Design slides (text, pictures, shapes, clocks), arrange a song&apos;s parts, set a slide&apos;s background. Nothing here reaches the screen. To type a song&apos;s words, use New song… or Edit words….</source>
         <translation>Criar diapositivos (texto, imagens, formas, relógios), ordenar as partes de um cântico, escolher o fundo de um diapositivo. Nada aqui chega ao ecrã. Para escrever a letra de um cântico, use Novo cântico… ou Editar letra….</translation>
+    </message>
+    <message>
+        <source>Main output: click to turn it on or off</source>
+        <translation>Saída principal: clique para ligar ou desligar</translation>
+    </message>
+    <message>
+        <source>Stage display: click for its settings</source>
+        <translation>Tela de palco: clique para as configurações</translation>
+    </message>
+    <message>
+        <source>Stream output: click for its settings</source>
+        <translation>Saída de transmissão: clique para as configurações</translation>
     </message>
     <message>
         <source> connected</source>

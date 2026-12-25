@@ -202,7 +202,7 @@ private slots:
         QCOMPARE(style().shadowDistance, 0.0);
         QCOMPARE(style().shadowBlur, 20.0);
         QCOMPARE(style().shadowOpacity, 0.35);
-        QCOMPARE(style().readable, QStringLiteral("help"));
+        QCOMPARE(style().readable, QStringLiteral("off")); // a shadow only (docs/decisions.md, 2026-12-25)
 
         QVERIFY(ui.click("themeLook-box"));
         QVERIFY(style().lineBox && !style().shadow);

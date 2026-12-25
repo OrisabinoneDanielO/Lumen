@@ -1110,3 +1110,7 @@ tst_extras_settings `outputDrawsTheSecondLineInCapitals` now counts only the wor
 ## 2026-12-25: designed slides get Keep readable too — the user's choice
 
 Text, clock and timer elements of a slide designed in the editor now get "help" by default: over a picture or video (a layer below, or an image or video element under them on the slide) an outline of at least 3 and a shadow; the element's own outline is kept when wider. Each element has **Keep readable: Help / Off** in the editor (style key `readable`, missing = help); "off" draws it exactly as designed. Over a plain colour nothing changes. This replaces "Slides designed by hand are drawn as designed" above.
+
+## 2026-12-25: "Soft shadow" is a shadow only
+
+The Soft shadow look (the ProPresenter church favourite: black, 35%, blur 20, straight down) sets Keep readable to Off, because Help always adds an outline over pictures and video, which is not that look. tst_themes `lookButtonsSetTheirSettings` expects "off" for it.

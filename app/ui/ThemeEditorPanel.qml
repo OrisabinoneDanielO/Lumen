@@ -349,7 +349,7 @@ Item {
                 LButton {
                     implicitWidth: 36
                     variant: "ghost"
-                    text: "×"
+                    text: "✕"
                     fontSize: 16
                     Accessible.name: qsTr("Close")
                     onClicked: root.close()
