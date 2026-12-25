@@ -91,6 +91,7 @@ target_compile_definitions(tst_output_shape PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CUR
 # screens, at 100%, 150% and 200% scaling (QT_SCALE_FACTOR).
 lumen_add_test(tst_output_clarity tst_output_clarity.cpp rendercheck.h)
 target_link_libraries(tst_output_clarity PRIVATE lumen_render_lib)
+target_compile_definitions(tst_output_clarity PRIVATE LUMEN_BACKDROP_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/backdrops")
 set_tests_properties(tst_output_clarity PROPERTIES ENVIRONMENT "${lumen_test_env};QT_SCALE_FACTOR=1" TIMEOUT 120
     RESOURCE_LOCK output_clarity_screens) # the runs share one screens file
 foreach(scale 1.5 2)

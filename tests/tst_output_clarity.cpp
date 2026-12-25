@@ -641,6 +641,66 @@ private slots:
         QTRY_VERIFY(find(root, QStringLiteral("elementText-0")));
         QCOMPARE(drawnSize(find(root, QStringLiteral("elementText-0"))), int(std::round(22 * unit)));
     }
+    // LUMEN_SCREENSHOT_DIR: every ready-made look over the hard backgrounds
+    // (tests/data/backdrops), and two translations side by side, at 1920x1080,
+    // to compare with EasyWorship by eye.
+    void looksGallery()
+    {
+        const QString dir = qEnvironmentVariable("LUMEN_SCREENSHOT_DIR");
+        if (dir.isEmpty())
+            QSKIP("set LUMEN_SCREENSHOT_DIR to save them");
+        OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(1920, 1080));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        const QString words = QStringLiteral("Spirit of our God, descending,\nfill our hearts with heavenly joy,\n"
+                                             "love with every passion blending,\npleasure that can never cloy");
+        const QList<std::pair<const char *, QJsonObject>> looks{
+            {"easyworship", {{"outline", 4}, {"shadow", true}, {"shadowDistance", 4}, {"shadowBlur", 2}, {"shadowOpacity", 0.8}, {"readable", "help"}}},
+            {"soft", {{"outline", 0}, {"shadow", true}, {"shadowDistance", 0}, {"shadowBlur", 20}, {"shadowOpacity", 0.35}, {"readable", "off"}}},
+            {"box", {{"lineBox", true}, {"outline", 0}, {"shadow", false}, {"readable", "help"}}},
+            {"dim", {{"backdropDim", 0.45}, {"outline", 2}, {"shadow", true}, {"shadowDistance", 0}, {"shadowBlur", 20}, {"shadowOpacity", 0.35}, {"readable", "help"}}},
+            {"blur", {{"backdropBlur", true}, {"backdropDim", 0.25}, {"outline", 2}, {"shadow", true}, {"shadowDistance", 0}, {"shadowBlur", 20}, {"shadowOpacity", 0.35}, {"readable", "help"}}},
+            {"off", {{"outline", 0}, {"shadow", false}, {"readable", "off"}}},
+        };
+        int sequence = 0;
+        for (const char *picture : {"cross-glow", "dark-rays", "white-sky", "fireworks"}) {
+            const QString png = QStringLiteral(LUMEN_BACKDROP_DIR "/%1.png").arg(QLatin1String(picture));
+            for (const auto &[name, extra] : looks) {
+                QJsonObject style = songStyle(72);
+                style.insert("weight", 700);
+                for (auto it = extra.begin(); it != extra.end(); ++it)
+                    style.insert(it.key(), it.value());
+                Scene scene;
+                scene.sequence = ++sequence;
+                scene.layer(Layer::Background).content = Content::image(png);
+                scene.layer(Layer::Slide).content = Content::styledText(words, style);
+                output.setScene(scene);
+                QTest::qWait(1200);
+                QVERIFY(output.window()->grabWindow().save(
+                    QStringLiteral("%1/look-%2-%3.png").arg(dir, QLatin1String(picture), QLatin1String(name))));
+            }
+            // Two translations side by side, with the theme's Thick outline and a shadow.
+            TextStyle style;
+            style.maxSize = 72;
+            style.outline = 4;
+            style.shadow = true;
+            style.readable = QStringLiteral("help");
+            Scene scene;
+            scene.sequence = ++sequence;
+            scene.layer(Layer::Background).content = Content::image(png);
+            scene.layer(Layer::Slide).content = Content::composed(sideBySideLayout(
+                style, QStringLiteral("For God so loved the world, that he gave his only begotten Son"),
+                QStringLiteral("John 3:16 (KJV)"), {},
+                QStringLiteral("Nitori Olorun fe araye tobẹẹ gẹẹ, ti o fi Ọmọ bibi rẹ kan ṣoṣo funni"),
+                QStringLiteral("Johanu 3:16 (Yorùbá)"), {}, referenceSize));
+            output.setScene(scene);
+            QTest::qWait(1200);
+            QVERIFY(output.window()->grabWindow().save(
+                QStringLiteral("%1/look-%2-side-by-side.png").arg(dir, QLatin1String(picture))));
+        }
+    }
+
 };
 
 int main(int argc, char *argv[])
