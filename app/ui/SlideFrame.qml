@@ -47,6 +47,9 @@ Rectangle {
                                      && (props.lowerThird !== undefined || props.bug !== undefined
                                          || props.countdown !== undefined || props.centre !== undefined
                                          || props.fullScreen !== undefined)
+    // A picture or video is behind the words, as on the output.
+    readonly property bool behindPicture: hasPoster || (hasBackground && (backgroundContent.kind === "image"
+                                                                          || backgroundContent.kind === "video"))
     readonly property bool mediaVideo: playVideos && mediaContent !== null && mediaContent !== undefined
                                        && mediaContent.kind === "video" && mediaContent.video !== undefined
                                        && mediaContent.video.toString() !== ""
@@ -144,6 +147,7 @@ Rectangle {
     // sign; clocks and timers ticking).
     SlideContent {
         id: composedView
+        backdropPicture: root.behindPicture
         anchors.fill: parent
         anchors.margins: root.frameWidth
         visible: root.composed && !root.cardUp
@@ -161,6 +165,7 @@ Rectangle {
 
     SlideContent {
         id: themedView
+        backdropPicture: root.behindPicture
         anchors.fill: parent
         anchors.margins: root.frameWidth
         visible: root.themed && !root.composed && !root.cardUp

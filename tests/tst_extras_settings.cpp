@@ -213,7 +213,8 @@ private slots:
         QTest::qWait(50);
         int upper = 0, mixed = 0;
         std::function<void(QQuickItem *)> walk = [&](QQuickItem *item) {
-            if (item->metaObject()->indexOfProperty("font") >= 0 && item->isVisible()
+            // The words themselves (their outline and shadow draw copies).
+            if (item->objectName().startsWith(QStringLiteral("elementText")) && item->isVisible()
                 && !item->property("text").toString().isEmpty()) {
                 if (item->property("font").value<QFont>().capitalization() == QFont::AllUppercase)
                     ++upper;

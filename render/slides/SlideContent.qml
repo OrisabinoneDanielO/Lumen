@@ -238,6 +238,8 @@ Item {
     property real backdropLuma: -1
     property real backdropBusy: 0
     property bool backdropMoving: false // a video: changes fade in
+    // A picture or video is behind the words (measured or not yet).
+    property bool backdropPicture: backdropLuma >= 0
     readonly property real unit: height / 1080
     // The smallest size text shrinks to when it must fit, in 1080p pixels
     // (scaled to this view, so the same share of any screen's height): body
@@ -594,6 +596,10 @@ Item {
         anchors.fill: parent
         visible: view.kind === "composed"
         elements: view.kind === "composed" ? view.elements : []
+        backdropLuma: view.backdropLuma
+        backdropBusy: view.backdropBusy
+        backdropPicture: view.backdropPicture
+        backdropMoving: view.backdropMoving
         wallMs: view.wallMs
         playVideo: view.playVideo
     }
@@ -1080,7 +1086,6 @@ Item {
         readonly property bool footerAbove: s.footerPosition === "above"
         readonly property rect bodyRect: Qt.rect(safe.x, footerAbove ? safe.y + footerHeight + gap : safe.y,
                                              safe.width, safe.height - footerHeight - gap)
-        readonly property real shadowOffset: Math.max(1, Math.round(3 * view.unit))
         // A footer that follows the words sits just under (or over) them,
         // where the words are drawn in the body (by the theme's vertical
         // alignment), instead of at the edge of the safe area.
@@ -1092,108 +1097,31 @@ Item {
             return bodyRect.y + (v === "top" ? 0 : v === "bottom" ? room : room / 2)
         }
 
-        // Keeping the words readable (style "readable": off, help, auto).
-        // Contrast as in WCAG: at least 4.5 to 1. "auto" picks white or
-        // near-black words, whichever stands out more; a soft band goes
-        // behind the words when they still stand out too little or the
-        // background is busy. The band comes on below 4.5 (or busy over 0.18)
-        // and goes only above 5.5 (and busy under 0.12), so it never flickers.
-        readonly property string readable: s.readable || "help"
-        readonly property bool measuring: readable !== "off" && view.backdropLuma >= 0
-        function lum(c) {
-            const f = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
-            return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b)
-        }
-        function contrast(a, b) { return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }
-        readonly property color chosenColour: s.colour || "white"
-        readonly property color wordsColour: readable === "auto" && view.backdropLuma >= 0
-                                             ? (contrast(1, view.backdropLuma) >= contrast(lum(Qt.color("#111111")), view.backdropLuma)
-                                                ? "#FFFFFF" : "#111111")
-                                             : chosenColour
-        readonly property real wordsContrast: contrast(lum(wordsColour), Math.max(0, view.backdropLuma))
-        property bool bandOn: false
-        function judge() {
-            if (!measuring) {
-                bandOn = false
-                return
-            }
-            if (!bandOn && (wordsContrast < 4.5 || view.backdropBusy > 0.18))
-                bandOn = true
-            else if (bandOn && wordsContrast > 5.5 && view.backdropBusy < 0.12)
-                bandOn = false
-        }
-        onWordsContrastChanged: judge()
-        onMeasuringChanged: judge()
-        Connections {
-            target: view
-            function onBackdropBusyChanged() { themedText.judge() }
-        }
-        Rectangle {
-            objectName: "readableBand"
-            readonly property real pad: Math.round(24 * view.unit)
-            x: themedText.bodyRect.x - pad
-            y: themedText.wordsTop - pad
-            width: themedText.bodyRect.width + 2 * pad
-            height: themedText.wordsHeight + 2 * pad
-            radius: Math.round(16 * view.unit)
-            // Light words: a dark band; dark words: a light one.
-            color: themedText.lum(themedText.wordsColour) > 0.4 ? "black" : "white"
-            // Only on a busy picture (fireworks, crowds): the halo does the rest.
-            opacity: themedText.bandOn && view.backdropBusy > 0.22 ? 0.45 : 0
-            visible: opacity > 0
-            Behavior on opacity { enabled: view.backdropMoving; NumberAnimation { duration: 500 } }
-        }
-
-        // A thick outline (halo) round every letter, as EasyWorship draws
-        // words over video: the theme's outline (Thin 2, Thick 4 px at 1080p),
-        // or 3 px when the words would be hard to read (Help, Choose for me).
-        // Eight copies of the words, offset in a ring, in the outline colour.
-        readonly property real haloWidth: (s.outline || 0) > 0 ? Math.max(1, s.outline * view.unit * 1.5)
-                                          : bandOn ? Math.max(1, 3 * view.unit * 1.5) : 0
-        Repeater {
-            model: themedText.haloWidth > 0 ? 8 : 0
-            delegate: Text {
-                required property int index
-                objectName: index === 0 ? "readableHalo" : ""
-                renderTypeQuality: Text.VeryHighRenderTypeQuality
-                readonly property real angle: index * Math.PI / 4
-                x: body.x + Math.round(Math.cos(angle) * themedText.haloWidth)
-                y: body.y + Math.round(Math.sin(angle) * themedText.haloWidth)
-                width: body.width
-                height: body.height
-                text: view.emphasised ? SlideLayout.emphasised(view.text, view.emphasis, false) : body.text
-                textFormat: body.textFormat
-                color: (themedText.s.outline || 0) > 0 ? (themedText.s.outlineColour || "black")
-                       : themedText.lum(themedText.wordsColour) > 0.4 ? "black" : "white"
-                font: body.font
-                wrapMode: body.wrapMode
-                horizontalAlignment: body.horizontalAlignment
-                verticalAlignment: body.verticalAlignment
-                fontSizeMode: body.fontSizeMode
-                minimumPixelSize: body.minimumPixelSize
-                lineHeight: body.lineHeight
-            }
-        }
-
-        // Shadow: the same text, dark and offset, behind the body.
-        Text {
-            renderTypeQuality: Text.VeryHighRenderTypeQuality
-            visible: themedText.s.shadow === true || themedText.bandOn
-            x: body.x + themedText.shadowOffset
-            y: body.y + themedText.shadowOffset
-            width: body.width
-            height: body.height
+        // Outline, shadow and keeping the words readable (ReadableText.qml):
+        // drawn behind the words.
+        ReadableText {
+            id: bodyEdges
+            objectName: "bodyEdges"
+            target: body
             // Bold and underline as the words (they change the shape), no colours.
-            text: view.emphasised ? SlideLayout.emphasised(view.text, view.emphasis, false) : body.text
-            textFormat: body.textFormat
-            color: "#99000000"
-            font: body.font
-            wrapMode: body.wrapMode
-            horizontalAlignment: body.horizontalAlignment
-            verticalAlignment: body.verticalAlignment
-            fontSizeMode: body.fontSizeMode
-            minimumPixelSize: body.minimumPixelSize
-            lineHeight: body.lineHeight
+            words: view.emphasised && view.themed ? SlideLayout.emphasised(view.text, view.emphasis, false) : body.text
+            s: themedText.s
+            unit: view.unit
+            chosenColour: themedText.s.colour || "white"
+            backdropLuma: view.backdropLuma
+            backdropBusy: view.backdropBusy
+            backdropPicture: view.backdropPicture
+            backdropMoving: view.backdropMoving
+        }
+        ReadableText {
+            objectName: "footerEdges"
+            target: footerText
+            s: themedText.s
+            unit: view.unit
+            chosenColour: footerText.color
+            backdropLuma: view.backdropLuma
+            backdropPicture: view.backdropPicture
+            drawBand: false
         }
 
         Text {
@@ -1208,8 +1136,8 @@ Item {
             height: themedText.bodyRect.height
             text: !view.themed ? "" : view.emphasised ? SlideLayout.emphasised(view.text, view.emphasis) : view.text
             textFormat: view.themed && view.emphasised ? Text.StyledText : Text.PlainText
-            color: themedText.wordsColour
-            Behavior on color { enabled: themedText.readable === "auto"; ColorAnimation { duration: 500 } }
+            color: bodyEdges.wordsColour
+            Behavior on color { enabled: bodyEdges.readable === "auto"; ColorAnimation { duration: 500 } }
             // A theme's font this PC lacks (a theme from another PC): Noto Sans.
             font.family: view.installed(themedText.s.font) ? themedText.s.font : "Noto Sans"
             font.weight: themedText.s.weight || 600
@@ -1224,8 +1152,6 @@ Item {
             fontSizeMode: Text.Fit
             minimumPixelSize: view.shrinkLimit(font.pixelSize, Math.max((themedText.s.minSize || 36) * 0.8, view.bodyFloor))
             lineHeight: themedText.s.lineHeight || 1.2
-            style: (themedText.s.outline || 0) > 0 ? Text.Outline : Text.Normal
-            styleColor: themedText.s.outlineColour || "black"
         }
 
         Text {
@@ -1251,8 +1177,6 @@ Item {
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: view.shrinkLimit(font.pixelSize, Math.max((themedText.s.footerSize || 28) * 0.6, view.textFloor))
-            style: body.style
-            styleColor: body.styleColor
         }
     }
 

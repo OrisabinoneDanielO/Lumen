@@ -28,6 +28,15 @@ struct TextStyle
     int outline = 0;        // outline width in pixels (0: none)
     QColor outlineColour = Qt::black;
     bool shadow = true;
+    // The shadow: how far it falls and how soft it is (pixels at 1080p), how
+    // dark (0 to 1) and which way (degrees clockwise from the right; 45 is
+    // down and right). The outline's opacity, 0 to 1. In JSON only when not
+    // the default.
+    double shadowDistance = 4.0;
+    double shadowBlur = 3.0;
+    double shadowOpacity = 0.75;
+    double shadowAngle = 45.0;
+    double outlineOpacity = 1.0;
     // Keep the words readable over pictures and video: "off" (the colours as
     // chosen), "help" (adds a soft band behind the words when they would be
     // hard to read) or "auto" (also picks light or dark words). In JSON only

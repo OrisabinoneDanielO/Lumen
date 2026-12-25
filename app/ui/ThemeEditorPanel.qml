@@ -908,6 +908,7 @@ Item {
                                 style: root.themes.previewStyle
                                 footer: root.themes.previewFooter
                                 layerName: "slide"
+                                backdropPicture: root.themes.backgroundKind === "image" || root.themes.backgroundKind === "video"
                             }
                             // Safe area guide.
                             Rectangle {

@@ -8,6 +8,8 @@ qt_add_qml_module(lumen_slides
     QML_FILES
         SlideContent.qml
         ComposedSlide.qml
+        ReadableText.qml
+        ReadableShadow.qml
         timertext.js
     SOURCES
         streamtuning.h

@@ -2,6 +2,7 @@
 #include "rendercheck.h"
 #include "scenemodel.h"
 
+#include "lumen/core/show/layouts.h"
 #include "lumen/core/show/textstyle.h"
 
 #include <QFile>
@@ -179,9 +180,13 @@ private slots:
         show(whitePng, {});
         QTRY_VERIFY(find(root, QStringLiteral("readableHalo")));
         QVERIFY(!find(root, QStringLiteral("readableBand")));
-        // On black they stand out: no outline.
+        // Over any picture, dark ones too (bright light in them averaged as
+        // "fine"): outline and shadow always.
         show(blackPng, {});
-        QTRY_VERIFY(!find(root, QStringLiteral("readableHalo")));
+        QTest::qWait(300);
+        QVERIFY(find(root, QStringLiteral("readableHalo")));
+        QVERIFY(find(root, QStringLiteral("readableShadow")));
+        QVERIFY(!find(root, QStringLiteral("readableBand")));
         // A busy picture: the outline and a soft band.
         show(busyPng, {});
         QTRY_VERIFY(find(root, QStringLiteral("readableHalo")));
@@ -199,7 +204,74 @@ private slots:
         QTRY_VERIFY(find(root, QStringLiteral("bodyText")) &&
                     find(root, QStringLiteral("bodyText"))->property("color").value<QColor>().lightnessF() < 0.2);
         QTest::qWait(1200);
-        QVERIFY(!find(root, QStringLiteral("readableHalo")));
+        QVERIFY(find(root, QStringLiteral("readableHalo"))); // over a picture, always
+        QVERIFY(!find(root, QStringLiteral("readableBand")));
+    }
+
+    // Side by side scripture over a picture: the theme's outline width and a
+    // shadow on every text, as on a normal slide.
+    void composedReadable()
+    {
+        QImage dark(320, 180, QImage::Format_RGB32);
+        dark.fill(QColor(0x10, 0x10, 0x30));
+        const QString png = m_dir.filePath(QStringLiteral("dark.png"));
+        QVERIFY(dark.save(png));
+        OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(1920, 1080));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        QQuickItem *root = output.window()->contentItem();
+        const double unit = output.window()->height() / 1080.0;
+
+        int sequence = 0;
+        const auto show = [&](int outline, bool shadow, const QString &readable, const QString &background) {
+            TextStyle style;
+            style.maxSize = 72;
+            style.outline = outline;
+            style.shadow = shadow;
+            style.readable = readable;
+            style.shadowDistance = 10;
+            Scene scene;
+            scene.sequence = ++sequence;
+            scene.layer(Layer::Background).content =
+                background.startsWith(u'#') ? Content::fill(QColor(background)) : Content::image(background);
+            scene.layer(Layer::Slide).content = Content::composed(sideBySideLayout(
+                style, QStringLiteral("For God so loved the world"), QStringLiteral("John 3:16"), {},
+                QStringLiteral("Nitori Olorun fe araye"), QStringLiteral("Johanu 3:16"), {}, referenceSize));
+            output.setScene(scene);
+            QTest::qWait(1000); // past the change of slides
+        };
+        // The new content's component (the outgoing one is hidden by now).
+        const auto edges = [&](int i) { return find(root, QStringLiteral("elementEdges-%1").arg(i)); };
+        const auto px = [&](int i) { return edges(i) ? edges(i)->property("outlinePx").toDouble() : -1.0; };
+        const auto shadowOn = [&](int i) { return edges(i) && edges(i)->property("shadowOn").toBool(); };
+
+        for (const int outline : {4, 6}) {
+            show(outline, true, QStringLiteral("help"), png);
+            for (int i = 0; i < 4; ++i) {
+                QVERIFY(edges(i));
+                QVERIFY(find(edges(i), QStringLiteral("readableHalo")));
+                QVERIFY(find(edges(i), QStringLiteral("readableShadow")));
+            }
+            QVERIFY2(qAbs(px(0) - outline * 1.5 * unit) < 0.01, qPrintable(QString::number(px(0))));
+            QVERIFY(qAbs(edges(0)->property("shadowDistancePx").toDouble() - 10 * unit) < 0.01);
+        }
+        // Help over a picture: even a theme with neither gets both.
+        show(0, false, QStringLiteral("help"), png);
+        QVERIFY(qAbs(px(0) - 3 * 1.5 * unit) < 0.01);
+        QVERIFY(shadowOn(0));
+        // Off: exactly the theme's own, nothing added.
+        show(0, false, QStringLiteral("off"), png);
+        QCOMPARE(px(0), 0.0);
+        QVERIFY(!shadowOn(0));
+        QVERIFY(!find(edges(0), QStringLiteral("readableHalo")));
+        show(2, false, QStringLiteral("off"), png);
+        QVERIFY(qAbs(px(0) - 2 * 1.5 * unit) < 0.01);
+        QVERIFY(!shadowOn(0));
+        // A plain colour behind is not a picture.
+        show(0, false, QStringLiteral("help"), QStringLiteral("#101030"));
+        QCOMPARE(px(0), 0.0);
+        QVERIFY(!shadowOn(0));
     }
 
     void initTestCase()

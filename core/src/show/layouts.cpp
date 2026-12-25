@@ -19,6 +19,17 @@ QJsonArray frameOf(const QRectF &r)
     return QJsonArray{std::round(r.x()), std::round(r.y()), std::round(r.width()), std::round(r.height())};
 }
 
+// The theme's shadow and outline settings that are not the default, so the
+// generated words are drawn as the theme's own would be.
+void addEdges(QJsonObject &element, const TextStyle &style)
+{
+    const QJsonObject theme = style.toJson();
+    for (const char *key : {"shadowDistance", "shadowBlur", "shadowOpacity", "shadowAngle", "outlineOpacity"}) {
+        if (theme.contains(QLatin1String(key)))
+            element.insert(QLatin1String(key), theme.value(QLatin1String(key)));
+    }
+}
+
 // The layout record on the first element (see layouts.h).
 void remember(QJsonArray &elements, const QString &kind, const TextStyle &style, const QStringList &texts)
 {
@@ -88,7 +99,7 @@ QJsonArray sideBySideLayout(const TextStyle &style, const QString &left, const Q
     const double creditTop = referenceTop + referenceHeight;
     const auto columnAt = [&](int i) { return areas.body.left() + i * (column + gap); };
 
-    const QJsonObject textStyle{{"font", style.font},
+    QJsonObject textStyle{{"font", style.font},
                                 {"size", size},
                                 {"bold", style.weight >= 600},
                                 {"colour", colourName(style.colour)},
@@ -99,6 +110,7 @@ QJsonArray sideBySideLayout(const TextStyle &style, const QString &left, const Q
                                 {"outlineColour", colourName(style.outlineColour)},
                                 {"lineHeight", style.lineHeight},
                                 {"fit", false}};
+    addEdges(textStyle, style);
     QJsonObject referenceStyle = textStyle;
     referenceStyle.insert("size", style.footerSize);
     referenceStyle.insert("colour", colourName(style.footerColour));
@@ -172,6 +184,7 @@ QJsonArray twoLanguageLayout(const TextStyle &style, const QString &first, const
                           {"shadow", style.shadow},      {"outline", style.outline},
                           {"outlineColour", colourName(style.outlineColour)},
                           {"lineHeight", style.lineHeight}, {"fit", false}};
+    addEdges(textStyle, style);
     QJsonArray elements;
     elements.append(QJsonObject{{"type", "text"}, {"frame", frameOf(QRectF(body.left(), top, body.width(), h1))},
                                 {"style", textStyle}, {"text", first}});

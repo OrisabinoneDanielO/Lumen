@@ -30,6 +30,19 @@ Item {
     // process passes its own clock.
     property real wallMs: Date.now()
     property bool playVideo: true
+    // What is behind the slide (see SlideContent): for keeping words readable.
+    property real backdropLuma: -1
+    property real backdropBusy: 0
+    property bool backdropPicture: backdropLuma >= 0
+    property bool backdropMoving: false
+
+    // The theme a generated slide (side by side, two languages) was laid out
+    // from, or null for a slide designed by hand.
+    readonly property var themeStyle: elements && elements.length > 0 && elements[0].layout
+                                      ? (elements[0].layout.style || ({})) : null
+    // A picture or video is behind: the layers below, or one of its own.
+    readonly property bool onPicture: backdropPicture
+        || (!!elements && Array.from(elements).some(e => e.type === "image" || e.type === "video"))
 
     // Laid out again for this shape, or {} (as designed, on 1920 x 1080).
     readonly property bool wide: width > 0 && height > 0 && Math.abs(width / height / (1920 / 1080) - 1) < 0.01
@@ -54,7 +67,6 @@ Item {
     component StyledText: Text {
         renderTypeQuality: Text.VeryHighRenderTypeQuality // crisp at large sizes (docs/decisions.md, 2026-12-02)
         property var s: ({})
-        color: s.colour || "white"
         font.family: s.font || "Noto Sans"
         font.pixelSize: Math.max(1, Math.round((s.size || 64) * root.unit))
         font.bold: s.bold === true
@@ -73,8 +85,43 @@ Item {
         // (readable on a large TV from the back; docs/decisions.md,
         // 2026-12-02); text designed smaller keeps its own size.
         minimumPixelSize: Math.max(1, Math.min(font.pixelSize, Math.round(Math.max(s.minSize || 12, 22) * root.unit)))
-        style: (s.outline || 0) > 0 ? Text.Outline : s.shadow === true ? Text.Raised : Text.Normal
-        styleColor: (s.outline || 0) > 0 ? (s.outlineColour || "black") : "#99000000"
+    }
+
+    // One soft band behind all the words of a generated slide, on a busy
+    // picture where they would be hard to read (ReadableText decides).
+    property rect bandRect: Qt.rect(0, 0, 0, 0)
+    property bool bandWanted: false
+    property color bandColour: "black"
+    function updateBand() {
+        let wanted = false
+        for (let i = 0; i < words.count; ++i) {
+            const element = words.itemAt(i)
+            if (element && element.edges.bandWanted) {
+                wanted = true
+                bandColour = element.edges.bandColour
+            }
+        }
+        const rects = wanted ? wordsRects() : []
+        if (rects.length > 0) {
+            const left = Math.min(...rects.map(r => r.x)), top = Math.min(...rects.map(r => r.y))
+            bandRect = Qt.rect(left, top, Math.max(...rects.map(r => r.x + r.width)) - left,
+                               Math.max(...rects.map(r => r.y + r.height)) - top)
+        }
+        bandWanted = rects.length > 0
+    }
+    onWordsChanged: Qt.callLater(updateBand)
+    Rectangle {
+        objectName: "readableBand"
+        readonly property real pad: Math.round(24 * root.unit)
+        x: root.bandRect.x - pad
+        y: root.bandRect.y - pad
+        width: root.bandRect.width + 2 * pad
+        height: root.bandRect.height + 2 * pad
+        radius: Math.round(16 * root.unit)
+        color: root.bandColour
+        opacity: root.bandWanted ? 0.45 : 0
+        visible: opacity > 0
+        Behavior on opacity { enabled: root.backdropMoving; NumberAnimation { duration: 500 } }
     }
 
     // The words as drawn (rects in this item), for props to step aside from.
@@ -119,6 +166,29 @@ Item {
             height: fullBleed ? root.height : frame[3] * root.unit
 
             readonly property Item textItem: elementText
+            readonly property Item edges: elementEdges
+            // Outline, shadow and keeping readable, behind the words. A
+            // generated slide follows its theme; a hand-designed one is
+            // drawn exactly as designed unless an element says otherwise.
+            ReadableText {
+                id: elementEdges
+                objectName: "elementEdges-" + element.index
+                target: elementText
+                s: element.s
+                unit: root.unit
+                readable: element.s.readable
+                          || (root.themeStyle ? root.themeStyle.readable || "help" : "off")
+                chosenColour: element.s.colour || "white"
+                // Choose for me picks the colour of the words in the theme's
+                // own colour; references and second languages keep theirs.
+                autoColour: root.themeStyle !== null && !!root.themeStyle.colour
+                            && Qt.colorEqual(chosenColour, root.themeStyle.colour)
+                backdropLuma: root.backdropLuma
+                backdropBusy: root.backdropBusy
+                backdropPicture: root.onPicture
+                drawBand: false
+                onBandWantedChanged: Qt.callLater(root.updateBand)
+            }
             StyledText {
                 id: elementText
                 objectName: "elementText-" + element.index
@@ -129,6 +199,7 @@ Item {
                 visible: element.modelData.type === "text" || element.modelData.type === "clock"
                          || element.modelData.type === "timer"
                 s: element.s
+                color: elementEdges.wordsColour
                 font.features: element.modelData.type === "text" ? ({}) : { "tnum": 1 }
                 text: element.modelData.type === "text" ? (element.modelData.text || "")
                     : element.modelData.type === "clock" ? Qt.formatTime(new Date(root.wallMs), element.s.format || "hh:mm")

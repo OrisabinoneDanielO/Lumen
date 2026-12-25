@@ -341,6 +341,16 @@ private slots:
         QCOMPARE(json.value("uppercase").toBool(), true);
         QCOMPARE(TextStyle::fromJson(json), style);
         // Written only when on, so older files and older Lumens read the same.
+        // Shadow and outline settings: defaults not written, others kept.
+        TextStyle edged;
+        edged.shadowDistance = 8;
+        edged.shadowBlur = 0;
+        edged.shadowOpacity = 0.5;
+        edged.shadowAngle = 90;
+        edged.outlineOpacity = 0.8;
+        QCOMPARE(TextStyle::fromJson(edged.toJson()), edged);
+        for (const char *key : {"shadowDistance", "shadowBlur", "shadowOpacity", "shadowAngle", "outlineOpacity"})
+            QVERIFY(!TextStyle{}.toJson().contains(QLatin1String(key)));
         const QJsonObject plain = TextStyle{}.toJson();
         QVERIFY(!plain.contains("uppercase"));
         QVERIFY(!plain.contains("italic"));
