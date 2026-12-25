@@ -198,6 +198,9 @@ void ThemeController::setStyleValue(const QString &key, const QVariant &value)
     } else if (key == QLatin1String("lineHeight")) {
         // 0.8 to 2.0 times the size, in steps of 0.05.
         json.insert(key, std::round(qBound(0.8, value.toDouble(), 2.0) * 20) / 20);
+    } else if (key == QLatin1String("shadowOpacity") || key == QLatin1String("outlineOpacity")
+               || key == QLatin1String("lineBoxOpacity") || key == QLatin1String("backdropDim")) {
+        json.insert(key, std::round(qMax(0.0, value.toDouble()) * 100) / 100);
     } else if (key == QLatin1String("maxSize") || key == QLatin1String("minSize")
                || key == QLatin1String("footerSize")) {
         json.insert(key, qBound(12, value.toInt(), 200));
@@ -208,6 +211,18 @@ void ThemeController::setStyleValue(const QString &key, const QVariant &value)
     }
     const TextStyle updated = TextStyle::fromJson(json);
     if (updated == m_edit.style)
+        return;
+    m_edit.style = updated;
+    m_dirty = true;
+    emit changed();
+}
+
+void ThemeController::applyLook(const QString &look)
+{
+    if (m_current < 0)
+        return;
+    TextStyle updated = m_edit.style;
+    if (!lumen::app::applyLook(updated, look) || updated == m_edit.style)
         return;
     m_edit.style = updated;
     m_dirty = true;
@@ -395,6 +410,8 @@ void ThemeController::setAppliesTo(const QString &name)
     // Still in the built-in look of its old kind: it takes the new kind's.
     if (m_edit.style == builtInTheme(m_edit.appliesTo).style)
         m_edit.style = builtInTheme(*target).style;
+    else if (m_edit.style == newLibraryTheme(m_edit.appliesTo).style)
+        m_edit.style = newLibraryTheme(*target).style;
     m_edit.appliesTo = *target;
     m_dirty = true;
     emit changed();

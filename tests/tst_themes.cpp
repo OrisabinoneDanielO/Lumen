@@ -131,6 +131,113 @@ private slots:
         QCOMPARE(parts.join(u' ').simplified(), tooLong.simplified());
     }
 
+    void lookKeysRoundTripThroughJson()
+    {
+        // At their defaults the new keys are not written, so old themes are
+        // unchanged.
+        const QJsonObject plain = TextStyle{}.toJson();
+        for (const char *key : {"lineBox", "lineBoxColour", "lineBoxOpacity", "backdropDim", "backdropBlur"})
+            QVERIFY(!plain.contains(QLatin1String(key)));
+        TextStyle style;
+        style.lineBox = true;
+        style.lineBoxColour = QColor(0x10, 0x20, 0x30);
+        style.lineBoxOpacity = 0.35;
+        style.backdropDim = 0.45;
+        style.backdropBlur = true;
+        QCOMPARE(TextStyle::fromJson(style.toJson()), style);
+        QCOMPARE(TextStyle::fromJson({{"backdropDim", 3.0}}).backdropDim, 0.8);
+    }
+
+    void newLibrariesStartWithTheEasyWorshipLook()
+    {
+        auto db = emptyLibrary();
+        QVERIFY(app::ensureDefaultThemes(*db).ok());
+        for (ThemeTarget target : {ThemeTarget::Song, ThemeTarget::Scripture}) {
+            const TextStyle style = app::defaultTheme(*db, target)->style;
+            QCOMPARE(app::lookOf(style), QStringLiteral("easyworship"));
+            QCOMPARE(style.outline, 4);
+            QCOMPARE(style.shadowBlur, 2.0);
+            QCOMPARE(style.shadowOpacity, 0.8);
+        }
+        QCOMPARE(app::defaultTheme(*db, ThemeTarget::LowerThird)->style,
+                 app::builtInTheme(ThemeTarget::LowerThird).style);
+        // An existing theme keeps its own look.
+        auto old = emptyLibrary();
+        QVERIFY(Repository<Theme>(*old).create({.name = "Ours", .appliesTo = ThemeTarget::Song}).ok());
+        QVERIFY(app::ensureDefaultThemes(*old).ok());
+        QCOMPARE(app::defaultTheme(*old, ThemeTarget::Song)->style, app::builtInTheme(ThemeTarget::Song).style);
+    }
+
+    void lookButtonsSetTheirSettings()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.click("libraryTab-4"));
+        QTRY_VERIFY(ui.item("themeDialog")->isVisible());
+        QVERIFY(ui.click("theme-0"));
+        const auto style = [&] { return TextStyle::fromJson(QJsonObject::fromVariantMap(ui.themes->style())); };
+        const TextStyle before = style();
+
+        QVERIFY(ui.click("themeLook-off"));
+        QCOMPARE(style().readable, QStringLiteral("off"));
+        QCOMPARE(style().outline, 0);
+        QVERIFY(!style().shadow && !style().lineBox && !style().backdropBlur);
+        QCOMPARE(style().backdropDim, 0.0);
+
+        QVERIFY(ui.click("themeLook-easyworship"));
+        QCOMPARE(style().outline, 4);
+        QCOMPARE(style().outlineColour, QColor(Qt::black));
+        QVERIFY(style().shadow);
+        QCOMPARE(style().shadowDistance, 4.0);
+        QCOMPARE(style().shadowBlur, 2.0);
+        QCOMPARE(style().shadowOpacity, 0.8);
+        QCOMPARE(style().shadowAngle, 45.0);
+        QCOMPARE(style().readable, QStringLiteral("help"));
+        QCOMPARE(ui.themes->look(), QStringLiteral("easyworship"));
+
+        QVERIFY(ui.click("themeLook-softShadow"));
+        QCOMPARE(style().outline, 0);
+        QVERIFY(style().shadow);
+        QCOMPARE(style().shadowDistance, 0.0);
+        QCOMPARE(style().shadowBlur, 20.0);
+        QCOMPARE(style().shadowOpacity, 0.35);
+        QCOMPARE(style().readable, QStringLiteral("help"));
+
+        QVERIFY(ui.click("themeLook-box"));
+        QVERIFY(style().lineBox && !style().shadow);
+        QCOMPARE(style().lineBoxOpacity, 0.6);
+        QCOMPARE(style().outline, 0);
+
+        QVERIFY(ui.click("themeLook-dim"));
+        QVERIFY(!style().lineBox && style().shadow);
+        QCOMPARE(style().backdropDim, 0.45);
+        QCOMPARE(style().outline, 2);
+
+        QVERIFY(ui.click("themeLook-blur"));
+        QVERIFY(style().backdropBlur);
+        QCOMPARE(style().backdropDim, 0.25);
+        // Only the edges change.
+        QCOMPARE(style().font, before.font);
+        QCOMPARE(style().maxSize, before.maxSize);
+        QCOMPARE(style().colour, before.colour);
+
+        // The fine settings appear with "More…".
+        QVERIFY(!ui.item("themeBackdropDim") || !ui.item("themeBackdropDim")->isVisible());
+        QVERIFY(ui.click("themeLooksMore"));
+        QTRY_VERIFY(ui.item("themeBackdropDim") && ui.item("themeBackdropDim")->isVisible());
+        ui.themes->setStyleValue("backdropDim", 0.30000000001);
+        QCOMPARE(style().backdropDim, 0.3);
+        QCOMPARE(ui.themes->look(), QString()); // no longer a ready-made one
+
+        // The preview over the bundled busy picture, dimmed behind the words.
+        QVERIFY(ui.click("themeBusyPicture"));
+        QTRY_VERIFY(ui.item("themePreviewBusy") && ui.item("themePreviewBusy")->isVisible());
+        QTRY_COMPARE(ui.item("themePreviewBusy")->property("status").toInt(), 1); // Image.Ready
+        QTRY_VERIFY(ui.item("backdropScrim"));
+        ui.themes->revert();
+    }
+
     // ---- defaults and resolution ---------------------------------------------------
 
     void defaultThemesAreCreatedOnce()
@@ -147,7 +254,8 @@ private slots:
         QCOMPARE(scripture->style.font, QStringLiteral("Noto Sans")); // semibold, centred, as the mockups (2026-12-02)
         QCOMPARE(scripture->style.align, QStringLiteral("center"));
         QVERIFY(scripture->style.footerFollowsText); // the reference just under the words
-        QCOMPARE(scripture->style, app::builtInTheme(ThemeTarget::Scripture).style);
+        // A new library: the built-in theme with the EasyWorship look (2026-12-25).
+        QCOMPARE(scripture->style, app::newLibraryTheme(ThemeTarget::Scripture).style);
     }
 
     void anExistingThemeIsAdopted()

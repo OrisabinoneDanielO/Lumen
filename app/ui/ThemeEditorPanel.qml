@@ -75,6 +75,11 @@ Item {
     // Delete theme asks first.
     property bool confirmingDelete: false
 
+    // The fine settings of the looks, shown by "More…".
+    property bool moreLooks: false
+    // The preview over a bundled busy picture (the theme is not changed).
+    property bool busyPicture: false
+
     function kindName(kind) {
         return kind === "song" ? qsTr("Songs")
              : kind === "scripture" ? qsTr("Scripture")
@@ -147,6 +152,13 @@ Item {
             width: parent.width - 112
             spacing: 6
         }
+    }
+    // A ready-made look: sets several settings at once.
+    component Look: LButton {
+        property string look
+        objectName: "themeLook-" + look
+        variant: root.themes.look === look ? "primary" : "default"
+        onClicked: root.themes.applyLook(look)
     }
     component Heading: SectionLabel {
         topPadding: 8
@@ -722,6 +734,53 @@ Item {
                             Choice { objectName: "themeReadableHelp"; text: qsTr("Help"); value: "help"; selected: root.s.readable || "help"; onClicked: root.themes.setStyleValue("readable", "help") }
                             Choice { objectName: "themeReadableAuto"; text: qsTr("Choose for me"); value: "auto"; selected: root.s.readable || "help"; onClicked: root.themes.setStyleValue("readable", "auto") }
                         }
+                        Heading { text: qsTr("LOOKS OVER PICTURES AND VIDEO") }
+                        Field {
+                            objectName: "themeLooks"
+                            label: qsTr("Ready made")
+                            Look { look: "easyworship"; text: qsTr("Like EasyWorship") }
+                            Look { look: "softShadow"; text: qsTr("Soft shadow") }
+                            Look { look: "box"; text: qsTr("Box behind lines") }
+                            Look { look: "dim"; text: qsTr("Dim the video") }
+                            Look { look: "blur"; text: qsTr("Blur the video") }
+                            Look { look: "off"; text: qsTr("Off") }
+                            Toggle {
+                                objectName: "themeLooksMore"
+                                text: qsTr("More…")
+                                on: root.moreLooks
+                                onClicked: root.moreLooks = !root.moreLooks
+                            }
+                        }
+                        Field {
+                            label: qsTr("Shadow distance")
+                            visible: root.moreLooks
+                            Stepper { objectName: "themeShadowDistance"; key: "shadowDistance"; value: root.s.shadowDistance !== undefined ? root.s.shadowDistance : 4; step: 1 }
+                        }
+                        Field {
+                            label: qsTr("Shadow blur")
+                            visible: root.moreLooks
+                            Stepper { objectName: "themeShadowBlur"; key: "shadowBlur"; value: root.s.shadowBlur !== undefined ? root.s.shadowBlur : 3; step: 1 }
+                        }
+                        Field {
+                            label: qsTr("Shadow strength")
+                            visible: root.moreLooks
+                            Stepper { objectName: "themeShadowOpacity"; key: "shadowOpacity"; value: root.s.shadowOpacity !== undefined ? root.s.shadowOpacity : 0.75; step: 0.05; decimals: 2; suffix: "" }
+                        }
+                        Field {
+                            label: qsTr("Outline strength")
+                            visible: root.moreLooks
+                            Stepper { objectName: "themeOutlineOpacity"; key: "outlineOpacity"; value: root.s.outlineOpacity !== undefined ? root.s.outlineOpacity : 1; step: 0.05; decimals: 2; suffix: "" }
+                        }
+                        Field {
+                            label: qsTr("Box strength")
+                            visible: root.moreLooks
+                            Stepper { objectName: "themeLineBoxOpacity"; key: "lineBoxOpacity"; value: root.s.lineBoxOpacity !== undefined ? root.s.lineBoxOpacity : 0.6; step: 0.05; decimals: 2; suffix: "" }
+                        }
+                        Field {
+                            label: qsTr("Dim behind words")
+                            visible: root.moreLooks
+                            Stepper { objectName: "themeBackdropDim"; key: "backdropDim"; value: root.s.backdropDim || 0; step: 0.05; decimals: 2; suffix: "" }
+                        }
                         Field {
                             label: qsTr("Margins")
                             Choice { text: qsTr("Narrow"); value: 0.03; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.03) }
@@ -891,15 +950,27 @@ Item {
                             border.color: Theme.border
                             clip: true
 
-                            // A picture, or a motion video's first picture.
-                            Image {
-                                objectName: "themePreviewPicture"
+                            Item {
+                                id: previewBehind
                                 anchors.fill: parent
-                                visible: root.themes.backgroundKind === "image" || root.themes.backgroundKind === "video"
-                                source: visible ? root.themes.backgroundPicture : ""
-                                sourceSize: Qt.size(640, 360)
-                                fillMode: Image.PreserveAspectCrop
-                                asynchronous: true
+                                // A picture, or a motion video's first picture.
+                                Image {
+                                    objectName: "themePreviewPicture"
+                                    anchors.fill: parent
+                                    visible: root.themes.backgroundKind === "image" || root.themes.backgroundKind === "video"
+                                    source: visible ? root.themes.backgroundPicture : ""
+                                    sourceSize: Qt.size(640, 360)
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                }
+                                Image {
+                                    objectName: "themePreviewBusy"
+                                    anchors.fill: parent
+                                    visible: root.busyPicture
+                                    source: visible ? Qt.resolvedUrl("images/sample-backdrop.png") : ""
+                                    sourceSize: Qt.size(640, 360)
+                                    fillMode: Image.PreserveAspectCrop
+                                }
                             }
                             SlideContent {
                                 anchors.fill: parent
@@ -908,7 +979,9 @@ Item {
                                 style: root.themes.previewStyle
                                 footer: root.themes.previewFooter
                                 layerName: "slide"
-                                backdropPicture: root.themes.backgroundKind === "image" || root.themes.backgroundKind === "video"
+                                backdropPicture: root.busyPicture || root.themes.backgroundKind === "image"
+                                                 || root.themes.backgroundKind === "video"
+                                backdropSource: backdropPicture ? previewBehind : null
                             }
                             // Safe area guide.
                             Rectangle {
@@ -939,6 +1012,14 @@ Item {
                                     color: Theme.textOnSlideButton
                                 }
                             }
+                        }
+
+                        Toggle {
+                            objectName: "themeBusyPicture"
+                            text: qsTr("Show over a busy picture")
+                            width: Math.min(implicitWidth, previewColumn.width)
+                            on: root.busyPicture
+                            onClicked: root.busyPicture = !root.busyPicture
                         }
 
                         LText {

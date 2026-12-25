@@ -12,6 +12,7 @@
 #include <QPainter>
 #include <QQuickItem>
 #include <QQuickWindow>
+#include <QSGRendererInterface>
 #include <QScreen>
 #include <QTemporaryDir>
 #include <QTest>
@@ -206,6 +207,135 @@ private slots:
         QTest::qWait(1200);
         QVERIFY(find(root, QStringLiteral("readableHalo"))); // over a picture, always
         QVERIFY(!find(root, QStringLiteral("readableBand")));
+    }
+
+    // A box behind each line, and the picture darkened or blurred behind the
+    // words only.
+    void looksBehindTheWords()
+    {
+        QImage sky(320, 180, QImage::Format_RGB32);
+        sky.fill(QColor(0xC0, 0xD0, 0xE0));
+        const QString png = m_dir.filePath(QStringLiteral("sky.png"));
+        QVERIFY(sky.save(png));
+        OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(960, 540));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        QQuickItem *root = output.window()->contentItem();
+        const QString words = QStringLiteral("Amazing grace, how sweet the sound that saved a wretch like me, "
+                                             "I once was lost but now am found\nWas blind but now I see");
+        int sequence = 0;
+        const auto show = [&](const QJsonObject &extra) {
+            QJsonObject style = songStyle(72);
+            for (auto it = extra.begin(); it != extra.end(); ++it)
+                style.insert(it.key(), it.value());
+            Scene scene;
+            scene.sequence = ++sequence;
+            scene.layer(Layer::Background).content = Content::image(png);
+            scene.layer(Layer::Slide).content = Content::styledText(words, style);
+            output.setScene(scene);
+            QTest::qWait(1000);
+        };
+        const auto body = [&] { return find(root, QStringLiteral("bodyText")); };
+
+        // A theme without the keys: no box, no scrim.
+        show({});
+        QVERIFY(body());
+        QVERIFY(!find(root, QStringLiteral("lineBox-0")));
+        QVERIFY(!find(root, QStringLiteral("backdropScrim")));
+        const int lines = body()->property("lineCount").toInt();
+        const double height = body()->property("contentHeight").toDouble();
+        const int size = drawnSize(body());
+        QVERIFY(lines >= 3);
+
+        show({{"lineBox", true}, {"outline", 0}, {"shadow", false}});
+        QCOMPARE(body()->property("lineCount").toInt(), lines); // wraps as before
+        QCOMPARE(body()->property("contentHeight").toDouble(), height);
+        QCOMPARE(drawnSize(body()), size);
+        QRectF previous;
+        double widest = 0;
+        for (int i = 0; i < lines; ++i) {
+            QQuickItem *line = find(root, QStringLiteral("lineBox-%1").arg(i));
+            QVERIFY2(line, qPrintable(QString::number(i)));
+            const QRectF r = box(line);
+            QVERIFY(r.intersects(box(body())));
+            if (i > 0)
+                QVERIFY(r.top() >= previous.bottom() - 0.01); // no two overlap
+            previous = r;
+            widest = qMax(widest, r.width());
+        }
+        QVERIFY(!find(root, QStringLiteral("lineBox-%1").arg(lines)));
+        const double contentWidth = body()->property("contentWidth").toDouble();
+        QVERIFY2(qAbs(widest - contentWidth - 0.5 * size) < 3, qPrintable(QString::number(widest - contentWidth)));
+        QVERIFY(!find(root, QStringLiteral("readableHalo"))); // the box is enough, nothing added
+
+        show({{"backdropDim", 0.45}});
+        QQuickItem *scrim = find(root, QStringLiteral("backdropScrim"));
+        QVERIFY(scrim);
+        const QRectF dimmed = box(scrim);
+        QVERIFY(dimmed.width() >= contentWidth);
+        QVERIFY(dimmed.height() >= height);
+        // Under the words, not over the whole screen.
+        QVERIFY(dimmed.height() < root->height() * 0.9);
+        QVERIFY(dimmed.top() > 0);
+        QVERIFY(qAbs(dimmed.center().y() - box(body()).center().y()) < 3);
+
+        // Blur: without shader effects it is dimmed instead.
+        show({{"backdropBlur", true}});
+        QQuickWindow *window = output.window();
+        if (window->rendererInterface()->graphicsApi() == QSGRendererInterface::Software)
+            QVERIFY(find(root, QStringLiteral("backdropScrim")));
+        else
+            QVERIFY(find(root, QStringLiteral("backdropBlur")));
+    }
+
+    // A slide designed by hand: its words are helped over a picture unless
+    // the element says "off"; over a plain colour nothing changes.
+    void designedSlidesAreHelped()
+    {
+        QImage sky(320, 180, QImage::Format_RGB32);
+        sky.fill(QColor(0xC0, 0xD0, 0xE0));
+        const QString png = m_dir.filePath(QStringLiteral("designed-sky.png"));
+        QVERIFY(sky.save(png));
+        OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(1920, 1080));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        QQuickItem *root = output.window()->contentItem();
+        const double unit = output.window()->height() / 1080.0;
+        int sequence = 0;
+        const auto show = [&](const QString &readable, int outline, const QString &background) {
+            QJsonObject style{{"size", 80}, {"colour", "#FFFFFF"}};
+            if (!readable.isEmpty())
+                style.insert("readable", readable);
+            if (outline > 0)
+                style.insert("outline", outline);
+            Scene scene;
+            scene.sequence = ++sequence;
+            scene.layer(Layer::Background).content =
+                background.startsWith(u'#') ? Content::fill(QColor(background)) : Content::image(background);
+            scene.layer(Layer::Slide).content = Content::composed(QJsonArray{QJsonObject{
+                {"type", "text"}, {"frame", QJsonArray{200, 300, 1500, 400}}, {"style", style}, {"text", "Welcome"}}});
+            output.setScene(scene);
+            QTest::qWait(1000);
+        };
+        const auto edges = [&] { return find(root, QStringLiteral("elementEdges-0")); };
+        const auto px = [&] { return edges() ? edges()->property("outlinePx").toDouble() : -1.0; };
+
+        show({}, 0, png);
+        QVERIFY(edges());
+        QVERIFY(find(edges(), QStringLiteral("readableHalo")));
+        QVERIFY(find(edges(), QStringLiteral("readableShadow")));
+        QVERIFY(qAbs(px() - 4.5 * unit) < 0.01);
+        show({}, 6, png); // its own, wider outline stays
+        QVERIFY(qAbs(px() - 9 * unit) < 0.01);
+        show(QStringLiteral("off"), 0, png);
+        QCOMPARE(px(), 0.0);
+        QVERIFY(!find(edges(), QStringLiteral("readableHalo")));
+        QVERIFY(!find(edges(), QStringLiteral("readableShadow")));
+        show({}, 0, QStringLiteral("#101030"));
+        QCOMPARE(px(), 0.0);
+        QVERIFY(!find(edges(), QStringLiteral("readableShadow")));
     }
 
     // Side by side scripture over a picture: the theme's outline width and a

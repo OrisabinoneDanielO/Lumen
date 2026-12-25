@@ -51,6 +51,16 @@ QJsonObject TextStyle::toJson() const
         json.insert("secondLineHeight", secondLineHeight);
     if (readable != QLatin1String("help"))
         json.insert("readable", readable);
+    if (lineBox)
+        json.insert("lineBox", true);
+    if (lineBoxColour != defaults.lineBoxColour)
+        json.insert("lineBoxColour", lineBoxColour.name(QColor::HexArgb));
+    if (lineBoxOpacity != defaults.lineBoxOpacity)
+        json.insert("lineBoxOpacity", lineBoxOpacity);
+    if (backdropDim != defaults.backdropDim)
+        json.insert("backdropDim", backdropDim);
+    if (backdropBlur)
+        json.insert("backdropBlur", true);
     return json;
 }
 
@@ -98,6 +108,11 @@ TextStyle TextStyle::fromJson(const QJsonObject &json)
         s.secondLineHeight = h;
     if (const QString r = json.value("readable").toString(); r == QLatin1String("off") || r == QLatin1String("auto"))
         s.readable = r;
+    s.lineBox = json.value("lineBox").toBool(false);
+    s.lineBoxColour = colour("lineBoxColour", s.lineBoxColour);
+    s.lineBoxOpacity = number("lineBoxOpacity", s.lineBoxOpacity, 0.0, 1.0);
+    s.backdropDim = number("backdropDim", s.backdropDim, 0.0, 0.8);
+    s.backdropBlur = json.value("backdropBlur").toBool(false);
     return s;
 }
 

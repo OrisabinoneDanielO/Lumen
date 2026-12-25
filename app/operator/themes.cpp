@@ -93,6 +93,75 @@ ThemeView builtInTheme(ThemeTarget target)
     return view;
 }
 
+bool applyLook(TextStyle &style, const QString &look)
+{
+    TextStyle s = style;
+    const TextStyle defaults;
+    s.outline = 0;
+    s.outlineColour = defaults.outlineColour;
+    s.outlineOpacity = defaults.outlineOpacity;
+    s.shadow = true;
+    s.shadowDistance = defaults.shadowDistance;
+    s.shadowBlur = defaults.shadowBlur;
+    s.shadowOpacity = defaults.shadowOpacity;
+    s.shadowAngle = defaults.shadowAngle;
+    s.readable = defaults.readable;
+    s.lineBox = false;
+    s.lineBoxColour = defaults.lineBoxColour;
+    s.lineBoxOpacity = defaults.lineBoxOpacity;
+    s.backdropDim = 0.0;
+    s.backdropBlur = false;
+    const auto softShadow = [&s] {
+        s.shadowDistance = 0.0;
+        s.shadowBlur = 20.0;
+        s.shadowOpacity = 0.35;
+    };
+    if (look == QLatin1String("easyworship")) {
+        s.outline = 4;
+        s.shadowBlur = 2.0;
+        s.shadowOpacity = 0.8;
+    } else if (look == QLatin1String("softShadow")) {
+        softShadow();
+    } else if (look == QLatin1String("box")) {
+        s.lineBox = true;
+        s.shadow = false;
+    } else if (look == QLatin1String("dim")) {
+        s.backdropDim = 0.45;
+        s.outline = 2;
+        softShadow();
+    } else if (look == QLatin1String("blur")) {
+        s.backdropBlur = true;
+        s.backdropDim = 0.25;
+        s.outline = 2;
+        softShadow();
+    } else if (look == QLatin1String("off")) {
+        s.shadow = false;
+        s.readable = QStringLiteral("off");
+    } else {
+        return false;
+    }
+    style = s;
+    return true;
+}
+
+QString lookOf(const TextStyle &style)
+{
+    for (const char *name : {"easyworship", "softShadow", "box", "dim", "blur", "off"}) {
+        TextStyle s = style;
+        if (applyLook(s, QLatin1String(name)) && s == style)
+            return QLatin1String(name);
+    }
+    return {};
+}
+
+ThemeView newLibraryTheme(ThemeTarget target)
+{
+    ThemeView view = builtInTheme(target);
+    if (target == ThemeTarget::Song || target == ThemeTarget::Scripture)
+        applyLook(view.style, QStringLiteral("easyworship"));
+    return view;
+}
+
 Status ensureDefaultThemes(Database &db)
 {
     return db.inTransaction([&]() -> Status {
@@ -158,7 +227,9 @@ Status ensureDefaultThemes(Database &db)
                 chosen = std::find_if(list.begin(), list.end(),
                                       [&](const Theme &t) { return t.appliesTo == target; });
             }
-            ThemeView view = builtInTheme(target);
+            // No theme of this kind yet (a new library): the newer look. An
+            // existing theme keeps its own.
+            ThemeView view = chosen == list.end() ? newLibraryTheme(target) : builtInTheme(target);
             view.isDefault = true;
             if (chosen != list.end()) {
                 // Adopt the existing theme; give it what it lacks.

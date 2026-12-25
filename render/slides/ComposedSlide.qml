@@ -35,6 +35,7 @@ Item {
     property real backdropBusy: 0
     property bool backdropPicture: backdropLuma >= 0
     property bool backdropMoving: false
+    property Item backdropSource: null
 
     // The theme a generated slide (side by side, two languages) was laid out
     // from, or null for a slide designed by hand.
@@ -109,7 +110,32 @@ Item {
         }
         bandWanted = rects.length > 0
     }
-    onWordsChanged: Qt.callLater(updateBand)
+    // All the words together, for the theme's dim or blur behind them.
+    property rect wordsBounds: Qt.rect(0, 0, 0, 0)
+    readonly property bool patched: !!themeStyle && (themeStyle.backdropDim > 0 || themeStyle.backdropBlur === true)
+    function updateBounds() {
+        const rects = patched ? wordsRects() : []
+        if (rects.length === 0) {
+            wordsBounds = Qt.rect(0, 0, 0, 0)
+            return
+        }
+        const left = Math.min(...rects.map(r => r.x)), top = Math.min(...rects.map(r => r.y))
+        wordsBounds = Qt.rect(left, top, Math.max(...rects.map(r => r.x + r.width)) - left,
+                              Math.max(...rects.map(r => r.y + r.height)) - top)
+    }
+    onPatchedChanged: Qt.callLater(updateBounds)
+    onUnitChanged: Qt.callLater(updateBounds)
+    onWordsChanged: {
+        Qt.callLater(updateBand)
+        Qt.callLater(updateBounds)
+    }
+    BackdropPatch {
+        s: root.themeStyle || ({})
+        unit: root.unit
+        source: root.backdropSource
+        words: root.wordsBounds
+        visible: root.onPicture && words.width > 0 && (dim > 0 || blurWanted)
+    }
     Rectangle {
         objectName: "readableBand"
         readonly property real pad: Math.round(24 * root.unit)
@@ -165,19 +191,31 @@ Item {
             width: fullBleed ? root.width : frame[2] * root.unit
             height: fullBleed ? root.height : frame[3] * root.unit
 
+            // A picture or video is behind these words: the layers below, or
+            // (designed slides) an image or video element under them.
+            readonly property bool onPicture: root.backdropPicture
+                || Array.from(root.shown).slice(0, index).some(e => {
+                    if (e.type !== "image" && e.type !== "video")
+                        return false
+                    const f = e.frame || [0, 0, 1920, 1080]
+                    return f[0] < frame[0] + frame[2] && frame[0] < f[0] + f[2]
+                        && f[1] < frame[1] + frame[3] && frame[1] < f[1] + f[3]
+                })
+
             readonly property Item textItem: elementText
             readonly property Item edges: elementEdges
             // Outline, shadow and keeping readable, behind the words. A
-            // generated slide follows its theme; a hand-designed one is
-            // drawn exactly as designed unless an element says otherwise.
+            // generated slide follows its theme; in a hand-designed one each
+            // element is helped over a picture or video unless it says "off".
             ReadableText {
                 id: elementEdges
                 objectName: "elementEdges-" + element.index
                 target: elementText
                 s: element.s
+                boxStyle: root.themeStyle || element.s
                 unit: root.unit
                 readable: element.s.readable
-                          || (root.themeStyle ? root.themeStyle.readable || "help" : "off")
+                          || (root.themeStyle && root.themeStyle.readable) || "help"
                 chosenColour: element.s.colour || "white"
                 // Choose for me picks the colour of the words in the theme's
                 // own colour; references and second languages keep theirs.
@@ -185,7 +223,7 @@ Item {
                             && Qt.colorEqual(chosenColour, root.themeStyle.colour)
                 backdropLuma: root.backdropLuma
                 backdropBusy: root.backdropBusy
-                backdropPicture: root.onPicture
+                backdropPicture: element.onPicture
                 drawBand: false
                 onBandWantedChanged: Qt.callLater(root.updateBand)
             }

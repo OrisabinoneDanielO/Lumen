@@ -42,6 +42,16 @@ struct TextStyle
     // hard to read) or "auto" (also picks light or dark words). In JSON only
     // when not "help".
     QString readable = QStringLiteral("help");
+    // Ready-made looks over pictures and video (in JSON only when not the
+    // default): a dark box behind each line of text; the picture darkened
+    // behind the words (0 to 0.8, a soft-edged scrim over the words only);
+    // and that part of the picture blurred (dimmed where the renderer has no
+    // shader effects).
+    bool lineBox = false;
+    QColor lineBoxColour = Qt::black;
+    double lineBoxOpacity = 0.6;
+    double backdropDim = 0.0;
+    bool backdropBlur = false;
     QRectF safeArea{0.05, 0.05, 0.9, 0.9}; // fractions of the output
 
     QString footerPosition = QStringLiteral("below"); // below | above | none

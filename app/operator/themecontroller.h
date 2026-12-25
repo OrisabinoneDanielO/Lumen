@@ -30,6 +30,9 @@ class ThemeController : public QObject
     // colour, `background` is it (else invalid); for a picture or video, its
     // file, a picture to show for it (the picture, or the video's poster) and
     // its name.
+    // The ready-made look the style has exactly ("easyworship", "softShadow",
+    // "box", "dim", "blur", "off"), or empty.
+    Q_PROPERTY(QString look READ look NOTIFY changed)
     Q_PROPERTY(QString backgroundKind READ backgroundKind NOTIFY changed)
     Q_PROPERTY(QColor background READ background NOTIFY changed)
     Q_PROPERTY(bool hasBackground READ hasBackground NOTIFY changed)
@@ -64,6 +67,7 @@ public:
     bool isDefault() const { return m_edit.isDefault; }
     bool canDelete() const;
     QVariantMap style() const { return m_edit.style.toJson().toVariantMap(); }
+    QString look() const { return m_current < 0 ? QString() : lookOf(m_edit.style); }
     QString backgroundKind() const;
     QColor background() const;
     bool hasBackground() const { return backgroundKind() != QLatin1String("none"); }
@@ -98,6 +102,8 @@ public:
     // "footerFollowsText", ...); also "bold" (true/false) and "margin" (safe
     // area inset, 0.02-0.15).
     Q_INVOKABLE void setStyleValue(const QString &key, const QVariant &value);
+    // Sets every setting of a ready-made look at once (see themes.h).
+    Q_INVOKABLE void applyLook(const QString &look);
     // What the theme is for: "song", "scripture" or "lower_third". Not for a
     // default theme (each kind keeps its default). A theme still in the
     // built-in look takes the new kind's built-in look.
