@@ -72,6 +72,9 @@ qt_add_qml_module(lumen_ui
         fonts/Inter-SemiBold.ttf
         fonts/Inter-Bold.ttf
         fonts/OFL.txt
+        # A busy picture for trying looks in the theme editor; drawn by
+        # tests/data/backdrops/make_backdrops.py (self-made).
+        images/sample-backdrop.png
 )
 target_link_libraries(lumen_ui
     PUBLIC Qt6::Quick lumen_slides lumen_slidesplugin

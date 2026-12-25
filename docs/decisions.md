@@ -1097,3 +1097,16 @@ tst_extras_settings `outputDrawsTheSecondLineInCapitals` now counts only the wor
 - **Popovers:** one way to open them (`openPopover`/`togglePopover`/`openMessage` in Main.qml), closing the others and the Clear menu. Cues stay open.
 - **Removing** a projector, screen set, stage layout or audio track takes two clicks (`RemoveButton`, new `label`); tst_pjlink and tst_audio_player click twice.
 - **LButton** has a `tip` (shown by `LToolTip`); `PopoverHeader` has `closeName`; `LScrollBar` marks the plan menu and the scripture options as scrolling.
+## 2026-12-25: Ready-made looks for words over pictures and video
+
+- New style keys, written only when not the default: `lineBox`, `lineBoxColour` (black), `lineBoxOpacity` (0.6), `backdropDim` (0 to 0.8), `backdropBlur`. Old themes read and draw as before.
+- **Box behind lines:** a hidden copy of the words, laid out the same, gives each line's width (`onLineLaidOut`), so the drawn words and their wrapping are untouched. With a box, "Keep readable" adds no outline, shadow or band.
+- **Dim and blur** are drawn in the slide, under the words, round the words as drawn (and their footer), never over the whole screen. The dim is twelve rounded rectangles, so it needs no shaders. The blur is a `MultiEffect` on a `ShaderEffectSource` of the layer behind, loaded by URL; on the software renderer, without QtQuick.Effects or where there is no layer to take it from (the operator's small frames), it dims at least 0.35 instead. During a push transition the blurred patch moves with the words and shows a slightly shifted part of the picture.
+- **Looks** (`applyLook`, app/operator/themes.cpp) set only the outline, shadow, box, dim, blur and Keep readable settings.
+- A wide soft shadow together with an outline was drawn as a shifted hard copy (`MultiEffect` auto padding on the software-GL RHI). The silhouettes now have room for the blur and auto padding is off.
+- **New libraries** start with "Like EasyWorship" for the default song and scripture themes (`newLibraryTheme`). Existing themes are not touched; New theme and the sample themes keep the plain built-in look. tst_themes `defaultThemesAreCreatedOnce` now expects the new look.
+- The editor's "Show over a busy picture" uses `app/ui/images/sample-backdrop.png`, a copy of the self-made `tests/data/backdrops/cross-glow.png`.
+
+## 2026-12-25: designed slides get Keep readable too — the user's choice
+
+Text, clock and timer elements of a slide designed in the editor now get "help" by default: over a picture or video (a layer below, or an image or video element under them on the slide) an outline of at least 3 and a shadow; the element's own outline is kept when wider. Each element has **Keep readable: Help / Off** in the editor (style key `readable`, missing = help); "off" draws it exactly as designed. Over a plain colour nothing changes. This replaces "Slides designed by hand are drawn as designed" above.

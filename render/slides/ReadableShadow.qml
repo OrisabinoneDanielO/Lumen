@@ -7,6 +7,7 @@ MultiEffect {
     property real blurPx: 0
     colorization: 1
     colorizationColor: "black"
+    autoPaddingEnabled: false // the silhouette has room for the blur
     blurEnabled: blurPx > 0
     blurMax: Math.max(2, Math.ceil(blurPx * 2))
     blur: 1

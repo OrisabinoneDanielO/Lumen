@@ -920,6 +920,32 @@ Rectangle {
                                 onClicked: root.editor.setStyle("fit", !chosen)
                             }
                         }
+                        // Over a picture or video the words get an outline and a
+                        // shadow, unless switched off for them.
+                        Flow {
+                            visible: root.textLike
+                            width: parent.width
+                            spacing: 6
+                            LText {
+                                height: 30
+                                verticalAlignment: Text.AlignVCenter
+                                text: qsTr("Keep readable")
+                                font.pixelSize: Theme.fontCaption
+                                color: Theme.textMuted
+                            }
+                            Choice {
+                                objectName: "editorReadableHelp"
+                                text: qsTr("Help")
+                                chosen: root.style.readable !== "off"
+                                onClicked: root.editor.setStyle("readable", "help")
+                            }
+                            Choice {
+                                objectName: "editorReadableOff"
+                                text: qsTr("Off")
+                                chosen: root.style.readable === "off"
+                                onClicked: root.editor.setStyle("readable", "off")
+                            }
+                        }
                         Row {
                             visible: root.type === "clock"
                             spacing: 6

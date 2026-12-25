@@ -39,6 +39,7 @@ Item {
     property var videoStats: null // null: not measured
     property var videoSamples: []
     property var lowerItems: ({})  // "background", "media": their current SlideContent
+    property var lowerLayers: ({}) // "background", "media": the whole layer
     function layerNamed(name) {
         const layers = stack.scene.layers
         for (let i = 0; i < layers.length; ++i)
@@ -66,6 +67,11 @@ Item {
     readonly property string behindKind: behind ? behind.current.kind : ""
     readonly property bool behindPicture: behindKind === "image" || behindKind === "video"
     readonly property bool helping: wordsStyle !== null && wordsStyle.readable !== "off"
+    // The layer to blur behind the words, for a theme that asks for it (only
+    // one this output shows).
+    readonly property Item blurSource: behindPicture && wordsStyle !== null && wordsStyle.backdropBlur === true
+                                       && (include.length === 0 || include.indexOf(behind.name) >= 0)
+                                       ? lowerLayers[behind.name] || null : null
     // A picture: measured from its file as it goes up (nothing changes later).
     readonly property var pictureStats: helping && behindKind === "image" && behind.current.image
                                         ? stack.scene.pictureStats(behind.current.image,
@@ -135,6 +141,11 @@ Item {
             required property QtObject modelData
 
             anchors.fill: parent
+            Component.onCompleted: {
+                const n = modelData.name
+                if (n === "background" || n === "media")
+                    stack.lowerLayers = Object.assign({}, stack.lowerLayers, { [n]: layer })
+            }
             visible: (stack.include.length === 0 || stack.include.indexOf(modelData.name) >= 0)
                      && !(stack.cardUp && modelData.name === "slide")
             z: modelData.index
@@ -197,6 +208,7 @@ Item {
                 backdropBusy: layer.modelData.name === "slide" ? stack.backdropBusy : 0
                 backdropMoving: stack.behindKind === "video"
                 backdropPicture: layer.modelData.name === "slide" && stack.behindPicture
+                backdropSource: layer.modelData.name === "slide" ? stack.blurSource : null
                 onVideoFailed: (path, message) => stack.scene.reportVideoError(path, message)
                 opacity: layer.pushing || layer.wiping ? 1.0
                          : layer.kind === "fade" && layer.modelData.current.opaque ? 1.0
@@ -259,6 +271,7 @@ Item {
                 backdropBusy: layer.modelData.name === "slide" ? stack.backdropBusy : 0
                 backdropMoving: stack.behindKind === "video"
                 backdropPicture: layer.modelData.name === "slide" && stack.behindPicture
+                backdropSource: layer.modelData.name === "slide" ? stack.blurSource : null
                 onWordsAreasChanged: {
                     if (layer.modelData.name === "slide")
                         stack.wordsAreas = wordsAreas

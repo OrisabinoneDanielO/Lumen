@@ -29,14 +29,19 @@ Item {
     property bool backdropPicture: backdropLuma >= 0
     property bool backdropMoving: false // a video: changes fade in
     property bool drawBand: true
+    // Where the box behind each line comes from (lineBox, lineBoxColour,
+    // lineBoxOpacity): the theme's style.
+    property var boxStyle: s
+    // A box behind the lines makes them readable by itself: nothing is added.
+    readonly property bool boxed: !!boxStyle && boxStyle.lineBox === true
 
     property string readable: s.readable || "help"
     // The colour the words should be.
-    readonly property color wordsColour: readable === "auto" && autoColour && backdropLuma >= 0
+    readonly property color wordsColour: readable === "auto" && autoColour && backdropLuma >= 0 && !boxed
                                          ? (contrast(1, backdropLuma) >= contrast(lum(Qt.color("#111111")), backdropLuma)
                                             ? "#FFFFFF" : "#111111")
                                          : chosenColour
-    readonly property bool helping: readable !== "off" && backdropPicture
+    readonly property bool helping: readable !== "off" && backdropPicture && !boxed
     // At least this wide when helping (1080p pixels, as the theme's values).
     readonly property real themeOutline: Math.max(s.outline || 0, helping || bandOn ? 3 : 0)
     // Drawn radius: 1.5 times the theme's value; small text keeps a narrower
@@ -59,7 +64,7 @@ Item {
         return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b)
     }
     function contrast(a, b) { return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) }
-    readonly property bool measuring: readable !== "off" && backdropLuma >= 0
+    readonly property bool measuring: readable !== "off" && backdropLuma >= 0 && !boxed
     readonly property real wordsContrast: contrast(lum(wordsColour), Math.max(0, backdropLuma))
     property bool bandOn: false
     function judge() {
@@ -105,6 +110,72 @@ Item {
         Behavior on opacity { enabled: edges.backdropMoving; NumberAnimation { duration: 500 } }
     }
 
+    // A box behind each line. A hidden copy of the words, laid out as they
+    // are (at the size they shrank to), says how wide each line is.
+    Loader {
+        anchors.fill: parent
+        active: edges.boxed && edges.words !== "" && edges.target.visible
+        sourceComponent: Item {
+            id: boxes
+            property var widths: []
+            property var collected: []
+            function publish() { widths = collected.slice() }
+            readonly property real textPx: edges.target.fontInfo.pixelSize
+            readonly property int lines: widths.length
+            readonly property real pitch: edges.target.contentHeight / Math.max(1, lines)
+            readonly property real firstTop: edges.target.verticalAlignment === Text.AlignTop ? 0
+                : edges.target.verticalAlignment === Text.AlignBottom ? edges.height - edges.target.contentHeight
+                : (edges.height - edges.target.contentHeight) / 2
+            readonly property real glyphHeight: pitch / Math.max(0.1, edges.target.lineHeight)
+            // Never over the next line's box: two see-through boxes would
+            // show a darker stripe.
+            readonly property real boxHeight: Math.min(pitch - Math.max(1, 2 * edges.unit), glyphHeight + 0.2 * textPx)
+
+            Text {
+                opacity: 0
+                width: edges.width
+                height: edges.height
+                text: edges.words
+                textFormat: edges.target.textFormat
+                font.family: edges.target.font.family
+                font.pixelSize: Math.max(1, boxes.textPx)
+                font.weight: edges.target.font.weight
+                font.italic: edges.target.font.italic
+                font.capitalization: edges.target.font.capitalization
+                font.features: edges.target.font.features
+                wrapMode: edges.target.wrapMode
+                horizontalAlignment: edges.target.horizontalAlignment
+                lineHeight: edges.target.lineHeight
+                lineHeightMode: edges.target.lineHeightMode
+                onLineLaidOut: line => {
+                    if (line.number === 0)
+                        boxes.collected = []
+                    boxes.collected[line.number] = line.implicitWidth
+                    Qt.callLater(boxes.publish)
+                }
+            }
+            Repeater {
+                model: boxes.lines
+                delegate: Rectangle {
+                    required property int index
+                    objectName: "lineBox-" + index
+                    readonly property real words: boxes.widths[index] || 0
+                    readonly property real pad: 0.25 * boxes.textPx
+                    visible: words > 0
+                    x: (edges.target.horizontalAlignment === Text.AlignLeft ? 0
+                        : edges.target.horizontalAlignment === Text.AlignRight ? edges.width - words
+                        : (edges.width - words) / 2) - pad
+                    y: boxes.firstTop + index * boxes.pitch + (boxes.glyphHeight - boxes.boxHeight) / 2
+                    width: words + 2 * pad
+                    height: boxes.boxHeight
+                    radius: 6 * edges.unit
+                    color: edges.boxStyle.lineBoxColour || "#000000"
+                    opacity: edges.boxStyle.lineBoxOpacity !== undefined ? edges.boxStyle.lineBoxOpacity : 0.6
+                }
+            }
+        }
+    }
+
     Loader {
         anchors.fill: parent
         active: edges.words !== "" && edges.target.visible && (edges.outlinePx > 0 || edges.shadowOn)
@@ -113,7 +184,7 @@ Item {
             readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
             readonly property bool softShadow: !software && effect.status !== Loader.Error
             // Room round the words for the outline and tall or slanted letters.
-            readonly property real pad: Math.ceil(edges.outlinePx + 8 * edges.unit) + 2
+            readonly property real pad: Math.ceil(edges.outlinePx + 8 * edges.unit + 2 * edges.shadowBlurPx) + 2
             // Where the copies go: the middle, a ring at the outline's width
             // and, for wide ones, another half way.
             readonly property var offsets: {

@@ -240,6 +240,9 @@ Item {
     property bool backdropMoving: false // a video: changes fade in
     // A picture or video is behind the words (measured or not yet).
     property bool backdropPicture: backdropLuma >= 0
+    // The item drawing what is behind, of this size and place, for a theme
+    // that blurs it behind the words (null: dimmed instead).
+    property Item backdropSource: null
     readonly property real unit: height / 1080
     // The smallest size text shrinks to when it must fit, in 1080p pixels
     // (scaled to this view, so the same share of any screen's height): body
@@ -600,6 +603,7 @@ Item {
         backdropBusy: view.backdropBusy
         backdropPicture: view.backdropPicture
         backdropMoving: view.backdropMoving
+        backdropSource: view.backdropSource
         wallMs: view.wallMs
         playVideo: view.playVideo
     }
@@ -1095,6 +1099,33 @@ Item {
             const v = s.valign || "middle"
             const room = bodyRect.height - wordsHeight
             return bodyRect.y + (v === "top" ? 0 : v === "bottom" ? room : room / 2)
+        }
+
+        // Darkened or blurred behind the words and their footer.
+        BackdropPatch {
+            s: themedText.s
+            unit: view.unit
+            source: view.backdropSource
+            visible: view.backdropPicture && words.width > 0 && (dim > 0 || blurWanted)
+            words: {
+                if (!view.themed || body.text === "")
+                    return Qt.rect(0, 0, 0, 0)
+                const painted = t => {
+                    const w = Math.min(t.width, t.contentWidth), h = Math.min(t.height, t.contentHeight)
+                    const x = t.horizontalAlignment === Text.AlignLeft ? 0
+                            : t.horizontalAlignment === Text.AlignRight ? t.width - w : (t.width - w) / 2
+                    const y = t.verticalAlignment === Text.AlignTop ? 0
+                            : t.verticalAlignment === Text.AlignBottom ? t.height - h : (t.height - h) / 2
+                    return Qt.rect(t.x + x, t.y + y, w, h)
+                }
+                const a = painted(body)
+                if (!themedText.hasFooter)
+                    return a
+                const b = painted(footerText)
+                const left = Math.min(a.x, b.x), top = Math.min(a.y, b.y)
+                return Qt.rect(left, top, Math.max(a.x + a.width, b.x + b.width) - left,
+                               Math.max(a.y + a.height, b.y + b.height) - top)
+            }
         }
 
         // Outline, shadow and keeping the words readable (ReadableText.qml):

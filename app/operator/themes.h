@@ -33,6 +33,17 @@ struct ThemeView
 // bottom over the picture.
 ThemeView builtInTheme(core::data::ThemeTarget target);
 
+// Ready-made looks for words over pictures and video (the theme editor's
+// buttons): "easyworship", "softShadow", "box", "dim", "blur" or "off". Each
+// sets every outline, shadow, box, dim and blur setting, and nothing else.
+// False for any other name.
+bool applyLook(core::show::TextStyle &style, const QString &look);
+// The look a style has exactly, or empty.
+QString lookOf(const core::show::TextStyle &style);
+// The default theme a new library starts with: the built-in one, with the
+// "easyworship" look for songs and scripture.
+ThemeView newLibraryTheme(core::data::ThemeTarget target);
+
 // Makes sure songs, scripture and lower thirds each have a default theme,
 // adopting an existing theme of that kind if there is one.
 core::Status ensureDefaultThemes(core::data::Database &db);
