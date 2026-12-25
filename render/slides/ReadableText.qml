@@ -170,7 +170,7 @@ Item {
                     height: boxes.boxHeight
                     radius: 6 * edges.unit
                     color: edges.boxStyle.lineBoxColour || "#000000"
-                    opacity: edges.boxStyle.lineBoxOpacity !== undefined ? edges.boxStyle.lineBoxOpacity : 0.6
+                    opacity: edges.boxStyle.lineBoxOpacity !== undefined ? edges.boxStyle.lineBoxOpacity : 0.8
                 }
             }
         }

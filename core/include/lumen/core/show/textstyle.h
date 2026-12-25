@@ -49,7 +49,7 @@ struct TextStyle
     // shader effects).
     bool lineBox = false;
     QColor lineBoxColour = Qt::black;
-    double lineBoxOpacity = 0.6;
+    double lineBoxOpacity = 0.8; // dark enough to read over a white sky (the user, 2026-12-25)
     double backdropDim = 0.0;
     bool backdropBlur = false;
     QRectF safeArea{0.05, 0.05, 0.9, 0.9}; // fractions of the output

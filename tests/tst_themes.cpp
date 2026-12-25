@@ -206,7 +206,7 @@ private slots:
 
         QVERIFY(ui.click("themeLook-box"));
         QVERIFY(style().lineBox && !style().shadow);
-        QCOMPARE(style().lineBoxOpacity, 0.6);
+        QCOMPARE(style().lineBoxOpacity, 0.8);
         QCOMPARE(style().outline, 0);
 
         QVERIFY(ui.click("themeLook-dim"));

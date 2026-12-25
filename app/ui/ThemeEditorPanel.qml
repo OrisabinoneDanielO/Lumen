@@ -775,7 +775,7 @@ Item {
                         Field {
                             label: qsTr("Box strength")
                             visible: root.moreLooks
-                            Stepper { objectName: "themeLineBoxOpacity"; key: "lineBoxOpacity"; value: root.s.lineBoxOpacity !== undefined ? root.s.lineBoxOpacity : 0.6; step: 0.05; decimals: 2; suffix: "" }
+                            Stepper { objectName: "themeLineBoxOpacity"; key: "lineBoxOpacity"; value: root.s.lineBoxOpacity !== undefined ? root.s.lineBoxOpacity : 0.8; step: 0.05; decimals: 2; suffix: "" }
                         }
                         Field {
                             label: qsTr("Dim behind words")

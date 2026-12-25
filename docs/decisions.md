@@ -1114,3 +1114,7 @@ Text, clock and timer elements of a slide designed in the editor now get "help" 
 ## 2026-12-25: "Soft shadow" is a shadow only
 
 The Soft shadow look (the ProPresenter church favourite: black, 35%, blur 20, straight down) sets Keep readable to Off, because Help always adds an outline over pictures and video, which is not that look. tst_themes `lookButtonsSetTheirSettings` expects "off" for it.
+
+## 2026-12-25: The box behind lines is darker
+
+The user asked for a darker "Box behind lines": the default box strength is 0.8 (was 0.6), so white words read over a white sky. Themes that set their own strength keep it. tst_themes expects 0.8 for the look.
