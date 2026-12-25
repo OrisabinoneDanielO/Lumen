@@ -1077,3 +1077,12 @@ The user found words hard to read over video, and side by side scripture drawn w
 Tests changed (tst_output_clarity `readableText`): a dark picture, and "Choose for me" on a white one, now expect the outline (`readableHalo`, the same object name), by the new rule.
 
 tst_extras_settings `outputDrawsTheSecondLineInCapitals` now counts only the words' own items (`elementText-*`): the outline and shadow draw copies of them.
+
+## 2026-12-25: UI wording and colour fixes
+
+- The slide editor's transition is labelled **Fade**, as in Live and the guide (stored value unchanged).
+- The "auto split" tag in song words is a neutral colour, not the warning colour: it is not an error.
+- The Props Size % handle and the theme editor's chosen font use the accent, not the Next colour.
+- A prop's "Stay put" button reads **Never move aside**.
+- With nothing on air the Live column says **Nothing live** instead of "Clear", which read like a button. `tst_operator` expects the new text.
+- The `tst_output_clarity` runs share a screens file, so they hold a CTest resource lock.

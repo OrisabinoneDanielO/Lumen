@@ -1026,12 +1026,12 @@ Item {
                                             width: cutText.implicitWidth + 12
                                             height: 14
                                             radius: 7
-                                            color: cut.modelData.forced ? Theme.raised : Theme.warnBackground
+                                            color: Theme.raised
                                             LText {
                                                 id: cutText
                                                 anchors.centerIn: parent
                                                 font.pixelSize: 10
-                                                color: cut.modelData.forced ? Theme.textMuted : Theme.warnText
+                                                color: Theme.textMuted
                                                 text: cut.modelData.forced ? qsTr("your break · slide %1").arg(cut.modelData.number)
                                                                            : qsTr("auto split · slide %1").arg(cut.modelData.number)
                                             }

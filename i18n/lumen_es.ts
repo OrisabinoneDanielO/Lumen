@@ -2,6 +2,144 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="es" sourcelanguage="en">
 <context>
+    <name>AudioPlaylistPopover</name>
+    <message>
+        <source>PLAYLISTS</source>
+        <translation>LISTAS</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>Nueva</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Renombrar</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>Delete it?</source>
+        <translation>¿Eliminar?</translation>
+    </message>
+    <message>
+        <source>Playlist name, then Enter</source>
+        <translation>Nombre de la lista, luego Intro</translation>
+    </message>
+    <message>
+        <source>No playlists yet. Use New to make one.</source>
+        <translation>Aún no hay listas. Use Nueva para crear una.</translation>
+    </message>
+    <message>
+        <source>TRACKS</source>
+        <translation>PISTAS</translation>
+    </message>
+    <message>
+        <source>Make a playlist first</source>
+        <translation>Cree primero una lista</translation>
+    </message>
+    <message>
+        <source>Drop audio files here, or use Add music…</source>
+        <translation>Suelte archivos de audio aquí, o use Añadir música…</translation>
+    </message>
+    <message>
+        <source>Add music…</source>
+        <translation>Añadir música…</translation>
+    </message>
+    <message>
+        <source>Add music to the playlist</source>
+        <translation>Añadir música a la lista</translation>
+    </message>
+    <message>
+        <source>Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)</source>
+        <translation>Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)</translation>
+    </message>
+    <message>
+        <source>All files (*)</source>
+        <translation>Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <source>Drag to move %1</source>
+        <translation>Arrastre para mover %1</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>Quitar %1</translation>
+    </message>
+</context>
+<context>
+    <name>AudioStrip</name>
+    <message>
+        <source>AUDIO</source>
+        <translation>AUDIO</translation>
+    </message>
+    <message>
+        <source>Previous song</source>
+        <translation>Canción anterior</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pausa</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Reproducir</translation>
+    </message>
+    <message>
+        <source>Next song</source>
+        <translation>Canción siguiente</translation>
+    </message>
+    <message>
+        <source>Fade out %1 s</source>
+        <translation>Desvanecer %1 s</translation>
+    </message>
+    <message>
+        <source>Nothing playing</source>
+        <translation>Nada en reproducción</translation>
+    </message>
+    <message>
+        <source>Shuffle</source>
+        <translation>Aleatorio</translation>
+    </message>
+    <message>
+        <source>Repeat all</source>
+        <translation>Repetir todo</translation>
+    </message>
+    <message>
+        <source>Repeat one</source>
+        <translation>Repetir una</translation>
+    </message>
+    <message>
+        <source>Repeat off</source>
+        <translation>Sin repetir</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volumen</translation>
+    </message>
+    <message>
+        <source>Audio output: %1</source>
+        <translation>Salida de audio: %1</translation>
+    </message>
+    <message>
+        <source>Hide the audio player</source>
+        <translation>Ocultar el reproductor de audio</translation>
+    </message>
+    <message>
+        <source>Playlist ▾</source>
+        <translation>Listas ▾</translation>
+    </message>
+    <message>
+        <source>Playlists and tracks</source>
+        <translation>Listas y pistas</translation>
+    </message>
+    <message>
+        <source>Position in the song</source>
+        <translation>Posición en la canción</translation>
+    </message>
+</context>
+<context>
     <name>BackgroundDrop</name>
     <message>
         <source>Drop to use as background</source>
@@ -12,30 +150,30 @@
     <name>ColourPicker</name>
     <message>
         <source>Colours</source>
-        <translation type="unfinished"></translation>
+        <translation>Colores</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Guardar</translation>
+        <translation>Guardar</translation>
     </message>
     <message>
         <source>Recent</source>
-        <translation type="unfinished">Recientes</translation>
+        <translation>Recientes</translation>
     </message>
     <message>
         <source>Saved (right-click to remove)</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardados (clic derecho para quitar)</translation>
     </message>
     <message>
         <source>Saved: none yet</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardados: ninguno todavía</translation>
     </message>
 </context>
 <context>
     <name>ColourSwatches</name>
     <message>
         <source>More colours</source>
-        <translation type="unfinished"></translation>
+        <translation>Más colores</translation>
     </message>
 </context>
 <context>
@@ -102,7 +240,7 @@
     </message>
     <message>
         <source>No cues yet. Press Record, then send each slide live (click it, or Space) when its moment comes in the track.</source>
-        <translation>Aún no hay marcas. Pulsa Grabar y luego envía cada diapositiva en vivo (haz clic en ella o pulsa Space) cuando llegue su momento en la pista.</translation>
+        <translation>Aún no hay marcas. Pulsa Grabar y luego envía cada diapositiva en vivo (haz clic en ella o pulsa Espacio) cuando llegue su momento en la pista.</translation>
     </message>
     <message>
         <source>Choose a backing track</source>
@@ -384,12 +522,32 @@
         <translation>Rellenar</translation>
     </message>
     <message>
+        <source>Undo</source>
+        <translation>Deshacer</translation>
+    </message>
+    <message>
         <source>To front</source>
         <translation>Traer al frente</translation>
     </message>
     <message>
         <source>To back</source>
         <translation>Enviar al fondo</translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation>Fundido</translation>
+    </message>
+    <message>
+        <source>NOTES (PRIVATE)</source>
+        <translation>NOTAS (PRIVADAS)</translation>
+    </message>
+    <message>
+        <source>This slide</source>
+        <translation>Esta diapositiva</translation>
+    </message>
+    <message>
+        <source>This item in the plan</source>
+        <translation>Este elemento del plan</translation>
     </message>
     <message>
         <source>Redo</source>
@@ -424,10 +582,6 @@
         <translation>Corte</translation>
     </message>
     <message>
-        <source>Dissolve</source>
-        <translation>Disolver</translation>
-    </message>
-    <message>
         <source>Choose a video</source>
         <translation>Elige un video</translation>
     </message>
@@ -450,6 +604,64 @@
     <message>
         <source>Pictures and videos (*.png *.jpg *.jpeg *.webp *.mp4 *.mov *.webm *.mkv)</source>
         <translation>Imágenes y videos (*.png *.jpg *.jpeg *.webp *.mp4 *.mov *.webm *.mkv)</translation>
+    </message>
+</context>
+<context>
+    <name>ExtrasPage</name>
+    <message>
+        <source>WELCOME TO LUMEN</source>
+        <translation>BIENVENIDO A LUMEN</translation>
+    </message>
+    <message>
+        <source>Lumen is ready to use. You can add a few extras now, or skip this and add them later. You will not be asked again.</source>
+        <translation>Lumen está listo. Puede añadir algunos extras ahora, u omitir esto y añadirlos más tarde. No se lo volveremos a preguntar.</translation>
+    </message>
+    <message>
+        <source>More Bible translations</source>
+        <translation>Más traducciones de la Biblia</translation>
+    </message>
+    <message>
+        <source>Sample songs and themes</source>
+        <translation>Canciones y temas de ejemplo</translation>
+    </message>
+    <message>
+        <source>Stage display</source>
+        <translation>Pantalla de escenario</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Omitir</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+</context>
+<context>
+    <name>ExtrasSettings</name>
+    <message>
+        <source>Timecode cues</source>
+        <translation>Señales de timecode</translation>
+    </message>
+    <message>
+        <source>Cues fired from a timecode</source>
+        <translation>Señales lanzadas desde un timecode</translation>
+    </message>
+    <message>
+        <source>NDI output</source>
+        <translation>Salida NDI</translation>
+    </message>
+    <message>
+        <source>Untested; needs the NDI Runtime</source>
+        <translation>Sin probar; necesita NDI Runtime</translation>
+    </message>
+    <message>
+        <source>Unfinished translations</source>
+        <translation>Traducciones sin terminar</translation>
+    </message>
+    <message>
+        <source>Also list languages not fully translated</source>
+        <translation>Mostrar también idiomas no traducidos del todo</translation>
     </message>
 </context>
 <context>
@@ -493,6 +705,10 @@
     <message>
         <source>Reset layout</source>
         <translation>Restablecer diseño</translation>
+    </message>
+    <message>
+        <source>Plan menu (language, screens, remote…)</source>
+        <translation>Menú del plan (idioma, pantallas, control remoto…)</translation>
     </message>
     <message>
         <source>Library preview</source>
@@ -830,6 +1046,34 @@
         <translation>Importar canciones</translation>
     </message>
     <message>
+        <source>Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)</source>
+        <translation>Canciones y bibliotecas (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)</translation>
+    </message>
+    <message>
+        <source>OpenSong (*.xml *)</source>
+        <translation>OpenSong (*.xml *)</translation>
+    </message>
+    <message>
+        <source>SongSelect (*.usr *.txt)</source>
+        <translation>SongSelect (*.usr *.txt)</translation>
+    </message>
+    <message>
+        <source>SongBeamer (*.sng)</source>
+        <translation>SongBeamer (*.sng)</translation>
+    </message>
+    <message>
+        <source>ZionWorx (*.csv)</source>
+        <translation>ZionWorx (*.csv)</translation>
+    </message>
+    <message>
+        <source>VideoPsalm (*.json)</source>
+        <translation>VideoPsalm (*.json)</translation>
+    </message>
+    <message>
+        <source>Words of Worship (*.wow-song *.wsg)</source>
+        <translation>Words of Worship (*.wow-song *.wsg)</translation>
+    </message>
+    <message>
         <source>Videos, pictures and audio (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp3 *.wav *.m4a *.aac *.ogg *.oga *.flac *.opus *.wma)</source>
         <translation>Videos, imágenes y audio (*.mp4 *.m4v *.mov *.webm *.mkv *.avi *.mpg *.mpeg *.wmv *.png *.jpg *.jpeg *.bmp *.gif *.webp *.mp3 *.wav *.m4a *.aac *.ogg *.oga *.flac *.opus *.wma)</translation>
     </message>
@@ -844,10 +1088,6 @@
     <message>
         <source>Stop camera</source>
         <translation>Detener la cámara</translation>
-    </message>
-    <message>
-        <source>Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</source>
-        <translation>Canciones y bibliotecas (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 songs.sqlite Songs.db)</translation>
     </message>
     <message>
         <source>EasyWorship library (Songs.db)</source>
@@ -903,6 +1143,37 @@
     </message>
 </context>
 <context>
+    <name>LibraryPreviewPanel</name>
+    <message>
+        <source>Go live</source>
+        <translation>Enviar en vivo</translation>
+    </message>
+    <message>
+        <source>Library preview</source>
+        <translation>Vista previa de la biblioteca</translation>
+    </message>
+    <message>
+        <source>PREVIEW</source>
+        <translation>VISTA PREVIA</translation>
+    </message>
+    <message>
+        <source>Previous slide</source>
+        <translation>Diapositiva anterior</translation>
+    </message>
+    <message>
+        <source>Next slide</source>
+        <translation>Diapositiva siguiente</translation>
+    </message>
+    <message>
+        <source>Slide %1 of %2</source>
+        <translation>Diapositiva %1 de %2</translation>
+    </message>
+    <message>
+        <source>Click a row to preview it here.</source>
+        <translation>Haga clic en una fila para verla aquí.</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Standard</source>
@@ -931,6 +1202,14 @@
     <message>
         <source>Keep it on</source>
         <translation>Mantener encendida</translation>
+    </message>
+    <message>
+        <source>Lumen updated your library. A copy of it from before the update is saved at %1</source>
+        <translation>Lumen actualizó su biblioteca. Se guardó una copia anterior a la actualización en %1</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>Aceptar</translation>
     </message>
     <message>
         <source>Lumen screen %1</source>
@@ -1056,6 +1335,42 @@
         <translation>Rápida</translation>
     </message>
     <message>
+        <source>ALERT QUEUE</source>
+        <translation>COLA DE AVISOS</translation>
+    </message>
+    <message>
+        <source>Type above, then add to the queue. Each alert shows in turn over the slides and video, a few times, then the next.</source>
+        <translation>Escriba arriba y añada a la cola. Cada aviso se muestra por turno sobre las diapositivas y el vídeo, unas veces, y luego el siguiente.</translation>
+    </message>
+    <message>
+        <source>Add to queue</source>
+        <translation>Añadir a la cola</translation>
+    </message>
+    <message>
+        <source>Clear queue</source>
+        <translation>Vaciar la cola</translation>
+    </message>
+    <message>
+        <source>Repeat</source>
+        <translation>Repetir</translation>
+    </message>
+    <message>
+        <source>%1×</source>
+        <translation>%1×</translation>
+    </message>
+    <message>
+        <source>Show for</source>
+        <translation>Mostrar durante</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>On screen (%1 of %2): %3</source>
+        <translation>En pantalla (%1 de %2): %3</translation>
+    </message>
+    <message>
         <source>RECENT</source>
         <translation>RECIENTES</translation>
     </message>
@@ -1111,11 +1426,41 @@
     </message>
     <message>
         <source>Black (F7)</source>
-        <translation type="unfinished">Negro (F7)</translation>
+        <translation>Negro (F7)</translation>
     </message>
     <message>
         <source>Logo (F6)</source>
-        <translation type="unfinished">Logo (F6)</translation>
+        <translation>Logo (F6)</translation>
+    </message>
+</context>
+<context>
+    <name>PopoverHeader</name>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+</context>
+<context>
+    <name>PreServicePopover</name>
+    <message>
+        <source>CHECK BEFORE THE SERVICE</source>
+        <translation>COMPROBAR ANTES DEL CULTO</translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation>Comprobar de nuevo</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Everything looks ready.</source>
+        <translation>Todo parece listo.</translation>
+    </message>
+    <message>
+        <source>%1 thing(s) to look at.</source>
+        <translation>%1 cosa(s) que revisar.</translation>
     </message>
 </context>
 <context>
@@ -1210,7 +1555,15 @@
     </message>
     <message>
         <source>Next slide (Space)</source>
-        <translation>Siguiente diapositiva (Space)</translation>
+        <translation>Siguiente diapositiva (Espacio)</translation>
+    </message>
+    <message>
+        <source>Stop loop</source>
+        <translation>Detener bucle</translation>
+    </message>
+    <message>
+        <source>Notes: %1</source>
+        <translation>Notas: %1</translation>
     </message>
     <message>
         <source>Text size</source>
@@ -1295,6 +1648,81 @@
     <message>
         <source>%1%</source>
         <translation>%1%</translation>
+    </message>
+</context>
+<context>
+    <name>ProjectorsPopover</name>
+    <message>
+        <source>PROJECTORS</source>
+        <translation>PROYECTORES</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Add projector</source>
+        <translation>Añadir proyector</translation>
+    </message>
+    <message>
+        <source>No projectors yet. Add one by its IP address (it must support PJLink and be on the same network).</source>
+        <translation>Aún no hay proyectores. Añada uno por su dirección IP (debe admitir PJLink y estar en la misma red).</translation>
+    </message>
+    <message>
+        <source>Name (Main hall)</source>
+        <translation>Nombre (Salón principal)</translation>
+    </message>
+    <message>
+        <source>IP address (192.168.1.20)</source>
+        <translation>Dirección IP (192.168.1.20)</translation>
+    </message>
+    <message>
+        <source>Password (if it has one)</source>
+        <translation>Contraseña (si tiene)</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Añadir</translation>
+    </message>
+    <message>
+        <source>Power off</source>
+        <translation>Apagar</translation>
+    </message>
+    <message>
+        <source>Power on</source>
+        <translation>Encender</translation>
+    </message>
+    <message>
+        <source>Input</source>
+        <translation>Entrada</translation>
+    </message>
+    <message>
+        <source>Show picture</source>
+        <translation>Mostrar imagen</translation>
+    </message>
+    <message>
+        <source>Blank</source>
+        <translation>Ocultar imagen</translation>
+    </message>
+    <message>
+        <source>WITH LUMEN</source>
+        <translation>CON LUMEN</translation>
+    </message>
+    <message>
+        <source>Turn projectors on when Lumen starts</source>
+        <translation>Encender los proyectores al abrir Lumen</translation>
+    </message>
+    <message>
+        <source>Turn projectors off when Lumen closes</source>
+        <translation>Apagar los proyectores al cerrar Lumen</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Encendido</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Apagado</translation>
     </message>
 </context>
 <context>
@@ -1503,6 +1931,14 @@
         <translation>Editar</translation>
     </message>
     <message>
+        <source>Never move aside</source>
+        <translation>No apartar nunca</translation>
+    </message>
+    <message>
+        <source>Never move aside from the words</source>
+        <translation>No apartarse nunca del texto</translation>
+    </message>
+    <message>
         <source>Logo</source>
         <translation>Logo</translation>
     </message>
@@ -1545,14 +1981,6 @@
     <message>
         <source>Words</source>
         <translation>Letra</translation>
-    </message>
-    <message>
-        <source>Stay put</source>
-        <translation>Fijo</translation>
-    </message>
-    <message>
-        <source>Stay put: never move aside from the words</source>
-        <translation>Fijo: no apartarse nunca de la letra</translation>
     </message>
     <message>
         <source>Preset place</source>
@@ -1646,8 +2074,32 @@
 <context>
     <name>QObject</name>
     <message>
+        <source>Current slide</source>
+        <translation>Diapositiva actual</translation>
+    </message>
+    <message>
+        <source>Next slide</source>
+        <translation>Diapositiva siguiente</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Reloj</translation>
+    </message>
+    <message>
+        <source>Timer</source>
+        <translation>Temporizador</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>Notas</translation>
+    </message>
+    <message>
         <source>Chords</source>
         <translation>Acordes</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>Mensaje</translation>
     </message>
     <message>
         <source>The stream output did not start: %1</source>
@@ -1747,15 +2199,15 @@
     </message>
     <message>
         <source>Not a length: type 5 (minutes), 4:30 or 1:05:00</source>
-        <translation type="unfinished"></translation>
+        <translation>No es una duración: escriba 5 (minutos), 4:30 o 1:05:00</translation>
     </message>
     <message>
         <source>%1 h</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 h</translation>
     </message>
     <message>
         <source>%1 s</source>
-        <translation type="unfinished">%1 s</translation>
+        <translation>%1 s</translation>
     </message>
     <message>
         <source>Note: %1</source>
@@ -1987,7 +2439,7 @@
     </message>
     <message>
         <source>%1: Space for the chapter</source>
-        <translation>%1: Space para el capítulo</translation>
+        <translation>%1: Espacio para el capítulo</translation>
     </message>
     <message>
         <source>Scripture</source>
@@ -2453,6 +2905,10 @@
         <translation>Pantallas…</translation>
     </message>
     <message>
+        <source>Projectors…</source>
+        <translation>Proyectores…</translation>
+    </message>
+    <message>
         <source>Lumen %1 is available…</source>
         <translation>Lumen %1 está disponible…</translation>
     </message>
@@ -2535,6 +2991,14 @@
     <message>
         <source>e.g. 10:30</source>
         <translation>p. ej. 10:30</translation>
+    </message>
+    <message>
+        <source>Service must end by (optional)</source>
+        <translation>El culto debe terminar antes de (opcional)</translation>
+    </message>
+    <message>
+        <source>e.g. 11:30</source>
+        <translation>p. ej. 11:30</translation>
     </message>
     <message>
         <source>Save as PDF…</source>
@@ -2872,9 +3336,9 @@
     </message>
     <message numerus="yes">
         <source>%1 · %n item(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 · %n elemento</numerusform>
+            <numerusform>%1 · %n elementos</numerusform>
         </translation>
     </message>
     <message>
@@ -2939,6 +3403,30 @@
     <message>
         <source>%1 s</source>
         <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Stop loop</source>
+        <translation>Detener bucle</translation>
+    </message>
+    <message>
+        <source>Start loop</source>
+        <translation>Iniciar bucle</translation>
+    </message>
+    <message>
+        <source>Stop at</source>
+        <translation>Parar a las</translation>
+    </message>
+    <message>
+        <source>12:30</source>
+        <translation>12:30</translation>
+    </message>
+    <message>
+        <source>Then clear</source>
+        <translation>Luego borrar</translation>
+    </message>
+    <message>
+        <source>Then keep slide</source>
+        <translation>Luego dejar la diapositiva</translation>
     </message>
     <message>
         <source>Key %1</source>
@@ -3484,6 +3972,22 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>DISEÑO</translation>
     </message>
     <message>
+        <source>PROPS</source>
+        <translation>PROPS</translation>
+    </message>
+    <message>
+        <source>Show props on stage</source>
+        <translation>Mostrar props en el escenario</translation>
+    </message>
+    <message>
+        <source>The corner countdown, with the same time as the main output.</source>
+        <translation>La cuenta atrás de esquina, con el mismo tiempo que la salida principal.</translation>
+    </message>
+    <message>
+        <source>Also the corner picture</source>
+        <translation>También la imagen de esquina</translation>
+    </message>
+    <message>
         <source>MESSAGE TO THE STAGE</source>
         <translation>MENSAJE AL ESCENARIO</translation>
     </message>
@@ -3577,6 +4081,50 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>NDI is experimental: turn on the experimental/ndi setting and install the NDI Runtime to try it.</source>
         <translation>NDI es experimental: activa el ajuste experimental/ndi e instala NDI Runtime para probarlo.</translation>
+    </message>
+    <message>
+        <source>Lyrics as lower third ✓</source>
+        <translation>Letra como tercio inferior ✓</translation>
+    </message>
+    <message>
+        <source>Lyrics as lower third</source>
+        <translation>Letra como tercio inferior</translation>
+    </message>
+    <message>
+        <source>Songs and scripture go out as one or two lines at the bottom of the stream; the main output keeps the whole slide.</source>
+        <translation>Las canciones y la Escritura salen como una o dos líneas en la parte baja de la transmisión; la salida principal mantiene la diapositiva completa.</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Tema</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Posición</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>Abajo</translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation>Arriba</translation>
+    </message>
+    <message>
+        <source>Reference ✓</source>
+        <translation>Referencia ✓</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>Referencia</translation>
+    </message>
+    <message>
+        <source>Text size</source>
+        <translation>Tamaño del texto</translation>
+    </message>
+    <message>
+        <source>Band</source>
+        <translation>Franja</translation>
     </message>
 </context>
 <context>
@@ -3687,15 +4235,15 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     </message>
     <message>
         <source>Bundled</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluidas</translation>
     </message>
     <message>
         <source>On this PC</source>
-        <translation type="unfinished"></translation>
+        <translation>En este equipo</translation>
     </message>
     <message>
         <source>%1 is not installed on this PC: Noto Sans is used instead</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 no está instalada en este equipo: se usa Noto Sans en su lugar</translation>
     </message>
     <message>
         <source>Style</source>
@@ -3723,19 +4271,19 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     </message>
     <message>
         <source>Outline colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Color del contorno</translation>
     </message>
     <message>
         <source>Keep readable</source>
-        <translation type="unfinished"></translation>
+        <translation>Mantener legible</translation>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>Ayudar</translation>
     </message>
     <message>
         <source>Choose for me</source>
-        <translation type="unfinished"></translation>
+        <translation>Elegir por mí</translation>
     </message>
     <message>
         <source>BACKGROUND</source>
@@ -4132,40 +4680,12 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>Borrar</translation>
     </message>
     <message>
-        <source>BG</source>
-        <translation>Fondo</translation>
-    </message>
-    <message>
-        <source>Clear BG</source>
-        <translation>Borrar fondo</translation>
-    </message>
-    <message>
         <source>Slide</source>
         <translation>Diap.</translation>
     </message>
     <message>
-        <source>Clear Slide</source>
-        <translation>Borrar diap.</translation>
-    </message>
-    <message>
-        <source>Clear Props</source>
-        <translation>Borrar props</translation>
-    </message>
-    <message>
-        <source>Msg</source>
-        <translation>Msj</translation>
-    </message>
-    <message>
-        <source>Clear Msg</source>
-        <translation>Borrar msj</translation>
-    </message>
-    <message>
         <source>All</source>
         <translation>Todo</translation>
-    </message>
-    <message>
-        <source>Clear All</source>
-        <translation>Borrar todo</translation>
     </message>
     <message>
         <source>Logo</source>
@@ -4196,39 +4716,12 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>Diseñar diapositivas (texto, imágenes, formas, relojes), ordenar las partes de un canto, elegir el fondo de una diapositiva. Nada de aquí llega a la pantalla. Para escribir la letra de un canto, use Nuevo canto… o Editar letra….</translation>
     </message>
     <message>
-        <source>Timers</source>
-        <comment>toolbar, short</comment>
-        <translation>Tiempos</translation>
-    </message>
-    <message>
-        <source>Main</source>
-        <comment>toolbar, short</comment>
-        <translation>Princ.</translation>
-    </message>
-    <message>
-        <source>Stage</source>
-        <comment>toolbar, short</comment>
-        <translation>Escen.</translation>
-    </message>
-    <message>
-        <source>Stream</source>
-        <comment>toolbar, short</comment>
-        <translation>Stream</translation>
-    </message>
-    <message>
         <source> connected</source>
         <translation> conectada</translation>
     </message>
     <message>
         <source> not connected</source>
         <translation> no conectada</translation>
-    </message>
-</context>
-<context>
-    <name>PopoverHeader</name>
-    <message>
-        <source>Close</source>
-        <translation>Cerrar</translation>
     </message>
 </context>
 <context>
@@ -4271,11 +4764,44 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     </message>
     <message>
         <source>Something wrong? Save a report to send with your bug report.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Algo va mal? Guarde un informe para enviarlo con su aviso de error.</translation>
     </message>
     <message>
         <source>Copy diagnostics</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar diagnóstico</translation>
+    </message>
+</context>
+<context>
+    <name>VolumeSlider</name>
+    <message>
+        <source>Volume</source>
+        <translation>Volumen</translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::AudioPlayer</name>
+    <message numerus="yes">
+        <source>%n file(s) are not audio and were skipped</source>
+        <translation>
+            <numerusform>%n archivo no es audio y se omitió</numerusform>
+            <numerusform>%n archivos no son audio y se omitieron</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Make a playlist first</source>
+        <translation>Cree primero una lista</translation>
+    </message>
+    <message>
+        <source>Cannot play %1: %2</source>
+        <translation>No se puede reproducir %1: %2</translation>
+    </message>
+    <message>
+        <source>Add songs to the playlist first</source>
+        <translation>Añada primero canciones a la lista</translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation>Predeterminada del sistema</translation>
     </message>
 </context>
 <context>
@@ -4332,11 +4858,11 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <name>lumen::app::Diagnostics</name>
     <message>
         <source>Could not save the diagnostics to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo guardar el diagnóstico en %1.</translation>
     </message>
     <message>
         <source>Saved to %1 (the path is copied). Attach this file to your bug report.</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardado en %1 (la ruta está copiada). Adjunte este archivo a su aviso de error.</translation>
     </message>
 </context>
 <context>
@@ -4582,10 +5108,6 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>%1 · 1 elemento</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>Vacío</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>Apagado</translation>
     </message>
@@ -4735,10 +5257,26 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     </message>
     <message numerus="yes">
         <source>%1 · %n item(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 · %n elemento</numerusform>
+            <numerusform>%1 · %n elementos</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>Nothing live</source>
+        <translation>Nada en vivo</translation>
+    </message>
+    <message>
+        <source>Looping · video playing</source>
+        <translation>En bucle · vídeo en reproducción</translation>
+    </message>
+    <message>
+        <source>Looping · next in %1 s</source>
+        <translation>En bucle · siguiente en %1 s</translation>
+    </message>
+    <message>
+        <source> · stops at %1</source>
+        <translation> · para a las %1</translation>
     </message>
     <message>
         <source>The plan could not be created</source>
@@ -4851,6 +5389,14 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>No se pudo guardar la duración</translation>
     </message>
     <message>
+        <source>Total %1</source>
+        <translation>Total %1</translation>
+    </message>
+    <message>
+        <source> · ends at %1</source>
+        <translation> · termina a las %1</translation>
+    </message>
+    <message>
         <source>&quot;%1&quot; is not a time: type it like 10:30</source>
         <translation>«%1» no es una hora: escríbela como 10:30</translation>
     </message>
@@ -4875,10 +5421,6 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>No backups yet</source>
         <translation>Aún no hay copias de seguridad</translation>
-    </message>
-    <message>
-        <source>Last backup %1</source>
-        <translation>Última copia de seguridad: %1</translation>
     </message>
     <message>
         <source>Backup failed</source>
@@ -5006,6 +5548,231 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     </message>
 </context>
 <context>
+    <name>lumen::app::PjLinkSession</name>
+    <message>
+        <source>Not reachable</source>
+        <translation>No responde en la red</translation>
+    </message>
+    <message>
+        <source>No answer</source>
+        <translation>Sin respuesta</translation>
+    </message>
+    <message>
+        <source>Wrong password</source>
+        <translation>Contraseña incorrecta</translation>
+    </message>
+    <message>
+        <source>Not a PJLink projector</source>
+        <translation>No es un proyector PJLink</translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::PreServiceCheck</name>
+    <message>
+        <source>The main output is off</source>
+        <translation>La salida principal está apagada</translation>
+    </message>
+    <message>
+        <source>Nothing will show on the projector. Turn on Output in the toolbar when you are ready.</source>
+        <translation>No se mostrará nada en el proyector. Active Salida en la barra de herramientas cuando esté listo.</translation>
+    </message>
+    <message>
+        <source>%1 output is running</source>
+        <translation>La salida %1 está funcionando</translation>
+    </message>
+    <message>
+        <source>%1 output: its screen was unplugged</source>
+        <translation>Salida %1: su pantalla fue desconectada</translation>
+    </message>
+    <message>
+        <source>Plug the screen back in. The output comes back by itself.</source>
+        <translation>Vuelva a conectar la pantalla. La salida vuelve sola.</translation>
+    </message>
+    <message>
+        <source>%1 output has no screen</source>
+        <translation>La salida %1 no tiene pantalla</translation>
+    </message>
+    <message>
+        <source>Connect the screen or projector, then choose it in Screens.</source>
+        <translation>Conecte la pantalla o el proyector y elíjalo en Pantallas.</translation>
+    </message>
+    <message>
+        <source>%1 output is on your own screen</source>
+        <translation>La salida %1 está en su propia pantalla</translation>
+    </message>
+    <message>
+        <source>The audience would see the whole show on this screen. Choose another screen in Screens.</source>
+        <translation>El público vería todo en esta pantalla. Elija otra pantalla en Pantallas.</translation>
+    </message>
+    <message>
+        <source>%1 output is on its screen</source>
+        <translation>La salida %1 está en su pantalla</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot;: a file is missing</source>
+        <translation>«%1»: falta un archivo</translation>
+    </message>
+    <message>
+        <source>%1 is not on this computer. Put the file back where it was, or replace it in this item.</source>
+        <translation>%1 no está en este equipo. Vuelva a poner el archivo donde estaba, o reemplácelo en este elemento.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot;: the font %2 is not installed</source>
+        <translation>«%1»: la fuente %2 no está instalada</translation>
+    </message>
+    <message>
+        <source>Another font will be used, so the words may look different. Install %1, or choose another font in the theme.</source>
+        <translation>Se usará otra fuente, así que el texto puede verse distinto. Instale %1, o elija otra fuente en el tema.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; has no slides</source>
+        <translation>«%1» no tiene diapositivas</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot;: the passage was not found</source>
+        <translation>«%1»: no se encontró el pasaje</translation>
+    </message>
+    <message>
+        <source>Add the words in the song editor, or take it off the plan.</source>
+        <translation>Añada la letra en el editor de canciones, o quítela del plan.</translation>
+    </message>
+    <message>
+        <source>Check the book, chapter and verses, and that the Bible is installed, then add it again.</source>
+        <translation>Revise el libro, el capítulo y los versículos, y que la Biblia esté instalada, y vuelva a añadirlo.</translation>
+    </message>
+    <message>
+        <source>All %1 file(s) in the plan are on disk</source>
+        <translation>Los %1 archivo(s) del plan están en el disco</translation>
+    </message>
+    <message>
+        <source>The fonts the plan uses are installed</source>
+        <translation>Las fuentes que usa el plan están instaladas</translation>
+    </message>
+    <message>
+        <source>Every song and passage has its slides</source>
+        <translation>Cada canción y pasaje tiene sus diapositivas</translation>
+    </message>
+    <message>
+        <source>Videos are decoded by the graphics card</source>
+        <translation>Los vídeos los decodifica la tarjeta gráfica</translation>
+    </message>
+    <message>
+        <source>Videos are decoded by the processor</source>
+        <translation>Los vídeos los decodifica el procesador</translation>
+    </message>
+    <message>
+        <source>Big videos can stutter. Update the graphics driver, or use a smaller video (720p H.264).</source>
+        <translation>Los vídeos grandes pueden entrecortarse. Actualice el controlador gráfico, o use un vídeo más pequeño (720p H.264).</translation>
+    </message>
+    <message>
+        <source>Video decoding is not known yet</source>
+        <translation>Aún no se sabe cómo se decodifican los vídeos</translation>
+    </message>
+    <message>
+        <source>Play a video once to check.</source>
+        <translation>Reproduzca un vídeo una vez para comprobarlo.</translation>
+    </message>
+    <message>
+        <source>Low disk space: %1 free</source>
+        <translation>Poco espacio en disco: %1 libres</translation>
+    </message>
+    <message>
+        <source>Free up some space where the library is kept, or imports and backups may fail.</source>
+        <translation>Libere espacio donde se guarda la biblioteca, o las importaciones y copias de seguridad pueden fallar.</translation>
+    </message>
+    <message>
+        <source>%1 free where the library is kept</source>
+        <translation>%1 libres donde se guarda la biblioteca</translation>
+    </message>
+    <message>
+        <source>No backup of the library yet</source>
+        <translation>Aún no hay copia de seguridad de la biblioteca</translation>
+    </message>
+    <message>
+        <source>Open Plan, then Backups, and choose Back up now.</source>
+        <translation>Abra Plan, luego Copias de seguridad, y elija Hacer copia ahora.</translation>
+    </message>
+    <message>
+        <source>The last backup is %1 day(s) old</source>
+        <translation>La última copia de seguridad tiene %1 día(s)</translation>
+    </message>
+    <message>
+        <source>The library was backed up recently</source>
+        <translation>La biblioteca tiene una copia de seguridad reciente</translation>
+    </message>
+    <message>
+        <source>The output program is running and answering</source>
+        <translation>El programa de salida funciona y responde</translation>
+    </message>
+    <message>
+        <source>The output program is not answering</source>
+        <translation>El programa de salida no responde</translation>
+    </message>
+    <message>
+        <source>Turn Output off and on again in the toolbar. If that does not help, restart Lumen before the service.</source>
+        <translation>Apague y vuelva a encender Salida en la barra de herramientas. Si no ayuda, reinicie Lumen antes del culto.</translation>
+    </message>
+</context>
+<context>
+    <name>lumen::app::ProjectorController</name>
+    <message>
+        <source>On</source>
+        <translation>Encendido</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Apagado</translation>
+    </message>
+    <message>
+        <source>Warming up</source>
+        <translation>Calentando</translation>
+    </message>
+    <message>
+        <source>Cooling down</source>
+        <translation>Enfriando</translation>
+    </message>
+    <message>
+        <source>Not reachable</source>
+        <translation>No responde en la red</translation>
+    </message>
+    <message>
+        <source>Wrong password</source>
+        <translation>Contraseña incorrecta</translation>
+    </message>
+    <message>
+        <source>Checking…</source>
+        <translation>Comprobando…</translation>
+    </message>
+    <message>
+        <source>RGB %1</source>
+        <translation>RGB %1</translation>
+    </message>
+    <message>
+        <source>Video %1</source>
+        <translation>Vídeo %1</translation>
+    </message>
+    <message>
+        <source>Digital %1</source>
+        <translation>Digital %1</translation>
+    </message>
+    <message>
+        <source>Storage %1</source>
+        <translation>Almacenamiento %1</translation>
+    </message>
+    <message>
+        <source>Network %1</source>
+        <translation>Red %1</translation>
+    </message>
+    <message>
+        <source>Type the projector&apos;s IP address</source>
+        <translation>Escriba la dirección IP del proyector</translation>
+    </message>
+    <message>
+        <source>%1: the projector did not accept the command (%2)</source>
+        <translation>%1: el proyector no aceptó la orden (%2)</translation>
+    </message>
+</context>
+<context>
     <name>lumen::app::PropsController</name>
     <message>
         <source>Corner picture · %1</source>
@@ -5114,11 +5881,11 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <name>lumen::app::ScreenSetup</name>
     <message>
         <source>Projector disconnected — will return when plugged in</source>
-        <translation type="unfinished"></translation>
+        <translation>Proyector desconectado — volverá al conectarlo</translation>
     </message>
     <message>
         <source>Stage display disconnected — will return when plugged in</source>
-        <translation type="unfinished"></translation>
+        <translation>Pantalla de escenario desconectada — volverá al conectarla</translation>
     </message>
     <message>
         <source>screen %1</source>
@@ -5412,22 +6179,6 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <source>Your own layout</source>
         <translation>Su propio diseño</translation>
     </message>
-    <message>
-        <source>Current slide</source>
-        <translation>Diapositiva actual</translation>
-    </message>
-    <message>
-        <source>Next slide</source>
-        <translation>Diapositiva siguiente</translation>
-    </message>
-    <message>
-        <source>Timer</source>
-        <translation>Temporizador</translation>
-    </message>
-    <message>
-        <source>Message</source>
-        <translation>Mensaje</translation>
-    </message>
 </context>
 <context>
     <name>lumen::app::ThemeController</name>
@@ -5553,464 +6304,6 @@ Título o cargo</translation>
     <message>
         <source>Chapter and verse not understood; try John 3:16-18</source>
         <translation>No se entendió el capítulo y versículo; prueba Juan 3:16-18</translation>
-    </message>
-</context>
-<context>
-    <name>ExtrasPage</name>
-    <message>
-        <source>WELCOME TO LUMEN</source>
-        <translation>BIENVENIDO A LUMEN</translation>
-    </message>
-    <message>
-        <source>Lumen is ready to use. You can add a few extras now, or skip this and add them later. You will not be asked again.</source>
-        <translation>Lumen está listo. Puede añadir algunos extras ahora, u omitir esto y añadirlos más tarde. No se lo volveremos a preguntar.</translation>
-    </message>
-    <message>
-        <source>More Bible translations</source>
-        <translation>Más traducciones de la Biblia</translation>
-    </message>
-    <message>
-        <source>Sample songs and themes</source>
-        <translation>Canciones y temas de ejemplo</translation>
-    </message>
-    <message>
-        <source>Stage display</source>
-        <translation>Pantalla de escenario</translation>
-    </message>
-    <message>
-        <source>Skip</source>
-        <translation>Omitir</translation>
-    </message>
-    <message>
-        <source>Continue</source>
-        <translation>Continuar</translation>
-    </message>
-</context>
-<context>
-    <name>ExtrasSettings</name>
-    <message>
-        <source>Timecode cues</source>
-        <translation>Señales de timecode</translation>
-    </message>
-    <message>
-        <source>Cues fired from a timecode</source>
-        <translation>Señales lanzadas desde un timecode</translation>
-    </message>
-    <message>
-        <source>NDI output</source>
-        <translation>Salida NDI</translation>
-    </message>
-    <message>
-        <source>Untested; needs the NDI Runtime</source>
-        <translation>Sin probar; necesita NDI Runtime</translation>
-    </message>
-    <message>
-        <source>Unfinished translations</source>
-        <translation>Traducciones sin terminar</translation>
-    </message>
-    <message>
-        <source>Also list languages not fully translated</source>
-        <translation>Mostrar también idiomas no traducidos del todo</translation>
-    </message>
-</context>
-<context>
-    <name>AudioStrip</name>
-    <message>
-        <source>AUDIO</source>
-        <translation>AUDIO</translation>
-    </message>
-    <message>
-        <source>Previous song</source>
-        <translation>Canción anterior</translation>
-    </message>
-    <message>
-        <source>Pause</source>
-        <translation>Pausa</translation>
-    </message>
-    <message>
-        <source>Play</source>
-        <translation>Reproducir</translation>
-    </message>
-    <message>
-        <source>Next song</source>
-        <translation>Canción siguiente</translation>
-    </message>
-    <message>
-        <source>Fade out %1 s</source>
-        <translation>Desvanecer %1 s</translation>
-    </message>
-    <message>
-        <source>Nothing playing</source>
-        <translation>Nada en reproducción</translation>
-    </message>
-    <message>
-        <source>Shuffle</source>
-        <translation>Aleatorio</translation>
-    </message>
-    <message>
-        <source>Repeat all</source>
-        <translation>Repetir todo</translation>
-    </message>
-    <message>
-        <source>Repeat one</source>
-        <translation>Repetir una</translation>
-    </message>
-    <message>
-        <source>Repeat off</source>
-        <translation>Sin repetir</translation>
-    </message>
-    <message>
-        <source>Volume</source>
-        <translation>Volumen</translation>
-    </message>
-    <message>
-        <source>No playlist</source>
-        <translation>Sin lista</translation>
-    </message>
-    <message>
-        <source>New</source>
-        <translation>Nueva</translation>
-    </message>
-    <message>
-        <source>Add songs…</source>
-        <translation>Añadir canciones…</translation>
-    </message>
-    <message>
-        <source>Audio output: %1</source>
-        <translation>Salida de audio: %1</translation>
-    </message>
-    <message>
-        <source>Hide the audio player</source>
-        <translation>Ocultar el reproductor de audio</translation>
-    </message>
-    <message>
-        <source>Add songs to the playlist</source>
-        <translation>Añadir canciones a la lista</translation>
-    </message>
-    <message>
-        <source>Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)</source>
-        <translation>Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)</translation>
-    </message>
-    <message>
-        <source>All files (*)</source>
-        <translation>Todos los archivos (*)</translation>
-    </message>
-    <message>
-        <source>Playlist ▾</source>
-        <translation>Listas ▾</translation>
-    </message>
-    <message>
-        <source>Playlists and tracks</source>
-        <translation>Listas y pistas</translation>
-    </message>
-    <message>
-        <source>Position in the song</source>
-        <translation>Posición en la canción</translation>
-    </message>
-</context>
-<context>
-    <name>lumen::app::AudioPlayer</name>
-    <message numerus="yes">
-        <source>%n file(s) are not audio and were skipped</source>
-        <translation>
-            <numerusform>%n archivo no es audio y se omitió</numerusform>
-            <numerusform>%n archivos no son audio y se omitieron</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Make a playlist first</source>
-        <translation>Cree primero una lista</translation>
-    </message>
-    <message>
-        <source>Cannot play %1: %2</source>
-        <translation>No se puede reproducir %1: %2</translation>
-    </message>
-    <message>
-        <source>Add songs to the playlist first</source>
-        <translation>Añada primero canciones a la lista</translation>
-    </message>
-    <message>
-        <source>System default</source>
-        <translation>Predeterminada del sistema</translation>
-    </message>
-</context>
-<context>
-    <name>LibraryPreviewPanel</name>
-    <message>
-        <source>Go live</source>
-        <translation>Enviar en vivo</translation>
-    </message>
-    <message>
-        <source>Library preview</source>
-        <translation>Vista previa de la biblioteca</translation>
-    </message>
-    <message>
-        <source>PREVIEW</source>
-        <translation>VISTA PREVIA</translation>
-    </message>
-    <message>
-        <source>Previous slide</source>
-        <translation>Diapositiva anterior</translation>
-    </message>
-    <message>
-        <source>Next slide</source>
-        <translation>Diapositiva siguiente</translation>
-    </message>
-    <message>
-        <source>Slide %1 of %2</source>
-        <translation>Diapositiva %1 de %2</translation>
-    </message>
-    <message>
-        <source>Click a row to preview it here.</source>
-        <translation>Haga clic en una fila para verla aquí.</translation>
-    </message>
-</context>
-<context>
-    <name>AudioPlaylistPopover</name>
-    <message>
-        <source>PLAYLISTS</source>
-        <translation>LISTAS</translation>
-    </message>
-    <message>
-        <source>New</source>
-        <translation>Nueva</translation>
-    </message>
-    <message>
-        <source>Rename</source>
-        <translation>Renombrar</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Eliminar</translation>
-    </message>
-    <message>
-        <source>Delete it?</source>
-        <translation>¿Eliminar?</translation>
-    </message>
-    <message>
-        <source>Playlist name, then Enter</source>
-        <translation>Nombre de la lista, luego Intro</translation>
-    </message>
-    <message>
-        <source>No playlists yet. Use New to make one.</source>
-        <translation>Aún no hay listas. Use Nueva para crear una.</translation>
-    </message>
-    <message>
-        <source>TRACKS</source>
-        <translation>PISTAS</translation>
-    </message>
-    <message>
-        <source>Make a playlist first</source>
-        <translation>Cree primero una lista</translation>
-    </message>
-    <message>
-        <source>Drop audio files here, or use Add music…</source>
-        <translation>Suelte archivos de audio aquí, o use Añadir música…</translation>
-    </message>
-    <message>
-        <source>Add music…</source>
-        <translation>Añadir música…</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>Cerrar</translation>
-    </message>
-    <message>
-        <source>Add music to the playlist</source>
-        <translation>Añadir música a la lista</translation>
-    </message>
-    <message>
-        <source>Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)</source>
-        <translation>Audio (*.mp3 *.wav *.flac *.ogg *.oga *.opus *.m4a *.aac *.wma *.aif *.aiff)</translation>
-    </message>
-    <message>
-        <source>All files (*)</source>
-        <translation>Todos los archivos (*)</translation>
-    </message>
-    <message>
-        <source>Drag to move %1</source>
-        <translation>Arrastre para mover %1</translation>
-    </message>
-    <message>
-        <source>Remove %1</source>
-        <translation>Quitar %1</translation>
-    </message>
-</context>
-<context>
-    <name>VolumeSlider</name>
-    <message>
-        <source>Volume</source>
-        <translation>Volumen</translation>
-    </message>
-</context>
-<context>
-    <name>PreServicePopover</name>
-    <message>
-        <source>CHECK BEFORE THE SERVICE</source>
-        <translation>COMPROBAR ANTES DEL CULTO</translation>
-    </message>
-    <message>
-        <source>Check again</source>
-        <translation>Comprobar de nuevo</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>Cerrar</translation>
-    </message>
-    <message>
-        <source>Everything looks ready.</source>
-        <translation>Todo parece listo.</translation>
-    </message>
-    <message>
-        <source>%1 thing(s) to look at.</source>
-        <translation>%1 cosa(s) que revisar.</translation>
-    </message>
-</context>
-<context>
-    <name>PreServiceCheck</name>
-    <message>
-        <source>The main output is off</source>
-        <translation>La salida principal está apagada</translation>
-    </message>
-    <message>
-        <source>Nothing will show on the projector. Turn on Output in the toolbar when you are ready.</source>
-        <translation>No se mostrará nada en el proyector. Active Salida en la barra de herramientas cuando esté listo.</translation>
-    </message>
-    <message>
-        <source>%1 output is running</source>
-        <translation>La salida %1 está funcionando</translation>
-    </message>
-    <message>
-        <source>%1 output: its screen was unplugged</source>
-        <translation>Salida %1: su pantalla fue desconectada</translation>
-    </message>
-    <message>
-        <source>Plug the screen back in. The output comes back by itself.</source>
-        <translation>Vuelva a conectar la pantalla. La salida vuelve sola.</translation>
-    </message>
-    <message>
-        <source>%1 output has no screen</source>
-        <translation>La salida %1 no tiene pantalla</translation>
-    </message>
-    <message>
-        <source>Connect the screen or projector, then choose it in Screens.</source>
-        <translation>Conecte la pantalla o el proyector y elíjalo en Pantallas.</translation>
-    </message>
-    <message>
-        <source>%1 output is on your own screen</source>
-        <translation>La salida %1 está en su propia pantalla</translation>
-    </message>
-    <message>
-        <source>The audience would see the whole show on this screen. Choose another screen in Screens.</source>
-        <translation>El público vería todo en esta pantalla. Elija otra pantalla en Pantallas.</translation>
-    </message>
-    <message>
-        <source>%1 output is on its screen</source>
-        <translation>La salida %1 está en su pantalla</translation>
-    </message>
-    <message>
-        <source>"%1": a file is missing</source>
-        <translation>«%1»: falta un archivo</translation>
-    </message>
-    <message>
-        <source>%1 is not on this computer. Put the file back where it was, or replace it in this item.</source>
-        <translation>%1 no está en este equipo. Vuelva a poner el archivo donde estaba, o reemplácelo en este elemento.</translation>
-    </message>
-    <message>
-        <source>"%1": the font %2 is not installed</source>
-        <translation>«%1»: la fuente %2 no está instalada</translation>
-    </message>
-    <message>
-        <source>Another font will be used, so the words may look different. Install %1, or choose another font in the theme.</source>
-        <translation>Se usará otra fuente, así que el texto puede verse distinto. Instale %1, o elija otra fuente en el tema.</translation>
-    </message>
-    <message>
-        <source>"%1" has no slides</source>
-        <translation>«%1» no tiene diapositivas</translation>
-    </message>
-    <message>
-        <source>"%1": the passage was not found</source>
-        <translation>«%1»: no se encontró el pasaje</translation>
-    </message>
-    <message>
-        <source>Add the words in the song editor, or take it off the plan.</source>
-        <translation>Añada la letra en el editor de canciones, o quítela del plan.</translation>
-    </message>
-    <message>
-        <source>Check the book, chapter and verses, and that the Bible is installed, then add it again.</source>
-        <translation>Revise el libro, el capítulo y los versículos, y que la Biblia esté instalada, y vuelva a añadirlo.</translation>
-    </message>
-    <message>
-        <source>All %1 file(s) in the plan are on disk</source>
-        <translation>Los %1 archivo(s) del plan están en el disco</translation>
-    </message>
-    <message>
-        <source>The fonts the plan uses are installed</source>
-        <translation>Las fuentes que usa el plan están instaladas</translation>
-    </message>
-    <message>
-        <source>Every song and passage has its slides</source>
-        <translation>Cada canción y pasaje tiene sus diapositivas</translation>
-    </message>
-    <message>
-        <source>Videos are decoded by the graphics card</source>
-        <translation>Los vídeos los decodifica la tarjeta gráfica</translation>
-    </message>
-    <message>
-        <source>Videos are decoded by the processor</source>
-        <translation>Los vídeos los decodifica el procesador</translation>
-    </message>
-    <message>
-        <source>Big videos can stutter. Update the graphics driver, or use a smaller video (720p H.264).</source>
-        <translation>Los vídeos grandes pueden entrecortarse. Actualice el controlador gráfico, o use un vídeo más pequeño (720p H.264).</translation>
-    </message>
-    <message>
-        <source>Video decoding is not known yet</source>
-        <translation>Aún no se sabe cómo se decodifican los vídeos</translation>
-    </message>
-    <message>
-        <source>Play a video once to check.</source>
-        <translation>Reproduzca un vídeo una vez para comprobarlo.</translation>
-    </message>
-    <message>
-        <source>Low disk space: %1 free</source>
-        <translation>Poco espacio en disco: %1 libres</translation>
-    </message>
-    <message>
-        <source>Free up some space where the library is kept, or imports and backups may fail.</source>
-        <translation>Libere espacio donde se guarda la biblioteca, o las importaciones y copias de seguridad pueden fallar.</translation>
-    </message>
-    <message>
-        <source>%1 free where the library is kept</source>
-        <translation>%1 libres donde se guarda la biblioteca</translation>
-    </message>
-    <message>
-        <source>No backup of the library yet</source>
-        <translation>Aún no hay copia de seguridad de la biblioteca</translation>
-    </message>
-    <message>
-        <source>Open Plan, then Backups, and choose Back up now.</source>
-        <translation>Abra Plan, luego Copias de seguridad, y elija Hacer copia ahora.</translation>
-    </message>
-    <message>
-        <source>The last backup is %1 day(s) old</source>
-        <translation>La última copia de seguridad tiene %1 día(s)</translation>
-    </message>
-    <message>
-        <source>The library was backed up recently</source>
-        <translation>La biblioteca tiene una copia de seguridad reciente</translation>
-    </message>
-    <message>
-        <source>The output program is running and answering</source>
-        <translation>El programa de salida funciona y responde</translation>
-    </message>
-    <message>
-        <source>The output program is not answering</source>
-        <translation>El programa de salida no responde</translation>
-    </message>
-    <message>
-        <source>Turn Output off and on again in the toolbar. If that does not help, restart Lumen before the service.</source>
-        <translation>Apague y vuelva a encender Salida en la barra de herramientas. Si no ayuda, reinicie Lumen antes del culto.</translation>
     </message>
 </context>
 </TS>

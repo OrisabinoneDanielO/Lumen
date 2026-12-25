@@ -346,7 +346,7 @@ private slots:
         key(Qt::Key_F2);
         QVERIFY(m_show->scene().layer(Layer::Slide).content.isEmpty());
         QCOMPARE(m_op->liveSlide(), -1);
-        QCOMPARE(m_op->liveLabel(), QStringLiteral("Clear"));
+        QCOMPARE(m_op->liveLabel(), QStringLiteral("Nothing live"));
         // After Clear Slide, Space carries on from where the song was.
         QCOMPARE(m_op->previewSlide(), 1);
 

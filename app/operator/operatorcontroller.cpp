@@ -1331,7 +1331,8 @@ bool OperatorController::editSlideText(int index, const QString &text)
         return false;
     }
     if (m_songs && view->kind == QLatin1String("SONG"))
-        m_songs->reindex(presentationId);
+        if (const auto indexed = m_songs->reindex(presentationId); !indexed.ok())
+            qWarning("Song not reindexed: %s", qPrintable(indexed.error().message));
     refreshAfterEdit();
     if (live)
         goLive(index);
@@ -2095,7 +2096,7 @@ QVariantMap OperatorController::previewBackgroundContent() const
 
 QString OperatorController::liveLabel() const
 {
-    return m_onAir ? m_positionLabel : tr("Clear");
+    return m_onAir ? m_positionLabel : tr("Nothing live");
 }
 
 QVariantList OperatorController::layers() const

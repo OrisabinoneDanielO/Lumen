@@ -577,7 +577,7 @@ GlassPopup {
                                         radius: 11
                                         anchors.verticalCenter: parent.verticalCenter
                                         x: (scaleTrack.width - width) * (scaleTrack.shown - 50) / 150
-                                        color: Theme.link
+                                        color: Theme.accent
                                         border.color: Theme.window
                                         border.width: 2
                                     }
@@ -610,14 +610,14 @@ GlassPopup {
                                 }
                             }
                         }
-                        // Stay put: it never shrinks or steps aside from the words.
+                        // Never move aside: it never shrinks or steps aside from the words.
                         Choices {
                             label: qsTr("Words")
                             Small {
                                 objectName: "propStayPut-" + row.index
-                                text: qsTr("Stay put")
+                                text: qsTr("Never move aside")
                                 variant: row.stayPut ? "primary" : "default"
-                                Accessible.name: qsTr("Stay put: never move aside from the words")
+                                Accessible.name: qsTr("Never move aside from the words")
                                 onClicked: root.props.setStayPut(row.index, !row.stayPut)
                             }
                             Small {
