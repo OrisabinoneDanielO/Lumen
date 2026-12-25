@@ -1064,3 +1064,16 @@ The mean brightness of a 32x18 picture of the whole backdrop hid its bright part
 Limits: sparks or other bright points much smaller than a letter are averaged into their surroundings at this size; a bright part covering less than about a twentieth of the area does not raise `bright`; the area is the whole safe area, not the lines of text actually drawn; a picture that is cropped or fitted is still measured as if stretched.
 
 Test backgrounds: `tests/data/backdrops`, drawn by `make_backdrops.py` there (no downloaded images).
+## 2026-12-25: One component keeps words readable over pictures and video
+
+The user found words hard to read over video, and side by side scripture drawn with a hairline outline and no shadow. `render/slides/ReadableText.qml` now draws the edges of themed words, their footer, and every text of a composed slide.
+
+- **Outline:** the words' picture in the outline colour, drawn again in two rings at most about 1.25 px apart, kept in a texture (`layer`), so it is made once for each change of the words. Qt ShaderTools is not in the toolbox or CI, so there is no dilation shader. The drawn radius stays 1.5 times the theme's value (at 1080p), at most 0.14 of the text's size. The software renderer has no shader effects: it lays the words out again for each copy (8, or 16 for wide outlines), and its shadow is one hard copy.
+- **Shadow:** distance 4, blur 3, opacity 0.75, angle 45 (new style keys, written only when changed, with `outlineOpacity`, default 1). Blurred with `MultiEffect`, loaded by URL; hard on the software renderer or without QtQuick.Effects.
+- **Keep readable:** over a picture or video, "help" and "auto" now always outline (at least 3) and shadow the words. Judging by average brightness missed dark videos with bright light in them. "off" is the theme's own settings. The soft band still comes only on busy pictures.
+- **Composed slides:** side by side and two-language slides follow the theme they were laid out from. Slides designed by hand are drawn as designed (their own outline and shadow, now drawn properly).
+- This adds textures to the output's text (the 2026-12-02 note about no layers): they are at the screen's own pixels. Transitions still use none of their own.
+
+Tests changed (tst_output_clarity `readableText`): a dark picture, and "Choose for me" on a white one, now expect the outline (`readableHalo`, the same object name), by the new rule.
+
+tst_extras_settings `outputDrawsTheSecondLineInCapitals` now counts only the words' own items (`elementText-*`): the outline and shadow draw copies of them.

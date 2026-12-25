@@ -48,6 +48,11 @@ Item {
     }
     readonly property var wordsStyle: {
         const l = layerNamed("slide")
+        if (l && l.current.kind === "composed") {
+            // Generated slides carry their theme; designed ones are left as is.
+            const e = l.current.elements
+            return e && e.length > 0 && e[0].layout ? e[0].layout.style : null
+        }
         return l && l.current.kind === "text" && l.current.style ? l.current.style : null
     }
     readonly property var wordsArea: wordsStyle && wordsStyle.safeArea ? wordsStyle.safeArea : { x: 0.05, y: 0.05, w: 0.9, h: 0.9 }
@@ -59,6 +64,7 @@ Item {
         return media && media.current.kind && media.current.kind !== "empty" ? media : layerNamed("background")
     }
     readonly property string behindKind: behind ? behind.current.kind : ""
+    readonly property bool behindPicture: behindKind === "image" || behindKind === "video"
     readonly property bool helping: wordsStyle !== null && wordsStyle.readable !== "off"
     // A picture: measured from its file as it goes up (nothing changes later).
     readonly property var pictureStats: helping && behindKind === "image" && behind.current.image
@@ -190,6 +196,7 @@ Item {
                 backdropLuma: layer.modelData.name === "slide" ? stack.backdropLuma : -1
                 backdropBusy: layer.modelData.name === "slide" ? stack.backdropBusy : 0
                 backdropMoving: stack.behindKind === "video"
+                backdropPicture: layer.modelData.name === "slide" && stack.behindPicture
                 onVideoFailed: (path, message) => stack.scene.reportVideoError(path, message)
                 opacity: layer.pushing || layer.wiping ? 1.0
                          : layer.kind === "fade" && layer.modelData.current.opaque ? 1.0
@@ -251,6 +258,7 @@ Item {
                 backdropLuma: layer.modelData.name === "slide" ? stack.backdropLuma : -1
                 backdropBusy: layer.modelData.name === "slide" ? stack.backdropBusy : 0
                 backdropMoving: stack.behindKind === "video"
+                backdropPicture: layer.modelData.name === "slide" && stack.behindPicture
                 onWordsAreasChanged: {
                     if (layer.modelData.name === "slide")
                         stack.wordsAreas = wordsAreas

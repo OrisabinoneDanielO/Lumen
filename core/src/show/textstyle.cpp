@@ -30,6 +30,17 @@ QJsonObject TextStyle::toJson() const
             {"footerColour", footerColour.name(QColor::HexArgb)}};
     if (italic)
         json.insert("italic", true);
+    const TextStyle defaults;
+    if (shadowDistance != defaults.shadowDistance)
+        json.insert("shadowDistance", shadowDistance);
+    if (shadowBlur != defaults.shadowBlur)
+        json.insert("shadowBlur", shadowBlur);
+    if (shadowOpacity != defaults.shadowOpacity)
+        json.insert("shadowOpacity", shadowOpacity);
+    if (shadowAngle != defaults.shadowAngle)
+        json.insert("shadowAngle", shadowAngle);
+    if (outlineOpacity != defaults.outlineOpacity)
+        json.insert("outlineOpacity", outlineOpacity);
     if (footerFollowsText)
         json.insert("footerFollowsText", true);
     if (uppercase)
@@ -61,6 +72,14 @@ TextStyle TextStyle::fromJson(const QJsonObject &json)
     s.outline = json.value("outline").toInt(s.outline);
     s.outlineColour = colour("outlineColour", s.outlineColour);
     s.shadow = json.value("shadow").toBool(s.shadow);
+    const auto number = [&json](const char *key, double fallback, double low, double high) {
+        return qBound(low, json.value(QLatin1String(key)).toDouble(fallback), high);
+    };
+    s.shadowDistance = number("shadowDistance", s.shadowDistance, 0.0, 40.0);
+    s.shadowBlur = number("shadowBlur", s.shadowBlur, 0.0, 40.0);
+    s.shadowOpacity = number("shadowOpacity", s.shadowOpacity, 0.0, 1.0);
+    s.shadowAngle = number("shadowAngle", s.shadowAngle, -360.0, 360.0);
+    s.outlineOpacity = number("outlineOpacity", s.outlineOpacity, 0.0, 1.0);
     if (json.contains("safeArea")) {
         const QJsonObject a = json.value("safeArea").toObject();
         const QRectF area(a.value("x").toDouble(), a.value("y").toDouble(), a.value("w").toDouble(),
