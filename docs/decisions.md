@@ -1064,3 +1064,12 @@ The mean brightness of a 32x18 picture of the whole backdrop hid its bright part
 Limits: sparks or other bright points much smaller than a letter are averaged into their surroundings at this size; a bright part covering less than about a twentieth of the area does not raise `bright`; the area is the whole safe area, not the lines of text actually drawn; a picture that is cropped or fitted is still measured as if stretched.
 
 Test backgrounds: `tests/data/backdrops`, drawn by `make_backdrops.py` there (no downloaded images).
+
+## 2026-12-25: UI wording and colour fixes
+
+- The slide editor's transition is labelled **Fade**, as in Live and the guide (stored value unchanged).
+- The "auto split" tag in song words is a neutral colour, not the warning colour: it is not an error.
+- The Props Size % handle and the theme editor's chosen font use the accent, not the Next colour.
+- A prop's "Stay put" button reads **Never move aside**.
+- With nothing on air the Live column says **Nothing live** instead of "Clear", which read like a button. `tst_operator` expects the new text.
+- The `tst_output_clarity` runs share a screens file, so they hold a CTest resource lock.

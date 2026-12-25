@@ -174,6 +174,12 @@ A message already on the screen keeps its look until you show it again. Props un
 
 **Edit** opens everything about a prop, in this order, and a change shows at once if it is up: its **words** (a lower third's name and title, a centre text's topic and text, a corner countdown's heading; Enter or clicking elsewhere keeps them), where it sits (**Side** for a lower third, **Corner** for a corner picture or countdown, **Place** for a centre text), **Size** (**S**, **M**, **L**, for every prop, corner pictures too), then a corner countdown's **Timer**, a lower third's **Logo** or a corner picture's or countdown's **Picture**, then its colours and **See-through**.
 
+To move or resize a prop by hand:
+
+- **Move & resize**, at the top of the Props popover, closes it and draws the props over the **Preview** frame: drag one to move it, drag its corner to resize it, then press **Done** (**Reset** puts the chosen prop back in its preset place; **Cancel** or Escape changes nothing). Later, **Preset place** in the prop's **Edit** panel does the same as Reset.
+- **Size %**, in a prop's **Edit** panel, is a slider for sizes between and beyond S, M and L: 50 to 200%, in steps of 10.
+- **Never move aside**, in the same panel, keeps the prop where it is and at its size. Otherwise a prop may shrink or step aside so that it does not cover the slide's words.
+
 **+ New prop**, under the list, has a tab for each kind (**Lower third**, **Centre text**, **Corner picture**, **Corner countdown**) and shows one form at a time, always in the same order: the words, then the picture, timer or logo, then where it sits, then the size, then **Add**. A lower third's logo sits beside the words, as tall as them, so it follows the size; a centre text at the bottom shares the lower third's row. A corner picture is chosen from the media library or **From a file…**, and nothing is added until **Add**.
 
 A lower third, a centre text, a corner picture and a corner countdown can be up together, and they stay up while the slides change until you take them down or press Clear Props (F3). A corner picture is copied into Lumen's data folder when added, so moving the original does not break it. **Remove** asks once more (**Sure?**) before deleting a prop, timer or cue.

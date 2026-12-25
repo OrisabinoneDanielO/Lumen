@@ -579,12 +579,13 @@ Item {
                                         width: fontListView.width
                                         height: 26
                                         radius: 4
-                                        color: modelData.name === root.s.font ? Theme.next : (hover.containsMouse ? Theme.border : "transparent")
+                                        color: modelData.name === root.s.font ? Theme.accent : (hover.containsMouse ? Theme.border : "transparent")
                                         LText {
                                             anchors.fill: parent
                                             anchors.leftMargin: 6
                                             verticalAlignment: Text.AlignVCenter
                                             text: modelData.name
+                                            color: modelData.name === root.s.font ? Theme.textOnAccent : Theme.text
                                             font.pixelSize: Theme.fontCaption
                                             elide: Text.ElideRight
                                         }
