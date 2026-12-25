@@ -126,6 +126,7 @@ Rectangle {
                     objectName: "libraryPreviewPrevious"
                     text: "‹"
                     Accessible.name: qsTr("Previous slide")
+                    tip: qsTr("Previous slide")
                     enabled: root.index > 0
                     implicitWidth: 34
                     fontSize: 16
@@ -144,6 +145,7 @@ Rectangle {
                     objectName: "libraryPreviewNext"
                     text: "›"
                     Accessible.name: qsTr("Next slide")
+                    tip: qsTr("Next slide")
                     enabled: root.index < root.slides.length - 1
                     implicitWidth: 34
                     fontSize: 16

@@ -182,6 +182,7 @@ GlassPopup {
                         objectName: "streamSizeDown"
                         text: "−"
                         implicitWidth: 34
+                        tip: qsTr("Less")
                         onClicked: root.stream.textSize = root.stream.textSize - 4
                     }
                     LText {
@@ -196,6 +197,7 @@ GlassPopup {
                         objectName: "streamSizeUp"
                         text: "+"
                         implicitWidth: 34
+                        tip: qsTr("More")
                         onClicked: root.stream.textSize = root.stream.textSize + 4
                     }
                     Item { Layout.fillWidth: true }
@@ -213,6 +215,7 @@ GlassPopup {
                         objectName: "streamOpacityDown"
                         text: "−"
                         implicitWidth: 34
+                        tip: qsTr("Less")
                         onClicked: root.stream.bandOpacity = root.stream.bandOpacity - 10
                     }
                     LText {
@@ -227,6 +230,7 @@ GlassPopup {
                         objectName: "streamOpacityUp"
                         text: "+"
                         implicitWidth: 34
+                        tip: qsTr("More")
                         onClicked: root.stream.bandOpacity = root.stream.bandOpacity + 10
                     }
                     Item { Layout.fillWidth: true }

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls.Basic as Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQuick.Window
@@ -43,6 +44,9 @@ Window {
     title: qsTr("Scripture · Lumen Presenter")
     width: 900
     height: 660 // the whole slide preview shows without scrolling
+    // Narrow (900 wide): slimmer translation chips, so both "+ Add" buttons
+    // stay on their row.
+    readonly property int chipPadding: width < 1000 ? 12 : 24
     minimumWidth: 640
     minimumHeight: 420
     visible: false
@@ -467,9 +471,9 @@ Window {
                     objectName: "scriptureClose"
                     implicitWidth: 36
                     variant: "ghost"
-                    text: "×"
-                    fontSize: 16
+                    text: "✕"
                     Accessible.name: qsTr("Close")
+                    tip: qsTr("Close")
                     onClicked: root.close()
                 }
             }
@@ -501,7 +505,7 @@ Window {
                         readonly property bool chosen: index === root.scripture.translation
 
                         objectName: "translation-" + modelData.id
-                        width: chipLabel.implicitWidth + 24
+                        width: chipLabel.implicitWidth + root.chipPadding
                         height: 32
                         radius: 6
                         color: chosen ? Theme.rowSelected : Theme.raised
@@ -532,7 +536,7 @@ Window {
                 Rectangle {
                     objectName: "translationMore"
                     visible: root.scripture.translations.length > 8
-                    width: moreLabel.implicitWidth + 24
+                    width: moreLabel.implicitWidth + root.chipPadding
                     height: 32
                     radius: 6
                     color: Theme.raised
@@ -551,7 +555,7 @@ Window {
                 }
                 Rectangle {
                     objectName: "addBible"
-                    width: addLabel.implicitWidth + 24
+                    width: addLabel.implicitWidth + root.chipPadding
                     height: 32
                     radius: 6
                     color: "transparent"
@@ -573,7 +577,7 @@ Window {
                 // verses.csv (with books.csv beside it).
                 Rectangle {
                     objectName: "addBibleFile"
-                    width: addFileLabel.implicitWidth + 24
+                    width: addFileLabel.implicitWidth + root.chipPadding
                     height: 32
                     radius: 6
                     color: "transparent"
@@ -629,7 +633,7 @@ Window {
                         readonly property bool chosen: modelData.index === root.scripture.secondTranslation
                                                        || (modelData.index === -1 && root.scripture.secondTranslation === root.scripture.translation)
                         objectName: "second-" + modelData.id
-                        width: secondLabel.implicitWidth + 24
+                        width: secondLabel.implicitWidth + root.chipPadding
                         height: 32
                         radius: 6
                         color: chosen ? Theme.rowSelected : Theme.raised
@@ -660,7 +664,7 @@ Window {
                 Rectangle {
                     objectName: "secondMore"
                     visible: root.scripture.translations.length > 8
-                    width: secondMoreLabel.implicitWidth + 24
+                    width: secondMoreLabel.implicitWidth + root.chipPadding
                     height: 32
                     radius: 6
                     color: Theme.raised
@@ -1013,9 +1017,11 @@ Window {
                     contentHeight: previewColumn.implicitHeight
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
+                    // The options under the preview scroll: a bar says so.
+                    Controls.ScrollBar.vertical: LScrollBar { objectName: "scriptureScroll" }
                 ColumnLayout {
                     id: previewColumn
-                    width: parent.width
+                    width: parent.width - 10 // beside the scroll bar
                     spacing: 12
 
                     SectionLabel { text: qsTr("SLIDE PREVIEW") }
@@ -1216,6 +1222,7 @@ Window {
                             implicitHeight: 28
                             text: "−"
                             Accessible.name: qsTr("Slower: fewer seconds")
+                            tip: qsTr("Slower: fewer seconds")
                             enabled: root.controller !== null && root.controller.readingSlideSeconds > 5
                             onClicked: root.controller.readingPace = Math.max(5, root.controller.readingSlideSeconds - 5)
                         }
@@ -1232,6 +1239,7 @@ Window {
                             implicitHeight: 28
                             text: "+"
                             Accessible.name: qsTr("More seconds a slide")
+                            tip: qsTr("More seconds a slide")
                             enabled: root.controller !== null && root.controller.readingSlideSeconds < 60
                             onClicked: root.controller.readingPace = Math.min(60, root.controller.readingSlideSeconds + 5)
                         }

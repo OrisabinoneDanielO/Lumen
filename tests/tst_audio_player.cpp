@@ -500,6 +500,7 @@ private slots:
         QCOMPARE(p.player.currentTrack(), 0);
         // Remove.
         QVERIFY(p.h.click(QStringLiteral("audioTrackRemove-1")));
+        QVERIFY(p.h.click(QStringLiteral("audioTrackRemove-1"))); // "Sure?"
         QCOMPARE(orderInDatabaseOf(p, id), (QStringList{"a", "c"}));
         QTRY_VERIFY(!p.h.item(QStringLiteral("audioTrack-2")));
         // More files add to the end, a text file is skipped.

@@ -46,6 +46,7 @@ Rectangle {
             text: "⏮"
             onClicked: root.player.previous()
             Accessible.name: qsTr("Previous song")
+            tip: qsTr("Previous song")
         }
         Small {
             objectName: "audioPlay"
@@ -58,6 +59,7 @@ Rectangle {
             text: "⏭"
             onClicked: root.player.next()
             Accessible.name: qsTr("Next song")
+            tip: qsTr("Next song")
         }
         Small {
             objectName: "audioFade"
@@ -186,6 +188,7 @@ Rectangle {
             variant: "ghost"
             onClicked: root.closeRequested()
             Accessible.name: qsTr("Hide the audio player")
+            tip: qsTr("Hide the audio player")
         }
     }
 }

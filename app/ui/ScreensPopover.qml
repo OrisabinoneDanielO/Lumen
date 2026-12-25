@@ -239,6 +239,7 @@ GlassPopup {
                             implicitWidth: 26
                             text: "−"
                             enabled: row.overscan > 0
+                            tip: qsTr("Less")
                             onClicked: root.setup.setOverscan(row.index, row.overscan - 0.5)
                         }
                         LText {
@@ -254,6 +255,7 @@ GlassPopup {
                             implicitWidth: 26
                             text: "+"
                             enabled: row.overscan < 5
+                            tip: qsTr("More")
                             onClicked: root.setup.setOverscan(row.index, row.overscan + 0.5)
                         }
                     }
@@ -278,13 +280,10 @@ GlassPopup {
                             text: setChip.modelData
                             onClicked: root.setup.recallSet(setChip.modelData)
                         }
-                        LButton {
-                            size: "small"
+                        RemoveButton {
                             objectName: "screenSetDelete-" + setChip.modelData
-                            text: "✕"
-                            variant: "ghost"
-                            implicitWidth: 24
-                            onClicked: root.setup.deleteSet(setChip.modelData)
+                            label: "✕"
+                            onConfirmed: root.setup.deleteSet(setChip.modelData)
                         }
                     }
                 }

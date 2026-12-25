@@ -16,6 +16,8 @@ Rectangle {
     property string variant: "default" // default | primary | live | danger (warn) | ghost | black
     property string size: "normal"     // small | normal | large
     readonly property bool danger: variant === "danger" || variant === "warn"
+    // What it does, said after a moment's hover (buttons with only a sign).
+    property string tip
     property int fontSize: size === "large" ? 14 : Theme.fontCaption
     // Words on the button; a button given another fill sets its own.
     property color labelColor: variant === "primary" ? Theme.textOnAccent
@@ -132,6 +134,11 @@ Rectangle {
             border.width: 1
             border.color: Theme.window
         }
+    }
+
+    Loader {
+        active: root.tip !== "" && buttonArea.containsMouse
+        sourceComponent: LToolTip { text: root.tip }
     }
 
     MouseArea {

@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls.Basic as Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
@@ -99,6 +100,15 @@ Rectangle {
         default: return kind
         }
     }
+    FontMetrics {
+        id: kindMetrics
+        font.family: Theme.fontFamily
+        font.pixelSize: 10
+        font.weight: Font.DemiBold
+        font.letterSpacing: 0.9
+    }
+    readonly property int kindWidth: Math.min(56, Math.max(40, Math.ceil(Math.max(
+        ...["SONG", "BIBLE", "SLIDES", "MEDIA", "TIMER"].map(k => kindMetrics.advanceWidth(kindName(k)))) + 2)))
     // What is open now, for the window's click-outside rule (Main.qml).
     readonly property var openMenus: [planMenu, itemMenu].filter(m => m.visible)
     function closeMenus() {
@@ -241,6 +251,7 @@ Rectangle {
                 // Narrow, just the arrow: Undo, + Add and Plan ▾ then fit
                 // beside each other (Plan ▾ was pushed past the panel).
                 text: root.width < 260 ? "↶" : qsTr("↶ Undo")
+                tip: root.width < 260 ? qsTr("Undo") : ""
                 Accessible.name: qsTr("Undo")
                 Layout.fillWidth: true
                 Layout.maximumWidth: implicitWidth
@@ -262,6 +273,7 @@ Rectangle {
                 Layout.maximumWidth: implicitWidth
                 Layout.minimumWidth: Math.min(implicitWidth, 30)
                 text: root.planBarTight ? "+" : qsTr("+ Add")
+                tip: root.planBarTight ? qsTr("+ Add") : ""
                 Accessible.name: qsTr("+ Add")
                 variant: "ghost"
                 implicitHeight: 32
@@ -370,20 +382,24 @@ Rectangle {
                             anchors.fill: parent
                             anchors.leftMargin: 10
                             anchors.rightMargin: 10
-                            spacing: 10
+                            spacing: 8
                             visible: !planRow.header
 
-                            // Orange dot: the item that is live on screen.
+                            // The dot: the item that is live on screen.
                             Rectangle {
                                 implicitWidth: 6
                                 implicitHeight: 6
                                 radius: 3
                                 color: planRow.live ? Theme.live : "transparent"
                             }
+                            // As wide as the longest kind in this language
+                            // ("CANCIÓN"), the letters smaller past that.
                             SectionLabel {
-                                Layout.preferredWidth: 52
+                                Layout.preferredWidth: root.kindWidth
                                 text: root.kindName(planRow.kind)
                                 font.pixelSize: 10
+                                fontSizeMode: Text.HorizontalFit
+                                minimumPixelSize: 7
                             }
                             ColumnLayout {
                                 Layout.fillWidth: true
@@ -393,12 +409,27 @@ Rectangle {
                                     text: planRow.title
                                     font.weight: Font.Medium
                                 }
-                                LText {
+                                // What it is, and the planned length (right-click
+                                // an item to set it): under the title, which
+                                // keeps the whole width.
+                                RowLayout {
                                     Layout.fillWidth: true
-                                    visible: text !== ""
-                                    text: planRow.subtitle
-                                    font.pixelSize: 11
-                                    color: Theme.textMuted
+                                    visible: planRow.subtitle !== "" || planRow.length !== ""
+                                    spacing: 6
+                                    LText {
+                                        Layout.fillWidth: true
+                                        text: planRow.subtitle
+                                        font.pixelSize: 11
+                                        color: Theme.textMuted
+                                    }
+                                    LText {
+                                        objectName: "planLength-" + planRow.index
+                                        visible: text !== ""
+                                        text: planRow.length
+                                        font.pixelSize: 11
+                                        color: Theme.textMuted
+                                        font.features: { "tnum": 1 }
+                                    }
                                 }
                                 LText {
                                     objectName: "planNotes-" + planRow.index
@@ -409,15 +440,6 @@ Rectangle {
                                     font.italic: true
                                     color: Theme.nextText
                                 }
-                            }
-                            // The planned length (right-click an item to set it).
-                            LText {
-                                objectName: "planLength-" + planRow.index
-                                visible: text !== ""
-                                text: planRow.length
-                                font.pixelSize: 11
-                                color: Theme.textMuted
-                                font.features: { "tnum": 1 }
                             }
                         }
 
@@ -632,6 +654,8 @@ Rectangle {
             anchors.margins: 6
             contentHeight: menuColumn.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
+            // Longer than the room over the library: it scrolls, and says so.
+            Controls.ScrollBar.vertical: LScrollBar { objectName: "planMenuScroll" }
 
             Column {
                 id: menuColumn

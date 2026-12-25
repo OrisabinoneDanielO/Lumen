@@ -353,6 +353,7 @@ GlassPopup {
                     text: "✕"
                     variant: "ghost"
                     onClicked: root.controller.removeAlert(alertRow.index)
+                    tip: qsTr("Remove")
                 }
             }
         }

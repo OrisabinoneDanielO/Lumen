@@ -62,8 +62,15 @@ Row {
         LText { anchors.centerIn: parent; text: "+"; font.pixelSize: 15; font.bold: true; color: "white" }
         Accessible.role: Accessible.Button
         Accessible.name: qsTr("More colours")
-        MouseArea {
+        Loader {
             anchors.fill: parent
+            active: moreMouse.containsMouse
+            sourceComponent: LToolTip { text: qsTr("More colours") }
+        }
+        MouseArea {
+            id: moreMouse
+            anchors.fill: parent
+            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: {
                 if (!swatches.picker) {

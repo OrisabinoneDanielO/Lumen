@@ -23,6 +23,12 @@ Rectangle {
     property bool stageConnected: false
 
     implicitHeight: 58
+    // Escape, or a popover opening: the Clear menu goes (true if it was open).
+    function closeMenus() {
+        const open = clearMenu.visible
+        clearMenu.visible = false
+        return open
+    }
     // With glass (Plan ▾ → Appearance → Glass) the bar itself is clear and
     // its groups float as separate clear-glass capsules (brand, Show/Edit,
     // Timers/Props/Message, the Clear/Logo/Black group, the output lights),
@@ -299,9 +305,12 @@ Rectangle {
 
             Repeater {
                 model: [
-                    { name: qsTr("Main"), connected: root.controller.outputConnected },
-                    { name: qsTr("Stage"), connected: root.stageConnected },
-                    { name: qsTr("Stream"), connected: root.streamConnected }
+                    { name: qsTr("Main"), connected: root.controller.outputConnected,
+                      tip: qsTr("Main output: click to turn it on or off") },
+                    { name: qsTr("Stage"), connected: root.stageConnected,
+                      tip: qsTr("Stage display: click for its settings") },
+                    { name: qsTr("Stream"), connected: root.streamConnected,
+                      tip: qsTr("Stream output: click for its settings") }
                 ]
 
                 delegate: Row {
@@ -320,6 +329,11 @@ Rectangle {
                         height: 8
                         radius: 4
                         color: output.modelData.connected ? Theme.ok : Theme.unknown
+                        Loader {
+                            anchors.fill: parent
+                            active: outputHover.hovered
+                            sourceComponent: LToolTip { text: output.modelData.tip }
+                        }
                     }
                     LText {
                         visible: !root.crowded
@@ -335,6 +349,7 @@ Rectangle {
                                   : output.index === 1 ? root.stageRequested() : root.streamRequested()
                     }
                     HoverHandler {
+                        id: outputHover
                         cursorShape: Qt.PointingHandCursor
                     }
                 }
