@@ -69,6 +69,11 @@ struct TextStyle
     // words). In JSON only when not the default.
     bool secondUppercase = false;
     double secondLineHeight = 0.0;
+    // Set by scriptureStyle, never stored in a theme: long reading text. It is
+    // measured (and drawn over a picture or video) at least semibold unless
+    // readable is "off", and gets the stronger help over a video (in JSON,
+    // "scripture", only when true).
+    bool scripture = false;
 
     QJsonObject toJson() const;
     static TextStyle fromJson(const QJsonObject &json); // missing fields keep defaults

@@ -4402,6 +4402,14 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
         <translation>Más…</translation>
     </message>
     <message>
+        <source>Use this look for every theme</source>
+        <translation>Usar este estilo en todos los temas</translation>
+    </message>
+    <message>
+        <source>Click again to change every theme</source>
+        <translation>Haga clic otra vez para cambiar todos los temas</translation>
+    </message>
+    <message>
         <source>Shadow distance</source>
         <translation>Distancia de la sombra</translation>
     </message>

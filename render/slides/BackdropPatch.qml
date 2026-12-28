@@ -8,6 +8,7 @@ Item {
     id: patch
 
     property var s: ({})       // the theme's style
+    property real minDim: 0    // long words over a video (ReadableText.strongDim)
     property rect words        // the words as drawn, in the parent
     property real unit: 1      // of a 1080p pixel
     // What is behind, the same size and place as the parent; null: nothing
@@ -19,7 +20,7 @@ Item {
     readonly property bool blurred: blurWanted && source !== null && !software && blur.status !== Loader.Error
     // Where it cannot be blurred, darker instead.
     readonly property real dim: {
-        const chosen = s && s.backdropDim > 0 ? Math.min(0.8, s.backdropDim) : 0
+        const chosen = Math.max(minDim, s && s.backdropDim > 0 ? Math.min(0.8, s.backdropDim) : 0)
         return blurWanted && !blurred ? Math.max(chosen, 0.35) : chosen
     }
     readonly property real inner: Math.round(36 * unit) // round the words

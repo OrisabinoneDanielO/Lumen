@@ -45,6 +45,8 @@ QJsonObject TextStyle::toJson() const
         json.insert("footerFollowsText", true);
     if (uppercase)
         json.insert("uppercase", true);
+    if (scripture)
+        json.insert("scripture", true);
     if (secondUppercase)
         json.insert("secondUppercase", true);
     if (secondLineHeight > 0)
@@ -103,6 +105,7 @@ TextStyle TextStyle::fromJson(const QJsonObject &json)
     s.italic = json.value("italic").toBool(false);
     s.footerFollowsText = json.value("footerFollowsText").toBool(false);
     s.uppercase = json.value("uppercase").toBool(false);
+    s.scripture = json.value("scripture").toBool(false);
     s.secondUppercase = json.value("secondUppercase").toBool(false);
     if (const double h = json.value("secondLineHeight").toDouble(0.0); h >= 0.8 && h <= 2.5)
         s.secondLineHeight = h;
@@ -185,7 +188,9 @@ QFont styleFont(const TextStyle &style, int pixelSize)
                                                 : QFontDatabase::families().contains(style.font, Qt::CaseInsensitive);
     QFont font(installed ? style.font : QStringLiteral("Noto Sans"));
     font.setPixelSize(pixelSize);
-    font.setWeight(QFont::Weight(qBound(100, style.weight, 900)));
+    // Scripture is measured as it is drawn over a picture: at least semibold.
+    const int weight = style.scripture && style.readable != QLatin1String("off") ? qMax(style.weight, 600) : style.weight;
+    font.setWeight(QFont::Weight(qBound(100, weight, 900)));
     font.setItalic(style.italic);
     font.setCapitalization(style.uppercase ? QFont::AllUppercase : QFont::MixedCase);
     return font;

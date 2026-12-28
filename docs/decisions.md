@@ -1135,3 +1135,11 @@ A full screen output (audience or stage, and the key and fill windows) is a tool
 ## 2026-12-28: Fade is the default transition
 
 The user's choice. A new installation starts with the Live panel's Transition on Fade (it was Cut); anyone who has chosen one keeps it.
+## 2026-12-28: Scripture over a video is easier to read (user report after 0.4.2)
+
+- **Long words over a video** (`ReadableText.strong`): with Keep readable on Help or Choose for me, a video behind, and words that are scripture, more than 25 words, or drawn below 60 px at 1080p, the words get a soft dim behind them (0.35, the "Dim" scrim; only under light words; a theme's stronger dim stays) and an outline of 6% of their size, at least 3 and at most 6 (theme values; drawn at 1.5 times). This applies to hand-designed slides too. Still pictures, short large words, boxed lines and "off" are unchanged. Help already reacts within a second to a video turning bright (measured every 0.5 s, the brightest of the last six), so the band thresholds are unchanged.
+- **Scripture** (`TextStyle::scripture`, set by `scriptureStyle`, never stored in a theme): measured at least semibold unless Keep readable is off, drawn semibold over a picture or video, and at least 40 px (the lower third keeps 32). Longer passages take more slides; one verse or a fixed number of verses that still does not fit is drawn smaller (floor 24 px; side by side columns likewise).
+- **Use this look for every theme** (theme editor, two clicks) copies the outline, shadow, Keep readable, box, dim and blur settings to every theme, so older libraries can upgrade at once. Other settings and unsaved edits are left alone.
+- Fixed: side by side slides never showed the theme's dim or blur (inside `ComposedSlide` the name `words` meant the Repeater, not the patch's property).
+- `LUMEN_GALLERY_DISPLAY=1` lets `tst_output_clarity looksGallery` use the real display and graphics card (the software renderer draws no video).
+- No earlier test expectations changed.

@@ -145,6 +145,24 @@ bool applyLook(TextStyle &style, const QString &look)
     return true;
 }
 
+void copyLook(const TextStyle &from, TextStyle &to)
+{
+    to.outline = from.outline;
+    to.outlineColour = from.outlineColour;
+    to.outlineOpacity = from.outlineOpacity;
+    to.shadow = from.shadow;
+    to.shadowDistance = from.shadowDistance;
+    to.shadowBlur = from.shadowBlur;
+    to.shadowOpacity = from.shadowOpacity;
+    to.shadowAngle = from.shadowAngle;
+    to.readable = from.readable;
+    to.lineBox = from.lineBox;
+    to.lineBoxColour = from.lineBoxColour;
+    to.lineBoxOpacity = from.lineBoxOpacity;
+    to.backdropDim = from.backdropDim;
+    to.backdropBlur = from.backdropBlur;
+}
+
 QString lookOf(const TextStyle &style)
 {
     for (const char *name : {"easyworship", "softShadow", "box", "dim", "blur", "off"}) {

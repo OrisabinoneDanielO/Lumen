@@ -4405,6 +4405,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Use this look for every theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click again to change every theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Shadow distance</source>
         <translation type="unfinished"></translation>
     </message>

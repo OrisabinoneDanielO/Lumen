@@ -1106,6 +1106,7 @@ Item {
             s: themedText.s
             unit: view.unit
             source: view.backdropSource
+            minDim: bodyEdges.strongDim
             visible: view.backdropPicture && words.width > 0 && (dim > 0 || blurWanted)
             words: {
                 if (!view.themed || body.text === "")
@@ -1152,6 +1153,7 @@ Item {
             chosenColour: footerText.color
             backdropLuma: view.backdropLuma
             backdropPicture: view.backdropPicture
+            longRead: false // the reference: helped as short words are
             drawBand: false
         }
 
@@ -1171,7 +1173,9 @@ Item {
             Behavior on color { enabled: bodyEdges.readable === "auto"; ColorAnimation { duration: 500 } }
             // A theme's font this PC lacks (a theme from another PC): Noto Sans.
             font.family: view.installed(themedText.s.font) ? themedText.s.font : "Noto Sans"
-            font.weight: themedText.s.weight || 600
+            // Scripture over a picture or video is at least semibold.
+            font.weight: themedText.s.scripture === true && view.backdropPicture && bodyEdges.readable !== "off"
+                         ? Math.max(themedText.s.weight || 600, 600) : themedText.s.weight || 600
             font.italic: themedText.s.italic === true
             font.capitalization: themedText.s.uppercase === true ? Font.AllUppercase : Font.MixedCase
             font.pixelSize: Math.max(1, Math.round((themedText.s.size || 72) * view.unit))
@@ -1181,7 +1185,10 @@ Item {
             // The size was fitted in advance; this only shrinks text that would
             // still overflow (e.g. a different output shape).
             fontSizeMode: Text.Fit
-            minimumPixelSize: view.shrinkLimit(font.pixelSize, Math.max((themedText.s.minSize || 36) * 0.8, view.bodyFloor))
+            // Scripture never runs off the screen: a single long verse (or a
+            // fixed number of verses) may go down to the floor.
+            minimumPixelSize: view.shrinkLimit(font.pixelSize, themedText.s.scripture === true ? view.bodyFloor
+                                               : Math.max((themedText.s.minSize || 36) * 0.8, view.bodyFloor))
             lineHeight: themedText.s.lineHeight || 1.2
         }
 

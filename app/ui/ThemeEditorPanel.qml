@@ -753,6 +753,15 @@ Item {
                             }
                         }
                         Field {
+                            label: ""
+                            RemoveButton {
+                                objectName: "themeLookForAll"
+                                label: qsTr("Use this look for every theme")
+                                Accessible.name: armed ? qsTr("Click again to change every theme") : label
+                                onConfirmed: root.themes.useLookForAll()
+                            }
+                        }
+                        Field {
                             label: qsTr("Shadow distance")
                             visible: root.moreLooks
                             Stepper { objectName: "themeShadowDistance"; key: "shadowDistance"; value: root.s.shadowDistance !== undefined ? root.s.shadowDistance : 4; step: 1 }
