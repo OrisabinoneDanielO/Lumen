@@ -222,6 +222,8 @@ class TestVideoOutput : public QObject
             return false;
         }
         const bool video = want == Shows::Green || want == Shows::Orange;
+        // The slide's words may still be fading in (Fade is the default).
+        QTest::qWait(700);
         // Only the top right and bottom right corners are checked for
         // movement: the box crosses the middle of the picture.
         const int moved = out.changes(8, 90, {0, 0.3, 1, 0.4});

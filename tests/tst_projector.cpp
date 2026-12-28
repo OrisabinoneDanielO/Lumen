@@ -149,6 +149,9 @@ private slots:
         output->place(screen, true);
         QVERIFY(QTest::qWaitForWindowExposed(output->window()));
         QVERIFY(fullscreenOn(*output, screen));
+#ifdef Q_OS_WIN
+        QVERIFY(output->window()->flags().testFlag(Qt::Tool)); // no taskbar button
+#endif
         QVERIFY(output->keepingAwake());
         QVERIFY(lumen::render::KeepAwake::isInhibiting());
         QCOMPARE(output->screenName(), QStringLiteral("Projector"));
@@ -218,6 +221,9 @@ private slots:
         auto *projector = plugIn(QStringLiteral("Projector"), QRect(1440, 0, 1920, 1080));
         output->place(screenNamed(QStringLiteral("Projector")), false, QSize(640, 360));
         QVERIFY(QTest::qWaitForWindowExposed(output->window()));
+#ifdef Q_OS_WIN
+        QVERIFY(!output->window()->flags().testFlag(Qt::Tool)); // a taskbar button
+#endif
         QVERIFY(!output->keepingAwake());
         QVERIFY(!lumen::render::KeepAwake::isInhibiting());
         unplug(projector);

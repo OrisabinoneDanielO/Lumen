@@ -1118,3 +1118,15 @@ The Soft shadow look (the ProPresenter church favourite: black, 35%, blur 20, st
 ## 2026-12-25: The box behind lines is darker
 
 The user asked for a darker "Box behind lines": the default box strength is 0.8 (was 0.6), so white words read over a white sky. Themes that set their own strength keep it. tst_themes expects 0.8 for the look.
+
+## 2026-12-28: A slide's own transition is used when it goes live
+
+The editor saved a transition per slide but Show never read it: every change used the Live panel's choice. Now a slide with its own (Cut, or Fade 0.5 s) changes the Slide layer that way, however it is sent (click, Next/Previous, loop, remote, MIDI, OSC), in the same scene snapshot as the slide. The editor's "Theme default" means "the Live panel's Transition choice" (themes have no transition of their own). The Media layer, clearing (Clear slide, Clear All) and backing-track cues always use the Live panel's choice.
+
+## 2026-12-28: No taskbar button for a full screen output on Windows
+
+A full screen output (audience or stage, and the key and fill windows) is a tool window on Windows (`Qt::Tool`), so the taskbar and Alt+Tab show only Lumen itself. An output in a window keeps its button. Other systems are unchanged (on macOS a tool window would hide when Lumen is not in front).
+
+## 2026-12-28: Fade is the default transition
+
+The user's choice. A new installation starts with the Live panel's Transition on Fade (it was Cut); anyone who has chosen one keeps it.

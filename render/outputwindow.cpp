@@ -342,14 +342,28 @@ void OutputWindow::place(QScreen *screen, bool fullscreen, QSize windowedSize)
     // A fullscreen output is what the audience sees: the screens stay on.
     // A window (setting up, testing on one screen) lets them sleep as usual.
     m_keepAwake.setActive(fullscreen);
+    Qt::WindowFlags flags = Qt::Window;
     if (fullscreen) {
-        m_window->setFlags(Qt::Window | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+        flags |= Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint;
+#ifdef Q_OS_WIN
+        // A tool window: no taskbar button and not in Alt+Tab (the operator's
+        // window is the one to switch to). A window keeps its button.
+        flags |= Qt::Tool;
+#endif
+    }
+#ifdef Q_OS_WIN
+    // The taskbar only notices the change when the window is shown again.
+    if (m_window->isVisible() && m_window->flags() != flags)
+        m_window->hide();
+#endif
+    if (fullscreen) {
+        m_window->setFlags(flags);
         m_window->setCursor(Qt::BlankCursor);
         if (screen)
             m_window->setGeometry(screen->geometry());
         m_window->showFullScreen();
     } else {
-        m_window->setFlags(Qt::Window);
+        m_window->setFlags(flags);
         m_window->unsetCursor();
         m_window->resize(windowedSize);
         if (screen) {

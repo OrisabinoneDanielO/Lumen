@@ -140,6 +140,9 @@ int main(int argc, char *argv[])
                 if (ok && index >= 0 && index < screens.size()) {
                     window->setScreen(screens.at(index));
                     window->setGeometry(screens.at(index)->geometry());
+#ifdef Q_OS_WIN
+                    window->setFlags(Qt::Tool); // no taskbar button
+#endif
                     window->showFullScreen();
                 } else {
                     window->resize(640, 360);

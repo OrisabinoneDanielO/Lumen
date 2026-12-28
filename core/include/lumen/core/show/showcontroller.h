@@ -24,8 +24,10 @@ public:
 
     void setContent(Layer layer, const Content &content);
     // Several layers in one change (one snapshot), e.g. a themed slide and
-    // its background, so no frame shows one without the other.
-    void setContents(const std::vector<std::pair<Layer, Content>> &changes);
+    // its background, so no frame shows one without the other. transitions:
+    // how layers change from now on, set in the same snapshot.
+    void setContents(const std::vector<std::pair<Layer, Content>> &changes,
+                     const std::vector<std::pair<Layer, Transition>> &transitions = {});
     void clear(Layer layer);
     // Sound beside the slides (an audio file as a video content); empty
     // content stops it.

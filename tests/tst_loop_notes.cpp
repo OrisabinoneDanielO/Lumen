@@ -72,6 +72,60 @@ class TestLoopNotes : public QObject
 private slots:
     void init() { QTest::failOnWarning(QRegularExpression(QStringLiteral("^(?!Populating font family aliases took |PulseAudioService: ).*"))); }
 
+    // A slide's own transition (the editor's SLIDE TRANSITION) is used when it
+    // goes live, however it is sent; one without ("Theme default") uses the
+    // Live panel's choice.
+    void aSlidesOwnTransitionIsUsed()
+    {
+        open();
+        // The sermon's second slide: fade, as the editor saves it.
+        auto groups = Repository<Group>(m_ui->database()).listChildren(idOf(QStringLiteral("[Sermon title]")));
+        QVERIFY(groups.ok() && !groups.value().empty());
+        std::vector<Slide> all;
+        for (const Group &group : groups.value()) {
+            const auto found = Repository<Slide>(m_ui->database()).listChildren(group.id);
+            QVERIFY(found.ok());
+            all.insert(all.end(), found.value().begin(), found.value().end());
+        }
+        QVERIFY(all.size() >= 3);
+        all[1].transition = {{"kind", "fade"}, {"durationMs", 500}};
+        QVERIFY(Repository<Slide>(m_ui->database()).update(all[1]).ok());
+        m_ui->controller->refreshAfterEdit();
+
+        auto *controller = m_ui->controller.get();
+        controller->setTransition(QStringLiteral("cut"));
+        const auto slideLayer = [this] { return m_ui->show.scene().layer(Layer::Slide).transition; };
+        const auto mediaLayer = [this] { return m_ui->show.scene().layer(Layer::Media).transition; };
+        controller->selectItem(sermon);
+        QVERIFY(controller->goLive(0));
+        QCOMPARE(slideLayer(), Transition::cut());
+
+        QSignalSpy changes(&m_ui->show, &ShowController::sceneChanged);
+        QVERIFY(controller->next());
+        QCOMPARE(changes.count(), 1); // the slide and its transition together
+        QCOMPARE(slideLayer(), Transition::fade(500));
+        QCOMPARE(mediaLayer(), Transition::cut());
+        QVERIFY(controller->next()); // one without its own
+        QCOMPARE(slideLayer(), Transition::cut());
+        QVERIFY(controller->previous());
+        QCOMPARE(slideLayer(), Transition::fade(500));
+
+        // Clearing is the Live panel's way.
+        controller->clearLayer(QStringLiteral("slide"));
+        QCOMPARE(slideLayer(), Transition::cut());
+        QVERIFY(controller->goLive(1));
+        controller->clearAll();
+        QCOMPARE(slideLayer(), Transition::cut());
+
+        // And a choice other than Cut comes back after it.
+        controller->setTransition(QStringLiteral("wipe"));
+        QVERIFY(controller->goLive(1));
+        QCOMPARE(slideLayer(), Transition::fade(500));
+        QVERIFY(controller->goLive(2));
+        QCOMPARE(slideLayer(), Transition::of(TransitionKind::Wipe, controller->transitionMs()));
+        controller->setTransition(QStringLiteral("cut"));
+    }
+
     // A loop: 8 s a slide unless the operator chose another, each slide for its
     // time, round and round.
     void loopAdvancesOnTime()

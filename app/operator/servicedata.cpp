@@ -175,6 +175,7 @@ Result<ItemView> loadPresentationView(Database &db, const QString &presentationI
                            media.mediaKind, media.mediaPath, media.thumbnail, slideTimer, timerName, {}};
             // The operator's choice for this video (Play once by default).
             made.notes = slide.notes;
+            made.transition = slide.transition;
             made.mediaLoop = p.metadata.value(QStringLiteral("videoLoop")).toBool();
             made.mediaFit = p.metadata.value(QStringLiteral("mediaFit")).toString();
             if (made.mediaKind == QLatin1String("audio") && made.text.isEmpty())

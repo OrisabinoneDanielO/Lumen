@@ -49,6 +49,16 @@ private slots:
         QCOMPARE(show.scene().sequence, quint64(1));
     }
 
+    // A slide's own transition arrives in the same snapshot as the slide.
+    void transitionsWithContents()
+    {
+        ShowController show;
+        QSignalSpy spy(&show, &ShowController::sceneChanged);
+        show.setContents({{Layer::Slide, Content::textContent("Verse 1")}}, {{Layer::Slide, Transition::fade(500)}});
+        QCOMPARE(spy.count(), 1);
+        QCOMPARE(show.scene().layer(Layer::Slide).transition, Transition::fade(500));
+    }
+
     // Batch 8: a themed slide and its background arrive in one snapshot.
     void severalLayersInOneChange()
     {
