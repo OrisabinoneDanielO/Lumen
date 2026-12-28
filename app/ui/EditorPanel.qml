@@ -17,6 +17,7 @@ Rectangle {
     component ChipButton: LText {
         id: chipButton
         signal activated()
+        property string tip
         width: 16
         height: 28
         horizontalAlignment: Text.AlignHCenter
@@ -24,9 +25,16 @@ Rectangle {
         color: Theme.textMuted
         font.pixelSize: 12
         MouseArea {
+            id: chipArea
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
+            hoverEnabled: true
             onClicked: chipButton.activated()
+        }
+        Loader {
+            active: chipButton.tip !== "" && chipArea.containsMouse
+            anchors.fill: parent
+            sourceComponent: LToolTip { text: chipButton.tip }
         }
     }
 
@@ -171,12 +179,14 @@ Rectangle {
                 }
                 Small {
                     objectName: "editorNew"
+                    tip: qsTr("Start a new set of slides")
                     text: qsTr("New slides")
                     visible: root.editor !== null
                     onClicked: root.editor.newPresentation(qsTr("New slides"))
                 }
                 Small {
                     objectName: "editorCancel"
+                    tip: qsTr("Throw away the changes since the last save")
                     text: qsTr("Cancel")
                     enabled: root.ready && root.editor.dirty
                     opacity: enabled ? 1 : 0.5
@@ -184,6 +194,7 @@ Rectangle {
                 }
                 Small {
                     objectName: "editorSave"
+                    tip: qsTr("Save the slides so they can go on the screen")
                     text: qsTr("Save")
                     variant: "primary"
                     enabled: root.ready && (root.editor.dirty || titleField.text !== root.editor.title)
@@ -240,6 +251,7 @@ Rectangle {
                             delegate: LButton {
                                 required property var modelData
                                 objectName: "insertSection-" + modelData.k
+                                tip: qsTr("Name the part at the cursor: %1").arg(modelData.t)
                                 text: "+ " + modelData.t
                                 implicitHeight: 24
                                 radius: 6
@@ -316,6 +328,7 @@ Rectangle {
                             delegate: LButton {
                                 required property var modelData
                                 objectName: "slideSize-" + modelData.n
+                                tip: qsTr("How much goes on each slide")
                                 text: modelData.t
                                 variant: root.ready && root.editor.linesPerSlide === modelData.n ? "primary" : "default"
                                 implicitHeight: 26
@@ -330,6 +343,7 @@ Rectangle {
                         spacing: 6
                         LButton {
                             objectName: "autoSplit"
+                            tip: qsTr("Split the words into slides again")
                             Layout.fillWidth: true
                             implicitHeight: 32
                             radius: 6
@@ -338,6 +352,7 @@ Rectangle {
                         }
                         LButton {
                             objectName: "editArrangement"
+                            tip: qsTr("Choose the order the parts play in")
                             Layout.fillWidth: true
                             implicitHeight: 32
                             radius: 6
@@ -382,6 +397,7 @@ Rectangle {
                                             visible: orderChip.index > 0
                                             text: "‹"
                                             Accessible.name: qsTr("Earlier")
+                                            tip: qsTr("Move earlier in the play order")
                                             onActivated: root.editor.moveInArrangement(orderChip.index, orderChip.index - 1)
                                         }
                                         LText {
@@ -395,6 +411,7 @@ Rectangle {
                                             visible: orderChip.index < root.editor.arrangement.length - 1
                                             text: "›"
                                             Accessible.name: qsTr("Later")
+                                            tip: qsTr("Move later in the play order")
                                             onActivated: root.editor.moveInArrangement(orderChip.index, orderChip.index + 1)
                                         }
                                         ChipButton {
@@ -402,6 +419,7 @@ Rectangle {
                                             visible: root.editor.arrangement.length > 1
                                             text: "×"
                                             Accessible.name: qsTr("Remove")
+                                            tip: qsTr("Take out of the play order")
                                             onActivated: root.editor.removeFromArrangement(orderChip.index)
                                         }
                                     }
@@ -421,6 +439,7 @@ Rectangle {
                                 delegate: LButton {
                                     required property string modelData
                                     objectName: "orderAdd-" + modelData
+                                    tip: qsTr("Add %1 to the play order").arg(modelData)
                                     implicitHeight: 28
                                     radius: 6
                                     text: "+ " + modelData
@@ -431,6 +450,7 @@ Rectangle {
                         }
                         LButton {
                             objectName: "orderReset"
+                            tip: qsTr("Play the parts in the order they are written")
                             implicitHeight: 28
                             radius: 6
                             text: qsTr("As written")
@@ -464,16 +484,17 @@ Rectangle {
                     }
                     Repeater {
                         model: [
-                            { type: "text", label: qsTr("Text box") },
-                            { type: "shape", label: qsTr("Shape") },
-                            { type: "image", label: qsTr("Image") },
-                            { type: "video", label: qsTr("Video") },
-                            { type: "clock", label: qsTr("Clock") },
-                            { type: "timer", label: qsTr("Countdown") }
+                            { type: "text", label: qsTr("Text box"), tip: qsTr("Add a box of words") },
+                            { type: "shape", label: qsTr("Shape"), tip: qsTr("Add a coloured shape") },
+                            { type: "image", label: qsTr("Image"), tip: qsTr("Add a picture from a file") },
+                            { type: "video", label: qsTr("Video"), tip: qsTr("Add a video from a file") },
+                            { type: "clock", label: qsTr("Clock"), tip: qsTr("Add a clock") },
+                            { type: "timer", label: qsTr("Countdown"), tip: qsTr("Add a countdown") }
                         ]
                         delegate: LButton {
                             required property var modelData
                             objectName: "editorInsert-" + modelData.type
+                            tip: modelData.tip
                             text: modelData.label
                             implicitHeight: 32
                             enabled: root.ready && root.editor.canInsert
@@ -733,16 +754,19 @@ Rectangle {
                         spacing: 6
                         Small {
                             objectName: "editorAddSlide"
+                            tip: qsTr("Add a new slide")
                             text: qsTr("+ Slide")
                             onClicked: root.editor.addSlide()
                         }
                         Small {
                             objectName: "editorDuplicateSlide"
+                            tip: qsTr("Copy this slide")
                             text: qsTr("Duplicate")
                             onClicked: root.editor.duplicateSlide()
                         }
                         Small {
                             objectName: "editorRemoveSlide"
+                            tip: qsTr("Delete this slide")
                             text: qsTr("Delete")
                             onClicked: root.editor.removeSlide()
                         }
@@ -857,6 +881,7 @@ Rectangle {
                             spacing: 6
                             Small {
                                 objectName: "editorSizeDown"
+                                tip: qsTr("Smaller text")
                                 text: "−"
                                 onClicked: root.editor.setStyle("size", Math.max(12, (root.style.size || 64) - 4))
                             }
@@ -868,6 +893,7 @@ Rectangle {
                             }
                             Small {
                                 objectName: "editorSizeUp"
+                                tip: qsTr("Bigger text")
                                 text: "+"
                                 onClicked: root.editor.setStyle("size", Math.min(400, (root.style.size || 64) + 4))
                             }
@@ -876,10 +902,11 @@ Rectangle {
                             visible: root.textLike
                             spacing: 6
                             Repeater {
-                                model: [{ v: "left", l: qsTr("Left") }, { v: "center", l: qsTr("Centre") }, { v: "right", l: qsTr("Right") }]
+                                model: [{ v: "left", l: qsTr("Left"), tip: qsTr("Line the words up on the left") }, { v: "center", l: qsTr("Centre"), tip: qsTr("Centre the words") }, { v: "right", l: qsTr("Right"), tip: qsTr("Line the words up on the right") }]
                                 delegate: Choice {
                                     required property var modelData
                                     objectName: "editorAlign-" + modelData.v
+                                    tip: modelData.tip
                                     text: modelData.l
                                     chosen: (root.style.align || "center") === modelData.v
                                     onClicked: root.editor.setStyle("align", modelData.v)
@@ -897,24 +924,28 @@ Rectangle {
                             spacing: 6
                             Choice {
                                 objectName: "editorBold"
+                                tip: qsTr("Make the words bold")
                                 text: qsTr("Bold")
                                 chosen: root.style.bold === true
                                 onClicked: root.editor.setStyle("bold", !chosen)
                             }
                             Choice {
                                 objectName: "editorShadow"
+                                tip: qsTr("Put a shadow behind the words")
                                 text: qsTr("Drop shadow")
                                 chosen: root.style.shadow === true
                                 onClicked: root.editor.setStyle("shadow", !chosen)
                             }
                             Choice {
                                 objectName: "editorOutline"
+                                tip: qsTr("Draw a line round the letters")
                                 text: qsTr("Outline")
                                 chosen: (root.style.outline || 0) > 0
                                 onClicked: root.editor.setStyle("outline", chosen ? 0 : 2)
                             }
                             Choice {
                                 objectName: "editorFit"
+                                tip: qsTr("Make long words smaller so they fit the box")
                                 text: qsTr("Shrink to fit")
                                 chosen: root.style.fit !== false
                                 onClicked: root.editor.setStyle("fit", !chosen)
@@ -935,12 +966,14 @@ Rectangle {
                             }
                             Choice {
                                 objectName: "editorReadableHelp"
+                                tip: qsTr("Outline and shadow over pictures and video")
                                 text: qsTr("Help")
                                 chosen: root.style.readable !== "off"
                                 onClicked: root.editor.setStyle("readable", "help")
                             }
                             Choice {
                                 objectName: "editorReadableOff"
+                                tip: qsTr("Leave the words as you set them")
                                 text: qsTr("Off")
                                 chosen: root.style.readable === "off"
                                 onClicked: root.editor.setStyle("readable", "off")
@@ -951,12 +984,14 @@ Rectangle {
                             spacing: 6
                             Choice {
                                 objectName: "editorClock24"
+                                tip: qsTr("Show the time like 18:30")
                                 text: qsTr("24-hour")
                                 chosen: (root.style.format || "hh:mm") === "hh:mm"
                                 onClicked: root.editor.setStyle("format", "hh:mm")
                             }
                             Choice {
                                 objectName: "editorClock12"
+                                tip: qsTr("Show the time like 6:30 PM")
                                 text: qsTr("12-hour")
                                 chosen: root.style.format === "h:mm AP"
                                 onClicked: root.editor.setStyle("format", "h:mm AP")
@@ -988,12 +1023,14 @@ Rectangle {
                             spacing: 6
                             Choice {
                                 objectName: "editorShapeRect"
+                                tip: qsTr("Make the shape a rectangle")
                                 text: qsTr("Rectangle")
                                 chosen: root.style.shape !== "ellipse"
                                 onClicked: root.editor.setStyle("shape", "rect")
                             }
                             Choice {
                                 objectName: "editorShapeEllipse"
+                                tip: qsTr("Make the shape an ellipse")
                                 text: qsTr("Ellipse")
                                 chosen: root.style.shape === "ellipse"
                                 onClicked: root.editor.setStyle("shape", "ellipse")
@@ -1012,12 +1049,14 @@ Rectangle {
                             spacing: 6
                             Choice {
                                 objectName: "editorFitContain"
+                                tip: qsTr("Show the whole picture")
                                 text: qsTr("Fit")
                                 chosen: root.style.fit !== "cover"
                                 onClicked: root.editor.setStyle("fit", "contain")
                             }
                             Choice {
                                 objectName: "editorFitCover"
+                                tip: qsTr("Fill the box, cutting off the edges")
                                 text: qsTr("Fill")
                                 chosen: root.style.fit === "cover"
                                 onClicked: root.editor.setStyle("fit", "cover")
@@ -1028,12 +1067,14 @@ Rectangle {
                             spacing: 6
                             Small {
                                 objectName: "editorUndo"
+                                tip: qsTr("Undo the last change")
                                 text: qsTr("Undo")
                                 enabled: root.ready && root.editor.canUndo
                                 onClicked: root.editor.undo()
                             }
                             Small {
                                 objectName: "editorRedo"
+                                tip: qsTr("Bring back the change you undid")
                                 text: qsTr("Redo")
                                 enabled: root.ready && root.editor.canRedo
                                 onClicked: root.editor.redo()
@@ -1045,26 +1086,31 @@ Rectangle {
                             spacing: 6
                             Small {
                                 objectName: "editorRaise"
+                                tip: qsTr("Bring one step forward")
                                 text: qsTr("Forward")
                                 onClicked: root.editor.raise()
                             }
                             Small {
                                 objectName: "editorLower"
+                                tip: qsTr("Send one step back")
                                 text: qsTr("Back")
                                 onClicked: root.editor.lower()
                             }
                             Small {
                                 objectName: "editorToFront"
+                                tip: qsTr("Put in front of everything")
                                 text: qsTr("To front")
                                 onClicked: root.editor.toFront()
                             }
                             Small {
                                 objectName: "editorToBack"
+                                tip: qsTr("Put behind everything")
                                 text: qsTr("To back")
                                 onClicked: root.editor.toBack()
                             }
                             Small {
                                 objectName: "editorDelete"
+                                tip: qsTr("Delete this element")
                                 text: qsTr("Delete")
                                 variant: "warn"
                                 onClicked: root.editor.removeElement()
@@ -1090,10 +1136,11 @@ Rectangle {
                             width: parent.width
                             spacing: 6
                             Repeater {
-                                model: [{ v: "theme", l: qsTr("Live panel's choice") }, { v: "cut", l: qsTr("Cut") }, { v: "fade", l: qsTr("Fade") }]
+                                model: [{ v: "theme", l: qsTr("Live panel's choice"), tip: qsTr("Use the transition chosen in the Live panel") }, { v: "cut", l: qsTr("Cut"), tip: qsTr("Change slides at once") }, { v: "fade", l: qsTr("Fade"), tip: qsTr("Fade from one slide to the next") }]
                                 delegate: Choice {
                                     required property var modelData
                                     objectName: "editorTransition-" + modelData.v
+                                    tip: modelData.tip
                                     text: modelData.l
                                     chosen: root.ready && root.editor.transition === modelData.v
                                     onClicked: root.editor.setTransition(modelData.v)

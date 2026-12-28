@@ -1153,3 +1153,9 @@ With Fade as the default transition, starting sends it to the output, so the sce
 Changing "Verses per slide" while the passage is live now lays it out anew and sends the slide holding the verse that was on the screen, so the output matches the window. Before, the window said "not live" while the old slide was still on air. In Edit nothing is sent (Edit never changes the screen).
 
 The slide editor's per-slide transition "Theme default" is renamed "Live panel's choice", which is what it does.
+## 2026-12-28: the Media tab's bar is one line
+
+The "⋯" menu now takes the less used buttons whenever the whole bar does not
+fit beside the tabs (it was: windows under 1320 wide), so at 1440 the bar no
+longer wraps onto two lines. "Import media…" is now "Import…" with a tip.
+Tests that press "For all songs", Remove or a card size open "⋯" first.

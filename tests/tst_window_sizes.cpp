@@ -83,6 +83,47 @@ private slots:
         QTest::failOnWarning(QRegularExpression(QStringLiteral("\\.qml:")));
     }
 
+    // The Media tab's buttons are one row at every width, in every language,
+    // with a video chosen and a logo of the church's own; at 1440 (the
+    // window's own size) beside the tabs.
+    void mediaBarOnOneLine_data()
+    {
+        QTest::addColumn<QSize>("size");
+        QTest::addColumn<QString>("language");
+        for (const QSize size : {QSize(1024, 697), QSize(1280, 650), QSize(1366, 697), QSize(1440, 900)})
+            for (const char *language : {"en", "es", "fr", "pt"})
+                QTest::newRow(qPrintable(QStringLiteral("%1 %2").arg(size.width()).arg(QLatin1String(language))))
+                    << size << QString::fromLatin1(language);
+    }
+    void mediaBarOnOneLine()
+    {
+        QFETCH(QSize, size);
+        QFETCH(QString, language);
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.language->choose(language));
+        ui.window->resize(size);
+        QTRY_COMPARE(ui.window->size(), size);
+        ui.controller->importMedia({QUrl::fromLocalFile(media("clip-360p-h264.mp4"))});
+        ui.controller->setLogoMedia(media("bars-720p.png"));
+        ui.item(QStringLiteral("library"))->setProperty("page", 2);
+        QVERIFY(ui.controller->showMedia(0));
+        ui.settle();
+        QQuickItem *bar = ui.item(QStringLiteral("importMedia"))->parentItem();
+        QList<qreal> tops;
+        for (QQuickItem *child : bar->childItems())
+            if (child->isVisible() && child->width() > 0) {
+                tops << child->y();
+                QVERIFY2(child->x() + child->width() <= bar->width() + 0.5, qPrintable(child->objectName()));
+            }
+        QVERIFY(tops.size() > 3);
+        for (qreal top : std::as_const(tops))
+            QCOMPARE(top, tops.first());
+        if (size.width() == 1440)
+            QVERIFY(ui.item(QStringLiteral("libraryHeader"))->height() <= 40);
+    }
+
     void everythingFits_data()
     {
         QTest::addColumn<QSize>("size");
@@ -164,10 +205,11 @@ private slots:
                                    "cameraButton", "importMedia"};
         const QStringList secondary{"useForAllSongs", "useForAllScriptures", "useAsLogo", "resetLogo", "removeMedia",
                                     "mediaSizeRow"};
-        // Under 1320 wide the rest is in the bar's "⋯" menu (one line, so
-        // the pictures keep their room).
+        // Where it does not all fit beside the tabs, the rest is in the bar's
+        // "⋯" menu (one line, so the pictures keep their room).
         const bool folded = library->property("mediaFold").toBool();
-        QCOMPARE(folded, size.width() < 1320);
+        if (size.width() < 1440)
+            QVERIFY(folded);
         QVERIFY2(checkBar(ui, tabs + mediaBar + (folded ? QStringList{"mediaMoreButton"} : secondary), libraryArea,
                           true, &problem),
                  qPrintable(QStringLiteral("Media: ") + problem));

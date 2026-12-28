@@ -294,12 +294,24 @@
         <translation>Rien de ceci n&apos;arrive à l&apos;écran avant l&apos;enregistrement.</translation>
     </message>
     <message>
+        <source>Start a new set of slides</source>
+        <translation>Commencer une nouvelle série de diapos</translation>
+    </message>
+    <message>
         <source>New slides</source>
         <translation>Nouvelles diapositives</translation>
     </message>
     <message>
+        <source>Throw away the changes since the last save</source>
+        <translation>Abandonner les changements depuis le dernier enregistrement</translation>
+    </message>
+    <message>
         <source>Cancel</source>
         <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Save the slides so they can go on the screen</source>
+        <translation>Enregistrer les diapos pour pouvoir les afficher</translation>
     </message>
     <message>
         <source>Save</source>
@@ -338,6 +350,10 @@
         <translation>Fin</translation>
     </message>
     <message>
+        <source>Name the part at the cursor: %1</source>
+        <translation>Nommer la partie au curseur : %1</translation>
+    </message>
+    <message>
         <source>Slide size</source>
         <translation>Taille des diapos</translation>
     </message>
@@ -354,8 +370,20 @@
         <translation>Selon l&apos;écran</translation>
     </message>
     <message>
+        <source>How much goes on each slide</source>
+        <translation>Ce que contient chaque diapo</translation>
+    </message>
+    <message>
+        <source>Split the words into slides again</source>
+        <translation>Redécouper les paroles en diapos</translation>
+    </message>
+    <message>
         <source>Auto-split slides</source>
         <translation>Découpage auto des diapos</translation>
+    </message>
+    <message>
+        <source>Choose the order the parts play in</source>
+        <translation>Choisir l’ordre des parties</translation>
     </message>
     <message>
         <source>Edit arrangement</source>
@@ -374,16 +402,36 @@
         <translation>Plus tôt</translation>
     </message>
     <message>
+        <source>Move earlier in the play order</source>
+        <translation>Placer plus tôt dans l’ordre</translation>
+    </message>
+    <message>
         <source>Later</source>
         <translation>Plus tard</translation>
+    </message>
+    <message>
+        <source>Move later in the play order</source>
+        <translation>Placer plus tard dans l’ordre</translation>
     </message>
     <message>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>
     <message>
+        <source>Take out of the play order</source>
+        <translation>Retirer de l’ordre</translation>
+    </message>
+    <message>
         <source>Add a group:</source>
         <translation>Ajouter un groupe :</translation>
+    </message>
+    <message>
+        <source>Add %1 to the play order</source>
+        <translation>Ajouter %1 à l’ordre</translation>
+    </message>
+    <message>
+        <source>Play the parts in the order they are written</source>
+        <translation>Jouer les parties dans l’ordre écrit</translation>
     </message>
     <message>
         <source>As written</source>
@@ -398,36 +446,72 @@
         <translation>Zone de texte</translation>
     </message>
     <message>
+        <source>Add a box of words</source>
+        <translation>Ajouter une zone de texte</translation>
+    </message>
+    <message>
         <source>Shape</source>
         <translation>Forme</translation>
+    </message>
+    <message>
+        <source>Add a coloured shape</source>
+        <translation>Ajouter une forme colorée</translation>
     </message>
     <message>
         <source>Image</source>
         <translation>Image</translation>
     </message>
     <message>
+        <source>Add a picture from a file</source>
+        <translation>Ajouter une image depuis un fichier</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>Vidéo</translation>
+    </message>
+    <message>
+        <source>Add a video from a file</source>
+        <translation>Ajouter une vidéo depuis un fichier</translation>
     </message>
     <message>
         <source>Clock</source>
         <translation>Horloge</translation>
     </message>
     <message>
+        <source>Add a clock</source>
+        <translation>Ajouter une horloge</translation>
+    </message>
+    <message>
         <source>Countdown</source>
         <translation>Compte à rebours</translation>
+    </message>
+    <message>
+        <source>Add a countdown</source>
+        <translation>Ajouter un compte à rebours</translation>
     </message>
     <message>
         <source>Slide %1, %2</source>
         <translation>Diapositive %1, %2</translation>
     </message>
     <message>
+        <source>Add a new slide</source>
+        <translation>Ajouter une diapo</translation>
+    </message>
+    <message>
         <source>+ Slide</source>
         <translation>+ Diapo</translation>
     </message>
     <message>
+        <source>Copy this slide</source>
+        <translation>Copier cette diapo</translation>
+    </message>
+    <message>
         <source>Duplicate</source>
         <translation>Dupliquer</translation>
+    </message>
+    <message>
+        <source>Delete this slide</source>
+        <translation>Supprimer cette diapo</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -470,8 +554,16 @@
         <translation>Cliquez sur un élément de la diapositive pour le styliser, ou insérez-en un.</translation>
     </message>
     <message>
+        <source>Smaller text</source>
+        <translation>Texte plus petit</translation>
+    </message>
+    <message>
         <source>%1 px</source>
         <translation>%1 px</translation>
+    </message>
+    <message>
+        <source>Bigger text</source>
+        <translation>Texte plus grand</translation>
     </message>
     <message>
         <source>Left</source>
@@ -486,16 +578,44 @@
         <translation>Droite</translation>
     </message>
     <message>
+        <source>Line the words up on the left</source>
+        <translation>Aligner le texte à gauche</translation>
+    </message>
+    <message>
+        <source>Centre the words</source>
+        <translation>Centrer le texte</translation>
+    </message>
+    <message>
+        <source>Line the words up on the right</source>
+        <translation>Aligner le texte à droite</translation>
+    </message>
+    <message>
+        <source>Make the words bold</source>
+        <translation>Mettre le texte en gras</translation>
+    </message>
+    <message>
         <source>Bold</source>
         <translation>Gras</translation>
+    </message>
+    <message>
+        <source>Put a shadow behind the words</source>
+        <translation>Ajouter une ombre derrière le texte</translation>
     </message>
     <message>
         <source>Drop shadow</source>
         <translation>Ombre portée</translation>
     </message>
     <message>
+        <source>Draw a line round the letters</source>
+        <translation>Tracer un contour autour des lettres</translation>
+    </message>
+    <message>
         <source>Outline</source>
         <translation>Contour</translation>
+    </message>
+    <message>
+        <source>Make long words smaller so they fit the box</source>
+        <translation>Réduire un long texte pour qu’il tienne dans la zone</translation>
     </message>
     <message>
         <source>Shrink to fit</source>
@@ -506,48 +626,108 @@
         <translation>Garder lisible</translation>
     </message>
     <message>
+        <source>Outline and shadow over pictures and video</source>
+        <translation>Contour et ombre sur les images et vidéos</translation>
+    </message>
+    <message>
         <source>Help</source>
         <translation>Aider</translation>
+    </message>
+    <message>
+        <source>Leave the words as you set them</source>
+        <translation>Laisser le texte tel que réglé</translation>
     </message>
     <message>
         <source>Off</source>
         <translation>Désactivé</translation>
     </message>
     <message>
+        <source>Show the time like 18:30</source>
+        <translation>Afficher l’heure comme 18:30</translation>
+    </message>
+    <message>
         <source>24-hour</source>
         <translation>24 heures</translation>
+    </message>
+    <message>
+        <source>Show the time like 6:30 PM</source>
+        <translation>Afficher l’heure comme 6:30 PM</translation>
     </message>
     <message>
         <source>12-hour</source>
         <translation>12 heures</translation>
     </message>
     <message>
+        <source>Make the shape a rectangle</source>
+        <translation>Faire de la forme un rectangle</translation>
+    </message>
+    <message>
         <source>Rectangle</source>
         <translation>Rectangle</translation>
+    </message>
+    <message>
+        <source>Make the shape an ellipse</source>
+        <translation>Faire de la forme une ellipse</translation>
     </message>
     <message>
         <source>Ellipse</source>
         <translation>Ellipse</translation>
     </message>
     <message>
+        <source>Show the whole picture</source>
+        <translation>Afficher l’image entière</translation>
+    </message>
+    <message>
         <source>Fit</source>
         <translation>Ajuster</translation>
+    </message>
+    <message>
+        <source>Fill the box, cutting off the edges</source>
+        <translation>Remplir la zone en rognant les bords</translation>
     </message>
     <message>
         <source>Fill</source>
         <translation>Remplir</translation>
     </message>
     <message>
+        <source>Undo the last change</source>
+        <translation>Annuler le dernier changement</translation>
+    </message>
+    <message>
         <source>Undo</source>
         <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Bring back the change you undid</source>
+        <translation>Rétablir le changement annulé</translation>
+    </message>
+    <message>
+        <source>Bring one step forward</source>
+        <translation>Avancer d’un niveau</translation>
+    </message>
+    <message>
+        <source>Send one step back</source>
+        <translation>Reculer d’un niveau</translation>
+    </message>
+    <message>
+        <source>Put in front of everything</source>
+        <translation>Mettre devant tout</translation>
     </message>
     <message>
         <source>To front</source>
         <translation>Au premier plan</translation>
     </message>
     <message>
+        <source>Put behind everything</source>
+        <translation>Mettre derrière tout</translation>
+    </message>
+    <message>
         <source>To back</source>
         <translation>À l&apos;arrière-plan</translation>
+    </message>
+    <message>
+        <source>Delete this element</source>
+        <translation>Supprimer cet élément</translation>
     </message>
     <message>
         <source>Fade</source>
@@ -556,6 +736,18 @@
     <message>
         <source>Live panel&apos;s choice</source>
         <translation>Choix du panneau Direct</translation>
+    </message>
+    <message>
+        <source>Use the transition chosen in the Live panel</source>
+        <translation>Utiliser la transition choisie dans le panneau Direct</translation>
+    </message>
+    <message>
+        <source>Change slides at once</source>
+        <translation>Changer de diapo d’un coup</translation>
+    </message>
+    <message>
+        <source>Fade from one slide to the next</source>
+        <translation>Fondre d’une diapo à la suivante</translation>
     </message>
     <message>
         <source>NOTES (PRIVATE)</source>
@@ -854,10 +1046,6 @@
         <translation>XL</translation>
     </message>
     <message>
-        <source>Import media…</source>
-        <translation>Importer des médias…</translation>
-    </message>
-    <message>
         <source>More media actions</source>
         <translation>Plus d’actions sur les médias</translation>
     </message>
@@ -1100,6 +1288,14 @@
     <message>
         <source>OpenLP library (songs.sqlite)</source>
         <translation>Bibliothèque OpenLP (songs.sqlite)</translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation>Importer…</translation>
+    </message>
+    <message>
+        <source>Add videos and pictures from this computer</source>
+        <translation>Ajouter des vidéos et des images de cet ordinateur</translation>
     </message>
     <message>
         <source>No camera found. Connect a webcam, a USB camera or an HDMI capture card, then press Camera ▾ again.</source>
@@ -2011,8 +2207,88 @@
         <translation>Revenir à sa place prédéfinie</translation>
     </message>
     <message>
+        <source>Small</source>
+        <translation>Petit</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Moyen</translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation>Grand</translation>
+    </message>
+    <message>
+        <source>Near the top of the screen</source>
+        <translation>Près du haut de l’écran</translation>
+    </message>
+    <message>
+        <source>In the middle of the screen</source>
+        <translation>Au milieu de l’écran</translation>
+    </message>
+    <message>
+        <source>Near the bottom of the screen</source>
+        <translation>Près du bas de l’écran</translation>
+    </message>
+    <message>
+        <source>On the left of the screen</source>
+        <translation>À gauche de l’écran</translation>
+    </message>
+    <message>
+        <source>On the right of the screen</source>
+        <translation>À droite de l’écran</translation>
+    </message>
+    <message>
+        <source>Show no picture</source>
+        <translation>N’afficher aucune image</translation>
+    </message>
+    <message>
+        <source>Use a picture from this computer</source>
+        <translation>Utiliser une image de cet ordinateur</translation>
+    </message>
+    <message>
+        <source>Drag the props where you want them on the screen</source>
+        <translation>Faire glisser les éléments à l’endroit voulu sur l’écran</translation>
+    </message>
+    <message>
+        <source>Show the centre text and lower third across the whole screen</source>
+        <translation>Afficher le texte central et le tiers inférieur sur tout l’écran</translation>
+    </message>
+    <message>
+        <source>Take this prop off the screen</source>
+        <translation>Retirer cet élément de l’écran</translation>
+    </message>
+    <message>
+        <source>Put this prop on the screen</source>
+        <translation>Mettre cet élément à l’écran</translation>
+    </message>
+    <message>
+        <source>Change this prop</source>
+        <translation>Modifier cet élément</translation>
+    </message>
+    <message>
+        <source>Delete this prop</source>
+        <translation>Supprimer cet élément</translation>
+    </message>
+    <message>
+        <source>Keep it in place even when it covers the words</source>
+        <translation>Le laisser en place même s’il couvre le texte</translation>
+    </message>
+    <message>
+        <source>Show no logo</source>
+        <translation>N’afficher aucun logo</translation>
+    </message>
+    <message>
         <source>Choose a corner picture</source>
         <translation>Choisir une image de coin</translation>
+    </message>
+    <message>
+        <source>Use the usual colour</source>
+        <translation>Utiliser la couleur habituelle</translation>
+    </message>
+    <message>
+        <source>How solid the box is</source>
+        <translation>Opacité du cadre</translation>
     </message>
     <message>
         <source>+ NEW PROP</source>
@@ -3707,16 +3983,40 @@
         <translation>Paroles</translation>
     </message>
     <message>
+        <source>Type or edit the words</source>
+        <translation>Saisir ou modifier les paroles</translation>
+    </message>
+    <message>
         <source>Slides</source>
         <translation>Diapositives</translation>
+    </message>
+    <message>
+        <source>See each slide</source>
+        <translation>Voir chaque diapo</translation>
     </message>
     <message>
         <source>Theme</source>
         <translation>Thème</translation>
     </message>
     <message>
+        <source>Choose the theme</source>
+        <translation>Choisir le thème</translation>
+    </message>
+    <message>
         <source>None</source>
         <translation>Aucun</translation>
+    </message>
+    <message>
+        <source>Choose what is behind the words</source>
+        <translation>Choisir ce qui est derrière le texte</translation>
+    </message>
+    <message>
+        <source>Choose the font</source>
+        <translation>Choisir la police</translation>
+    </message>
+    <message>
+        <source>Smaller text</source>
+        <translation>Texte plus petit</translation>
     </message>
     <message>
         <source>Smaller</source>
@@ -3727,12 +4027,24 @@
         <translation>%1 px</translation>
     </message>
     <message>
+        <source>Bigger text</source>
+        <translation>Texte plus grand</translation>
+    </message>
+    <message>
         <source>Larger</source>
         <translation>Plus grand</translation>
     </message>
     <message>
+        <source>Make the words bold</source>
+        <translation>Mettre le texte en gras</translation>
+    </message>
+    <message>
         <source>Bold</source>
         <translation>Gras</translation>
+    </message>
+    <message>
+        <source>Make the words italic</source>
+        <translation>Mettre le texte en italique</translation>
     </message>
     <message>
         <source>Italic</source>
@@ -3749,6 +4061,10 @@
     <message>
         <source>Align right</source>
         <translation>Aligner à droite</translation>
+    </message>
+    <message>
+        <source>Drop this song&apos;s own look and use the theme&apos;s</source>
+        <translation>Abandonner l’apparence propre de ce chant et utiliser celle du thème</translation>
     </message>
     <message>
         <source>Use theme look</source>
@@ -3769,6 +4085,10 @@
     <message>
         <source>Fit screen</source>
         <translation>Selon l&apos;écran</translation>
+    </message>
+    <message>
+        <source>How much goes on each slide</source>
+        <translation>Ce que contient chaque diapo</translation>
     </message>
     <message>
         <source>BACKGROUND</source>
@@ -3817,6 +4137,14 @@
     <message>
         <source>+ Ending</source>
         <translation>+ Ending</translation>
+    </message>
+    <message>
+        <source>Name the part at the cursor</source>
+        <translation>Nommer la partie au curseur</translation>
+    </message>
+    <message>
+        <source>Start a new slide at the cursor</source>
+        <translation>Commencer une nouvelle diapo au curseur</translation>
     </message>
     <message>
         <source>Break slide here</source>
@@ -3981,8 +4309,20 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>(à la fin)</translation>
     </message>
     <message>
+        <source>Close without saving</source>
+        <translation>Fermer sans enregistrer</translation>
+    </message>
+    <message>
         <source>Cancel</source>
         <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>Save the changes to the song</source>
+        <translation>Enregistrer les changements du chant</translation>
+    </message>
+    <message>
+        <source>Add the song to the library</source>
+        <translation>Ajouter le chant à la bibliothèque</translation>
     </message>
     <message>
         <source>Save</source>
@@ -4282,12 +4622,24 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation> · par défaut</translation>
     </message>
     <message>
+        <source>Make a new theme</source>
+        <translation>Créer un nouveau thème</translation>
+    </message>
+    <message>
         <source>New theme</source>
         <translation>Nouveau thème</translation>
     </message>
     <message>
+        <source>Copy this theme</source>
+        <translation>Copier ce thème</translation>
+    </message>
+    <message>
         <source>Duplicate theme</source>
         <translation>Dupliquer le thème</translation>
+    </message>
+    <message>
+        <source>Delete this theme</source>
+        <translation>Supprimer ce thème</translation>
     </message>
     <message>
         <source>Delete theme…</source>
@@ -4334,12 +4686,24 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Style</translation>
     </message>
     <message>
+        <source>Make the words bold</source>
+        <translation>Mettre le texte en gras</translation>
+    </message>
+    <message>
         <source>Bold</source>
         <translation>Gras</translation>
     </message>
     <message>
+        <source>Make the words italic</source>
+        <translation>Mettre le texte en italique</translation>
+    </message>
+    <message>
         <source>Italic</source>
         <translation>Italique</translation>
+    </message>
+    <message>
+        <source>Show the words in capital letters</source>
+        <translation>Afficher le texte en majuscules</translation>
     </message>
     <message>
         <source>ALL CAPS</source>
@@ -4354,20 +4718,80 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Taille min.</translation>
     </message>
     <message>
+        <source>Show the second language in capital letters</source>
+        <translation>Afficher la seconde langue en majuscules</translation>
+    </message>
+    <message>
         <source>Outline colour</source>
         <translation>Couleur du contour</translation>
+    </message>
+    <message>
+        <source>Line the words up on the left</source>
+        <translation>Aligner le texte à gauche</translation>
+    </message>
+    <message>
+        <source>Centre the words</source>
+        <translation>Centrer le texte</translation>
+    </message>
+    <message>
+        <source>Line the words up on the right</source>
+        <translation>Aligner le texte à droite</translation>
+    </message>
+    <message>
+        <source>Put the words at the top</source>
+        <translation>Placer le texte en haut</translation>
+    </message>
+    <message>
+        <source>Put the words in the middle</source>
+        <translation>Placer le texte au milieu</translation>
+    </message>
+    <message>
+        <source>Put the words at the bottom</source>
+        <translation>Placer le texte en bas</translation>
+    </message>
+    <message>
+        <source>No line round the letters</source>
+        <translation>Aucun contour autour des lettres</translation>
+    </message>
+    <message>
+        <source>A thin line round the letters</source>
+        <translation>Un contour fin autour des lettres</translation>
+    </message>
+    <message>
+        <source>A thick line round the letters</source>
+        <translation>Un contour épais autour des lettres</translation>
+    </message>
+    <message>
+        <source>Put a shadow behind the words</source>
+        <translation>Ajouter une ombre derrière le texte</translation>
+    </message>
+    <message>
+        <source>No shadow</source>
+        <translation>Aucune ombre</translation>
     </message>
     <message>
         <source>Keep readable</source>
         <translation>Garder lisible</translation>
     </message>
     <message>
+        <source>Leave the words as you set them</source>
+        <translation>Laisser le texte tel que réglé</translation>
+    </message>
+    <message>
         <source>Help</source>
         <translation>Aider</translation>
     </message>
     <message>
+        <source>Outline, shadow or a band when the words are hard to read</source>
+        <translation>Contour, ombre ou bandeau quand le texte est difficile à lire</translation>
+    </message>
+    <message>
         <source>Choose for me</source>
         <translation>Choisir pour moi</translation>
+    </message>
+    <message>
+        <source>Also pick light or dark words to suit the picture</source>
+        <translation>Choisir aussi un texte clair ou sombre selon l’image</translation>
     </message>
     <message>
         <source>LOOKS OVER PICTURES AND VIDEO</source>
@@ -4382,20 +4806,48 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Comme EasyWorship</translation>
     </message>
     <message>
+        <source>White words with a strong outline and shadow</source>
+        <translation>Texte blanc avec contour et ombre marqués</translation>
+    </message>
+    <message>
         <source>Soft shadow</source>
         <translation>Ombre douce</translation>
+    </message>
+    <message>
+        <source>A soft shadow behind the words</source>
+        <translation>Une ombre douce derrière le texte</translation>
     </message>
     <message>
         <source>Box behind lines</source>
         <translation>Fond derrière les lignes</translation>
     </message>
     <message>
+        <source>A box behind each line</source>
+        <translation>Un cadre derrière chaque ligne</translation>
+    </message>
+    <message>
         <source>Dim the video</source>
         <translation>Assombrir la vidéo</translation>
     </message>
     <message>
+        <source>Darken the picture behind the words</source>
+        <translation>Assombrir l’image derrière le texte</translation>
+    </message>
+    <message>
         <source>Blur the video</source>
         <translation>Flouter la vidéo</translation>
+    </message>
+    <message>
+        <source>Blur the picture behind the words</source>
+        <translation>Flouter l’image derrière le texte</translation>
+    </message>
+    <message>
+        <source>No extra help behind the words</source>
+        <translation>Aucune aide supplémentaire derrière le texte</translation>
+    </message>
+    <message>
+        <source>Show the finer settings of the look</source>
+        <translation>Afficher les réglages fins de l’apparence</translation>
     </message>
     <message>
         <source>More…</source>
@@ -4434,8 +4886,24 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Assombrir derrière le texte</translation>
     </message>
     <message>
+        <source>Words may go nearer the edges</source>
+        <translation>Le texte peut s’approcher des bords</translation>
+    </message>
+    <message>
+        <source>The usual space round the words</source>
+        <translation>L’espace habituel autour du texte</translation>
+    </message>
+    <message>
+        <source>More space round the words</source>
+        <translation>Plus d’espace autour du texte</translation>
+    </message>
+    <message>
         <source>BACKGROUND</source>
         <translation>ARRIÈRE-PLAN</translation>
+    </message>
+    <message>
+        <source>No background of its own</source>
+        <translation>Aucun arrière-plan propre</translation>
     </message>
     <message>
         <source>Picture or video</source>
@@ -4448,6 +4916,10 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
     <message>
         <source>Picture: %1</source>
         <translation>Image : %1</translation>
+    </message>
+    <message>
+        <source>Use a picture or video from this computer</source>
+        <translation>Utiliser une image ou une vidéo de cet ordinateur</translation>
     </message>
     <message>
         <source>From a file…</source>
@@ -4474,16 +4946,36 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Sous le texte</translation>
     </message>
     <message>
+        <source>Show the reference under the words</source>
+        <translation>Afficher la référence sous le texte</translation>
+    </message>
+    <message>
         <source>Above the words</source>
         <translation>Au-dessus du texte</translation>
+    </message>
+    <message>
+        <source>Show the reference over the words</source>
+        <translation>Afficher la référence au-dessus du texte</translation>
+    </message>
+    <message>
+        <source>Hide the reference and copyright line</source>
+        <translation>Masquer la référence et la ligne de copyright</translation>
     </message>
     <message>
         <source>Placed</source>
         <translation>Placée</translation>
     </message>
     <message>
+        <source>Keep the line close to the words</source>
+        <translation>Garder la ligne près du texte</translation>
+    </message>
+    <message>
         <source>Right by the words</source>
         <translation>Juste à côté du texte</translation>
+    </message>
+    <message>
+        <source>Keep the line at the edge of the screen</source>
+        <translation>Garder la ligne au bord de l’écran</translation>
     </message>
     <message>
         <source>At the edge of the screen</source>
@@ -4502,6 +4994,10 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>▶ Vidéo animée</translation>
     </message>
     <message>
+        <source>Try the theme over a busy picture</source>
+        <translation>Essayer le thème sur une image chargée</translation>
+    </message>
+    <message>
         <source>Show over a busy picture</source>
         <translation>Afficher sur une image chargée</translation>
     </message>
@@ -4518,6 +5014,10 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Pas utilisé pour tous les %1 : seul le thème par défaut l’est. Celui-ci ne sert qu’aux éléments auxquels vous le donnez. Pour l’utiliser partout, faites-en le thème par défaut.</translation>
     </message>
     <message>
+        <source>New %1 will use this theme</source>
+        <translation>Les nouveaux éléments « %1 » utiliseront ce thème</translation>
+    </message>
+    <message>
         <source>Make default for %1</source>
         <translation>Par défaut pour %1</translation>
     </message>
@@ -4532,6 +5032,14 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
     <message>
         <source>Only items I give it</source>
         <translation>Seulement mes choix</translation>
+    </message>
+    <message>
+        <source>Go back to the theme as last saved</source>
+        <translation>Revenir au thème tel qu’enregistré</translation>
+    </message>
+    <message>
+        <source>Save the theme</source>
+        <translation>Enregistrer le thème</translation>
     </message>
     <message>
         <source>Choose a picture or video for the background</source>

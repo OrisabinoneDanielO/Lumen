@@ -39,9 +39,31 @@ Rectangle {
     // buttons are not a bar above the table but a "+" menu and a "⋯" menu in
     // the bar under it (and a right-click menu on the rows).
     readonly property bool compactActions: previewOnly
-    // Narrow (1024 or 1280 wide): the Media tab keeps its main buttons on one
-    // line, so the pictures keep their room; the rest are in its "⋯" menu.
-    readonly property bool mediaFold: width < 1320
+    // The Media tab's bar is always one line, so the pictures keep their room:
+    // when all of it does not fit beside the tabs, the rest is in its "⋯"
+    // menu. (Measured from implicit widths, which hiding does not change.)
+    readonly property bool mediaFold: mediaFullWidth > libraryHeader.width - tabRow.width - 16
+    readonly property real mediaFullWidth: {
+        const rowWidth = row => {
+            let sum = -row.spacing
+            for (let i = 0; i < row.children.length; ++i)
+                if (row.children[i].implicitWidth > 0)
+                    sum += row.children[i].implicitWidth + row.spacing
+            return sum
+        }
+        const parts = [toPlanButton.implicitWidth, asBackgroundButton.implicitWidth, forSongsButton.implicitWidth,
+                       forScripturesButton.implicitWidth, rowWidth(fitRow), cameraButton.implicitWidth,
+                       logoButton.implicitWidth, removeButton.implicitWidth, rowWidth(cardSizeRow),
+                       importButton.implicitWidth]
+        if (controller.shownIsVideo)
+            parts.push(rowWidth(videoEndRow))
+        if (controller.logoMedia !== "")
+            parts.push(resetLogoButton.implicitWidth)
+        if (controller.mediaSummary !== "")
+            parts.push(Math.min(mediaSummaryText.implicitWidth, 260))
+        return parts.reduce((sum, w) => sum + w, 0) + (parts.length - 1) * libraryActions.spacing
+    }
+    onMediaFoldChanged: mediaMenu.visible = false
     onPageChanged: mediaMenu.visible = false
     // The media card or presentation chosen: with the preview panel, the one
     // previewed there (a click changes nothing else); otherwise the selected one.
@@ -405,6 +427,7 @@ Rectangle {
                     }
                 }
                 LText {
+                    id: mediaSummaryText
                     objectName: "mediaSummary"
                     width: Math.min(implicitWidth, 260)
                     height: 32
@@ -416,6 +439,7 @@ Rectangle {
                     color: Theme.textMuted
                 }
                 LButton {
+                    id: toPlanButton
                     objectName: "mediaToPlan"
                     visible: root.page === 2
                     text: qsTr("Add to plan")
@@ -423,6 +447,7 @@ Rectangle {
                     onClicked: root.controller.addMediaToPlan(root.mediaRow)
                 }
                 LButton {
+                    id: asBackgroundButton
                     objectName: "useAsBackground"
                     visible: root.page === 2
                     text: qsTr("Use as background")
@@ -432,6 +457,7 @@ Rectangle {
                 // The picture or video behind every song, or every passage
                 // (songs with their own keep theirs).
                 LButton {
+                    id: forSongsButton
                     objectName: root.mediaFold ? "" : "useForAllSongs"
                     visible: root.page === 2 && !root.mediaFold
                     text: qsTr("For all songs")
@@ -439,6 +465,7 @@ Rectangle {
                     onClicked: root.controller.useForAllSongs(root.mediaRow)
                 }
                 LButton {
+                    id: forScripturesButton
                     objectName: root.mediaFold ? "" : "useForAllScriptures"
                     visible: root.page === 2 && !root.mediaFold
                     text: qsTr("For all scriptures")
@@ -448,6 +475,7 @@ Rectangle {
                 // The video chosen: when it ends, stop on its last frame or play
                 // again (kept with the video, as above the slides).
                 Row {
+                    id: videoEndRow
                     objectName: "mediaVideoEnd"
                     visible: root.page === 2 && root.controller.shownIsVideo
                     spacing: 4
@@ -474,6 +502,7 @@ Rectangle {
                 }
                 // A picture or video: how it fills the screen (kept with it).
                 Row {
+                    id: fitRow
                     objectName: "mediaTabSize"
                     visible: root.page === 2 && root.controller.shownMediaFit !== ""
                     spacing: 4
@@ -502,6 +531,7 @@ Rectangle {
                 }
                 // A live camera behind the slides.
                 LButton {
+                    id: cameraButton
                     objectName: "cameraButton"
                     visible: root.page === 2
                     text: qsTr("Camera ▾")
@@ -510,6 +540,7 @@ Rectangle {
                 }
                 // The Logo (F6): this picture or video instead of Lumen's own.
                 LButton {
+                    id: logoButton
                     objectName: root.mediaFold ? "" : "useAsLogo"
                     visible: root.page === 2 && !root.mediaFold
                     text: qsTr("Use as logo")
@@ -517,6 +548,7 @@ Rectangle {
                     onClicked: root.controller.useAsLogo(root.mediaRow)
                 }
                 LButton {
+                    id: resetLogoButton
                     objectName: root.mediaFold ? "" : "resetLogo"
                     visible: root.page === 2 && !root.mediaFold && root.controller.logoMedia !== ""
                     text: qsTr("Reset logo")
@@ -524,6 +556,7 @@ Rectangle {
                 }
                 // Out of the library (and its plans); the file stays on disk.
                 RemoveButton {
+                    id: removeButton
                     objectName: root.mediaFold ? "" : "removeMedia"
                     visible: root.page === 2 && !root.mediaFold
                     implicitHeight: 32
@@ -532,6 +565,7 @@ Rectangle {
                 }
                 // Card size for videos, pictures and presentations.
                 Row {
+                    id: cardSizeRow
                     objectName: root.mediaFold && root.page === 2 ? "" : "mediaSizeRow"
                     visible: (root.page === 2 && !root.mediaFold) || root.page === 3
                     spacing: 4
@@ -547,9 +581,11 @@ Rectangle {
                     }
                 }
                 LButton {
+                    id: importButton
                     objectName: "importMedia"
                     visible: root.page === 2
-                    text: qsTr("Import media…")
+                    text: qsTr("Import…")
+                    tip: qsTr("Add videos and pictures from this computer")
                     onClicked: mediaDialog.active = true
                 }
                 LButton {

@@ -243,6 +243,8 @@ Item {
     // The item drawing what is behind, of this size and place, for a theme
     // that blurs it behind the words (null: dimmed instead).
     property Item backdropSource: null
+    // Where this item is over backdropSource while a transition moves it.
+    property point backdropShift: Qt.point(0, 0)
     readonly property real unit: height / 1080
     // The smallest size text shrinks to when it must fit, in 1080p pixels
     // (scaled to this view, so the same share of any screen's height): body
@@ -604,6 +606,8 @@ Item {
         backdropPicture: view.backdropPicture
         backdropMoving: view.backdropMoving
         backdropSource: view.backdropSource
+        backdropShift: view.backdropShift
+        backdropZoom: view.scale
         wallMs: view.wallMs
         playVideo: view.playVideo
     }
@@ -1106,6 +1110,8 @@ Item {
             s: themedText.s
             unit: view.unit
             source: view.backdropSource
+            shift: view.backdropShift
+            zoom: view.scale
             minDim: bodyEdges.strongDim
             visible: view.backdropPicture && words.width > 0 && (dim > 0 || blurWanted)
             words: {

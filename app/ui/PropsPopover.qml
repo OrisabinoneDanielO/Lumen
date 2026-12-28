@@ -129,10 +129,12 @@ GlassPopup {
         signal picked(string size)
         label: qsTr("Size")
         Repeater {
-            model: [{ k: "s", t: qsTr("S") }, { k: "m", t: qsTr("M") }, { k: "l", t: qsTr("L") }]
+            model: [{ k: "s", t: qsTr("S"), name: qsTr("Small") }, { k: "m", t: qsTr("M"), name: qsTr("Medium") },
+                    { k: "l", t: qsTr("L"), name: qsTr("Large") }]
             delegate: Small {
                 required property var modelData
                 objectName: sizeChoice.namePrefix + modelData.k
+                tip: modelData.name
                 text: modelData.t
                 variant: sizeChoice.current === modelData.k ? "primary" : "default"
                 onClicked: sizeChoice.picked(modelData.k)
@@ -157,6 +159,7 @@ GlassPopup {
             delegate: Small {
                 required property var modelData
                 objectName: cornerChoice.namePrefix + modelData.k
+                tip: modelData.name
                 text: modelData.t
                 Accessible.name: modelData.name
                 variant: cornerChoice.current === modelData.k ? "primary" : "default"
@@ -173,10 +176,13 @@ GlassPopup {
         signal picked(string place)
         label: qsTr("Place")
         Repeater {
-            model: [{ k: "top", t: qsTr("Top") }, { k: "middle", t: qsTr("Middle") }, { k: "bottom", t: qsTr("Bottom") }]
+            model: [{ k: "top", t: qsTr("Top"), tip: qsTr("Near the top of the screen") },
+                    { k: "middle", t: qsTr("Middle"), tip: qsTr("In the middle of the screen") },
+                    { k: "bottom", t: qsTr("Bottom"), tip: qsTr("Near the bottom of the screen") }]
             delegate: Small {
                 required property var modelData
                 objectName: placeChoice.namePrefix + modelData.k
+                tip: modelData.tip
                 text: modelData.t
                 variant: placeChoice.current === modelData.k ? "primary" : "default"
                 onClicked: placeChoice.picked(modelData.k)
@@ -192,10 +198,12 @@ GlassPopup {
         signal picked(string side)
         label: qsTr("Side")
         Repeater {
-            model: [{ k: "left", t: qsTr("Left") }, { k: "right", t: qsTr("Right") }]
+            model: [{ k: "left", t: qsTr("Left"), tip: qsTr("On the left of the screen") },
+                    { k: "right", t: qsTr("Right"), tip: qsTr("On the right of the screen") }]
             delegate: Small {
                 required property var modelData
                 objectName: sideChoice.namePrefix + modelData.k
+                tip: modelData.tip
                 text: modelData.t
                 variant: sideChoice.current === modelData.k ? "primary" : "default"
                 onClicked: sideChoice.picked(modelData.k)
@@ -247,6 +255,7 @@ GlassPopup {
         label: qsTr("Picture")
         Small {
             objectName: pictureChoice.namePrefix + "NoPicture"
+            tip: qsTr("Show no picture")
             visible: pictureChoice.optional
             text: qsTr("No picture")
             variant: pictureChoice.current === "" && pictureChoice.currentName === "" ? "primary" : "default"
@@ -268,6 +277,11 @@ GlassPopup {
                 border.color: chosen ? Theme.accent : Theme.border
                 Accessible.role: Accessible.Button
                 Accessible.name: modelData.title
+                Loader {
+                    anchors.fill: parent
+                    active: thumbArea.containsMouse
+                    sourceComponent: LToolTip { text: thumb.modelData.title }
+                }
                 Image {
                     anchors.fill: parent
                     anchors.margins: thumb.border.width
@@ -279,7 +293,9 @@ GlassPopup {
                     clip: true
                 }
                 MouseArea {
+                    id: thumbArea
                     anchors.fill: parent
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: pictureChoice.picked(thumb.modelData.path)
                 }
@@ -287,6 +303,7 @@ GlassPopup {
         }
         Small {
             objectName: pictureChoice.namePrefix + "PictureFile"
+            tip: qsTr("Use a picture from this computer")
             // A picture not in the media library.
             readonly property bool fromFile: pictureChoice.current.startsWith("file:")
             text: fromFile ? decodeURIComponent(pictureChoice.current.split("/").pop()) : qsTr("From a file…")
@@ -346,6 +363,7 @@ GlassPopup {
                 onCloseRequested: root.closeRequested()
                 Small {
                     objectName: "propArrange"
+                    tip: qsTr("Drag the props where you want them on the screen")
                     enabled: root.props.props.count > 0
                     text: qsTr("Move & resize")
                     onClicked: {
@@ -355,6 +373,7 @@ GlassPopup {
                 }
                 Small {
                     objectName: "propFullScreen"
+                    tip: qsTr("Show the centre text and lower third across the whole screen")
                     enabled: root.props.canFullScreen
                     text: root.props.fullScreenShown ? qsTr("Back to props") : qsTr("Full screen")
                     variant: root.props.fullScreenShown ? "primary" : "default"
@@ -469,6 +488,7 @@ GlassPopup {
                         }
                         Small {
                             objectName: "propShow-" + row.index
+                            tip: row.shown ? qsTr("Take this prop off the screen") : qsTr("Put this prop on the screen")
                             text: row.shown ? qsTr("Hide") : qsTr("Show")
                             // (Plain: ON AIR and the row's border say it is up.)
                             onClicked: row.shown ? root.props.hide(row.index) : root.props.show(row.index)
@@ -476,6 +496,7 @@ GlassPopup {
                         Small {
                             // (Named for its first job, the colours; it now edits everything.)
                             objectName: "propColours-" + row.index
+                            tip: qsTr("Change this prop")
                             text: qsTr("Edit")
                             variant: row.editing ? "primary" : "default"
                             onClicked: root.openEdits = row.editing ? root.openEdits.filter(id => id !== row.propId)
@@ -483,6 +504,7 @@ GlassPopup {
                         }
                         RemoveButton {
                             objectName: "propRemove-" + row.index
+                            tip: qsTr("Delete this prop")
                             onConfirmed: root.props.remove(row.index)
                         }
                     }
@@ -615,6 +637,7 @@ GlassPopup {
                             label: qsTr("Words")
                             Small {
                                 objectName: "propStayPut-" + row.index
+                                tip: qsTr("Keep it in place even when it covers the words")
                                 text: qsTr("Never move aside")
                                 variant: row.stayPut ? "primary" : "default"
                                 Accessible.name: qsTr("Never move aside from the words")
@@ -622,6 +645,7 @@ GlassPopup {
                             }
                             Small {
                                 objectName: "propCustomReset-" + row.index
+                                tip: qsTr("Back to its preset place")
                                 visible: row.custom
                                 text: qsTr("Preset place")
                                 Accessible.name: qsTr("Back to its preset place")
@@ -648,6 +672,7 @@ GlassPopup {
                             }
                             Small {
                                 objectName: "propLogoNone-" + row.index
+                                tip: qsTr("Show no logo")
                                 visible: row.logo !== ""
                                 text: qsTr("No logo")
                                 variant: "ghost"
@@ -690,6 +715,7 @@ GlassPopup {
                                 }
                                 Small {
                                     objectName: "propColourReset-" + row.index + "-" + modelData.key
+                                    tip: qsTr("Use the usual colour")
                                     visible: row[modelData.key] !== ""
                                     text: qsTr("Default")
                                     variant: "ghost"
@@ -706,6 +732,7 @@ GlassPopup {
                                 delegate: Small {
                                     required property int modelData
                                     objectName: "propBoxOpacity-" + row.index + "-" + modelData
+                                    tip: qsTr("How solid the box is")
                                     text: modelData === 100 ? qsTr("Solid") : modelData + "%"
                                     variant: row.boxOpacity === modelData ? "primary" : "default"
                                     onClicked: root.props.setBoxOpacity(row.index, modelData)
@@ -815,6 +842,7 @@ GlassPopup {
                     }
                     Small {
                         objectName: "lowerLogoNone"
+                        tip: qsTr("Show no logo")
                         visible: root.lowerLogo !== ""
                         text: qsTr("No logo")
                         variant: "ghost"

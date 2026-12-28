@@ -297,6 +297,57 @@ private slots:
             QVERIFY(find(root, QStringLiteral("backdropBlur")));
     }
 
+    // While a transition moves the words, the patch blurred behind them is of
+    // what is behind them now, not of where they will settle.
+    void blurFollowsTheWords_data()
+    {
+        QTest::addColumn<QString>("kind");
+        for (const char *kind : {"push", "pushUp", "pushLeft", "pushDown", "slideOver", "zoom"})
+            QTest::newRow(kind) << QString::fromLatin1(kind);
+    }
+    void blurFollowsTheWords()
+    {
+        QFETCH(QString, kind);
+        QImage sky(320, 180, QImage::Format_RGB32);
+        sky.fill(QColor(0xC0, 0xD0, 0xE0));
+        const QString png = m_dir.filePath(QStringLiteral("moving-sky.png"));
+        QVERIFY(sky.save(png));
+        OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(960, 540));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        output.setManualClock(true);
+        QQuickItem *root = output.window()->contentItem();
+        QJsonObject style = songStyle(72);
+        style.insert(QStringLiteral("backdropBlur"), true);
+        style.insert(QStringLiteral("backdropDim"), 0.25);
+        Scene scene;
+        const auto show = [&](const QString &words) {
+            ++scene.sequence;
+            scene.layer(Layer::Background).content = Content::image(png);
+            scene.layer(Layer::Slide).content = Content::styledText(words, style);
+            output.setScene(scene);
+        };
+        show(QStringLiteral("Amazing grace"));
+        scene.layer(Layer::Slide).transition = Transition::of(*transitionKindFromName(kind), 1000);
+        show(QStringLiteral("How sweet the sound"));
+        output.advanceClock(400);
+        for (const char *name : {"layerCurrent-slide", "layerPrevious-slide"}) {
+            QQuickItem *slide = find(root, QLatin1String(name));
+            QVERIFY(slide);
+            if (!slide->isVisible())
+                continue;
+            QTRY_VERIFY(find(slide, QStringLiteral("backdropScrim")));
+            QQuickItem *patch = find(slide, QStringLiteral("backdropScrim"))->parentItem();
+            const QRectF core = patch->property("core").toRectF();
+            const QRectF there = patch->mapRectToItem(find(root, QStringLiteral("layerStack")), core);
+            const QRectF sample = patch->property("sample").toRectF();
+            QVERIFY2(qAbs(sample.x() - there.x()) < 0.5 && qAbs(sample.y() - there.y()) < 0.5
+                         && qAbs(sample.width() - there.width()) < 0.5 && qAbs(sample.height() - there.height()) < 0.5,
+                     name);
+        }
+    }
+
     // A slide designed by hand: its words are helped over a picture unless
     // the element says "off"; over a plain colour nothing changes.
     void designedSlidesAreHelped()

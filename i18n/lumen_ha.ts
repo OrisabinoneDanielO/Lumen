@@ -294,11 +294,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Start a new set of slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>New slides</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Throw away the changes since the last save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the slides so they can go on the screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -338,6 +350,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Name the part at the cursor: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Slide size</source>
         <translation type="unfinished"></translation>
     </message>
@@ -354,7 +370,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>How much goes on each slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Split the words into slides again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Auto-split slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the order the parts play in</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -374,7 +402,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Move earlier in the play order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Later</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move later in the play order</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -382,7 +418,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Take out of the play order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add a group:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add %1 to the play order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play the parts in the order they are written</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -398,7 +446,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Add a box of words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a coloured shape</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -406,7 +462,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Add a picture from a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a video from a file</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -414,7 +478,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Add a clock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Countdown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a countdown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -422,11 +494,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Add a new slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>+ Slide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Copy this slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Duplicate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete this slide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -470,7 +554,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Smaller text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 px</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bigger text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -486,7 +578,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Line the words up on the left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line the words up on the right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the words bold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Bold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put a shadow behind the words</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -494,7 +606,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Draw a line round the letters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make long words smaller so they fit the box</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -506,7 +626,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Outline and shadow over pictures and video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave the words as you set them</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -514,7 +642,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Show the time like 18:30</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>24-hour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the time like 6:30 PM</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -522,7 +658,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Make the shape a rectangle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Rectangle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the shape an ellipse</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -530,7 +674,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Show the whole picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill the box, cutting off the edges</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -538,7 +690,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Undo the last change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bring back the change you undid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -546,7 +706,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Bring one step forward</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Forward</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send one step back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -554,11 +722,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Put in front of everything</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>To front</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Put behind everything</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>To back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete this element</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -583,6 +763,18 @@
     </message>
     <message>
         <source>Live panel&apos;s choice</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the transition chosen in the Live panel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change slides at once</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fade from one slide to the next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -835,10 +1027,6 @@
     </message>
     <message>
         <source>XL</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Import media…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1123,6 +1311,14 @@
     </message>
     <message>
         <source>OpenLP library (songs.sqlite)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add videos and pictures from this computer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2011,7 +2207,87 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Small</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Large</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Near the top of the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In the middle of the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Near the bottom of the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the left of the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the right of the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show no picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use a picture from this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drag the props where you want them on the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the centre text and lower third across the whole screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take this prop off the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put this prop on the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change this prop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete this prop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep it in place even when it covers the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show no logo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Choose a corner picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the usual colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How solid the box is</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3707,7 +3983,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Type or edit the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>See each slide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3715,7 +3999,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Choose the theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what is behind the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose the font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smaller text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3727,11 +4027,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Bigger text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Larger</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Make the words bold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Bold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make the words italic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3748,6 +4060,10 @@
     </message>
     <message>
         <source>Align right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drop this song&apos;s own look and use the theme&apos;s</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3768,6 +4084,10 @@
     </message>
     <message>
         <source>Fit screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much goes on each slide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3816,6 +4136,14 @@
     </message>
     <message>
         <source>+ Ending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name the part at the cursor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start a new slide at the cursor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3978,7 +4306,19 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Close without saving</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the changes to the song</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add the song to the library</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4279,11 +4619,23 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Make a new theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>New theme</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Copy this theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Duplicate theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete this theme</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4331,11 +4683,23 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Make the words bold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Bold</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Make the words italic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Italic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the words in capital letters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4355,6 +4719,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Show the second language in capital letters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Second language spacing</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4363,7 +4731,55 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Line the words up on the left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line the words up on the right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the words at the top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the words in the middle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put the words at the bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No line round the letters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A thin line round the letters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A thick line round the letters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Put a shadow behind the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Keep readable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave the words as you set them</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4371,7 +4787,15 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Outline, shadow or a band when the words are hard to read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Choose for me</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also pick light or dark words to suit the picture</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4387,7 +4811,15 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>White words with a strong outline and shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Soft shadow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A soft shadow behind the words</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4395,11 +4827,31 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>A box behind each line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Dim the video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Darken the picture behind the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Blur the video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blur the picture behind the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No extra help behind the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the finer settings of the look</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4439,7 +4891,23 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Words may go nearer the edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The usual space round the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>More space round the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>BACKGROUND</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No background of its own</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4452,6 +4920,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Picture: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use a picture or video from this computer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4479,7 +4951,19 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Show the reference under the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Above the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the reference over the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide the reference and copyright line</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4487,7 +4971,15 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Keep the line close to the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Right by the words</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the line at the edge of the screen</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4507,6 +4999,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Try the theme over a busy picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Show over a busy picture</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4523,6 +5019,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>New %1 will use this theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Make default for %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4536,6 +5036,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Only items I give it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Go back to the theme as last saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save the theme</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

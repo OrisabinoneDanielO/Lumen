@@ -58,6 +58,15 @@ private:
         return {};
     }
 
+    // The Media tab's "⋯", where the bar does not fit on one line.
+    static void openMediaMore(OperatorHarness &h)
+    {
+        QQuickItem *more = h.item(QStringLiteral("mediaMoreButton"));
+        if (more && more->isVisible())
+            QVERIFY(h.click(QStringLiteral("mediaMoreButton")));
+        h.settle();
+    }
+
 private slots:
     // Remembered settings (network camera addresses) need a name to be kept
     // under: on Windows QSettings keeps nothing without one. Its own, so a
@@ -503,6 +512,7 @@ private slots:
         QQuickItem *library = h.item(QStringLiteral("library"));
         library->setProperty("page", 2);
         h.settle();
+        openMediaMore(h);
         QVERIFY(h.click(QStringLiteral("removeMedia")));
         QCOMPARE(h.controller->media()->property("count").toInt(), before - 1); // asked, not gone
         QVERIFY(h.click(QStringLiteral("removeMedia")));
@@ -594,6 +604,10 @@ private slots:
         const int video = mediaRow(*h.controller, QStringLiteral("loop-1080p-vp9"));
         QVERIFY(picture >= 0 && video >= 0);
         QVERIFY(h.click(QStringLiteral("libraryTab-2")));
+        // In the bar, or (where it does not all fit on one line) its "⋯".
+        if (h.item(QStringLiteral("mediaMoreButton"))->isVisible())
+            QVERIFY(h.click(QStringLiteral("mediaMoreButton")));
+        h.settle();
         QVERIFY(h.item(QStringLiteral("useForAllSongs"))->isVisible());
 
         // A song live, then the picture for all songs: on screen at once.
@@ -683,11 +697,13 @@ private slots:
 
         // Card sizes.
         const qreal medium = h.item(QStringLiteral("mediaCard-0"))->width();
+        openMediaMore(h);
         QVERIFY(h.click(QStringLiteral("mediaSize-XL")));
         h.settle();
         QVERIFY(h.item(QStringLiteral("mediaCard-0"))->width() > medium * 1.5);
         QVERIFY(h.click(QStringLiteral("mediaSize-M")));
         QCOMPARE(h.controller->mediaTileWidth(), 168);
+        h.key(Qt::Key_Escape);
 
         // Text size: smaller, live at once; bigger again; reset.
         auto liveSize = [&] { return h.show.scene().layer(Layer::Slide).content.style.value("size").toInt(); };

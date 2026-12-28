@@ -14,6 +14,11 @@ Item {
     // What is behind, the same size and place as the parent; null: nothing
     // that can be blurred (the operator's small frames).
     property Item source: null
+    // Where the parent is over `source` when a transition moves it (a push
+    // slides it, a zoom scales it about its middle): what is blurred is what
+    // is behind the words where they are now, not where they will settle.
+    property point shift: Qt.point(0, 0)
+    property real zoom: 1
 
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
     readonly property bool blurWanted: !!s && s.backdropBlur === true
@@ -29,6 +34,13 @@ Item {
     readonly property rect core: Qt.rect(words.x - inner, words.y - inner, words.width + 2 * inner,
                                          words.height + 2 * inner)
 
+    // The part of `source` behind the patch.
+    readonly property rect sample: {
+        const cx = parent ? parent.width / 2 : 0, cy = parent ? parent.height / 2 : 0
+        return Qt.rect(shift.x + cx + (core.x - cx) * zoom, shift.y + cy + (core.y - cy) * zoom,
+                       core.width * zoom, core.height * zoom)
+    }
+
     visible: words.width > 0 && words.height > 0 && (dim > 0 || blurWanted)
 
     Loader {
@@ -41,7 +53,7 @@ Item {
         source: active ? "BackdropBlur.qml" : ""
         onLoaded: {
             item.sourceItem = Qt.binding(() => patch.source)
-            item.sourceRect = Qt.binding(() => patch.core)
+            item.sourceRect = Qt.binding(() => patch.sample)
             item.blurPx = Qt.binding(() => Math.max(2, Math.round(48 * patch.unit)))
         }
     }

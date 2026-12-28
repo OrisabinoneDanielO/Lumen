@@ -430,11 +430,12 @@ Item {
                             anchors.centerIn: parent
                             spacing: 2
                             Repeater {
-                                model: [{ key: "words", name: qsTr("Words") },
-                                        { key: "slides", name: qsTr("Slides") }]
+                                model: [{ key: "words", name: qsTr("Words"), tip: qsTr("Type or edit the words") },
+                                        { key: "slides", name: qsTr("Slides"), tip: qsTr("See each slide") }]
                                 delegate: LButton {
                                     required property var modelData
                                     objectName: "songWordsTab-" + modelData.key
+                                    tip: modelData.tip
                                     implicitHeight: 26
                                     radius: 6
                                     fontSize: 13
@@ -458,6 +459,7 @@ Item {
                         Tool {
                             id: themeButton
                             objectName: "songWordsTheme"
+                            tip: qsTr("Choose the theme")
                             width: dialog.compact ? 136 : 160
                             text: (root.words && root.words.theme >= 0 && root.words.theme < root.words.themes.length
                                    ? root.words.themes[root.words.theme].name : qsTr("None")) + "  ▾"
@@ -466,6 +468,7 @@ Item {
                         Tool {
                             id: backgroundButton
                             objectName: "songWordsBackground"
+                            tip: qsTr("Choose what is behind the words")
                             own: root.look.backgroundOwn === true
                             width: dialog.compact ? 136 : 160
                             text: (root.words ? root.words.backgroundName : "") + "  ▾"
@@ -478,6 +481,7 @@ Item {
                         Tool {
                             id: fontButton
                             objectName: "songWordsFont"
+                            tip: qsTr("Choose the font")
                             width: dialog.compact ? 108 : 118
                             own: root.look.fontOwn === true
                             text: (root.look.font || "") + "  ▾"
@@ -487,6 +491,7 @@ Item {
                             spacing: 2
                             Tool {
                                 objectName: "songWordsSmaller"
+                                tip: qsTr("Smaller text")
                                 width: 32
                                 text: "−"
                                 Accessible.name: qsTr("Smaller")
@@ -502,6 +507,7 @@ Item {
                             }
                             Tool {
                                 objectName: "songWordsLarger"
+                                tip: qsTr("Bigger text")
                                 width: 32
                                 text: "+"
                                 Accessible.name: qsTr("Larger")
@@ -510,6 +516,7 @@ Item {
                         }
                         Tool {
                             objectName: "songWordsBold"
+                            tip: qsTr("Make the words bold")
                             width: 32
                             text: "B"
                             on: root.look.bold === true
@@ -519,6 +526,7 @@ Item {
                         }
                         Tool {
                             objectName: "songWordsItalic"
+                            tip: qsTr("Make the words italic")
                             width: 32
                             text: "I"
                             on: root.look.italic === true
@@ -535,6 +543,7 @@ Item {
                                 delegate: Tool {
                                     required property var modelData
                                     objectName: "songWordsAlign-" + modelData.key
+                                    tip: modelData.name
                                     width: 32
                                     text: ""
                                     on: root.look.align === modelData.key
@@ -562,6 +571,7 @@ Item {
                         }
                         Tool {
                             objectName: "songWordsThemeLook"
+                            tip: qsTr("Drop this song's own look and use the theme's")
                             visible: root.words !== null && root.words.ownLook || root.look.backgroundOwn === true
                             text: qsTr("Use theme look")
                             onClicked: root.words.useThemeLook()
@@ -580,6 +590,7 @@ Item {
                                 delegate: Tool {
                                     required property var modelData
                                     objectName: "songWordsLines-" + modelData.lines
+                                    tip: qsTr("How much goes on each slide")
                                     text: modelData.name
                                     on: root.words !== null && root.words.linesPerSlide === modelData.lines
                                     onClicked: root.words.linesPerSlide = modelData.lines
@@ -773,12 +784,14 @@ Item {
                                 delegate: Chip {
                                     required property var modelData
                                     objectName: "songWordsLabel-" + modelData.key
+                                    tip: qsTr("Name the part at the cursor")
                                     text: modelData.name
                                     onClicked: root.replaceWords(root.words.insertLabel(wordsEdit.text, wordsEdit.cursorPosition, modelData.key))
                                 }
                             }
                             Chip {
                                 objectName: "songWordsBreak"
+                                tip: qsTr("Start a new slide at the cursor")
                                 text: qsTr("Break slide here")
                                 onClicked: root.replaceWords(root.words.insertBreak(wordsEdit.text, wordsEdit.cursorPosition))
                             }
@@ -1247,6 +1260,7 @@ Item {
                                 }
                                 Tool {
                                     objectName: "songWordsPrev"
+                                    tip: qsTr("Previous slide")
                                     width: 32
                                     text: "‹"
                                     enabled: root.current !== null && root.words.slide > 0
@@ -1255,6 +1269,7 @@ Item {
                                 }
                                 Tool {
                                     objectName: "songWordsNext"
+                                    tip: qsTr("Next slide")
                                     width: 32
                                     text: "›"
                                     enabled: root.current !== null && root.words.slide < root.words.slides.length - 1
@@ -1431,11 +1446,13 @@ Item {
                     }
                     LButton {
                         objectName: "songWordsCancel"
+                        tip: qsTr("Close without saving")
                         text: qsTr("Cancel")
                         onClicked: root.cancel()
                     }
                     LButton {
                         objectName: "songWordsSave"
+                        tip: root.words && root.words.editing ? qsTr("Save the changes to the song") : qsTr("Add the song to the library")
                         variant: "primary"
                         color: Theme.accent
                         labelColor: Theme.textOnAccent

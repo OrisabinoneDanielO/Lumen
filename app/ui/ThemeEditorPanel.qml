@@ -174,6 +174,7 @@ Item {
             implicitWidth: 30
             text: "−"
             Accessible.name: qsTr("Smaller")
+            tip: qsTr("Smaller")
             onClicked: root.themes.setStyleValue(parent.key, parent.value - parent.step)
         }
         LText {
@@ -187,6 +188,7 @@ Item {
             implicitWidth: 30
             text: "+"
             Accessible.name: qsTr("Bigger")
+            tip: qsTr("Bigger")
             onClicked: root.themes.setStyleValue(parent.key, parent.value + parent.step)
         }
     }
@@ -352,6 +354,7 @@ Item {
                     text: "✕"
                     fontSize: 16
                     Accessible.name: qsTr("Close")
+                    tip: qsTr("Close")
                     onClicked: root.close()
                 }
             }
@@ -428,18 +431,21 @@ Item {
                         spacing: 6
                         LButton {
                             objectName: "newTheme"
+                            tip: qsTr("Make a new theme")
                             width: parent.width
                             text: qsTr("New theme")
                             onClicked: root.leaveThen(function() { root.themes.newTheme("") })
                         }
                         LButton {
                             objectName: "duplicateTheme"
+                            tip: qsTr("Copy this theme")
                             width: parent.width
                             text: qsTr("Duplicate theme")
                             onClicked: root.leaveThen(function() { root.themes.duplicate() })
                         }
                         LButton {
                             objectName: "deleteTheme"
+                            tip: root.themes.canDelete ? qsTr("Delete this theme") : ""
                             width: parent.width
                             text: qsTr("Delete theme…")
                             variant: root.themes.canDelete ? "warn" : "default"
@@ -626,18 +632,21 @@ Item {
                             label: qsTr("Style")
                             Toggle {
                                 objectName: "themeBold"
+                                tip: qsTr("Make the words bold")
                                 text: qsTr("Bold")
                                 on: root.s.weight >= 600
                                 onClicked: root.themes.setStyleValue("bold", !(root.s.weight >= 600))
                             }
                             Toggle {
                                 objectName: "themeItalic"
+                                tip: qsTr("Make the words italic")
                                 text: qsTr("Italic")
                                 on: root.s.italic === true
                                 onClicked: root.themes.setStyleValue("italic", !(root.s.italic === true))
                             }
                             Toggle {
                                 objectName: "themeUppercase"
+                                tip: qsTr("Show the words in capital letters")
                                 text: qsTr("ALL CAPS")
                                 on: root.s.uppercase === true
                                 onClicked: root.themes.setStyleValue("uppercase", !(root.s.uppercase === true))
@@ -668,6 +677,7 @@ Item {
                             visible: root.themes.appliesTo === "song"
                             Toggle {
                                 objectName: "themeSecondUppercase"
+                                tip: qsTr("Show the second language in capital letters")
                                 text: qsTr("ALL CAPS")
                                 on: root.s.secondUppercase === true
                                 onClicked: root.themes.setStyleValue("secondUppercase", !(root.s.secondUppercase === true))
@@ -706,47 +716,48 @@ Item {
                         }
                         Field {
                             label: qsTr("Align")
-                            Choice { text: qsTr("Left"); value: "left"; selected: root.s.align; onClicked: root.themes.setStyleValue("align", "left") }
-                            Choice { text: qsTr("Centre"); value: "center"; selected: root.s.align; onClicked: root.themes.setStyleValue("align", "center") }
-                            Choice { text: qsTr("Right"); value: "right"; selected: root.s.align; onClicked: root.themes.setStyleValue("align", "right") }
+                            Choice { text: qsTr("Left"); tip: qsTr("Line the words up on the left"); value: "left"; selected: root.s.align; onClicked: root.themes.setStyleValue("align", "left") }
+                            Choice { text: qsTr("Centre"); tip: qsTr("Centre the words"); value: "center"; selected: root.s.align; onClicked: root.themes.setStyleValue("align", "center") }
+                            Choice { text: qsTr("Right"); tip: qsTr("Line the words up on the right"); value: "right"; selected: root.s.align; onClicked: root.themes.setStyleValue("align", "right") }
                         }
                         Field {
                             label: qsTr("Position")
-                            Choice { text: qsTr("Top"); value: "top"; selected: root.s.valign; onClicked: root.themes.setStyleValue("valign", "top") }
-                            Choice { text: qsTr("Middle"); value: "middle"; selected: root.s.valign; onClicked: root.themes.setStyleValue("valign", "middle") }
-                            Choice { text: qsTr("Bottom"); value: "bottom"; selected: root.s.valign; onClicked: root.themes.setStyleValue("valign", "bottom") }
+                            Choice { text: qsTr("Top"); tip: qsTr("Put the words at the top"); value: "top"; selected: root.s.valign; onClicked: root.themes.setStyleValue("valign", "top") }
+                            Choice { text: qsTr("Middle"); tip: qsTr("Put the words in the middle"); value: "middle"; selected: root.s.valign; onClicked: root.themes.setStyleValue("valign", "middle") }
+                            Choice { text: qsTr("Bottom"); tip: qsTr("Put the words at the bottom"); value: "bottom"; selected: root.s.valign; onClicked: root.themes.setStyleValue("valign", "bottom") }
                         }
                         Field {
                             label: qsTr("Outline")
-                            Choice { text: qsTr("Off"); value: 0; selected: root.s.outline; onClicked: root.themes.setStyleValue("outline", 0) }
-                            Choice { text: qsTr("Thin"); value: 2; selected: root.s.outline; onClicked: root.themes.setStyleValue("outline", 2) }
-                            Choice { text: qsTr("Thick"); value: 4; selected: root.s.outline; onClicked: root.themes.setStyleValue("outline", 4) }
+                            Choice { text: qsTr("Off"); tip: qsTr("No line round the letters"); value: 0; selected: root.s.outline; onClicked: root.themes.setStyleValue("outline", 0) }
+                            Choice { text: qsTr("Thin"); tip: qsTr("A thin line round the letters"); value: 2; selected: root.s.outline; onClicked: root.themes.setStyleValue("outline", 2) }
+                            Choice { text: qsTr("Thick"); tip: qsTr("A thick line round the letters"); value: 4; selected: root.s.outline; onClicked: root.themes.setStyleValue("outline", 4) }
                         }
                         Field {
                             label: qsTr("Shadow")
-                            Choice { objectName: "themeShadowOn"; text: qsTr("On"); value: true; selected: root.s.shadow; onClicked: root.themes.setStyleValue("shadow", true) }
-                            Choice { text: qsTr("Off"); value: false; selected: root.s.shadow; onClicked: root.themes.setStyleValue("shadow", false) }
+                            Choice { objectName: "themeShadowOn"; tip: qsTr("Put a shadow behind the words"); text: qsTr("On"); value: true; selected: root.s.shadow; onClicked: root.themes.setStyleValue("shadow", true) }
+                            Choice { text: qsTr("Off"); tip: qsTr("No shadow"); value: false; selected: root.s.shadow; onClicked: root.themes.setStyleValue("shadow", false) }
                         }
                         // Over pictures and video: a soft band behind the words when they
                         // would be hard to read (Help), or light or dark words picked too.
                         Field {
                             label: qsTr("Keep readable")
-                            Choice { objectName: "themeReadableOff"; text: qsTr("Off"); value: "off"; selected: root.s.readable || "help"; onClicked: root.themes.setStyleValue("readable", "off") }
-                            Choice { objectName: "themeReadableHelp"; text: qsTr("Help"); value: "help"; selected: root.s.readable || "help"; onClicked: root.themes.setStyleValue("readable", "help") }
-                            Choice { objectName: "themeReadableAuto"; text: qsTr("Choose for me"); value: "auto"; selected: root.s.readable || "help"; onClicked: root.themes.setStyleValue("readable", "auto") }
+                            Choice { objectName: "themeReadableOff"; tip: qsTr("Leave the words as you set them"); text: qsTr("Off"); value: "off"; selected: root.s.readable || "help"; onClicked: root.themes.setStyleValue("readable", "off") }
+                            Choice { objectName: "themeReadableHelp"; tip: qsTr("Outline, shadow or a band when the words are hard to read"); text: qsTr("Help"); value: "help"; selected: root.s.readable || "help"; onClicked: root.themes.setStyleValue("readable", "help") }
+                            Choice { objectName: "themeReadableAuto"; tip: qsTr("Also pick light or dark words to suit the picture"); text: qsTr("Choose for me"); value: "auto"; selected: root.s.readable || "help"; onClicked: root.themes.setStyleValue("readable", "auto") }
                         }
                         Heading { text: qsTr("LOOKS OVER PICTURES AND VIDEO") }
                         Field {
                             objectName: "themeLooks"
                             label: qsTr("Ready made")
-                            Look { look: "easyworship"; text: qsTr("Like EasyWorship") }
-                            Look { look: "softShadow"; text: qsTr("Soft shadow") }
-                            Look { look: "box"; text: qsTr("Box behind lines") }
-                            Look { look: "dim"; text: qsTr("Dim the video") }
-                            Look { look: "blur"; text: qsTr("Blur the video") }
-                            Look { look: "off"; text: qsTr("Off") }
+                            Look { look: "easyworship"; tip: qsTr("White words with a strong outline and shadow"); text: qsTr("Like EasyWorship") }
+                            Look { look: "softShadow"; tip: qsTr("A soft shadow behind the words"); text: qsTr("Soft shadow") }
+                            Look { look: "box"; tip: qsTr("A box behind each line"); text: qsTr("Box behind lines") }
+                            Look { look: "dim"; tip: qsTr("Darken the picture behind the words"); text: qsTr("Dim the video") }
+                            Look { look: "blur"; tip: qsTr("Blur the picture behind the words"); text: qsTr("Blur the video") }
+                            Look { look: "off"; tip: qsTr("No extra help behind the words"); text: qsTr("Off") }
                             Toggle {
                                 objectName: "themeLooksMore"
+                                tip: qsTr("Show the finer settings of the look")
                                 text: qsTr("More…")
                                 on: root.moreLooks
                                 onClicked: root.moreLooks = !root.moreLooks
@@ -793,9 +804,9 @@ Item {
                         }
                         Field {
                             label: qsTr("Margins")
-                            Choice { text: qsTr("Narrow"); value: 0.03; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.03) }
-                            Choice { text: qsTr("Normal"); value: 0.05; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.05) }
-                            Choice { text: qsTr("Wide"); value: 0.1; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.1) }
+                            Choice { text: qsTr("Narrow"); tip: qsTr("Words may go nearer the edges"); value: 0.03; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.03) }
+                            Choice { text: qsTr("Normal"); tip: qsTr("The usual space round the words"); value: 0.05; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.05) }
+                            Choice { text: qsTr("Wide"); tip: qsTr("More space round the words"); value: 0.1; selected: Math.round((root.s.safeArea ? root.s.safeArea.x : 0.05) * 100) / 100; onClicked: root.themes.setStyleValue("margin", 0.1) }
                         }
 
                         Heading { text: qsTr("BACKGROUND") }
@@ -803,6 +814,7 @@ Item {
                             label: qsTr("Colour")
                             Choice {
                                 objectName: "themeBackgroundNone"
+                                tip: qsTr("No background of its own")
                                 text: qsTr("None")
                                 value: "none"
                                 selected: root.themes.backgroundKind
@@ -870,6 +882,7 @@ Item {
                             }
                             LButton {
                                 objectName: "themeBackgroundFile"
+                                tip: qsTr("Use a picture or video from this computer")
                                 text: qsTr("From a file…")
                                 onClicked: root.chooseBackgroundFile()
                             }
@@ -886,14 +899,15 @@ Item {
                         Heading { text: qsTr("REFERENCE / CREDITS LINE") }
                         Field {
                             label: qsTr("Where")
-                            Choice { objectName: "themeFooter-below"; text: qsTr("Below the words"); value: "below"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "below") }
-                            Choice { objectName: "themeFooter-above"; text: qsTr("Above the words"); value: "above"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "above") }
-                            Choice { objectName: "themeFooter-none"; text: qsTr("Off"); value: "none"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "none") }
+                            Choice { objectName: "themeFooter-below"; tip: qsTr("Show the reference under the words"); text: qsTr("Below the words"); value: "below"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "below") }
+                            Choice { objectName: "themeFooter-above"; tip: qsTr("Show the reference over the words"); text: qsTr("Above the words"); value: "above"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "above") }
+                            Choice { objectName: "themeFooter-none"; tip: qsTr("Hide the reference and copyright line"); text: qsTr("Off"); value: "none"; selected: root.s.footerPosition; onClicked: root.themes.setStyleValue("footerPosition", "none") }
                         }
                         Field {
                             label: qsTr("Placed")
                             Choice {
                                 objectName: "themeFollows-on"
+                                tip: qsTr("Keep the line close to the words")
                                 text: qsTr("Right by the words")
                                 value: true
                                 selected: root.scripture || root.s.footerFollowsText === true
@@ -901,6 +915,7 @@ Item {
                             }
                             Choice {
                                 objectName: "themeFollows-off"
+                                tip: qsTr("Keep the line at the edge of the screen")
                                 text: qsTr("At the edge of the screen")
                                 value: false
                                 selected: root.scripture || root.s.footerFollowsText === true
@@ -1026,6 +1041,7 @@ Item {
 
                         Toggle {
                             objectName: "themeBusyPicture"
+                            tip: qsTr("Try the theme over a busy picture")
                             text: qsTr("Show over a busy picture")
                             width: Math.min(implicitWidth, previewColumn.width)
                             on: root.busyPicture
@@ -1073,6 +1089,7 @@ Item {
                         }
                         LButton {
                             objectName: "makeDefaultTheme"
+                            tip: qsTr("New %1 will use this theme").arg(root.kindName(root.themes.appliesTo).toLowerCase())
                             visible: !root.themes.isDefault
                             text: qsTr("Make default for %1").arg(root.kindName(root.themes.appliesTo).toLowerCase())
                             width: Math.min(implicitWidth, previewColumn.width)
@@ -1129,12 +1146,14 @@ Item {
                 Item { Layout.fillWidth: true; visible: !root.themes.dirty }
                 LButton {
                     objectName: "revertTheme"
+                    tip: qsTr("Go back to the theme as last saved")
                     text: qsTr("Revert")
                     opacity: root.themes.dirty ? 1 : 0.5
                     onClicked: root.themes.revert()
                 }
                 LButton {
                     objectName: "saveTheme"
+                    tip: qsTr("Save the theme")
                     text: qsTr("Save")
                     variant: "primary"
                     opacity: root.themes.dirty ? 1 : 0.5

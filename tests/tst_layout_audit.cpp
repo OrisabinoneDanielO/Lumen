@@ -1,5 +1,7 @@
 #include "operatorharness.h"
 #include "preservicecheck.h"
+#include "editorcontroller.h"
+#include "propscontroller.h"
 
 #include "lumen/core/scripture/biblestore.h"
 #include "rowmodel.h"
@@ -61,6 +63,27 @@ class TestLayoutAudit : public QObject
             if (QQuickItem *found = textIn(child, text))
                 return found;
         return nullptr;
+    }
+    // The buttons under `item` with only a sign (or `terse` in their names)
+    // that say nothing on hover.
+    static void untipped(QQuickItem *item, const QStringList &terse, QStringList *missing, int *seen)
+    {
+        if (!item->isVisible())
+            return;
+        if (item->property("tip").metaType().isValid() && item->property("labelColor").isValid()) {
+            const QString text = item->property("text").toString();
+            const QString name = item->objectName();
+            bool named = text.size() <= 2;
+            for (const QString &prefix : terse)
+                named = named || (!name.isEmpty() && name.startsWith(prefix));
+            if (named && item->isEnabled()) {
+                ++*seen;
+                if (item->property("tip").toString().isEmpty())
+                    missing->append(name.isEmpty() ? text : name);
+            }
+        }
+        for (QQuickItem *child : item->childItems())
+            untipped(child, terse, missing, seen);
     }
     static void open(OperatorHarness &ui, QSize size, const QString &language = QStringLiteral("en"))
     {
@@ -246,6 +269,63 @@ private slots:
         QTRY_VERIFY(visible(ui, "planMenuScroll"));
         QVERIFY(ui.item(QStringLiteral("planMenuScroll"))->property("size").toReal() < 1.0);
         QVERIFY(rectOf(ui.item(QStringLiteral("planMenu"))).bottom() <= ui.window->height());
+    }
+
+    // The slide editor, the song words editor, the theme editor and Props:
+    // every sign or short word says what it does.
+    void terseButtonsHaveTips()
+    {
+        const auto check = [](OperatorHarness &ui, const char *area, const QStringList &terse, int least) {
+            ui.settle();
+            QQuickItem *item = ui.item(QLatin1String(area));
+            QVERIFY2(item, area);
+            QStringList missing;
+            int seen = 0;
+            untipped(item, terse, &missing, &seen);
+            QVERIFY2(missing.isEmpty(), qPrintable(QLatin1String(area) + QStringLiteral(": ") + missing.join(u' ')));
+            QVERIFY2(seen >= least, qPrintable(QLatin1String(area) + QStringLiteral(": %1").arg(seen)));
+        };
+        {
+            OperatorHarness ui;
+            QString error;
+            QVERIFY2(ui.load(true, &error), qPrintable(error));
+            QVERIFY(ui.editor->newPresentation(QStringLiteral("Free")));
+            QVERIFY(ui.click(QStringLiteral("editMode")));
+            QVERIFY(ui.click(QStringLiteral("editorInsert-text")));
+            check(ui, "editor",
+                  {"editorNew", "editorCancel", "editorSave", "editorInsert-", "editorAddSlide", "editorDuplicate",
+                   "editorRemove", "editorSize", "editorAlign", "editorBold", "editorShadow", "editorOutline",
+                   "editorFit", "editorUndo", "editorRedo", "editorRaise", "editorLower", "editorTo",
+                   "editorDelete"},
+                  12);
+        }
+        {
+            OperatorHarness ui;
+            open(ui, {1440, 900});
+            QVERIFY(ui.click(QStringLiteral("newSongButton")));
+            check(ui, "songWordsDialog", {"songWords"}, 10);
+        }
+        {
+            OperatorHarness ui;
+            open(ui, {1440, 900});
+            QVERIFY(ui.click(QStringLiteral("libraryTab-4")));
+            check(ui, "themeDialog",
+                  {"newTheme", "duplicateTheme", "themeBold", "themeItalic", "themeUppercase", "themeLook-",
+                   "themeReadable", "themeShadowOn", "saveTheme", "revertTheme"},
+                  12);
+        }
+        {
+            OperatorHarness ui;
+            open(ui, {1440, 900});
+            QVERIFY(ui.props->addLowerThird(QStringLiteral("Pastor Ade"), QStringLiteral("Lead pastor")));
+            QVERIFY(ui.click(QStringLiteral("propsButton")));
+            ui.settle();
+            QVERIFY(ui.click(QStringLiteral("propColours-0")));
+            check(ui, "propsPopover",
+                  {"propArrange", "propShow-", "propColours-", "propRemove-", "propStayPut-", "lowerSize-",
+                   "lowerSide-"},
+                  8);
+        }
     }
 
     void signButtonsSayWhatTheyAre()
