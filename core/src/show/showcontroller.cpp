@@ -25,9 +25,12 @@ void ShowController::setContent(Layer layer, const Content &content)
     commit(next);
 }
 
-void ShowController::setContents(const std::vector<std::pair<Layer, Content>> &changes)
+void ShowController::setContents(const std::vector<std::pair<Layer, Content>> &changes,
+                                 const std::vector<std::pair<Layer, Transition>> &transitions)
 {
     Scene next = m_scene;
+    for (const auto &[layer, transition] : transitions)
+        next.layer(layer).transition = transition;
     for (const auto &[layer, content] : changes)
         next.layer(layer).content = content;
     commit(next);

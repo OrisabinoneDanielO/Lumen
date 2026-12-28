@@ -123,10 +123,16 @@ private slots:
         QVERIFY(!output->keepingAwake()); // a window
         output->place(QGuiApplication::primaryScreen(), true);
         QVERIFY(output->keepingAwake());
+#ifdef Q_OS_WIN
+        QVERIFY(output->window()->flags().testFlag(Qt::Tool)); // no taskbar button
+#endif
         QVERIFY(lumen::render::KeepAwake::isInhibiting());
         output->place(QGuiApplication::primaryScreen(), false, QSize(320, 180));
         QVERIFY(!output->keepingAwake());
         QVERIFY(!lumen::render::KeepAwake::isInhibiting());
+#ifdef Q_OS_WIN
+        QVERIFY(!output->window()->flags().testFlag(Qt::Tool)); // a taskbar button
+#endif
     }
 };
 

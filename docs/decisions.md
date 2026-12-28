@@ -1124,3 +1124,14 @@ The user asked for a darker "Box behind lines": the default box strength is 0.8 
 The user found the window confusing: the verse rows did nothing, the preview showed only the first slide, and "Verse ▶" looked like "next verse". The rows are now the passage's slides (click previews, double-click shows), the preview pages through them, Previous / Next (Page Up / Page Down) call the show controller's own previous() and next(), and the jump buttons name the verse they show instead. Preview can now be any slide of the item in the grid (`OperatorController::previewSlideAt`), so Next sends what Preview shows. "Show live" sends the previewed slide (the first unless another was chosen). The buttons read "Preview" and "Show live" (were "Preview (Enter)" and "Show now (Enter again)"); object names are unchanged.
 
 **Keep reading** (`scripture/keepReading`, off by default): Next on the live passage's last slide appends one slide with the following verse (two with two verses a slide) rather than replacing the passage, so Previous still goes back through what was read. It stops at the end of the book.
+## 2026-12-28: A slide's own transition is used when it goes live
+
+The editor saved a transition per slide but Show never read it: every change used the Live panel's choice. Now a slide with its own (Cut, or Fade 0.5 s) changes the Slide layer that way, however it is sent (click, Next/Previous, loop, remote, MIDI, OSC), in the same scene snapshot as the slide. The editor's "Theme default" means "the Live panel's Transition choice" (themes have no transition of their own). The Media layer, clearing (Clear slide, Clear All) and backing-track cues always use the Live panel's choice.
+
+## 2026-12-28: No taskbar button for a full screen output on Windows
+
+A full screen output (audience or stage, and the key and fill windows) is a tool window on Windows (`Qt::Tool`), so the taskbar and Alt+Tab show only Lumen itself. An output in a window keeps its button. Other systems are unchanged (on macOS a tool window would hide when Lumen is not in front).
+
+## 2026-12-28: Fade is the default transition
+
+The user's choice. A new installation starts with the Live panel's Transition on Fade (it was Cut); anyone who has chosen one keeps it.

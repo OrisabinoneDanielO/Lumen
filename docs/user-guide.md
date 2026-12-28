@@ -51,7 +51,7 @@ If the output cannot play a video (the file was moved, or its format is not supp
 
 ## Transitions
 
-The **Transition** box under Previous and Next chooses how slides and full-screen media change, at Fast, Normal or Slow speed (0.3, 0.6 or 1 second; Normal to start with). The choice is remembered.
+The **Transition** box under Previous and Next chooses how slides and full-screen media change, at Fast, Normal or Slow speed (0.3, 0.6 or 1 second). It starts as Fade at Normal speed, and the choice is remembered.
 
 - **Cut**: at once.
 - **Fade**: the old fades into the new.
@@ -62,6 +62,8 @@ The **Transition** box under Previous and Next chooses how slides and full-scree
 - **Slide over**: the new slides in from the right over the old, which stays put (words fade out under it so two sets of words do not mix).
 
 They only move, scale, clip and fade the picture, so they run smoothly even on a modest PC with built-in graphics.
+
+A slide can have its own transition (Edit, **Slide transition**: Cut or Fade), used whenever that slide goes live. **Theme default** means the Transition box's choice.
 
 ## Screens
 

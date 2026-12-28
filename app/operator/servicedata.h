@@ -63,6 +63,9 @@ struct SlideView
     // The operator's private notes on this slide (Slide.notes): for the
     // stage display and the Live panel, never for an output.
     QString notes{};
+    // The slide's own transition, chosen in the editor ({"kind", "durationMs"});
+    // empty ("Theme default"): the Live panel's choice.
+    QJsonObject transition{};
 };
 
 // The JSON for composed content from a slide's stored elements, bottom

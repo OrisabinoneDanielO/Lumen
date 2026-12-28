@@ -97,12 +97,16 @@ private:
         return m_op->handleKey(key, int(modifiers));
     }
 
+    quint64 m_started = 0;
+
 private slots:
     void init()
     {
         m_fixture = std::make_unique<Fixture>();
         m_show = std::make_unique<ShowController>();
         m_op = std::make_unique<app::OperatorController>(*m_show, true);
+        // What starting sent (the default Fade): selecting must add nothing.
+        m_started = m_show->scene().sequence;
         auto plan = app::loadPlan(*m_fixture->db, m_fixture->planId);
         QVERIFY(plan.ok());
         m_op->setPlan(plan.value());
@@ -216,7 +220,7 @@ private slots:
 
     void selectingAnItemSendsNothing()
     {
-        QCOMPARE(m_show->scene().sequence, quint64(0));
+        QCOMPARE(m_show->scene().sequence, m_started);
         QCOMPARE(m_op->liveSlide(), -1);
         QCOMPARE(m_op->previewSlide(), 0);
         QCOMPARE(m_op->previewText(), QStringLiteral("v1"));
@@ -421,7 +425,7 @@ private slots:
         QCOMPARE(m_op->itemTitle(), QStringLiteral("Worship"));
         QCOMPARE(m_op->previewSlide(), -1);
         QVERIFY(!m_op->next());
-        QCOMPARE(m_show->scene().sequence, quint64(0));
+        QCOMPARE(m_show->scene().sequence, m_started);
     }
 
     // Regression (batch 6): browsing to another library song while one is

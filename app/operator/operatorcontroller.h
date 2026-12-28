@@ -849,7 +849,7 @@ private:
     QString m_importSummary;
     QString m_importDetails;
     std::optional<ItemView> m_librarySong;
-    QString m_transition = QStringLiteral("cut");
+    QString m_transition = QStringLiteral("fade");
     QHash<QString, QString> m_videoErrors; // local path -> why the output could not play it
     QString m_livePath; // the video the last status was about
     QString m_remoteScreen;
@@ -904,6 +904,9 @@ private:
     QString m_streamProblem; // inside one change made of several (add, then move)
     void rememberPlan();
     void applyTransition();
+    // The Live panel's choice, and a slide's own over it.
+    core::show::Transition liveTransition() const;
+    core::show::Transition slideTransition(const SlideView &slide) const;
 
     std::optional<PlanView> m_plan;
     int m_current = -1;

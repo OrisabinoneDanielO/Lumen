@@ -94,7 +94,7 @@ OperatorController::OperatorController(ShowController &show, bool editAvailable,
     connect(this, &OperatorController::stateChanged, this, &OperatorController::updatePreviewVideo);
     // The transition chosen last time.
     const QSettings settings;
-    const QString kind = settings.value(QStringLiteral("show/transition"), QStringLiteral("cut")).toString();
+    const QString kind = settings.value(QStringLiteral("show/transition"), QStringLiteral("fade")).toString();
     if (core::show::transitionKindFromName(kind))
         m_transition = kind;
     m_transitionMs = std::clamp(settings.value(QStringLiteral("show/transitionMs"), 600).toInt(), 100, 3000);
@@ -1069,13 +1069,29 @@ void OperatorController::setMediaTileWidth(int width)
 void OperatorController::applyTransition()
 {
     // Only a real change is a change of scene (a cut at start sends nothing).
-    const auto kind = *core::show::transitionKindFromName(m_transition);
-    const auto transition = kind == core::show::TransitionKind::Cut ? core::show::Transition::cut()
-                                                                    : core::show::Transition::of(kind, m_transitionMs);
+    const auto transition = liveTransition();
     for (const Layer layer : {Layer::Slide, Layer::Media}) {
         if (m_show.scene().layer(layer).transition != transition)
             m_show.setTransition(layer, transition);
     }
+}
+
+core::show::Transition OperatorController::liveTransition() const
+{
+    const auto kind = *core::show::transitionKindFromName(m_transition);
+    return kind == core::show::TransitionKind::Cut ? core::show::Transition::cut()
+                                                   : core::show::Transition::of(kind, m_transitionMs);
+}
+
+core::show::Transition OperatorController::slideTransition(const SlideView &slide) const
+{
+    const auto kind = core::show::transitionKindFromName(slide.transition.value(QStringLiteral("kind")).toString());
+    if (!kind)
+        return liveTransition();
+    if (*kind == core::show::TransitionKind::Cut)
+        return core::show::Transition::cut();
+    const int ms = slide.transition.value(QStringLiteral("durationMs")).toInt(500);
+    return core::show::Transition::of(*kind, std::clamp(ms, 100, 3000));
 }
 
 void OperatorController::stepItem(int direction)
@@ -2505,7 +2521,10 @@ bool OperatorController::goLiveFrom(const ItemView &item, int itemIndex, int ind
     }
 
     const quint64 before = m_show.scene().sequence;
-    m_show.setContents(changes);
+    // The Slide layer changes the way this slide asks (a media slide only
+    // clears it, the Live panel's way); Media always the Live panel's way.
+    m_show.setContents(changes, {{Layer::Slide, slide.mediaKind.isEmpty() ? slideTransition(slide) : liveTransition()},
+                                 {Layer::Media, liveTransition()}});
     // Its music (a pre-service countdown's), looping, unless already playing.
     if (!view->music.isEmpty() && m_show.scene().audio.videoPath != view->music && QFileInfo::exists(view->music))
         m_show.setAudio(Content::video(view->music, true, 1.0));
@@ -2914,7 +2933,9 @@ void OperatorController::clearLayer(const QString &name)
     // Clear Slide also stops full-screen media (videos sent as slides).
     if (*layer == Layer::Slide) {
         stopLoop();
-        m_show.setContents({{Layer::Slide, Content::empty()}, {Layer::Media, Content::empty()}});
+        // Clearing is the Live panel's way, not the last slide's.
+        m_show.setContents({{Layer::Slide, Content::empty()}, {Layer::Media, Content::empty()}},
+                           {{Layer::Slide, liveTransition()}});
     } else {
         m_show.clear(*layer);
     }
@@ -2923,6 +2944,7 @@ void OperatorController::clearLayer(const QString &name)
 void OperatorController::clearAll()
 {
     stopLoop();
+    applyTransition(); // not the last slide's own
     m_show.clearAll();
 }
 
@@ -2951,7 +2973,7 @@ bool OperatorController::handleKey(int key, int modifiers)
     case KeyAction::ClearSlide: clearLayer(QStringLiteral("slide")); return true;
     case KeyAction::ClearProps: m_show.clear(Layer::Props); return true;
     case KeyAction::ClearMessages: m_show.clear(Layer::Messages); return true;
-    case KeyAction::ClearAll: m_show.clearAll(); return true;
+    case KeyAction::ClearAll: applyTransition(); m_show.clearAll(); return true;
     case KeyAction::Logo: m_show.toggleLogo(); return true;
     case KeyAction::Black: m_show.toggleBlack(); return true;
     default: break;
@@ -4251,14 +4273,17 @@ bool OperatorController::playCues(const QJsonObject &timeline, qint64 offsetMs)
     m_positionSlide = -1;
     m_positionLabel = timecode ? tr("Following MIDI timecode") : tr("Following the backing track");
     m_onAir = true;
+    applyTransition(); // cues are not the last slide: the Live panel's way
     m_show.setContents(changes);
     return true;
 }
 
 void OperatorController::stopCues()
 {
-    if (cuesPlaying())
+    if (cuesPlaying()) {
+        applyTransition();
         m_show.setContent(Layer::Slide, Content::empty());
+    }
 }
 
 bool OperatorController::cuesPlaying() const

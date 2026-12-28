@@ -272,7 +272,8 @@ private slots:
                     break;
                 QTest::qWait(30);
             }
-            QTest::qWait(150); // fades of props and messages, pictures loading
+            // The slide's fade, fades of props and messages, pictures loading.
+            QTest::qWait(ui.controller->transitionMs() + 150);
             const QString path = dir.filePath(QStringLiteral("frame.png"));
             auto grabbed = link.request({{"cmd", "grab"}, {"path", path}}, 3000);
             return grabbed.ok() ? QImage(path) : QImage();
