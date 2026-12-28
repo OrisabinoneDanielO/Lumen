@@ -2530,14 +2530,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>◀ Verse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Verse ▶</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>★ Bookmarked</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2558,19 +2550,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>VERSES · ONE PER SLIDE</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>VERSES · TWO PER SLIDE</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>VERSES · AS MANY AS FIT</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Type a book above (j for John), then the chapter and verse.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click a slide to preview it, double-click to show it live.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2579,6 +2563,18 @@
     </message>
     <message>
         <source>The slide shows here once a passage is found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview the slide before</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slide %1 of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview the next slide</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2650,7 +2646,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Show now (Enter again)</source>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shift+Enter, or Enter twice</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2659,6 +2667,14 @@
     </message>
     <message>
         <source>Fit to slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep reading</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next on the last slide goes on to the following verse</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2686,15 +2702,47 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Show the verse before this passage instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the verse after this passage instead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SLIDES · ONE VERSE EACH</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SLIDES · TWO VERSES EACH</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SLIDES · AS MANY VERSES AS FIT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>CC BY-SA Bibles keep a short credit on the first slide (their licence asks for it).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Add to plan</source>
+        <source>‹ Previous</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Preview (Enter)</source>
+        <source>Previous live slide (Page Up)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next ›</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next live slide (Page Down)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to plan</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6048,6 +6096,26 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>1 slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 slides</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Live: slide %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>in Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>not live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Bibles cannot be added: the user Bible file is not open.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6069,6 +6137,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>First slide, before it is shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slide %1, before it is shown</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

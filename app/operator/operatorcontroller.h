@@ -623,6 +623,22 @@ public:
     // not a reference or not found.
     void setScriptureAdder(std::function<bool(const QString &reference)> adder) { m_scriptureAdder = std::move(adder); }
 
+    // The slide of this item on the screen now, or -1. The item is one made
+    // outside the plan (a passage in the Scripture window); its slides must
+    // be laid out as the ones sent.
+    int liveSlideOf(const ItemView &item) const;
+    // Is this item, laid out so, the one in the slide grid and Preview?
+    bool isShown(const ItemView &item) const;
+    // Preview (what Next sends) is this slide of the item in the grid,
+    // until something goes live or another item is picked.
+    bool previewSlideAt(int index);
+    // Called by Next on the last slide of a passage from the Scripture
+    // window ("Keep reading"); true if it put a further slide on the screen.
+    void setPassageContinuer(std::function<bool(const ItemView &live)> continuer)
+    {
+        m_passageContinuer = std::move(continuer);
+    }
+
     // Plan templates (planstore.h): the open plan's items saved under a
     // name, and new plans made from them.
     Q_INVOKABLE void refreshTemplates();
@@ -863,6 +879,9 @@ private:
     bool goLiveFrom(const ItemView &view, int itemIndex, int index);
     const ItemView *liveView() const; // the item on air, if it is still there
     void advanceLive();
+    int m_chosenPreview = -1; // see previewSlideAt
+    QString m_chosenKey;
+    std::function<bool(const ItemView &)> m_passageContinuer;
     void restartAdvance(const ItemView &view);
     bool videoEnded() const; // the loop's video has played to its end
     qint64 m_livePositionMs = 0;

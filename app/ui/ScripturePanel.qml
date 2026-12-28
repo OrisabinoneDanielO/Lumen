@@ -8,8 +8,8 @@ import QtQuick.Window
 // window of its own: it stays open beside the operator window, so passages
 // can be looked up one after another while the rest of Lumen is used.
 // Type a reference such as "jn 3 16-18" and pick a translation; Enter puts it
-// in Preview, Shift+Enter (or a double-click on the passage) shows it now.
-// Esc closes it.
+// in Preview, Shift+Enter (or a double-click on a slide) shows it now.
+// Page Up and Page Down step the live passage. Esc closes it.
 Window {
     id: root
 
@@ -70,6 +70,17 @@ Window {
     readonly property string hint: qsTr("%1: Space for the chapter").arg(root.scripture.bookFor(bookInput.text))
 
     function refresh() { root.scripture.lookup(root.composed()) }
+    // Keep reading made the passage longer: the parts say so.
+    Connections {
+        target: root.scripture
+        function onContinued(parts) {
+            chapterInput.text = String(parts.chapter)
+            verseInput.text = parts.verse
+        }
+    }
+    readonly property bool searching: root.scripture.wordQuery.trim() !== ""
+    Shortcut { sequence: "PgDown"; onActivated: root.scripture.goNext() }
+    Shortcut { sequence: "PgUp"; onActivated: root.scripture.goPrevious() }
     // A passage from Recent, Bookmarks or Verse ◀ ▶ into the three parts.
     function setParts(parts) {
         if (!parts || parts.book === undefined)
@@ -478,6 +489,19 @@ Window {
                 }
             }
 
+            LText {
+                objectName: "scriptureStatus"
+                Layout.fillWidth: true
+                Layout.leftMargin: 20
+                Layout.rightMargin: 20
+                Layout.topMargin: -10
+                Layout.bottomMargin: 8
+                visible: text !== ""
+                text: root.scripture.status
+                font.pixelSize: 12
+                color: root.scripture.liveSlide >= 0 ? Theme.liveText : Theme.textMuted
+            }
+
             Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
 
             // Translations.
@@ -716,6 +740,20 @@ Window {
                             }
                         }
                     }
+                    LButton {
+                        objectName: "keepReading"
+                        implicitHeight: 32
+                        radius: 6
+                        text: qsTr("Keep reading")
+                        variant: root.scripture.keepReading ? "primary" : "default"
+                        tip: qsTr("Next on the last slide goes on to the following verse")
+                        Accessible.checkable: true
+                        Accessible.checked: root.scripture.keepReading
+                        onClicked: {
+                            root.scripture.keepReading = !root.scripture.keepReading
+                            verseInput.forceActiveFocus()
+                        }
+                    }
                 }
                 Row {
                     spacing: 6
@@ -804,8 +842,10 @@ Window {
                         spacing: 6
                         LButton {
                             objectName: "versePrevious"
-                            text: qsTr("◀ Verse")
-                            enabled: root.scripture.label !== ""
+                            text: "◀ " + root.scripture.verseBefore
+                            enabled: root.scripture.verseBefore !== ""
+                            tip: qsTr("Show the verse before this passage instead")
+                            Accessible.name: tip
                             implicitHeight: 28
                             radius: 6
                             fontSize: 11
@@ -813,8 +853,10 @@ Window {
                         }
                         LButton {
                             objectName: "verseNext"
-                            text: qsTr("Verse ▶")
-                            enabled: root.scripture.label !== ""
+                            text: root.scripture.verseAfter + " ▶"
+                            enabled: root.scripture.verseAfter !== ""
+                            tip: qsTr("Show the verse after this passage instead")
+                            Accessible.name: tip
                             implicitHeight: 28
                             radius: 6
                             fontSize: 11
@@ -908,7 +950,7 @@ Window {
                             color: Theme.textMuted
                         }
                         Repeater {
-                            model: root.scripture.wordQuery.trim() !== "" ? root.scripture.wordResults : []
+                            model: root.searching ? root.scripture.wordResults : []
                             delegate: Rectangle {
                                 id: hitRow
                                 required property var modelData
@@ -938,7 +980,7 @@ Window {
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     // Into the reference: the passage shows,
-                                    // ready for Preview or Show now.
+                                    // ready for Preview or Show live.
                                     onClicked: {
                                         bookInput.text = hitRow.modelData.book
                                         chapterInput.text = String(hitRow.modelData.chapter)
@@ -951,51 +993,73 @@ Window {
                         }
 
                         SectionLabel {
-                            visible: root.scripture.wordQuery.trim() === ""
-                            text: root.scripture.versesPerSlide === 1 ? qsTr("VERSES · ONE PER SLIDE")
-                                  : root.scripture.versesPerSlide === 2 ? qsTr("VERSES · TWO PER SLIDE")
-                                                                        : qsTr("VERSES · AS MANY AS FIT")
+                            visible: !root.searching
+                            text: root.scripture.versesPerSlide === 1 ? qsTr("SLIDES · ONE VERSE EACH")
+                                  : root.scripture.versesPerSlide === 2 ? qsTr("SLIDES · TWO VERSES EACH")
+                                                                        : qsTr("SLIDES · AS MANY VERSES AS FIT")
                         }
                         LText {
                             width: parent.width
-                            visible: root.scripture.verses.length === 0 && root.scripture.wordQuery.trim() === ""
+                            visible: root.scripture.verses.length === 0 && !root.searching
                             text: root.referenceText === "" ? qsTr("Type a book above (j for John), then the chapter and verse.")
                                   : root.suggesting ? root.hint
                                   : root.scripture.error
                             wrapMode: Text.WordWrap
                             color: Theme.textMuted
                         }
+                        LText {
+                            width: parent.width
+                            visible: !root.searching && root.scripture.verses.length > 0
+                            text: qsTr("Click a slide to preview it, double-click to show it live.")
+                            wrapMode: Text.WordWrap
+                            font.pixelSize: 11
+                            color: Theme.textMuted
+                        }
                         Repeater {
-                            model: root.scripture.wordQuery.trim() === "" ? root.scripture.verses : []
+                            model: root.searching ? [] : root.scripture.slideRows
                             delegate: Rectangle {
                                 id: verseRow
                                 required property var modelData
                                 required property int index
                                 objectName: "verse-" + index
+                                readonly property bool onAir: index === root.scripture.liveSlide
+                                readonly property bool isNext: !onAir && index === root.scripture.nextSlide
                                 width: verseColumn.width
-                                height: verseText.implicitHeight + 24
+                                height: verseNumber.implicitHeight + verseText.implicitHeight + 28
                                 radius: 8
-                                // The verses on the first slide.
-                                color: index < root.scripture.firstSlideVerses ? Theme.rowSelected : Theme.raised
-                                border.color: index < root.scripture.firstSlideVerses ? Theme.next : "transparent"
+                                // Filled: the slide the preview shows. Outlined:
+                                // on the screen (live), and what Next shows.
+                                color: index === root.scripture.page ? Theme.rowSelected : Theme.raised
+                                border.width: onAir || isNext ? 2 : 0
+                                border.color: onAir ? Theme.live : Theme.next
+                                Accessible.role: Accessible.Button
+                                Accessible.name: verseNumber.text + " " + modelData.text
+                                Accessible.onPressAction: root.scripture.selectSlide(index)
 
                                 LText {
                                     id: verseNumber
                                     x: 12
-                                    y: 12
-                                    text: verseRow.modelData.number
+                                    y: 10
+                                    text: (verseRow.index + 1) + " · " + verseRow.modelData.label
+                                    font.pixelSize: 12
                                     font.bold: true
                                     color: Theme.chosenText
                                 }
                                 LText {
                                     id: verseText
-                                    x: 12 + Math.max(24, verseNumber.implicitWidth + 12)
-                                    y: 12
-                                    width: parent.width - x - 12
+                                    x: 12
+                                    y: verseNumber.y + verseNumber.implicitHeight + 4
+                                    width: parent.width - 24
                                     text: verseRow.modelData.text
                                     wrapMode: Text.WordWrap
                                     elide: Text.ElideNone
                                     lineHeight: 1.4
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.scripture.selectSlide(verseRow.index)
+                                    onDoubleClicked: root.scripture.showSlide(verseRow.index)
                                 }
                             }
                         }
@@ -1038,7 +1102,7 @@ Window {
                             onClicked: root.scripture.preview()
                             onDoubleClicked: root.scripture.showNow()
                         }
-                        // The first slide, drawn as the output draws it (theme,
+                        // The slide chosen, drawn as the output draws it (theme,
                         // fitted size, side by side columns), shrunk to fit.
                         SlideFrame {
                             objectName: "scriptureSlidePreview"
@@ -1068,6 +1132,39 @@ Window {
                             wrapMode: Text.WordWrap
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        visible: root.scripture.slideRows.length > 0
+                        spacing: 8
+                        LButton {
+                            objectName: "previewPageBack"
+                            implicitHeight: 28
+                            implicitWidth: 36
+                            text: "‹"
+                            tip: qsTr("Preview the slide before")
+                            Accessible.name: tip
+                            enabled: root.scripture.page > 0
+                            onClicked: root.scripture.selectSlide(root.scripture.page - 1)
+                        }
+                        LText {
+                            objectName: "previewPagePosition"
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            text: qsTr("Slide %1 of %2").arg(root.scripture.page + 1).arg(root.scripture.slideRows.length)
+                            font.pixelSize: 12
+                            color: Theme.textMuted
+                        }
+                        LButton {
+                            objectName: "previewPageForward"
+                            implicitHeight: 28
+                            implicitWidth: 36
+                            text: "›"
+                            tip: qsTr("Preview the next slide")
+                            Accessible.name: tip
+                            enabled: root.scripture.page + 1 < root.scripture.slideRows.length
+                            onClicked: root.scripture.selectSlide(root.scripture.page + 1)
                         }
                     }
                     LText {
@@ -1297,6 +1394,20 @@ Window {
                 Layout.leftMargin: 20
                 Layout.rightMargin: 20
                 spacing: 8
+                LButton {
+                    objectName: "scripturePrevious"
+                    text: qsTr("‹ Previous")
+                    tip: qsTr("Previous live slide (Page Up)")
+                    enabled: root.scripture.liveSlide >= 0
+                    onClicked: root.scripture.goPrevious()
+                }
+                LButton {
+                    objectName: "scriptureNext"
+                    text: qsTr("Next ›")
+                    tip: qsTr("Next live slide (Page Down)")
+                    enabled: root.scripture.liveSlide >= 0
+                    onClicked: root.scripture.goNext()
+                }
                 Item { Layout.fillWidth: true }
                 LButton {
                     objectName: "scriptureAddToPlan"
@@ -1306,13 +1417,15 @@ Window {
                 }
                 LButton {
                     objectName: "scripturePreviewButton"
-                    text: qsTr("Preview (Enter)")
+                    text: qsTr("Preview")
+                    tip: qsTr("Enter")
                     enabled: root.scripture.label !== ""
                     onClicked: root.scripture.preview()
                 }
                 LButton {
                     objectName: "scriptureShowNow"
-                    text: qsTr("Show now (Enter again)")
+                    text: qsTr("Show live")
+                    tip: qsTr("Shift+Enter, or Enter twice")
                     variant: "primary"
                     enabled: root.scripture.label !== ""
                     onClicked: root.scripture.showNow()

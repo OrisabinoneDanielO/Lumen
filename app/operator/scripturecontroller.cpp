@@ -68,6 +68,12 @@ ScriptureController::ScriptureController(OperatorController &op, QObject *parent
     // What is on air changes what emphasis goes to.
     connect(&m_op, &OperatorController::stateChanged, this, &ScriptureController::emphasisChanged);
     connect(this, &ScriptureController::changed, this, &ScriptureController::emphasisChanged);
+    connect(&m_op, &OperatorController::stateChanged, this, &ScriptureController::followLive);
+    connect(this, &ScriptureController::changed, this, &ScriptureController::liveChanged);
+    m_keepReading = settings.value(QStringLiteral("scripture/keepReading"), false).toBool();
+    m_op.setPassageContinuer([self = QPointer<ScriptureController>(this)](const ItemView &live) {
+        return self && self->continueReading(live);
+    });
     m_translationId = settings.value(QStringLiteral("scripture/translation")).toString();
     // The window's other choices come back too (2026-12-06).
     m_versesPerSlide = qBound(0, settings.value(QStringLiteral("scripture/versesPerSlide"), 1).toInt(), 2);
@@ -258,7 +264,7 @@ QVariantMap ScriptureController::previewSlide() const
 {
     if (m_item.slides.empty())
         return {};
-    const SlideView &slide = m_item.slides.front();
+    const SlideView &slide = m_item.slides[std::size_t(m_page)];
     return {{"text", slide.text},
             {"style", m_item.style ? styleWithSize(*m_item.style, slide.fontSize).toVariantMap() : QVariantMap()},
             {"footer", slide.footer},
@@ -268,9 +274,9 @@ QVariantMap ScriptureController::previewSlide() const
 
 QString ScriptureController::previewSecondText() const
 {
-    if (m_item.slides.empty() || m_item.slides.front().elements.size() < 2)
+    if (m_item.slides.empty() || m_item.slides[std::size_t(m_page)].elements.size() < 2)
         return {};
-    return m_item.slides.front().elements.at(1).toObject().value(QStringLiteral("text")).toString();
+    return m_item.slides[std::size_t(m_page)].elements.at(1).toObject().value(QStringLiteral("text")).toString();
 }
 
 void ScriptureController::setVersesPerSlide(int count)
@@ -280,6 +286,7 @@ void ScriptureController::setVersesPerSlide(int count)
         return;
     m_versesPerSlide = count;
     QSettings().setValue(QStringLiteral("scripture/versesPerSlide"), count);
+    m_page = 0;
     rebuild();
     emit changed();
 }
@@ -312,6 +319,7 @@ bool ScriptureController::previewTyped(const QString &text)
     if (!isReference(text))
         return false;
     lookup(text);
+    m_page = 0;
     return preview();
 }
 
@@ -363,6 +371,7 @@ bool ScriptureController::showFor(const QString &text, int translation, bool sho
     if (translation >= 0 && translation < int(m_sources.size()) && translation != m_translation)
         setTranslation(translation);
     lookup(text.trimmed());
+    m_page = 0;
     if (!m_passage) {
         if (error)
             *error = m_error;
@@ -373,16 +382,27 @@ bool ScriptureController::showFor(const QString &text, int translation, bool sho
 
 void ScriptureController::lookup(const QString &text)
 {
+    if (m_continued && text == m_query && m_passage) {
+        emit changed();
+        return;
+    }
     const QString before = m_passage ? m_passage->label : QString();
     m_query = text;
+    const int page = m_page;
     refresh();
     // Another passage: Verse ▶ follows the screen again only once it is shown.
     if (!m_passage || m_passage->label != before)
         m_followLive = false;
+    else if (page > 0 && page < int(m_item.slides.size())) {
+        m_page = page;
+        emit changed();
+    }
 }
 
 void ScriptureController::refresh()
 {
+    m_continued = false;
+    m_page = 0;
     m_passage.reset();
     m_secondPassage.reset();
     m_error.clear();
@@ -449,8 +469,11 @@ void ScriptureController::rebuild()
 {
     m_item = {};
     m_firstSlideVerses = 0;
-    if (!m_passage)
+    if (!m_passage) {
+        m_page = 0;
+        emit slidesChanged();
         return;
+    }
     const Translation &t = m_passage->translation;
     ItemView &view = m_item;
     view.kind = QStringLiteral("BIBLE");
@@ -553,33 +576,226 @@ void ScriptureController::rebuild()
         if (slide.elements.isEmpty())
             slide.emphasis = m_emphasis.value(slide.text);
     }
+    m_page = qBound(0, m_page, qMax(0, int(view.slides.size()) - 1));
+    emit slidesChanged();
+}
+
+namespace {
+// "v17–18" from a slide's group "John 3:17–18"; with the chapter if the
+// passage has more than one; a split verse keeps its "(1/2)".
+QString rowLabel(const QString &group, bool manyChapters)
+{
+    static const QRegularExpression tail(QStringLiteral(R"((\d+):(\d+(?:\D(?:\d+:)?\d+)??)( \(\d+/\d+\))?$)"));
+    const auto m = tail.match(group);
+    if (!m.hasMatch())
+        return group;
+    const QString verses = manyChapters ? m.captured(1) + u':' + m.captured(2) : u'v' + m.captured(2);
+    return verses + m.captured(3);
+}
+} // namespace
+
+QVariantList ScriptureController::slideRows() const
+{
+    QVariantList rows;
+    if (!m_passage)
+        return rows;
+    const bool manyChapters = m_passage->reference.endChapter != m_passage->reference.chapter;
+    for (const SlideView &slide : m_item.slides)
+        rows << QVariantMap{{"label", rowLabel(slide.group, manyChapters)}, {"text", slide.text}};
+    return rows;
+}
+
+int ScriptureController::nextSlide() const
+{
+    if (m_item.slides.empty())
+        return -1;
+    if (m_op.isShown(m_item))
+        return m_op.previewSlide();
+    const int live = liveSlide();
+    return live >= 0 && live + 1 < int(m_item.slides.size()) ? live + 1 : -1;
+}
+
+QString ScriptureController::status() const
+{
+    if (!m_passage || m_item.slides.empty())
+        return {};
+    const int count = int(m_item.slides.size());
+    const QString slides = count == 1 ? tr("1 slide") : tr("%1 slides").arg(count);
+    const int live = liveSlide();
+    const QString where =
+        live >= 0 ? tr("Live: slide %1 (%2)")
+                        .arg(live + 1)
+                        .arg(rowLabel(m_item.slides[std::size_t(live)].group,
+                                      m_passage->reference.endChapter != m_passage->reference.chapter))
+        : m_op.isShown(m_item) ? tr("in Preview")
+                               : tr("not live");
+    return QStringLiteral("%1 · %2 · %3").arg(m_passage->label, slides, where);
+}
+
+// What is on air or in Preview changed: the preview follows the live slide.
+void ScriptureController::followLive()
+{
+    const int live = liveSlide();
+    if (live != m_lastLive) {
+        m_lastLive = live;
+        if (live >= 0 && live != m_page) {
+            m_page = live;
+            emit changed();
+            return;
+        }
+    }
+    emit liveChanged();
+}
+
+void ScriptureController::selectSlide(int index)
+{
+    if (index < 0 || index >= int(m_item.slides.size()))
+        return;
+    m_page = index;
+    if (liveSlide() >= 0 && !m_op.isShown(m_item))
+        m_op.showItem(m_item);
+    if (m_op.isShown(m_item))
+        m_op.previewSlideAt(index);
+    emit changed();
+}
+
+bool ScriptureController::showSlide(int index)
+{
+    if (!m_passage || index < 0 || index >= int(m_item.slides.size()))
+        return false;
+    m_page = index;
+    return showNow();
+}
+
+bool ScriptureController::goNext()
+{
+    if (liveSlide() < 0 || (!m_op.isShown(m_item) && !m_op.showItem(m_item)))
+        return false;
+    return m_op.next();
+}
+
+bool ScriptureController::goPrevious()
+{
+    if (liveSlide() <= 0 || (!m_op.isShown(m_item) && !m_op.showItem(m_item)))
+        return false;
+    return m_op.previous();
+}
+
+void ScriptureController::setKeepReading(bool on)
+{
+    if (on == m_keepReading)
+        return;
+    m_keepReading = on;
+    QSettings().setValue(QStringLiteral("scripture/keepReading"), on);
+    emit changed();
+}
+
+bool ScriptureController::continueReading(const ItemView &live)
+{
+    if (!m_keepReading || !m_sent || live.presentationId != m_sent->id)
+        return false;
+    // The verses of one more slide: one verse, or two with two per slide.
+    const auto following = [this](const Passage &from) -> std::optional<Passage> {
+        auto more = neighbour(from, 1);
+        if (more && m_versesPerSlide == 2) {
+            if (auto another = neighbour(*more, 1); another && another->reference.chapter == more->reference.chapter) {
+                more->verses.insert(more->verses.end(), another->verses.begin(), another->verses.end());
+                more->reference.endVerse = another->reference.endVerse;
+            }
+        }
+        return more;
+    };
+    const auto added = following(m_sent->passage);
+    if (!added)
+        return false;
+    std::optional<Passage> addedSecond;
+    if (m_sent->second)
+        addedSecond = following(*m_sent->second);
+
+    // Their slides, made as the window makes them; then the window as it was.
+    const bool shownHere = m_item.presentationId == live.presentationId;
+    const auto passage = m_passage;
+    const auto second = m_secondPassage;
+    const ItemView item = m_item;
+    const int firstSlideVerses = m_firstSlideVerses;
+    const int page = m_page;
+    m_passage = added;
+    m_secondPassage = addedSecond;
+    m_page = 0;
+    rebuild();
+    ItemView longer = live;
+    longer.slides.insert(longer.slides.end(), m_item.slides.begin(), m_item.slides.end());
+    m_passage = passage;
+    m_secondPassage = second;
+    m_item = item;
+    m_firstSlideVerses = firstSlideVerses;
+    m_page = page;
+
+    const auto extend = [](Passage &all, const Passage &more) {
+        all.verses.insert(all.verses.end(), more.verses.begin(), more.verses.end());
+        all.reference.endChapter = more.reference.endChapter;
+        all.reference.endVerse = more.reference.endVerse;
+        all.label = formatReference(all.reference, all.bookName);
+    };
+    Sent sent = *m_sent;
+    extend(sent.passage, *added);
+    if (sent.second && addedSecond)
+        extend(*sent.second, *addedSecond);
+    longer.title = sent.passage.label;
+    if (shownHere) {
+        m_passage = sent.passage;
+        m_secondPassage = sent.second;
+        m_item = longer;
+        const Reference &r = sent.passage.reference;
+        const QString verse = r.endChapter != r.chapter
+                                  ? QStringLiteral("%1-%2:%3").arg(r.verse).arg(r.endChapter).arg(r.endVerse)
+                                  : QStringLiteral("%1-%2").arg(r.verse).arg(r.endVerse);
+        m_query = QStringLiteral("%1 %2:%3").arg(sent.passage.bookName).arg(r.chapter).arg(verse);
+        m_continued = true;
+        emit continued({{"book", sent.passage.bookName}, {"chapter", r.chapter}, {"verse", verse}});
+    }
+    emit slidesChanged();
+    m_sent = sent;
+    const bool moved = m_op.showItem(longer) && m_op.goLive(int(live.slides.size()));
+    emit changed();
+    return moved;
 }
 
 QString ScriptureController::previewText() const
 {
-    return m_item.slides.empty() ? QString() : m_item.slides.front().text;
+    return m_item.slides.empty() ? QString() : m_item.slides[std::size_t(m_page)].text;
 }
 
 QString ScriptureController::previewReference() const
 {
-    return m_item.slides.empty() ? QString() : m_item.slides.front().footer.section(QStringLiteral(" · "), 0, 0);
+    return m_item.slides.empty() ? QString() : m_item.slides[std::size_t(m_page)].footer.section(QStringLiteral(" · "), 0, 0);
 }
 
 bool ScriptureController::showNow()
 {
-    if (!m_passage || !m_op.showItem(m_item))
+    if (!m_passage)
         return false;
-    if (!m_op.goLive(0))
+    const bool wasLive = liveSlide() >= 0;
+    const int page = m_page;
+    if (!m_op.showItem(m_item) || !m_op.goLive(page))
         return false;
+    m_sent = Sent{m_item.presentationId, *m_passage, m_secondPassage};
     m_followLive = true;
-    remember();
+    if (!wasLive)
+        remember();
     return true;
 }
 
 bool ScriptureController::preview()
 {
+    const int page = m_page;
     if (!m_passage || !m_op.showItem(m_item))
         return false;
+    // Another slide than the one Preview would have: the one looked at.
+    const int live = liveSlide();
+    if (page != qMax(live, 0))
+        m_op.previewSlideAt(page);
+    m_sent = Sent{m_item.presentationId, *m_passage, m_secondPassage};
     m_followLive = false;
     remember();
     return true;
@@ -645,12 +861,19 @@ void ScriptureController::removeBookmark(int index)
     emit changed();
 }
 
-QVariantMap ScriptureController::step(int direction)
+std::optional<Passage> ScriptureController::neighbour(const Passage &from, int direction) const
 {
-    if (!m_passage || m_sources.empty() || direction == 0)
-        return {};
-    const Source &source = m_sources[std::size_t(m_translation)];
-    const Reference &r = m_passage->reference;
+    if (direction == 0)
+        return std::nullopt;
+    // In the translation chosen (Keep reading: the passage's own).
+    const Source *found = nullptr;
+    for (const Source &candidate : m_sources)
+        if (candidate.translation.id == from.translation.id)
+            found = &candidate;
+    if (!found)
+        return std::nullopt;
+    const Source &source = *found;
+    const Reference &r = from.reference;
     const auto single = [&](int chapter, int verse) -> std::optional<Passage> {
         if (chapter < 1 || verse < 1)
             return std::nullopt;
@@ -677,9 +900,22 @@ QVariantMap ScriptureController::step(int direction)
                 next = single(r.chapter - 1, chapter.value().verses.back().verse);
         }
     }
-    if (!next)
+    return next;
+}
+
+QVariantMap ScriptureController::peek(int direction) const
+{
+    if (!m_passage)
         return {};
-    const QVariantMap parts = partsOf(*next);
+    const auto next = neighbour(*m_passage, direction);
+    return next ? partsOf(*next) : QVariantMap();
+}
+
+QVariantMap ScriptureController::step(int direction)
+{
+    const QVariantMap parts = peek(direction);
+    if (parts.isEmpty())
+        return {};
     const bool follow = m_followLive;
     lookup(QStringLiteral("%1 %2:%3").arg(parts.value("book").toString()).arg(parts.value("chapter").toInt()).arg(parts.value("verse").toString()));
     if (follow)
@@ -848,7 +1084,7 @@ const SlideView *ScriptureController::emphasisSlide(QString *where) const
     if (!m_item.slides.empty()) {
         if (where)
             *where = QStringLiteral("preview");
-        return &m_item.slides.front();
+        return &m_item.slides[std::size_t(m_page)];
     }
     return nullptr;
 }
@@ -884,7 +1120,7 @@ QString ScriptureController::emphasisLabel() const
         const ItemView *live = m_op.liveScripture(&index);
         return tr("On the screen: %1, slide %2 of %3").arg(live->title).arg(index + 1).arg(live->slides.size());
     }
-    return tr("First slide, before it is shown");
+    return m_page == 0 ? tr("First slide, before it is shown") : tr("Slide %1, before it is shown").arg(m_page + 1);
 }
 
 bool ScriptureController::emphasise(int start, int length, const QString &how, const QString &colour)
@@ -910,9 +1146,9 @@ bool ScriptureController::emphasise(int start, int length, const QString &how, c
             && m_item.slides[std::size_t(index)].text == text)
             m_item.slides[std::size_t(index)].emphasis = spans;
     } else {
-        m_item.slides.front().emphasis = spans;
+        m_item.slides[std::size_t(m_page)].emphasis = spans;
         // Already in the slide grid (Preview): there too.
-        m_op.setSlideEmphasis(m_item.presentationId, 0, spans);
+        m_op.setSlideEmphasis(m_item.presentationId, m_page, spans);
     }
     if (spans.isEmpty())
         m_emphasis.remove(text);

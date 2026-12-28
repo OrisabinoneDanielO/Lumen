@@ -46,6 +46,19 @@ class ScriptureController : public QObject
     Q_PROPERTY(bool showCopyright READ showCopyright WRITE setShowCopyright NOTIFY changed)
     // How many verses the first slide holds (highlighted in the list).
     Q_PROPERTY(int firstSlideVerses READ firstSlideVerses NOTIFY changed)
+    // The passage's slides, {label "v17–18", text}; the one the preview
+    // shows; and, while it is on air or in Preview, the live and next ones.
+    Q_PROPERTY(QVariantList slideRows READ slideRows NOTIFY slidesChanged)
+    Q_PROPERTY(int page READ page NOTIFY changed)
+    Q_PROPERTY(int liveSlide READ liveSlide NOTIFY liveChanged)
+    Q_PROPERTY(int nextSlide READ nextSlide NOTIFY liveChanged)
+    Q_PROPERTY(QString status READ status NOTIFY liveChanged) // "John 3:16–18 · 3 slides · not live"
+    // The verses before and after the passage ("John 3:15"), or empty.
+    Q_PROPERTY(QString verseBefore READ verseBefore NOTIFY changed)
+    Q_PROPERTY(QString verseAfter READ verseAfter NOTIFY changed)
+    // Next on a live passage's last slide reads on to the following verse
+    // (setting scripture/keepReading; off unless turned on).
+    Q_PROPERTY(bool keepReading READ keepReading WRITE setKeepReading NOTIFY changed)
     // Finding verses by their words, in the chosen translation: each result
     // {label "John 13:34", book, chapter, verse, text}; and what was found.
     Q_PROPERTY(QString wordQuery READ wordQuery NOTIFY changed)
@@ -133,6 +146,26 @@ public:
     // {book, chapter, verse} for the window to show; it goes on the screen
     // too if the passage was sent there last. Empty at either end of the Bible.
     Q_INVOKABLE QVariantMap step(int direction);
+    // The parts step() would go to, changing nothing.
+    QVariantMap peek(int direction) const;
+    QString verseBefore() const { return peek(-1).value(QStringLiteral("label")).toString(); }
+    QString verseAfter() const { return peek(1).value(QStringLiteral("label")).toString(); }
+
+    QVariantList slideRows() const;
+    int page() const { return m_page; }
+    int liveSlide() const { return m_op.liveSlideOf(m_item); }
+    int nextSlide() const;
+    QString status() const;
+    bool keepReading() const { return m_keepReading; }
+    void setKeepReading(bool on);
+    // The preview shows this slide; Preview moves there too if the passage
+    // is in it or on air.
+    Q_INVOKABLE void selectSlide(int index);
+    // Sends that slide of the passage live.
+    Q_INVOKABLE bool showSlide(int index);
+    // As the operator window's Next and Previous, while this passage is live.
+    Q_INVOKABLE bool goNext();
+    Q_INVOKABLE bool goPrevious();
     // For a remote (a phone): a reference's verses ("kind": "passage",
     // "label", "verses" [{number, text}], "translation"), or verses with
     // those words ("kind": "words", "results" [{label, text}], "summary"),
@@ -150,7 +183,8 @@ public:
     // "John", "1 c" -> "1 Corinthians"); empty if none.
     Q_INVOKABLE QString bookFor(const QString &typed) const;
     Q_INVOKABLE void selectTranslation(int index) { setTranslation(index); }
-    // Sends the first slide live and shows the passage in the slide grid.
+    // Sends the previewed slide (at first, the first) live and shows the
+    // passage in the slide grid.
     Q_INVOKABLE bool showNow();
     // The passage in the slide grid and Preview, not yet on the screen.
     Q_INVOKABLE bool preview();
@@ -172,6 +206,10 @@ public:
 
 signals:
     void changed();
+    void slidesChanged();
+    void liveChanged();
+    // Keep reading made the passage shown here longer: its new parts.
+    void continued(const QVariantMap &parts);
     void emphasisChanged();
 
 private:
@@ -185,6 +223,22 @@ private:
     void reload();
     void refresh();
     void rebuild();
+    void followLive();
+    std::optional<core::scripture::Passage> neighbour(const core::scripture::Passage &passage, int direction) const;
+    bool continueReading(const ItemView &live);
+    // The passage last sent to the slide grid, for Keep reading.
+    struct Sent
+    {
+        QString id;
+        core::scripture::Passage passage;
+        std::optional<core::scripture::Passage> second;
+    };
+    std::optional<Sent> m_sent;
+    int m_page = 0;
+    int m_lastLive = -1;
+    bool m_keepReading = false;
+    // The passage was read on: typing the same reference again keeps it as is.
+    bool m_continued = false;
 
     OperatorController &m_op;
     core::scripture::BibleStore *m_bundled = nullptr;

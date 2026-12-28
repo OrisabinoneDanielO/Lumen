@@ -1118,3 +1118,9 @@ The Soft shadow look (the ProPresenter church favourite: black, 35%, blur 20, st
 ## 2026-12-25: The box behind lines is darker
 
 The user asked for a darker "Box behind lines": the default box strength is 0.8 (was 0.6), so white words read over a white sky. Themes that set their own strength keep it. tst_themes expects 0.8 for the look.
+
+## 2026-12-28: The Scripture window lists slides
+
+The user found the window confusing: the verse rows did nothing, the preview showed only the first slide, and "Verse ▶" looked like "next verse". The rows are now the passage's slides (click previews, double-click shows), the preview pages through them, Previous / Next (Page Up / Page Down) call the show controller's own previous() and next(), and the jump buttons name the verse they show instead. Preview can now be any slide of the item in the grid (`OperatorController::previewSlideAt`), so Next sends what Preview shows. "Show live" sends the previewed slide (the first unless another was chosen). The buttons read "Preview" and "Show live" (were "Preview (Enter)" and "Show now (Enter again)"); object names are unchanged.
+
+**Keep reading** (`scripture/keepReading`, off by default): Next on the live passage's last slide appends one slide with the following verse (two with two verses a slide) rather than replacing the passage, so Previous still goes back through what was read. It stops at the end of the book.

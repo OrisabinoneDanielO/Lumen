@@ -1974,6 +1974,8 @@ int OperatorController::previewSlide() const
     const ItemView *view = selected();
     if (!view || view->slides.empty())
         return -1;
+    if (m_chosenPreview >= 0 && m_chosenPreview < int(view->slides.size()) && keyOf(*view) == m_chosenKey)
+        return m_chosenPreview;
     if (positionIsSelected() && m_positionSlide >= 0) {
         const int next = m_positionSlide + 1;
         return next < int(view->slides.size()) ? next : -1;
@@ -2182,9 +2184,40 @@ void OperatorController::selectItem(int index)
     showSelected();
 }
 
+int OperatorController::liveSlideOf(const ItemView &item) const
+{
+    const int index = m_positionSlide;
+    if (!m_onAir || keyOf(item) != m_positionKey || index < 0 || index >= int(item.slides.size())
+        || m_show.scene().layer(Layer::Slide).content.isEmpty())
+        return -1;
+    const QString &group = item.slides[std::size_t(index)].group;
+    return m_positionLabel == tr("%1 · slide %2").arg(group).arg(index + 1) ? index : -1;
+}
+
+bool OperatorController::isShown(const ItemView &item) const
+{
+    const ItemView *view = selected();
+    return view && keyOf(*view) == keyOf(item) && view->slides.size() == item.slides.size()
+           && std::equal(view->slides.begin(), view->slides.end(), item.slides.begin(),
+                         [](const SlideView &a, const SlideView &b) { return a.group == b.group; });
+}
+
+bool OperatorController::previewSlideAt(int index)
+{
+    const ItemView *view = selected();
+    if (!view || index < 0 || index >= int(view->slides.size()))
+        return false;
+    // The slide on air: Next goes on from it as usual.
+    m_chosenPreview = index == liveSlide() ? -1 : index;
+    m_chosenKey = keyOf(*view);
+    emit stateChanged();
+    return true;
+}
+
 void OperatorController::showSelected()
 {
     m_selected = 0;
+    m_chosenPreview = -1;
     QList<QVariantMap> rows;
     if (const ItemView *view = selected()) {
         for (const SlideView &slide : view->slides) {
@@ -2437,6 +2470,7 @@ bool OperatorController::goLiveFrom(const ItemView &item, int itemIndex, int ind
     m_positionItem = itemIndex;
     m_positionKey = keyOf(*view);
     m_positionSlide = index;
+    m_chosenPreview = -1;
     m_positionLabel = tr("%1 · slide %2").arg(view->slides[std::size_t(index)].group).arg(index + 1);
     m_onAir = true;
     const SlideView &slide = view->slides[std::size_t(index)];
@@ -2777,7 +2811,16 @@ Content OperatorController::slideContent(const ItemView &view, int index) const
 bool OperatorController::next()
 {
     const int index = previewSlide();
-    return index >= 0 && goLive(index);
+    if (index >= 0)
+        return goLive(index);
+    // Past the last slide of a passage: the Scripture window may read on.
+    int live = -1;
+    const ItemView *passage = liveScripture(&live);
+    if (!passage || !m_passageContinuer || !positionIsSelected() || !isScriptureWindowItem(*passage)
+        || live + 1 != int(passage->slides.size()))
+        return false;
+    const ItemView copy = *passage; // replaced by what is read on
+    return m_passageContinuer(copy);
 }
 
 bool OperatorController::previous()

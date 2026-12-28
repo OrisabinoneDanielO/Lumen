@@ -10,6 +10,7 @@
 #include <QUrl>
 #include <QTemporaryDir>
 #include <QDir>
+#include <QStyleHints>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -1097,6 +1098,115 @@ private slots:
         QVERIFY(ui.show.scene().black);
         QTest::keyClick(window, Qt::Key_F7);
         QVERIFY(!ui.show.scene().black);
+    }
+
+    // The window's list is the passage's slides, and it steps the live one.
+    void slidesAreListedAndSteppedFromTheWindow()
+    {
+        QSettings().remove(QStringLiteral("scripture/keepReading"));
+        QSettings().setValue(QStringLiteral("scripture/versesPerSlide"), 1);
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QTest::keyClick(ui.window, Qt::Key_B, Qt::ControlModifier);
+        QTRY_VERIFY(ui.item("scriptureDialog"));
+        QVERIFY(ui.click("translation-engwebp"));
+        app::ScriptureController &scripture = *ui.scripture;
+        app::OperatorController &op = *ui.controller;
+        QVERIFY(!scripture.keepReading()); // off unless turned on
+        scripture.lookup(QStringLiteral("john 3:16-18"));
+        const auto liveText = [&] { return ui.show.scene().layer(lumen::core::show::Layer::Slide).content.text; };
+        const auto shown = [&](const char *name) { return ui.item(name)->property("text").toString(); };
+        const auto rowLabels = [&] {
+            QStringList labels;
+            for (const QVariant &row : scripture.slideRows())
+                labels << row.toMap().value("label").toString();
+            return labels;
+        };
+        QCOMPARE(rowLabels(), QStringList({"v16", "v17", "v18"}));
+        scripture.setVersesPerSlide(2);
+        QCOMPARE(rowLabels(), QStringList({QStringLiteral("v16\u201317"), "v18"}));
+        scripture.setVersesPerSlide(1);
+        QCOMPARE(shown("scriptureStatus"), QStringLiteral("John 3:16\u201318 \u00b7 3 slides \u00b7 not live"));
+        QVERIFY(!ui.item("scriptureNext")->isEnabled());
+
+        // The preview pages through the slides.
+        QCOMPARE(shown("previewPagePosition"), QStringLiteral("Slide 1 of 3"));
+        QVERIFY(ui.click("previewPageForward"));
+        QCOMPARE(shown("previewPagePosition"), QStringLiteral("Slide 2 of 3"));
+        QVERIFY(scripture.previewText().contains(QStringLiteral("judge the world")));
+        QVERIFY(ui.click("previewPageBack"));
+
+        // Click a row: looked at; in Preview, Preview moves with it.
+        QVERIFY(ui.click("verse-1"));
+        QVERIFY(scripture.previewText().contains(QStringLiteral("judge the world")));
+        QVERIFY(ui.click("scripturePreviewButton"));
+        QVERIFY(op.previewText().contains(QStringLiteral("judge the world")));
+        QVERIFY(shown("scriptureStatus").endsWith(QStringLiteral("in Preview")));
+        QVERIFY(ui.click("verse-2"));
+        QVERIFY(op.previewText().contains(QStringLiteral("believes")));
+        QVERIFY(liveText().isEmpty());
+
+        // Double-click: that slide live.
+        QTest::qWait(QGuiApplication::styleHints()->mouseDoubleClickInterval() + 50);
+        QVERIFY(ui.doubleClick("verse-0"));
+        QVERIFY2(liveText().contains(QStringLiteral("loved the world")), qPrintable(liveText()));
+        QCOMPARE(scripture.liveSlide(), 0);
+        QCOMPARE(scripture.nextSlide(), 1);
+        QVERIFY(shown("scriptureStatus").endsWith(QStringLiteral("Live: slide 1 (v16)")));
+
+        // The main window's Next (Space) moves the highlight.
+        QVERIFY(op.handleKey(Qt::Key_Space, Qt::NoModifier));
+        QCOMPARE(scripture.liveSlide(), 1);
+        QCOMPARE(scripture.page(), 1);
+        QCOMPARE(scripture.nextSlide(), 2);
+
+        // The window's own Previous and Next, and Page Up / Page Down.
+        QQuickWindow *window = ui.item("scriptureDialog")->window();
+        QVERIFY(ui.click("scriptureNext"));
+        QCOMPARE(scripture.liveSlide(), 2);
+        QVERIFY(ui.click("scripturePrevious"));
+        QCOMPARE(scripture.liveSlide(), 1);
+        window->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        QTest::keyClick(window, Qt::Key_PageUp);
+        QCOMPARE(scripture.liveSlide(), 0);
+        QTest::keyClick(window, Qt::Key_PageDown);
+        QTest::keyClick(window, Qt::Key_PageDown);
+        QCOMPARE(scripture.liveSlide(), 2);
+
+        // Another item picked in the main window: the window still steps the passage.
+        op.selectItem(0);
+        QVERIFY(ui.click("scripturePrevious"));
+        QCOMPARE(scripture.liveSlide(), 1);
+        QVERIFY(op.next());
+        QCOMPARE(scripture.liveSlide(), 2);
+
+        // Keep reading off: nothing after the last slide.
+        const QString last = liveText();
+        QVERIFY(!op.next());
+        QCOMPARE(liveText(), last);
+        QVERIFY(ui.click("keepReading"));
+        QVERIFY(scripture.keepReading());
+        QVERIFY(op.handleKey(Qt::Key_Space, Qt::NoModifier));
+        QVERIFY2(liveText().contains(QStringLiteral("This is the judgment")), qPrintable(liveText()));
+        QCOMPARE(scripture.label(), QStringLiteral("John 3:16\u201319"));
+        QCOMPARE(rowLabels(), QStringList({"v16", "v17", "v18", "v19"}));
+        QCOMPARE(scripture.liveSlide(), 3);
+        QVERIFY(ui.click("scripturePrevious"));
+        QCOMPARE(liveText(), last);
+        scripture.setKeepReading(false);
+
+        // The jump buttons say where they go.
+        QCOMPARE(shown("versePrevious"), QStringLiteral("\u25c0 John 3:15"));
+        QCOMPARE(shown("verseNext"), QStringLiteral("John 3:20 \u25b6"));
+        QVERIFY(ui.click("verseNext"));
+        QCOMPARE(scripture.label(), QStringLiteral("John 3:20"));
+        scripture.lookup(QStringLiteral("gen 1:1"));
+        QVERIFY(!ui.item("versePrevious")->isEnabled());
+        scripture.lookup(QStringLiteral("rev 22:21"));
+        QVERIFY(!ui.item("verseNext")->isEnabled());
     }
 };
 

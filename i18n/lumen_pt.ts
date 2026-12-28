@@ -2530,14 +2530,6 @@
         <translation>Outra… ▾</translation>
     </message>
     <message>
-        <source>◀ Verse</source>
-        <translation>◀ Versículo</translation>
-    </message>
-    <message>
-        <source>Verse ▶</source>
-        <translation>Versículo ▶</translation>
-    </message>
-    <message>
         <source>★ Bookmarked</source>
         <translation>★ Nos favoritos</translation>
     </message>
@@ -2558,20 +2550,12 @@
         <translation>Buscar palavras, ex.: amai-vos uns aos outros</translation>
     </message>
     <message>
-        <source>VERSES · ONE PER SLIDE</source>
-        <translation>VERSÍCULOS · UM POR SLIDE</translation>
-    </message>
-    <message>
-        <source>VERSES · TWO PER SLIDE</source>
-        <translation>VERSÍCULOS · DOIS POR SLIDE</translation>
-    </message>
-    <message>
-        <source>VERSES · AS MANY AS FIT</source>
-        <translation>VERSÍCULOS · QUANTOS COUBEREM</translation>
-    </message>
-    <message>
         <source>Type a book above (j for John), then the chapter and verse.</source>
         <translation>Digite um livro acima (j para João), depois o capítulo e o versículo.</translation>
+    </message>
+    <message>
+        <source>Click a slide to preview it, double-click to show it live.</source>
+        <translation>Clique num slide para pré-visualizar e clique duas vezes para mostrar ao vivo.</translation>
     </message>
     <message>
         <source>SLIDE PREVIEW</source>
@@ -2580,6 +2564,18 @@
     <message>
         <source>The slide shows here once a passage is found.</source>
         <translation>O slide aparece aqui quando uma passagem é encontrada.</translation>
+    </message>
+    <message>
+        <source>Preview the slide before</source>
+        <translation>Pré-visualizar o slide anterior</translation>
+    </message>
+    <message>
+        <source>Slide %1 of %2</source>
+        <translation>Slide %1 de %2</translation>
+    </message>
+    <message>
+        <source>Preview the next slide</source>
+        <translation>Pré-visualizar o slide seguinte</translation>
     </message>
     <message>
         <source>EMPHASIS</source>
@@ -2650,8 +2646,20 @@
         <translation>Mostre uma passagem com mais de um slide para usá-lo.</translation>
     </message>
     <message>
-        <source>Show now (Enter again)</source>
-        <translation>Mostrar agora (Enter de novo)</translation>
+        <source>Preview</source>
+        <translation>Pré-visualizar</translation>
+    </message>
+    <message>
+        <source>Enter</source>
+        <translation>Enter</translation>
+    </message>
+    <message>
+        <source>Show live</source>
+        <translation>Mostrar ao vivo</translation>
+    </message>
+    <message>
+        <source>Shift+Enter, or Enter twice</source>
+        <translation>Shift+Enter, ou Enter duas vezes</translation>
     </message>
     <message>
         <source>Verses per slide</source>
@@ -2660,6 +2668,14 @@
     <message>
         <source>Fit to slide</source>
         <translation>Ajustar ao slide</translation>
+    </message>
+    <message>
+        <source>Keep reading</source>
+        <translation>Continuar a leitura</translation>
+    </message>
+    <message>
+        <source>Next on the last slide goes on to the following verse</source>
+        <translation>No último slide, Seguinte avança para o versículo que se segue</translation>
     </message>
     <message>
         <source>Below text</source>
@@ -2686,16 +2702,48 @@
         <translation>Ocultar</translation>
     </message>
     <message>
+        <source>Show the verse before this passage instead</source>
+        <translation>Mostrar antes o versículo anterior a esta passagem</translation>
+    </message>
+    <message>
+        <source>Show the verse after this passage instead</source>
+        <translation>Mostrar antes o versículo posterior a esta passagem</translation>
+    </message>
+    <message>
+        <source>SLIDES · ONE VERSE EACH</source>
+        <translation>SLIDES · UM VERSÍCULO EM CADA</translation>
+    </message>
+    <message>
+        <source>SLIDES · TWO VERSES EACH</source>
+        <translation>SLIDES · DOIS VERSÍCULOS EM CADA</translation>
+    </message>
+    <message>
+        <source>SLIDES · AS MANY VERSES AS FIT</source>
+        <translation>SLIDES · TANTOS VERSÍCULOS QUANTOS COUBEREM</translation>
+    </message>
+    <message>
         <source>CC BY-SA Bibles keep a short credit on the first slide (their licence asks for it).</source>
         <translation>Bíblias CC BY-SA mantêm um breve crédito no primeiro slide (a licença pede isso).</translation>
     </message>
     <message>
-        <source>Add to plan</source>
-        <translation>Adicionar ao roteiro</translation>
+        <source>‹ Previous</source>
+        <translation>‹ Anterior</translation>
     </message>
     <message>
-        <source>Preview (Enter)</source>
-        <translation>Prévia (Enter)</translation>
+        <source>Previous live slide (Page Up)</source>
+        <translation>Slide ao vivo anterior (Page Up)</translation>
+    </message>
+    <message>
+        <source>Next ›</source>
+        <translation>Seguinte ›</translation>
+    </message>
+    <message>
+        <source>Next live slide (Page Down)</source>
+        <translation>Slide ao vivo seguinte (Page Down)</translation>
+    </message>
+    <message>
+        <source>Add to plan</source>
+        <translation>Adicionar ao roteiro</translation>
     </message>
     <message>
         <source>Side by side with… (type to filter)</source>
@@ -6051,6 +6099,26 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Não é uma referência: %1</translation>
     </message>
     <message>
+        <source>1 slide</source>
+        <translation>1 slide</translation>
+    </message>
+    <message>
+        <source>%1 slides</source>
+        <translation>%1 slides</translation>
+    </message>
+    <message>
+        <source>Live: slide %1 (%2)</source>
+        <translation>Ao vivo: slide %1 (%2)</translation>
+    </message>
+    <message>
+        <source>in Preview</source>
+        <translation>na pré-visualização</translation>
+    </message>
+    <message>
+        <source>not live</source>
+        <translation>não está ao vivo</translation>
+    </message>
+    <message>
         <source>Bibles cannot be added: the user Bible file is not open.</source>
         <translation>Não é possível adicionar Bíblias: o arquivo de Bíblias do usuário não está aberto.</translation>
     </message>
@@ -6073,6 +6141,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>First slide, before it is shown</source>
         <translation>Primeiro slide, antes de ser mostrado</translation>
+    </message>
+    <message>
+        <source>Slide %1, before it is shown</source>
+        <translation>Slide %1, antes de ser mostrado</translation>
     </message>
     <message>
         <source>%1. Added from a file: check its licence before public use.</source>

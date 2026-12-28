@@ -226,6 +226,12 @@ public:
     {
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         QQuickTest::qWaitForPolish(window, 2000);
+        // And the other windows (Scripture), which lay out on their own.
+        for (QWindow *other : QGuiApplication::allWindows()) {
+            auto *quick = qobject_cast<QQuickWindow *>(other);
+            if (quick && quick != window && quick->isVisible())
+                QQuickTest::qWaitForPolish(quick, 2000);
+        }
     }
 
     // Clicks the middle of an item. Returns false if it does not exist.
