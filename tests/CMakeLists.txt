@@ -156,7 +156,7 @@ target_compile_definitions(tst_scripture_bundled PRIVATE
     LUMEN_BIBLES_MANIFEST="${CMAKE_SOURCE_DIR}/bibles/manifest.json")
 add_dependencies(tst_scripture_bundled bibles)
 # 44 Bibles: slow under the sanitizers (over 60 s on CI).
-set_tests_properties(tst_scripture_bundled PROPERTIES TIMEOUT 180)
+set_tests_properties(tst_scripture_bundled PROPERTIES TIMEOUT 360) # 63 window tests; several times slower under the sanitizers
 
 # Scripture emphasis (bold, underline, colour on chosen words, kept with the
 # passage) and verse-by-verse auto-advance.
