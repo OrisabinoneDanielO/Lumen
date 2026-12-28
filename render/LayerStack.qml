@@ -209,6 +209,7 @@ Item {
                 backdropMoving: stack.behindKind === "video"
                 backdropPicture: layer.modelData.name === "slide" && stack.behindPicture
                 backdropSource: layer.modelData.name === "slide" ? stack.blurSource : null
+                backdropShift: Qt.point(x, y)
                 onVideoFailed: (path, message) => stack.scene.reportVideoError(path, message)
                 opacity: layer.pushing || layer.wiping ? 1.0
                          : layer.kind === "fade" && layer.modelData.current.opaque ? 1.0
@@ -272,6 +273,7 @@ Item {
                 backdropMoving: stack.behindKind === "video"
                 backdropPicture: layer.modelData.name === "slide" && stack.behindPicture
                 backdropSource: layer.modelData.name === "slide" ? stack.blurSource : null
+                backdropShift: Qt.point(x + clipBox.x, y + clipBox.y)
                 onWordsAreasChanged: {
                     if (layer.modelData.name === "slide")
                         stack.wordsAreas = wordsAreas

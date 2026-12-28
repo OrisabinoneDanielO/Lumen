@@ -36,6 +36,8 @@ Item {
     property bool backdropPicture: backdropLuma >= 0
     property bool backdropMoving: false
     property Item backdropSource: null
+    property point backdropShift: Qt.point(0, 0)
+    property real backdropZoom: 1
 
     // The theme a generated slide (side by side, two languages) was laid out
     // from, or null for a slide designed by hand.
@@ -155,6 +157,8 @@ Item {
         s: root.themeStyle || ({})
         unit: root.unit
         source: root.backdropSource
+        shift: root.backdropShift
+        zoom: root.backdropZoom
         minDim: root.strongDim
         words: root.wordsBounds
         // (Not "words": here that is the Repeater below, by its id.)

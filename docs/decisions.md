@@ -1147,3 +1147,10 @@ The user's choice. A new installation starts with the Live panel's Transition on
 ## 2026-12-28: tst_operator_window counts from what starting sent
 
 With Fade as the default transition, starting sends it to the output, so the scene's sequence is no longer 0 after loading. The "nothing went live" checks in tst_operator_window now compare against the sequence right after loading (as tst_operator already does), and the test clears its saved `show` settings so every machine starts like a new installation. The checks are as strict as before: selecting, searching and dropping must still send nothing.
+
+## 2026-12-28: the Media tab's bar is one line
+
+The "⋯" menu now takes the less used buttons whenever the whole bar does not
+fit beside the tabs (it was: windows under 1320 wide), so at 1440 the bar no
+longer wraps onto two lines. "Import media…" is now "Import…" with a tip.
+Tests that press "For all songs", Remove or a card size open "⋯" first.
