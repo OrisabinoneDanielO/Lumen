@@ -38,7 +38,10 @@ private:
         m_ui = std::make_unique<OperatorHarness>();
         QString error;
         QVERIFY2(m_ui->load(editAvailable, &error), qPrintable(error));
+        // What starting sent (the default Fade): what follows must add nothing.
+        m_started = m_ui->show.scene().sequence;
     }
+    quint64 m_started = 0;
 
 private slots:
     // Remembered settings (tile size) need a name to be kept under: on
@@ -49,6 +52,7 @@ private slots:
         QCoreApplication::setOrganizationName(QStringLiteral("Lumen Tests"));
         QCoreApplication::setApplicationName(QStringLiteral("tst_operator_window"));
         QSettings().remove(QStringLiteral("view"));
+        QSettings().remove(QStringLiteral("show")); // the defaults, as on a new installation
     }
 
     void init()
@@ -67,7 +71,7 @@ private slots:
         QCOMPARE(m_ui->controller->currentItem(), 2);
         QCOMPARE(m_ui->controller->itemTitle(), QStringLiteral("Amazing Grace"));
         QTRY_VERIFY(m_ui->item("slide-8"));
-        QCOMPARE(m_ui->show.scene().sequence, quint64(0)); // nothing went live
+        QCOMPARE(m_ui->show.scene().sequence, m_started); // nothing went live
     }
 
     void clickingASlideSendsItLive()
@@ -185,7 +189,7 @@ private slots:
         QTRY_VERIFY(m_ui->item("searchInput")->hasActiveFocus());
         for (const char c : QByteArray("grace c 3"))
             QTest::keyClick(m_ui->window, c);
-        QCOMPARE(m_ui->show.scene().sequence, quint64(0));
+        QCOMPARE(m_ui->show.scene().sequence, m_started);
         QCOMPARE(m_ui->item("searchInput")->property("text").toString(), QStringLiteral("grace c 3"));
         // Clicking into it again highlights the search, to type a new one over.
         m_ui->item("searchInput")->setFocus(false);
@@ -412,7 +416,7 @@ private slots:
         QCOMPARE(planTitle(2), second);
         QVERIFY(!m_ui->item("dragGhost")->isVisible());
         QVERIFY(!m_ui->item("planDropLine")->isVisible());
-        QCOMPARE(m_ui->show.scene().sequence, quint64(0)); // nothing went live
+        QCOMPARE(m_ui->show.scene().sequence, m_started); // nothing went live
 
         // Item 3 dragged above item 0.
         const QString third = planTitle(3);
@@ -561,7 +565,7 @@ private slots:
         QVERIFY2(!outside.isEmpty(), "every slide is under the popover");
         QVERIFY(m_ui->click(outside));
         QTRY_VERIFY(!m_ui->item("propsPopover")->property("active").toBool());
-        QCOMPARE(m_ui->show.scene().sequence, quint64(0)); // nothing went live
+        QCOMPARE(m_ui->show.scene().sequence, m_started); // nothing went live
 
         // The toolbar still acts at once: Black with a popover open.
         QVERIFY(m_ui->click("propsButton"));

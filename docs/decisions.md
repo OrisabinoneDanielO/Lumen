@@ -1143,3 +1143,7 @@ The user's choice. A new installation starts with the Live panel's Transition on
 - Fixed: side by side slides never showed the theme's dim or blur (inside `ComposedSlide` the name `words` meant the Repeater, not the patch's property).
 - `LUMEN_GALLERY_DISPLAY=1` lets `tst_output_clarity looksGallery` use the real display and graphics card (the software renderer draws no video).
 - No earlier test expectations changed.
+
+## 2026-12-28: tst_operator_window counts from what starting sent
+
+With Fade as the default transition, starting sends it to the output, so the scene's sequence is no longer 0 after loading. The "nothing went live" checks in tst_operator_window now compare against the sequence right after loading (as tst_operator already does), and the test clears its saved `show` settings so every machine starts like a new installation. The checks are as strict as before: selecting, searching and dropping must still send nothing.
