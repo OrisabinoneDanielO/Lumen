@@ -1153,6 +1153,51 @@ private slots:
         QCOMPARE(ui.scripture->label(), QStringLiteral("1 John 4:8"));
     }
 
+    void versesPerSlideKeepsTheLivePassageLive()
+    {
+        QSettings().remove(QStringLiteral("scripture/keepReading"));
+        QSettings().setValue(QStringLiteral("scripture/versesPerSlide"), 1);
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QTest::keyClick(ui.window, Qt::Key_B, Qt::ControlModifier);
+        QTRY_VERIFY(ui.item("scriptureDialog"));
+        QVERIFY(ui.click("translation-engwebp"));
+        app::ScriptureController &scripture = *ui.scripture;
+        app::OperatorController &op = *ui.controller;
+        scripture.lookup(QStringLiteral("john 3:16-19"));
+        const auto liveText = [&] { return ui.show.scene().layer(lumen::core::show::Layer::Slide).content.text; };
+        const auto status = [&] { return ui.item("scriptureStatus")->property("text").toString(); };
+        QVERIFY(scripture.showSlide(2)); // v18
+        const QString verse18 = liveText();
+
+        // Two on a slide: the slide with verse 18 is now on the screen.
+        QVERIFY(ui.click("versesPerSlide-2"));
+        QCOMPARE(scripture.liveSlide(), 1);
+        QCOMPARE(scripture.page(), 1);
+        QVERIFY2(status().endsWith(QStringLiteral("Live: slide 2 (v18\u201319)")), qPrintable(status()));
+        QVERIFY2(liveText().contains(QStringLiteral("This is the judgment")), qPrintable(liveText()));
+        QCOMPARE(liveText(), scripture.previewText());
+
+        // And back, with another item picked in the main window: it stays there.
+        op.selectItem(0);
+        const QString title = op.itemTitle();
+        QVERIFY(ui.click("versesPerSlide-1"));
+        QCOMPARE(scripture.liveSlide(), 2);
+        QCOMPARE(liveText(), verse18);
+        QCOMPARE(op.itemTitle(), title);
+        QVERIFY(scripture.goNext());
+        QCOMPARE(scripture.liveSlide(), 3);
+
+        // Cleared: changing the split puts nothing back on the screen.
+        op.clearLayer(QStringLiteral("slide"));
+        scripture.setVersesPerSlide(2);
+        QVERIFY(liveText().isEmpty());
+        QVERIFY2(status().endsWith(QStringLiteral("not live")), qPrintable(status()));
+        QSettings().setValue(QStringLiteral("scripture/versesPerSlide"), 1);
+    }
+
     void slidesAreListedAndSteppedFromTheWindow()
     {
         QSettings().remove(QStringLiteral("scripture/keepReading"));

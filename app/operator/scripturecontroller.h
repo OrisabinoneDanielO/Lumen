@@ -234,6 +234,17 @@ private:
         std::optional<core::scripture::Passage> second;
     };
     std::optional<Sent> m_sent;
+    // The verses on each of m_item's slides, {chapter, verse} of the first
+    // and the last, and which part of them it is (a long verse is split).
+    struct SlideVerses
+    {
+        std::pair<int, int> first;
+        std::pair<int, int> last;
+        int part = 0;
+    };
+    std::vector<SlideVerses> m_slideVerses;
+    // The slide holding the verse that `was` began with.
+    int slideHolding(const SlideVerses &was) const;
     int m_page = 0;
     int m_lastLive = -1;
     bool m_keepReading = false;

@@ -1783,17 +1783,42 @@ bool OperatorController::showItem(ItemView item)
 {
     if (item.slides.empty())
         return false;
-    // A passage from the Scripture window takes the scripture theme's
-    // background as it is now (it may have changed since the passage was made).
-    if (isScriptureWindowItem(item) && !item.ownBackground && m_db) {
-        if (const auto theme = defaultTheme(*m_db, core::data::ThemeTarget::Scripture))
-            item.background = theme->background;
-    }
+    takeScriptureBackground(item);
     m_librarySong = std::move(item);
     m_selectedSong = -1;
     m_current = libraryItem;
     showSelected();
     return true;
+}
+
+// A passage from the Scripture window takes the scripture theme's background
+// as it is now (it may have changed since the passage was made).
+void OperatorController::takeScriptureBackground(ItemView &item) const
+{
+    if (isScriptureWindowItem(item) && !item.ownBackground && m_db) {
+        if (const auto theme = defaultTheme(*m_db, core::data::ThemeTarget::Scripture))
+            item.background = theme->background;
+    }
+}
+
+bool OperatorController::resendLive(ItemView item, int index)
+{
+    if (m_editMode || !m_onAir || m_positionItem != libraryItem || keyOf(item) != m_positionKey || index < 0
+        || index >= int(item.slides.size()))
+        return false;
+    takeScriptureBackground(item);
+    m_librarySong = std::move(item);
+    m_selectedSong = -1;
+    // Reading on its own goes on, from the start of the new slide.
+    const bool reading = m_readingOn && !m_readingPaused;
+    m_readingStep = true;
+    const bool sent = goLiveFrom(*m_librarySong, libraryItem, index);
+    m_readingStep = false;
+    if (sent && reading)
+        scheduleReading();
+    if (m_current == libraryItem)
+        showSelected();
+    return sent;
 }
 
 void OperatorController::refreshThemes()

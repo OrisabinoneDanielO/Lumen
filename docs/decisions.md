@@ -1147,3 +1147,9 @@ The user's choice. A new installation starts with the Live panel's Transition on
 ## 2026-12-28: tst_operator_window counts from what starting sent
 
 With Fade as the default transition, starting sends it to the output, so the scene's sequence is no longer 0 after loading. The "nothing went live" checks in tst_operator_window now compare against the sequence right after loading (as tst_operator already does), and the test clears its saved `show` settings so every machine starts like a new installation. The checks are as strict as before: selecting, searching and dropping must still send nothing.
+
+## 2026-12-28: verses per slide on a live passage; the per-slide transition's name
+
+Changing "Verses per slide" while the passage is live now lays it out anew and sends the slide holding the verse that was on the screen, so the output matches the window. Before, the window said "not live" while the old slide was still on air. In Edit nothing is sent (Edit never changes the screen).
+
+The slide editor's per-slide transition "Theme default" is renamed "Live panel's choice", which is what it does.

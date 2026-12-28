@@ -1090,7 +1090,7 @@ Rectangle {
                             width: parent.width
                             spacing: 6
                             Repeater {
-                                model: [{ v: "theme", l: qsTr("Theme default") }, { v: "cut", l: qsTr("Cut") }, { v: "fade", l: qsTr("Fade") }]
+                                model: [{ v: "theme", l: qsTr("Live panel's choice") }, { v: "cut", l: qsTr("Cut") }, { v: "fade", l: qsTr("Fade") }]
                                 delegate: Choice {
                                     required property var modelData
                                     objectName: "editorTransition-" + modelData.v

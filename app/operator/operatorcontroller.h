@@ -629,6 +629,11 @@ public:
     int liveSlideOf(const ItemView &item) const;
     // Is this item, laid out so, the one in the slide grid and Preview?
     bool isShown(const ItemView &item) const;
+    // The item on air from outside the plan, its slides laid out anew: it
+    // takes the old one's place and slide `index` goes on the screen. The
+    // main window stays on what it was showing. False if it is not on air
+    // (or in Edit, which never changes the screen).
+    bool resendLive(ItemView item, int index);
     // Preview (what Next sends) is this slide of the item in the grid,
     // until something goes live or another item is picked.
     bool previewSlideAt(int index);
@@ -824,6 +829,7 @@ private:
 
     const ItemView *item(int index) const;
     void showSelected();
+    void takeScriptureBackground(ItemView &item) const;
     // Identifies an item across plan reloads and library browsing.
     static QString keyOf(const ItemView &item);
     // True if the live position belongs to the item the grid shows.

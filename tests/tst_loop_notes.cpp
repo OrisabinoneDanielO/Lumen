@@ -73,7 +73,7 @@ private slots:
     void init() { QTest::failOnWarning(QRegularExpression(QStringLiteral("^(?!Populating font family aliases took |PulseAudioService: ).*"))); }
 
     // A slide's own transition (the editor's SLIDE TRANSITION) is used when it
-    // goes live, however it is sent; one without ("Theme default") uses the
+    // goes live, however it is sent; one without ("Live panel's choice") uses the
     // Live panel's choice.
     void aSlidesOwnTransitionIsUsed()
     {

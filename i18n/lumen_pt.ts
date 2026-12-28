@@ -554,6 +554,10 @@
         <translation>Esmaecer</translation>
     </message>
     <message>
+        <source>Live panel&apos;s choice</source>
+        <translation>Escolha do painel Ao vivo</translation>
+    </message>
+    <message>
         <source>NOTES (PRIVATE)</source>
         <translation>NOTAS (PRIVADAS)</translation>
     </message>
@@ -588,10 +592,6 @@
     <message>
         <source>SLIDE TRANSITION</source>
         <translation>TRANSIÇÃO DO SLIDE</translation>
-    </message>
-    <message>
-        <source>Theme default</source>
-        <translation>Padrão do tema</translation>
     </message>
     <message>
         <source>Cut</source>

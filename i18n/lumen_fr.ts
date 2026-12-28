@@ -554,6 +554,10 @@
         <translation>Fondu</translation>
     </message>
     <message>
+        <source>Live panel&apos;s choice</source>
+        <translation>Choix du panneau Direct</translation>
+    </message>
+    <message>
         <source>NOTES (PRIVATE)</source>
         <translation>NOTES (PRIVÉES)</translation>
     </message>
@@ -588,10 +592,6 @@
     <message>
         <source>SLIDE TRANSITION</source>
         <translation>TRANSITION DE DIAPOSITIVE</translation>
-    </message>
-    <message>
-        <source>Theme default</source>
-        <translation>Selon le thème</translation>
     </message>
     <message>
         <source>Cut</source>

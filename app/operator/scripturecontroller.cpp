@@ -284,11 +284,36 @@ void ScriptureController::setVersesPerSlide(int count)
     count = qBound(0, count, 2);
     if (count == m_versesPerSlide)
         return;
+    // On air: the verse on the screen stays there, in its new slide.
+    std::optional<SlideVerses> onAir;
+    if (const int live = liveSlide(); live >= 0 && live < int(m_slideVerses.size()))
+        onAir = m_slideVerses[std::size_t(live)];
     m_versesPerSlide = count;
     QSettings().setValue(QStringLiteral("scripture/versesPerSlide"), count);
     m_page = 0;
     rebuild();
+    if (onAir) {
+        m_page = slideHolding(*onAir);
+        m_op.resendLive(m_item, m_page);
+    }
     emit changed();
+}
+
+int ScriptureController::slideHolding(const SlideVerses &was) const
+{
+    for (int i = 0; i < int(m_slideVerses.size()); ++i) {
+        const SlideVerses &now = m_slideVerses[std::size_t(i)];
+        if (was.first < now.first || was.first > now.last)
+            continue;
+        // The same verses as before, split: the same part of them.
+        if (now.first == was.first && now.last == was.last) {
+            const int same = i + was.part;
+            if (same < int(m_slideVerses.size()) && m_slideVerses[std::size_t(same)].first == was.first)
+                return same;
+        }
+        return i;
+    }
+    return 0;
 }
 
 QString ScriptureController::bookFor(const QString &typed) const
@@ -468,6 +493,7 @@ QString ScriptureController::copyright() const
 void ScriptureController::rebuild()
 {
     m_item = {};
+    m_slideVerses.clear();
     m_firstSlideVerses = 0;
     if (!m_passage) {
         m_page = 0;
@@ -533,6 +559,7 @@ void ScriptureController::rebuild()
     for (const auto &chunk : chunks) {
         const bool firstSlide = view.slides.empty();
         const QString reference = slideReference(*m_passage, chunk);
+        const SlideVerses held{{chunk.front().chapter, chunk.front().verse}, {chunk.back().chapter, chunk.back().last}};
         if (sideBySide) {
             // Each column names its own passage, in its own language.
             std::vector<PassageVerse> matching;
@@ -551,6 +578,7 @@ void ScriptureController::rebuild()
             slide.elements = sideBySideElements(style, slideText(chunk), leftReference, creditFor(t, firstSlide),
                                                 secondText(chunk), rightReference, creditFor(*second, firstSlide));
             view.slides.push_back(std::move(slide));
+            m_slideVerses.push_back(held);
             continue;
         }
         const QString lineCredit = credit(firstSlide);
@@ -564,6 +592,7 @@ void ScriptureController::rebuild()
             // Hidden: the credit on the passage's very first slide only.
             const QString partFooter = p == 0 || m_showCopyright ? footer : QStringLiteral("%1 (%2)").arg(reference, t.abbreviation);
             view.slides.push_back({{}, group, scriptureColour, parts[p], partFooter, 0, {}, {}, {}, false, {}, {}});
+            m_slideVerses.push_back({held.first, held.last, int(p)});
         }
     }
     if (sideBySide) {
@@ -717,6 +746,7 @@ bool ScriptureController::continueReading(const ItemView &live)
     const auto passage = m_passage;
     const auto second = m_secondPassage;
     const ItemView item = m_item;
+    std::vector<SlideVerses> slideVerses = m_slideVerses;
     const int firstSlideVerses = m_firstSlideVerses;
     const int page = m_page;
     m_passage = added;
@@ -725,6 +755,9 @@ bool ScriptureController::continueReading(const ItemView &live)
     rebuild();
     ItemView longer = live;
     longer.slides.insert(longer.slides.end(), m_item.slides.begin(), m_item.slides.end());
+    const std::vector<SlideVerses> addedVerses = m_slideVerses;
+    m_slideVerses = slideVerses;
+    slideVerses.insert(slideVerses.end(), addedVerses.begin(), addedVerses.end());
     m_passage = passage;
     m_secondPassage = second;
     m_item = item;
@@ -746,6 +779,7 @@ bool ScriptureController::continueReading(const ItemView &live)
         m_passage = sent.passage;
         m_secondPassage = sent.second;
         m_item = longer;
+        m_slideVerses = slideVerses;
         const Reference &r = sent.passage.reference;
         const QString verse = r.endChapter != r.chapter
                                   ? QStringLiteral("%1-%2:%3").arg(r.verse).arg(r.endChapter).arg(r.endVerse)

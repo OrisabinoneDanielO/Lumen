@@ -574,15 +574,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Theme default</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Cut</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Fade</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Live panel&apos;s choice</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -63,7 +63,7 @@ The **Transition** box under Previous and Next chooses how slides and full-scree
 
 They only move, scale, clip and fade the picture, so they run smoothly even on a modest PC with built-in graphics.
 
-A slide can have its own transition (Edit, **Slide transition**: Cut or Fade), used whenever that slide goes live. **Theme default** means the Transition box's choice.
+A slide can have its own transition (Edit, **Slide transition**: Cut or Fade), used whenever that slide goes live. **Live panel's choice** means the Transition box's choice.
 
 ## Screens
 
