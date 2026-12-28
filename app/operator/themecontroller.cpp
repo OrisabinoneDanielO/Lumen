@@ -229,6 +229,38 @@ void ThemeController::applyLook(const QString &look)
     emit changed();
 }
 
+bool ThemeController::useLookForAll()
+{
+    if (!m_db || m_current < 0)
+        return false;
+    const TextStyle look = m_edit.style;
+    const auto saved = m_db->inTransaction([&]() -> core::Status {
+        for (ThemeView theme : m_themes) {
+            const TextStyle before = theme.style;
+            copyLook(look, theme.style);
+            if (theme.style == before)
+                continue;
+            if (auto result = saveTheme(*m_db, theme); !result.ok())
+                return result.error();
+        }
+        return core::success();
+    });
+    if (!saved.ok()) {
+        qWarning("Themes not saved: %s", qPrintable(saved.error().message));
+        return false;
+    }
+    m_op.refreshThemes();
+    if (m_dirty) {
+        // Keep the unsaved changes; only the stored themes are read again.
+        if (auto list = listThemes(*m_db); list.ok())
+            m_themes = list.value();
+        emit changed();
+    } else {
+        reload(m_edit.id);
+    }
+    return true;
+}
+
 QString ThemeController::backgroundKind() const
 {
     return kindOf(m_edit.background);

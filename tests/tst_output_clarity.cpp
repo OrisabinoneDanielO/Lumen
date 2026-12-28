@@ -31,6 +31,14 @@ namespace {
 
 const char *const screensFile = "lumen-clarity-screens.json";
 
+// Romans 8:28-30 (King James): a long passage.
+const char *const romans =
+    "28 And we know that all things work together for good to them that love God, to them who are the "
+    "called according to his purpose. 29 For whom he did foreknow, he also did predestinate to be "
+    "conformed to the image of his Son, that he might be the firstborn among many brethren. 30 Moreover "
+    "whom he did predestinate, them he also called: and whom he called, them he also justified: and whom "
+    "he justified, them he also glorified.";
+
 void writeScreens()
 {
     QFile config(QString::fromLatin1(screensFile));
@@ -404,10 +412,112 @@ private slots:
         QVERIFY(!shadowOn(0));
     }
 
+    // Long words over a moving video (scripture above all) get a soft dim
+    // behind them and an outline that grows with them; still pictures, short
+    // words and "off" are as before (the user's report after 0.4.2).
+    void longWordsOverVideo()
+    {
+        QImage dark(320, 180, QImage::Format_RGB32);
+        dark.fill(QColor(0x10, 0x10, 0x30));
+        const QString png = m_dir.filePath(QStringLiteral("video-still.png"));
+        QVERIFY(dark.save(png));
+        const QString video = QStringLiteral(LUMEN_BACKDROP_DIR "/dark-rays.mp4");
+        OutputWindow output;
+        QVERIFY(output.create());
+        output.place(QGuiApplication::primaryScreen(), false, QSize(1920, 1080));
+        QVERIFY(QTest::qWaitForWindowExposed(output.window()));
+        QQuickItem *root = output.window()->contentItem();
+        const double unit = output.window()->height() / 1080.0;
+
+        int sequence = 0;
+        const auto show = [&](const Content &behind, const Content &words) {
+            Scene scene;
+            scene.sequence = ++sequence;
+            scene.layer(Layer::Background).content = behind;
+            scene.layer(Layer::Slide).content = words;
+            output.setScene(scene);
+            QTest::qWait(1200);
+        };
+        const Content moving = Content::video(video, true, 0.0);
+        const Content still = Content::image(png);
+        const auto themed = [](const QString &text, bool scripture, const QString &readable = QStringLiteral("help")) {
+            TextStyle style; // an old library's theme: no outline, no shadow
+            style.weight = 400;
+            style.maxSize = 72;
+            style.shadow = false;
+            style.readable = readable;
+            style.scripture = scripture;
+            QJsonObject json = style.toJson();
+            json.insert("size", scripture ? 64 : 72);
+            return Content::styledText(text, json);
+        };
+        const QString passage = QString::fromLatin1(romans);
+        const auto body = [&] { return find(root, QStringLiteral("bodyText")); };
+        const auto edges = [&] { return find(root, QStringLiteral("bodyEdges")); };
+        // The theme-value outline (the drawn radius is 1.5 times it).
+        const auto outline = [&] { return edges()->property("themeOutline").toDouble(); };
+        const auto weight = [&] { return body()->property("font").value<QFont>().weight(); };
+
+        show(moving, themed(passage, true));
+        QVERIFY(body() && edges());
+        QVERIFY(find(root, QStringLiteral("backdropScrim")));
+        QCOMPARE(edges()->property("strongDim").toDouble(), 0.35);
+        const double scaled = std::min(6.0, std::max(3.0, drawnSize(body()) / unit * 0.06));
+        QVERIFY2(outline() >= scaled - 0.01 && scaled > 3.0, qPrintable(QString::number(outline())));
+        QVERIFY(find(edges(), QStringLiteral("readableShadow")));
+        QCOMPARE(weight(), QFont::DemiBold);
+
+        // A song with many words is long too.
+        show(moving, themed(passage, false));
+        QVERIFY(find(root, QStringLiteral("backdropScrim")));
+
+        // Short, large words over the video: as before.
+        show(moving, themed(QStringLiteral("Amazing grace"), false));
+        QVERIFY(!find(root, QStringLiteral("backdropScrim")));
+        QCOMPARE(outline(), 3.0);
+        QCOMPARE(weight(), QFont::Normal);
+
+        // A calm still picture, long scripture: no dim, the usual outline.
+        show(still, themed(passage, true));
+        QVERIFY(!find(root, QStringLiteral("backdropScrim")));
+        QCOMPARE(outline(), 3.0);
+        QCOMPARE(weight(), QFont::DemiBold);
+
+        // Off: nothing added at all.
+        show(moving, themed(passage, true, QStringLiteral("off")));
+        QVERIFY(!find(root, QStringLiteral("backdropScrim")));
+        QCOMPARE(outline(), 0.0);
+        QVERIFY(!find(edges(), QStringLiteral("readableShadow")));
+        QCOMPARE(weight(), QFont::Normal);
+
+        // Side by side: the same, for the passages.
+        const auto pair = [&](const QString &readable) {
+            TextStyle style;
+            style.weight = 400;
+            style.maxSize = 64;
+            style.shadow = false;
+            style.readable = readable;
+            style.scripture = true;
+            return Content::composed(sideBySideLayout(style, passage, QStringLiteral("Romans 8:28-30"), {}, passage,
+                                                      QStringLiteral("Romans 8:28-30"), {}, referenceSize));
+        };
+        const auto text = [&](int i) { return find(root, QStringLiteral("elementText-%1").arg(i)); };
+        show(moving, pair(QStringLiteral("help")));
+        QVERIFY(find(root, QStringLiteral("backdropScrim")));
+        QVERIFY(text(0));
+        QCOMPARE(text(0)->property("font").value<QFont>().weight(), QFont::DemiBold);
+        show(still, pair(QStringLiteral("help")));
+        QVERIFY(!find(root, QStringLiteral("backdropScrim")));
+        show(moving, pair(QStringLiteral("off")));
+        QVERIFY(!find(root, QStringLiteral("backdropScrim")));
+        QCOMPARE(text(0)->property("font").value<QFont>().weight(), QFont::Normal);
+    }
+
     void initTestCase()
     {
         QVERIFY(m_dir.isValid());
-        QCOMPARE(QGuiApplication::screens().size(), 2);
+        if (!qEnvironmentVariableIsSet("LUMEN_GALLERY_DISPLAY"))
+            QCOMPARE(QGuiApplication::screens().size(), 2);
         // A photo larger than 4K, with a fine checker in one corner (it
         // shows if the picture were ever loaded smaller).
         QImage photo(4000, 3000, QImage::Format_RGB32);
@@ -699,6 +809,40 @@ private slots:
             QVERIFY(output.window()->grabWindow().save(
                 QStringLiteral("%1/look-%2-side-by-side.png").arg(dir, QLatin1String(picture))));
         }
+        // Scripture as an existing library shows it: its theme has no outline
+        // and no shadow, only the default "help".
+        TextStyle old;
+        old.weight = 400;
+        old.maxSize = 64;
+        old.minSize = 40;
+        old.lineHeight = 1.3;
+        old.shadow = false;
+        old.scripture = true;
+        const QString passage = QString::fromLatin1(romans);
+        const QString reference = QStringLiteral("Romans 8:28-30 (KJV)");
+        QJsonObject one = old.toJson();
+        one.insert("footerFollowsText", true);
+        one.insert("size", fitText(passage, old, true).pixelSize);
+        const std::pair<const char *, Content> behinds[]{
+            {"dark-rays-video",
+             Content::video(QStringLiteral(LUMEN_BACKDROP_DIR "/dark-rays.mp4"), true, 0.0)},
+            {"cross-glow", Content::image(QStringLiteral(LUMEN_BACKDROP_DIR "/cross-glow.png"))}};
+        for (const auto &[name, behind] : behinds) {
+            const std::pair<const char *, Content> slides[]{
+                {"scripture", Content::styledText(passage, one, reference)},
+                {"scripture-side-by-side",
+                 Content::composed(sideBySideLayout(old, passage, reference, {}, passage, reference, {}, referenceSize))}};
+            for (const auto &[slide, words_] : slides) {
+                Scene scene;
+                scene.sequence = ++sequence;
+                scene.layer(Layer::Background).content = behind;
+                scene.layer(Layer::Slide).content = words_;
+                output.setScene(scene);
+                QTest::qWait(2500);
+                QVERIFY(output.window()->grabWindow().save(
+                    QStringLiteral("%1/%2-%3.png").arg(dir, QLatin1String(slide), QLatin1String(name))));
+            }
+        }
     }
 
 };
@@ -707,7 +851,10 @@ int main(int argc, char *argv[])
 {
     writeScreens();
     // A relative path: Qt splits platform options at ':' (Windows drive letters).
-    qputenv("QT_QPA_PLATFORM", QByteArray("offscreen:configfile=") + screensFile);
+    // LUMEN_GALLERY_DISPLAY: keep this PC's display and graphics card, for
+    // "looksGallery" alone (the software renderer draws no video frames).
+    if (!qEnvironmentVariableIsSet("LUMEN_GALLERY_DISPLAY"))
+        qputenv("QT_QPA_PLATFORM", QByteArray("offscreen:configfile=") + screensFile);
     QGuiApplication app(argc, argv);
     TestOutputClarity test;
     return QTest::qExec(&test, argc, argv);

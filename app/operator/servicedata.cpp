@@ -359,6 +359,9 @@ void applyTheme(ItemView &item, const core::show::TextStyle &style, const QJsonO
 
 core::show::TextStyle scriptureStyle(core::show::TextStyle style, const QString &position)
 {
+    // Long reading text: never tiny (longer passages take more slides).
+    style.scripture = true;
+    style.minSize = qMin(qMax(style.minSize, 40), style.maxSize);
     if (position == QLatin1String("above")) {
         style.footerPosition = QStringLiteral("above");
     } else if (position == QLatin1String("lowerThird")) {

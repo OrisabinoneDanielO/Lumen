@@ -29,6 +29,10 @@ Item {
     property bool backdropPicture: backdropLuma >= 0
     property bool backdropMoving: false // a video: changes fade in
     property bool drawBand: true
+    // Long reading text (scripture, more than 25 words, or drawn below 60 px
+    // at 1080p): over a video it gets the stronger help below.
+    property bool longRead: s.scripture === true || words.split(/\s+/).filter(w => w !== "").length > 25
+                            || target.fontInfo.pixelSize < 59.5 * unit
     // Where the box behind each line comes from (lineBox, lineBoxColour,
     // lineBoxOpacity): the theme's style.
     property var boxStyle: s
@@ -42,8 +46,15 @@ Item {
                                             ? "#FFFFFF" : "#111111")
                                          : chosenColour
     readonly property bool helping: readable !== "off" && backdropPicture && !boxed
+    // Long words over a moving video: an outline that grows with the words
+    // (6% of their size, 3 to 6 px) and, under light words, a soft dim behind
+    // them (the slide draws it: strongDim).
+    readonly property bool strong: helping && backdropMoving && longRead && words !== ""
+    readonly property real strongDim: strong && lum(wordsColour) > 0.4 ? 0.35 : 0
+    readonly property real strongOutline: strong
+        ? Math.min(6, Math.max(3, target.fontInfo.pixelSize / Math.max(0.01, unit) * 0.06)) : 0
     // At least this wide when helping (1080p pixels, as the theme's values).
-    readonly property real themeOutline: Math.max(s.outline || 0, helping || bandOn ? 3 : 0)
+    readonly property real themeOutline: Math.max(s.outline || 0, helping || bandOn ? 3 : 0, strongOutline)
     // Drawn radius: 1.5 times the theme's value; small text keeps a narrower
     // one, or its letters would close up.
     readonly property real outlinePx: themeOutline > 0

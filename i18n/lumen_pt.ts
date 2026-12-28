@@ -4354,6 +4354,14 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Mais…</translation>
     </message>
     <message>
+        <source>Use this look for every theme</source>
+        <translation>Usar este visual em todos os temas</translation>
+    </message>
+    <message>
+        <source>Click again to change every theme</source>
+        <translation>Clique novamente para alterar todos os temas</translation>
+    </message>
+    <message>
         <source>Shadow distance</source>
         <translation>Distância da sombra</translation>
     </message>

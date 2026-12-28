@@ -38,6 +38,9 @@ ThemeView builtInTheme(core::data::ThemeTarget target);
 // sets every outline, shadow, box, dim and blur setting, and nothing else.
 // False for any other name.
 bool applyLook(core::show::TextStyle &style, const QString &look);
+// Copies those settings (all of them, and nothing else) from one style to
+// another.
+void copyLook(const core::show::TextStyle &from, core::show::TextStyle &to);
 // The look a style has exactly, or empty.
 QString lookOf(const core::show::TextStyle &style);
 // The default theme a new library starts with: the built-in one, with the

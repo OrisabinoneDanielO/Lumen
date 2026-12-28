@@ -238,6 +238,65 @@ private slots:
         ui.themes->revert();
     }
 
+    // Scripture is long reading text: at least 40 px, measured semibold.
+    void scriptureStyleForLongText()
+    {
+        TextStyle theme;
+        theme.weight = 400;
+        theme.minSize = 30;
+        const TextStyle style = app::scriptureStyle(theme, QString());
+        QVERIFY(style.scripture);
+        QCOMPARE(style.minSize, 40);
+        QCOMPARE(style.weight, 400); // drawn bolder only over a picture or video
+        QVERIFY(TextStyle::fromJson(style.toJson()).scripture);
+        QVERIFY(!theme.toJson().contains(QStringLiteral("scripture")));
+        TextStyle semibold = style;
+        semibold.scripture = false;
+        semibold.weight = 600;
+        const QString words = QStringLiteral("For whom he did foreknow, he also did predestinate to be conformed");
+        QCOMPARE(textHeight(words, style, 60, 900), textHeight(words, semibold, 60, 900));
+        // The lower third keeps its smaller band; a small theme stays small.
+        QCOMPARE(app::scriptureStyle(theme, QStringLiteral("lowerThird")).minSize, 32);
+        theme.maxSize = 36;
+        theme.minSize = 30;
+        QCOMPARE(app::scriptureStyle(theme, QString()).minSize, 36);
+    }
+
+    // One button gives every theme this theme's look, and nothing else of it.
+    void useThisLookForEveryTheme()
+    {
+        OperatorHarness ui;
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QVERIFY(ui.click("libraryTab-4"));
+        QTRY_VERIFY(ui.item("themeDialog")->isVisible());
+        QVERIFY(ui.click("theme-0"));
+        const auto listed = [&] { return app::listThemes(*ui.controller->database()).value(); };
+        const auto before = listed();
+        QVERIFY(before.size() >= 3);
+
+        QVERIFY(ui.click("themeLook-dim"));
+        const TextStyle chosen = ui.themes->editing().style;
+        ui.themes->setStyleValue("maxSize", 61); // not part of the look
+        QVERIFY(ui.click("themeLookForAll"));
+        QCOMPARE(listed().front().style, before.front().style); // the first click only asks
+        QVERIFY(ui.click("themeLookForAll"));
+
+        const auto after = listed();
+        QCOMPARE(after.size(), before.size());
+        for (std::size_t i = 0; i < after.size(); ++i) {
+            TextStyle expected = before[i].style;
+            app::copyLook(chosen, expected);
+            QCOMPARE(after[i].style, expected);
+            QCOMPARE(after[i].style.backdropDim, 0.45);
+            QCOMPARE(after[i].style.maxSize, before[i].style.maxSize);
+        }
+        // The unsaved size is still there, still unsaved.
+        QCOMPARE(ui.themes->editing().style.maxSize, 61);
+        ui.themes->revert();
+        QCOMPARE(ui.themes->editing().style.backdropDim, 0.45);
+    }
+
     // ---- defaults and resolution ---------------------------------------------------
 
     void defaultThemesAreCreatedOnce()

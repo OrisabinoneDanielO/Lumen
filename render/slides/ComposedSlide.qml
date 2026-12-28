@@ -68,9 +68,9 @@ Item {
     component StyledText: Text {
         renderTypeQuality: Text.VeryHighRenderTypeQuality // crisp at large sizes (docs/decisions.md, 2026-12-02)
         property var s: ({})
+        font.weight: s.bold === true ? Font.Bold : Font.Normal
         font.family: s.font || "Noto Sans"
         font.pixelSize: Math.max(1, Math.round((s.size || 64) * root.unit))
-        font.bold: s.bold === true
         font.italic: s.italic === true
         // A bilingual song's second language line in ALL CAPS (theme option).
         font.capitalization: s.uppercase === true ? Font.AllUppercase : Font.MixedCase
@@ -112,7 +112,28 @@ Item {
     }
     // All the words together, for the theme's dim or blur behind them.
     property rect wordsBounds: Qt.rect(0, 0, 0, 0)
-    readonly property bool patched: !!themeStyle && (themeStyle.backdropDim > 0 || themeStyle.backdropBlur === true)
+    // Long words over a video (ReadableText): dimmed behind all the words.
+    // A generated slide is judged by its first passage, so that its captions
+    // are not taken for long text of their own.
+    property real strongDim: 0
+    readonly property bool themeLong: {
+        if (!themeStyle)
+            return false
+        const first = elements[0]
+        return themeStyle.scripture === true || ((first.style || {}).size || 64) < 60
+               || String(first.text || "").split(/\s+/).filter(w => w !== "").length > 25
+    }
+    function updateStrong() {
+        let dim = 0
+        for (let i = 0; i < words.count; ++i) {
+            const element = words.itemAt(i)
+            if (element)
+                dim = Math.max(dim, element.edges.strongDim)
+        }
+        strongDim = dim
+    }
+    readonly property bool patched: strongDim > 0
+        || (!!themeStyle && (themeStyle.backdropDim > 0 || themeStyle.backdropBlur === true))
     function updateBounds() {
         const rects = patched ? wordsRects() : []
         if (rects.length === 0) {
@@ -127,14 +148,17 @@ Item {
     onUnitChanged: Qt.callLater(updateBounds)
     onWordsChanged: {
         Qt.callLater(updateBand)
+        Qt.callLater(updateStrong)
         Qt.callLater(updateBounds)
     }
     BackdropPatch {
         s: root.themeStyle || ({})
         unit: root.unit
         source: root.backdropSource
+        minDim: root.strongDim
         words: root.wordsBounds
-        visible: root.onPicture && words.width > 0 && (dim > 0 || blurWanted)
+        // (Not "words": here that is the Repeater below, by its id.)
+        visible: root.onPicture && root.wordsBounds.width > 0 && (dim > 0 || blurWanted)
     }
     Rectangle {
         objectName: "readableBand"
@@ -225,7 +249,12 @@ Item {
                 backdropBusy: root.backdropBusy
                 backdropPicture: element.onPicture
                 drawBand: false
+                backdropMoving: root.backdropMoving
+                longRead: root.themeStyle ? root.themeLong
+                          : element.s.size < 60 || elementEdges.words.split(/\s+/).filter(w => w !== "").length > 25
+                            || elementText.fontInfo.pixelSize < 59.5 * root.unit
                 onBandWantedChanged: Qt.callLater(root.updateBand)
+                onStrongDimChanged: Qt.callLater(root.updateStrong)
             }
             StyledText {
                 id: elementText
@@ -238,6 +267,10 @@ Item {
                          || element.modelData.type === "timer"
                 s: element.s
                 color: elementEdges.wordsColour
+                // A scripture passage over a picture or video: at least semibold.
+                font.weight: s.bold === true ? Font.Bold
+                             : s.scripture === true && element.onPicture && elementEdges.readable !== "off" ? Font.DemiBold
+                             : Font.Normal
                 font.features: element.modelData.type === "text" ? ({}) : { "tnum": 1 }
                 text: element.modelData.type === "text" ? (element.modelData.text || "")
                     : element.modelData.type === "clock" ? Qt.formatTime(new Date(root.wallMs), element.s.format || "hh:mm")

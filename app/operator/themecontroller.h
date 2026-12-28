@@ -104,6 +104,10 @@ public:
     Q_INVOKABLE void setStyleValue(const QString &key, const QVariant &value);
     // Sets every setting of a ready-made look at once (see themes.h).
     Q_INVOKABLE void applyLook(const QString &look);
+    // Gives every theme the look (outline, shadow, keep readable, box, dim
+    // and blur) of the one being edited, and saves them; their other settings
+    // and any unsaved changes here stay as they are.
+    Q_INVOKABLE bool useLookForAll();
     // What the theme is for: "song", "scripture" or "lower_third". Not for a
     // default theme (each kind keeps its default). A theme still in the
     // built-in look takes the new kind's built-in look.

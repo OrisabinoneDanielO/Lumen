@@ -82,8 +82,17 @@ QJsonArray sideBySideLayout(const TextStyle &style, const QString &left, const Q
     columnStyle.safeArea = QRectF(areas.body.left() / canvas.width(), areas.body.top() / canvas.height(),
                                   column / canvas.width(),
                                   (areas.body.height() - captions - referenceGap) / canvas.height());
-    const int size = qMin(fitText(left, columnStyle, false, canvas).pixelSize,
-                          fitText(right, columnStyle, false, canvas).pixelSize);
+    // A passage that does not fit at the smallest size (a fixed number of
+    // verses per slide) is drawn smaller rather than over the screen's edge:
+    // the columns are not shrunk again by the renderer.
+    Fit fitLeft = fitText(left, columnStyle, false, canvas);
+    Fit fitRight = fitText(right, columnStyle, false, canvas);
+    if (!fitLeft.fits || !fitRight.fits) {
+        columnStyle.minSize = qMin(columnStyle.minSize, 24);
+        fitLeft = fitText(left, columnStyle, false, canvas);
+        fitRight = fitText(right, columnStyle, false, canvas);
+    }
+    const int size = qMin(fitLeft.pixelSize, fitRight.pixelSize);
     const double wrapWidth = column * 0.97 - 2.0 * style.outline;
     const double textHeightNeeded = std::min(areas.body.height() - captions - referenceGap,
                                              std::ceil(std::max(textHeight(left, style, size, wrapWidth),
@@ -112,6 +121,8 @@ QJsonArray sideBySideLayout(const TextStyle &style, const QString &left, const Q
                                 {"fit", false}};
     addEdges(textStyle, style);
     QJsonObject referenceStyle = textStyle;
+    if (style.scripture)
+        textStyle.insert("scripture", true); // the passages, not their captions
     referenceStyle.insert("size", style.footerSize);
     referenceStyle.insert("colour", colourName(style.footerColour));
     referenceStyle.insert("bold", true);
