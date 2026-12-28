@@ -353,26 +353,38 @@ Window {
                                         chapterInput.text = ""
                                         verseInput.text = ""
                                     }
-                                    if (skipFill) {
+                                    if (skipFill)
                                         skipFill = false
-                                    } else {
-                                        const full = root.scripture.bookFor(text)
-                                        const n = text.length
-                                        if (full !== "" && n < full.length && full.toLowerCase().startsWith(text.toLowerCase())) {
-                                            text = full
-                                            select(n, full.length)
-                                        }
-                                    }
+                                    else
+                                        fillBook()
                                     root.refresh()
                                 }
+                                function fillBook() {
+                                    const full = root.scripture.bookFor(text)
+                                    const n = text.length
+                                    if (full !== "" && n < full.length && full.toLowerCase().startsWith(text.toLowerCase())) {
+                                        text = full
+                                        select(n, full.length)
+                                    }
+                                }
+                                // What was typed, without the name filled in after it.
+                                readonly property string typed: selectedText !== "" && selectionEnd === text.length
+                                                                ? text.substring(0, selectionStart) : text
                                 Keys.onPressed: event => {
                                     if (event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete) {
                                         skipFill = true
+                                    } else if (event.key === Qt.Key_Space && /^\s*[1-3]\s*$/.test(typed)) {
+                                        // "1 john": the number is part of the book's name.
+                                        text = typed.trim() + " "
+                                        cursorPosition = text.length
+                                        fillBook()
+                                        root.refresh()
+                                        event.accepted = true
                                     } else if (event.key === Qt.Key_Space || event.key === Qt.Key_Tab
                                                || (event.key === Qt.Key_Right && (selectedText !== "" || cursorPosition === text.length))) {
                                         root.acceptBook()
                                         event.accepted = true
-                                    } else if (/^[0-9]$/.test(event.text) && /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/.test(text)) {
+                                    } else if (/^[0-9]$/.test(event.text) && /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/.test(typed)) {
                                         // "jn3": the number is the chapter.
                                         root.acceptBook()
                                         chapterInput.text = event.text

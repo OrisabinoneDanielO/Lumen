@@ -363,6 +363,9 @@ core::show::TextStyle scriptureStyle(core::show::TextStyle style, const QString 
     // Long reading text: never tiny (longer passages take more slides).
     style.scripture = true;
     style.minSize = qMin(qMax(style.minSize, 40), style.maxSize);
+    // The reference readable from the back too: at least 36 px (1080p), less
+    // only for a theme whose words are small.
+    style.footerSize = qMax(style.footerSize, qMin(36, style.maxSize * 3 / 4));
     if (position == QLatin1String("above")) {
         style.footerPosition = QStringLiteral("above");
     } else if (position == QLatin1String("lowerThird")) {
@@ -371,7 +374,7 @@ core::show::TextStyle scriptureStyle(core::show::TextStyle style, const QString 
         style.valign = QStringLiteral("bottom");
         style.maxSize = qMin(style.maxSize, 52);
         style.minSize = qMin(style.minSize, 32);
-        style.footerSize = qMin(style.footerSize, 26);
+        style.footerSize = qMin(style.footerSize, 30);
     } else if (position == QLatin1String("below")) {
         style.footerPosition = QStringLiteral("below");
     }

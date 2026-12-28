@@ -257,6 +257,12 @@ private slots:
         QCOMPARE(textHeight(words, style, 60, 900), textHeight(words, semibold, 60, 900));
         // The lower third keeps its smaller band; a small theme stays small.
         QCOMPARE(app::scriptureStyle(theme, QStringLiteral("lowerThird")).minSize, 32);
+        // The reference line is not tiny: 36 at least, 30 in the lower third.
+        theme.footerSize = 24;
+        QCOMPARE(app::scriptureStyle(theme, QString()).footerSize, 36);
+        QCOMPARE(app::scriptureStyle(theme, QStringLiteral("lowerThird")).footerSize, 30);
+        theme.footerSize = 44;
+        QCOMPARE(app::scriptureStyle(theme, QString()).footerSize, 44);
         theme.maxSize = 36;
         theme.minSize = 30;
         QCOMPARE(app::scriptureStyle(theme, QString()).minSize, 36);

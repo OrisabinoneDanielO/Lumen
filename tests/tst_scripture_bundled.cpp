@@ -1142,6 +1142,15 @@ private slots:
         // A second click places the cursor as usual.
         QVERIFY(ui.click("scriptureChapter"));
         QTRY_VERIFY(chapter->hasActiveFocus());
+
+        // "1 john 4 8": a space after the number stays in the book.
+        QTest::keyClick(window, Qt::Key_Return);
+        QVERIFY(ui.click("scriptureReference"));
+        QTRY_VERIFY(book->hasActiveFocus());
+        for (const char c : QByteArray("1 john 4 8"))
+            QTest::keyClick(window, c);
+        QCOMPARE(text(book), QStringLiteral("1 John"));
+        QCOMPARE(ui.scripture->label(), QStringLiteral("1 John 4:8"));
     }
 
     void slidesAreListedAndSteppedFromTheWindow()
