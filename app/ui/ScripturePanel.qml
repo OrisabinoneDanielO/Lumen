@@ -162,6 +162,20 @@ Window {
     function focusPart(part) {
         part.forceActiveFocus()
         part.selectAll()
+        root.wholeSelected = false
+    }
+    // The whole reference highlighted (a click on it, or the window opening):
+    // typing a new book starts a new passage, the chapter and verses cleared.
+    property bool wholeSelected: false
+    // The first click on the reference selects all of it; the next clicks
+    // place the cursor as usual.
+    property bool clickSelects: true
+    readonly property bool referenceFocused: bookInput.activeFocus || chapterInput.activeFocus || verseInput.activeFocus
+    onReferenceFocusedChanged: if (!referenceFocused) { clickSelects = true; wholeSelected = false }
+    function selectWhole() {
+        focusPart(bookInput)
+        root.wholeSelected = bookInput.text !== "" || chapterInput.text !== "" || verseInput.text !== ""
+        root.clickSelects = false
     }
     // The book typed becomes its full name; on to the chapter.
     function acceptBook() {
@@ -201,6 +215,8 @@ Window {
                 root.scripture.preview()
                 root.previewedSlide = slide
             }
+            // Sent: a click on the reference selects it all for the next one.
+            root.clickSelects = true
             return true
         }
         if (event.key === Qt.Key_Escape) {
@@ -215,8 +231,9 @@ Window {
         visible = true
         raise()
         requestActivate()
-        // The last passage stays; the book is highlighted for a new one.
-        focusPart(bookInput)
+        // The last passage stays, highlighted: typing starts a new one.
+        selectWhole()
+        root.clickSelects = true // a click selects it all again
     }
     function close() {
         visible = false
@@ -305,6 +322,14 @@ Window {
                                 font.pixelSize: 16
                                 Accessible.role: Accessible.EditableText
                                 Accessible.name: qsTr("Book")
+                                // The first click selects the whole reference.
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    enabled: root.clickSelects
+                                    cursorShape: Qt.IBeamCursor
+                                    onPressed: root.selectWhole()
+                                }
                                 // Each part looks like one: a quiet field, brighter
                                 // while it has the keyboard.
                                 Rectangle {
@@ -322,6 +347,12 @@ Window {
                                 // Fills in the rest of the book's name, highlighted,
                                 // so typing on simply replaces it.
                                 onTextEdited: {
+                                    root.clickSelects = false
+                                    if (root.wholeSelected) {
+                                        root.wholeSelected = false
+                                        chapterInput.text = ""
+                                        verseInput.text = ""
+                                    }
                                     if (skipFill) {
                                         skipFill = false
                                     } else {
@@ -382,6 +413,14 @@ Window {
                                 validator: RegularExpressionValidator { regularExpression: /[0-9]{0,3}/ }
                                 Accessible.role: Accessible.EditableText
                                 Accessible.name: qsTr("Chapter")
+                                // The first click selects the whole reference.
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    enabled: root.clickSelects
+                                    cursorShape: Qt.IBeamCursor
+                                    onPressed: root.selectWhole()
+                                }
                                 // Each part looks like one: a quiet field, brighter
                                 // while it has the keyboard.
                                 Rectangle {
@@ -392,10 +431,11 @@ Window {
                                     anchors.topMargin: -4
                                     anchors.bottomMargin: -4
                                     radius: 5
-                                    color: parent.activeFocus ? Theme.selected : Theme.raised
+                                    color: root.wholeSelected && parent.text !== "" ? Theme.next
+                                           : parent.activeFocus ? Theme.selected : Theme.raised
                                     border.color: parent.activeFocus ? Theme.next : "transparent"
                                 }
-                                onTextEdited: root.refresh()
+                                onTextEdited: { root.clickSelects = false; root.refresh() }
                                 Keys.onPressed: event => {
                                     if (event.key === Qt.Key_Space || event.key === Qt.Key_Tab || event.key === Qt.Key_Right
                                         || event.text === ":" || event.text === ".") {
@@ -435,6 +475,14 @@ Window {
                                 validator: RegularExpressionValidator { regularExpression: /[0-9:\-–]{0,12}/ }
                                 Accessible.role: Accessible.EditableText
                                 Accessible.name: qsTr("Verses")
+                                // The first click selects the whole reference.
+                                MouseArea {
+                                    anchors.fill: parent
+                                    anchors.margins: -4
+                                    enabled: root.clickSelects
+                                    cursorShape: Qt.IBeamCursor
+                                    onPressed: root.selectWhole()
+                                }
                                 // Each part looks like one: a quiet field, brighter
                                 // while it has the keyboard.
                                 Rectangle {
@@ -445,12 +493,22 @@ Window {
                                     anchors.topMargin: -4
                                     anchors.bottomMargin: -4
                                     radius: 5
-                                    color: parent.activeFocus ? Theme.selected : Theme.raised
+                                    color: root.wholeSelected && parent.text !== "" ? Theme.next
+                                           : parent.activeFocus ? Theme.selected : Theme.raised
                                     border.color: parent.activeFocus ? Theme.next : "transparent"
                                 }
-                                onTextEdited: root.refresh()
+                                onTextEdited: { root.clickSelects = false; root.refresh() }
                                 Keys.onPressed: event => {
-                                    if (event.key === Qt.Key_Left || (event.key === Qt.Key_Backspace && text === "")) {
+                                    if (event.key === Qt.Key_Space) {
+                                        // A space means "to": "16 18" is 16-18.
+                                        if (selectedText !== "")
+                                            remove(selectionStart, selectionEnd)
+                                        if (text !== "" && !/[-–:]$/.test(text)) {
+                                            insert(cursorPosition, "-")
+                                            root.refresh()
+                                        }
+                                        event.accepted = true
+                                    } else if (event.key === Qt.Key_Left || (event.key === Qt.Key_Backspace && text === "")) {
                                         root.focusPart(chapterInput)
                                         event.accepted = true
                                     } else if (root.handleCommonKey(event)) {
@@ -1099,7 +1157,7 @@ Window {
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.scripture.preview()
+                            onClicked: { root.scripture.preview(); root.clickSelects = true }
                             onDoubleClicked: root.scripture.showNow()
                         }
                         // The slide chosen, drawn as the output draws it (theme,
@@ -1428,7 +1486,7 @@ Window {
                     tip: qsTr("Shift+Enter, or Enter twice")
                     variant: "primary"
                     enabled: root.scripture.label !== ""
-                    onClicked: root.scripture.showNow()
+                    onClicked: { root.scripture.showNow(); root.clickSelects = true }
                 }
             }
         }

@@ -1101,6 +1101,49 @@ private slots:
     }
 
     // The window's list is the passage's slides, and it steps the live one.
+    // A click on the reference highlights all of it: typing a new book
+    // starts a new passage, with no clearing by hand. In the verses a space
+    // means "to".
+    void clickSelectsTheWholeReference()
+    {
+        OperatorHarness ui;
+        ui.bibles = m_store.get();
+        QString error;
+        QVERIFY2(ui.load(false, &error), qPrintable(error));
+        QTest::keyClick(ui.window, Qt::Key_B, Qt::ControlModifier);
+        QTRY_VERIFY(ui.item("scriptureDialog"));
+        QQuickWindow *window = ui.item("scriptureDialog")->window();
+        QVERIFY(ui.click("translation-engwebp"));
+        QQuickItem *book = ui.item("scriptureReference");
+        QQuickItem *chapter = ui.item("scriptureChapter");
+        QQuickItem *verse = ui.item("scriptureVerse");
+        const auto text = [](QQuickItem *part) { return part->property("text").toString(); };
+
+        QVERIFY(ui.click("scriptureReference"));
+        QTRY_VERIFY(book->hasActiveFocus());
+        for (const char c : QByteArray("jn 3 16 18"))
+            QTest::keyClick(window, c);
+        QCOMPARE(text(verse), QStringLiteral("16-18"));
+        QCOMPARE(ui.scripture->label(), QStringLiteral("John 3:16\u201318"));
+
+        // Sent to Preview, then a click on the verses: all of it highlighted.
+        QTest::keyClick(window, Qt::Key_Return);
+        QVERIFY(ui.click("scriptureVerse"));
+        QTRY_VERIFY(book->hasActiveFocus());
+        QCOMPARE(book->property("selectedText").toString(), QStringLiteral("John"));
+        QVERIFY(ui.item("scriptureDialog")->window()->property("wholeSelected").toBool());
+        for (const char c : QByteArray("ps 23"))
+            QTest::keyClick(window, c);
+        QCOMPARE(text(book), QStringLiteral("Psalms"));
+        QCOMPARE(text(chapter), QStringLiteral("23"));
+        QCOMPARE(text(verse), QString());
+        QCOMPARE(ui.scripture->label(), QStringLiteral("Psalms 23"));
+
+        // A second click places the cursor as usual.
+        QVERIFY(ui.click("scriptureChapter"));
+        QTRY_VERIFY(chapter->hasActiveFocus());
+    }
+
     void slidesAreListedAndSteppedFromTheWindow()
     {
         QSettings().remove(QStringLiteral("scripture/keepReading"));

@@ -187,6 +187,10 @@ private slots:
             QTest::keyClick(m_ui->window, c);
         QCOMPARE(m_ui->show.scene().sequence, quint64(0));
         QCOMPARE(m_ui->item("searchInput")->property("text").toString(), QStringLiteral("grace c 3"));
+        // Clicking into it again highlights the search, to type a new one over.
+        m_ui->item("searchInput")->setFocus(false);
+        QVERIFY(m_ui->click("librarySearch"));
+        QTRY_COMPARE(m_ui->item("searchInput")->property("selectedText").toString(), QStringLiteral("grace c 3"));
         m_ui->key(Qt::Key_F7);
         QVERIFY(m_ui->show.scene().black);
         QCOMPARE(m_ui->item("searchInput")->property("text").toString(), QStringLiteral("grace c 3"));

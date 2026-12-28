@@ -1,7 +1,8 @@
 import QtQuick
 
 // Single-line search box with placeholder text. Escape leaves it; Return
-// accepts it.
+// accepts it. Clicking into it (or reaching it by key) selects what is
+// there, so typing a new search replaces the old one.
 Rectangle {
     id: root
 
@@ -41,6 +42,8 @@ Rectangle {
         font.pixelSize: Theme.fontBody
         clip: true
         onEditingFinished: root.editingFinished()
+        // After the press has placed the cursor: the whole search highlighted.
+        onActiveFocusChanged: if (activeFocus) Qt.callLater(input.selectAll)
         Keys.onReturnPressed: root.accepted()
         Keys.onEnterPressed: root.accepted()
         Keys.onEscapePressed: {
