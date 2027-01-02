@@ -1301,6 +1301,10 @@
         <translation>Remover</translation>
     </message>
     <message>
+        <source>Remove song…</source>
+        <translation>Remover música…</translation>
+    </message>
+    <message>
         <source>Choose the EasyWorship library to import:</source>
         <translation>Escolha a biblioteca do EasyWorship a importar:</translation>
     </message>

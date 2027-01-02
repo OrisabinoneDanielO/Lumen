@@ -3,6 +3,7 @@
 #include <functional>
 
 #include "lumen/core/data/database.h"
+#include "lumen/core/data/removal.h"
 #include "lumen/core/result.h"
 #include "lumen/core/songs/songimport.h"
 
@@ -98,6 +99,13 @@ public:
     // again and its default play order follows the new lyrics; the song
     // keeps its id, title, details and the plans it is in.
     Status replaceLyrics(const QString &presentationId, const ParsedSong &song);
+
+    // Removes a song with its words, arrangements and search entry, and the
+    // items of saved plans that use it; returns how many those were. With
+    // `undo`, what is removed is recorded there (data::restoreRemoved puts
+    // it back). Songs paired with it keep the pairing for then; usage
+    // already recorded stays.
+    Result<int> remove(const QString &presentationId, data::RemovedRows *undo = nullptr);
 
     // Collections ("Christmas", "Communion", "Youth"): names a church gives
     // groups of songs; a song can be in several. Kept in the song's details.

@@ -1325,6 +1325,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Remove song…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Choose the EasyWorship library to import:</source>
         <translation type="unfinished"></translation>
     </message>

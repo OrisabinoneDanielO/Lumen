@@ -583,6 +583,34 @@ Result<QStringList> SongLibrary::collectionMembers(const QString &name) const
     return ids;
 }
 
+Result<int> SongLibrary::remove(const QString &presentationId, data::RemovedRows *undo)
+{
+    auto song = Repository<Presentation>(m_db).get(presentationId);
+    if (!song.ok())
+        return song.error();
+    if (song.value().kind != PresentationKind::Song)
+        return Error{Error::Code::Invalid, QStringLiteral("Not a song")};
+    if (undo) {
+        auto captured = data::capturePresentation(m_db, presentationId);
+        if (!captured.ok())
+            return captured.error();
+        *undo = std::move(captured).value();
+    }
+    int planItems = 0;
+    const Status removed = m_db.inTransaction([&]() -> Status {
+        QSqlQuery items(m_db.connection());
+        items.prepare(QStringLiteral("DELETE FROM plan_items WHERE presentation_id = ?"));
+        items.addBindValue(presentationId);
+        if (!items.exec())
+            return sqlFailure(items, QStringLiteral("Removing the song from plans"));
+        planItems = items.numRowsAffected();
+        return Repository<Presentation>(m_db).remove(presentationId);
+    });
+    if (!removed.ok())
+        return removed.error();
+    return planItems;
+}
+
 Result<QStringList> SongLibrary::collectionsOf(const QString &presentationId) const
 {
     auto p = Repository<Presentation>(m_db).get(presentationId);

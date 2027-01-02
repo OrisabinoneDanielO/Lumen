@@ -552,6 +552,10 @@ public:
     // Takes a video or picture out of the library (and its plans); the file
     // stays on disk.
     Q_INVOKABLE bool removeMedia(int row);
+    // A song out of the library, and out of the plans it is in (Undo puts it
+    // back). What is on screen stays: a removed song that is live stays up,
+    // with its slides, until something else goes live. Not in Edit mode.
+    Q_INVOKABLE bool removeSong(int row);
     Q_INVOKABLE bool addMediaToPlan(int row);
     // Turns on the Presentations tab (batch 10).
     void attachPresentations(PresentationLibrary &decks, DeckImporter::Options options = {});
@@ -873,6 +877,7 @@ private:
     void saveShownChordSetting(const QString &name, int value);
     void stepItem(int direction);
     static constexpr int libraryItem = -2; // m_current when showing a library song
+    static constexpr int removedItem = -3; // a song removed from the library while live
 
     const ItemView *item(int index) const;
     void showSelected();
@@ -903,6 +908,8 @@ private:
     QString m_importDetails;
     QString m_importReport;
     std::optional<ItemView> m_librarySong;
+    std::optional<ItemView> m_removedLive; // see removedItem
+    int m_removedAt = -1; // the plan index of the item after it, if it was in the plan
     QString m_transition = QStringLiteral("fade");
     QHash<QString, QString> m_videoErrors; // local path -> why the output could not play it
     QString m_livePath; // the video the last status was about
@@ -969,6 +976,8 @@ private:
         QString action;
         QStringList thumbnails;
         int planSerial = 0;
+        QString songId; // a song removal
+        QString liveKey; // and the song's position key, if it was live then
     };
     std::vector<Removal> m_removals;
     QTimer m_removalTimer;
@@ -976,6 +985,9 @@ private:
     QString m_songCollection;
     QString m_streamProblem; // inside one change made of several (add, then move)
     void rememberPlan(const QString &label = {});
+    // The song list and the plan again after a song was removed or put back,
+    // keeping `current` (or, for a plan item, the item with `key`) shown.
+    void reloadSongsAndPlan(int current, const QString &key);
     bool stepPlan(std::vector<PlanStep> &from, std::vector<PlanStep> &to, const QString &failed);
     QString itemTitle(int index) const;
     void applyTransition();

@@ -1188,3 +1188,10 @@ Right-click, the Menu key and Shift+F10 now open the same menu (`app/ui/ContextM
 - Right-clicking a Scripture bookmark removed it at once; it now opens the menu, where "Remove bookmark" takes two clicks like other removals.
 
 The plan item's menu opens at the pointer (it opened at a fixed place in the panel). A right-click on a media or presentation card chooses it first, as on a song row. No earlier test relied on the old behaviours.
+
+## 2027-01-02: Remove song, with Undo
+
+- The song menu (right-click, "⋯") has "Remove song…" (two clicks); Delete on the song last clicked opens the menu with it already asking "Sure?". Not in Edit. This replaces "Songs cannot be removed from the library" above.
+- As for media, plan items that show the song are removed from every saved plan, and Undo puts them back with their ids, places and arrangements. A copy of a song made for one plan ("words for this plan only") is its own item and stays. Templates skip the song while it is gone.
+- Nothing is sent to the output. A removed song that is live keeps its slides in memory until another item goes live, so Next, Previous, the stage display and a running loop carry on; Page Down goes on from where it was in the plan.
+- Songs paired with it as a second language keep the pairing (it shows nothing while the song is gone), so Undo restores it. Song usage already recorded for the CCLI report stays.

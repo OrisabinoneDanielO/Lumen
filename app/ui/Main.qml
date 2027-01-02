@@ -593,6 +593,13 @@ Window {
                 event.accepted = true
                 return;
             }
+            // Delete (the Mac's delete key is Backspace) on the song last
+            // clicked in the library: asks to remove it.
+            if ((event.key === Qt.Key_Delete || (Qt.platform.os === "osx" && event.key === Qt.Key_Backspace))
+                    && window.menuList === "library" && library.askRemoveChosen()) {
+                event.accepted = true
+                return;
+            }
             if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && window.libPreviewVisible
                     && window.controller.mode === "show" && library.activateChosen()) {
                 event.accepted = true

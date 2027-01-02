@@ -222,6 +222,11 @@ target_link_libraries(tst_media PRIVATE lumen_ui lumen_uiplugin Lumen::Operator 
 target_compile_definitions(tst_media PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 set_tests_properties(tst_media PROPERTIES TIMEOUT 120)
 
+# Remove song, with Undo: plans, search and what is on screen.
+lumen_add_test(tst_remove_song tst_remove_song.cpp operatorharness.h)
+target_link_libraries(tst_remove_song PRIVATE lumen_ui lumen_uiplugin Lumen::Operator lumen_test_support Qt6::Quick Qt6::QuickTest)
+set_tests_properties(tst_remove_song PROPERTIES TIMEOUT 120)
+
 # Presentations (batch 10). Done when: sample decks import with the right
 # slide count and order.
 lumen_add_test(tst_presentations tst_presentations.cpp operatorharness.h)

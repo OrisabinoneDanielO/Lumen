@@ -1642,6 +1642,18 @@ Rectangle {
                 openDeckMenu(card, 24, card.height / 2, true)
         }
     }
+    // The Delete key on the chosen song: its menu, with Remove song asking
+    // "Sure?" (Enter, a click or Delete again removes it).
+    function askRemoveChosen() {
+        if (!visible || page !== 0 || controller.mode !== "show" || controller.chosenSong < 0)
+            return false
+        openChosenMenu()
+        if (!songMenu.visible)
+            return false
+        removeSongEntry.armed = true
+        removeSongEntry.forceActiveFocus(Qt.TabFocusReason)
+        return true
+    }
     ContextMenu {
         id: cardMenu
         objectName: "libraryCardMenu"
@@ -1764,6 +1776,17 @@ Rectangle {
             objectName: root.compactActions ? "findReplaceButton" : ""
             text: qsTr("Find & replace…")
             onTriggered: { songMenu.visible = false; findReplace.shown = !findReplace.shown }
+        }
+        MenuEntry {
+            id: removeSongEntry
+            objectName: "removeSong"
+            text: qsTr("Remove song…")
+            danger: true
+            confirm: true
+            visible: root.controller.mode === "show"
+            enabled: root.controller.chosenSong >= 0
+            onTriggered: { songMenu.close(); root.controller.removeSong(root.controller.chosenSong) }
+            Keys.onDeletePressed: event => { if (!event.isAutoRepeat) activate() }
         }
     }
 

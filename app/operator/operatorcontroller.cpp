@@ -234,7 +234,7 @@ bool OperatorController::undoLast()
 void OperatorController::addRemoval(core::data::RemovedRows rows, const QString &notice, const QString &action,
                                     const QStringList &thumbnails)
 {
-    m_removals.push_back({std::move(rows), notice, action, thumbnails, m_planSerial});
+    m_removals.push_back({std::move(rows), notice, action, thumbnails, m_planSerial, {}, {}});
     m_removalTimer.start();
     emit stateChanged();
 }
@@ -254,6 +254,8 @@ bool OperatorController::undoRemoval()
     if (!m_db || m_removals.empty())
         return false;
     const Removal removal = m_removals.back();
+    const int shown = m_current;
+    const QString shownKey = selected() ? keyOf(*selected()) : QString();
     if (auto restored = core::data::restoreRemoved(*m_db, removal.rows); !restored.ok()) {
         qWarning("Not restored: %s", qPrintable(restored.error().message));
         m_mediaSummary = tr("Could not undo: %1").arg(restored.error().message);
@@ -273,8 +275,27 @@ bool OperatorController::undoRemoval()
     }
     m_mediaSummary.clear();
     refreshMedia();
-    if (inOpenPlan)
+    if (!removal.songId.isEmpty()) {
+        int current = shown;
+        // Still on screen since it was removed: it takes its place back.
+        if (m_onAir && m_positionItem == removedItem && m_removedLive && m_removedLive->presentationId == removal.songId) {
+            if (removal.liveKey.startsWith(QLatin1String("plan:")) && inOpenPlan) {
+                m_positionKey = removal.liveKey; // reloadPlan finds it
+                if (current == removedItem)
+                    current = 0;
+            } else {
+                m_librarySong = m_removedLive;
+                m_positionItem = libraryItem;
+                if (current == removedItem)
+                    current = libraryItem;
+            }
+            m_removedLive.reset();
+        }
+        const bool back = shown == removedItem && !m_removedLive;
+        reloadSongsAndPlan(current, back && current != libraryItem ? removal.liveKey : shownKey);
+    } else if (inOpenPlan) {
         reloadPlan(m_current);
+    }
     refreshSavedPlans();
     refreshThemes();
     emit removalUndone();
@@ -1230,6 +1251,9 @@ void OperatorController::stepItem(int direction)
     // Where to step from: the plan item shown, else (a library song or
     // scripture is shown) the one that was live, else the start.
     int from = m_current >= 0 ? m_current : m_positionItem >= 0 ? m_positionItem : (direction > 0 ? -1 : int(m_plan->items.size()));
+    // On from where a removed live song was in the plan.
+    if (m_current < 0 && m_positionItem == removedItem && m_removedAt >= 0)
+        from = direction > 0 ? m_removedAt - 1 : m_removedAt;
     for (int index = from + direction; index >= 0 && index < int(m_plan->items.size()); index += direction) {
         if (!m_plan->items[std::size_t(index)].slides.empty()) {
             selectItem(index);
@@ -1731,6 +1755,104 @@ bool OperatorController::removeMedia(int row)
     return true;
 }
 
+void OperatorController::reloadSongsAndPlan(int current, const QString &key)
+{
+    m_songTotal = -1;
+    searchSongs(m_search);
+    if (m_libraryPreview.value(QStringLiteral("kind")) == QLatin1String("song")) {
+        m_libraryPreview.clear(); // its row is another song's now
+        emit libraryPreviewChanged();
+    }
+    // A song shown from the library may have gained or lost its second language.
+    if (m_librarySong && m_librarySong->kind == QLatin1String("SONG")) {
+        if (auto view = loadPresentationView(*m_db, m_librarySong->presentationId); view.ok())
+            m_librarySong = std::move(view).value();
+    }
+    if (m_plan)
+        reloadPlan(std::max(current, 0));
+    if (current == libraryItem || current == removedItem) {
+        m_current = current;
+        showSelected();
+    } else if (m_plan) {
+        for (int i = 0; i < int(m_plan->items.size()); ++i) {
+            if (keyOf(m_plan->items[std::size_t(i)]) == key)
+                selectItem(i);
+        }
+    } else {
+        showSelected();
+    }
+}
+
+bool OperatorController::removeSong(int row)
+{
+    const QVariantMap song = m_songModel.get(row);
+    const QString id = song.value(QStringLiteral("presentationId")).toString();
+    const QString title = song.value(QStringLiteral("title")).toString();
+    if (!m_db || !m_songs || id.isEmpty() || m_editMode)
+        return false;
+
+    std::optional<ItemView> live;
+    if (const ItemView *view = liveView(); view && m_positionItem != removedItem && view->presentationId == id)
+        live = *view;
+    const int shown = m_current;
+    const QString shownKey = selected() ? keyOf(*selected()) : QString();
+    const bool shownRemoved = selected() && selected()->presentationId == id;
+    // How many of the plan's items stay before an index.
+    const auto keptBefore = [&](int index) {
+        int kept = 0;
+        for (int i = 0; m_plan && i < index && i < int(m_plan->items.size()); ++i)
+            kept += m_plan->items[std::size_t(i)].presentationId != id;
+        return kept;
+    };
+    const int shownAt = keptBefore(shown);
+    const int liveAt = live && m_positionItem >= 0 ? keptBefore(m_positionItem) : -1;
+
+    core::data::RemovedRows rows;
+    const auto removed = m_songs->remove(id, &rows);
+    if (!removed.ok()) {
+        m_importSummary = tr("Not removed: %1").arg(removed.error().message);
+        emit stateChanged();
+        return false;
+    }
+
+    // Nothing is sent to the output. A live song's slides are kept so that
+    // Next, Previous and the stage display carry on with what is up.
+    QString liveKey;
+    if (live) {
+        liveKey = m_positionKey;
+        live->planItemId.clear();
+        m_removedLive = std::move(live);
+        m_removedAt = liveAt;
+        m_positionItem = removedItem;
+        m_positionKey = keyOf(*m_removedLive);
+    }
+    if (m_librarySong && m_librarySong->presentationId == id)
+        m_librarySong.reset();
+
+    int current = shown;
+    QString key = shownKey;
+    if (shownRemoved && m_removedLive && m_removedLive->presentationId == id) {
+        current = removedItem;
+    } else if (shownRemoved) {
+        // The next item in its place (the live one, from a library song).
+        current = shown >= 0 ? shownAt : std::max(m_positionItem, 0);
+        key.clear();
+    }
+
+    const QString notice = removed.value() > 0
+                               ? tr("Removed \"%1\" from the library and %2 plan item(s)").arg(title).arg(removed.value())
+                               : tr("Removed \"%1\"").arg(title);
+    addRemoval(std::move(rows), notice, tr("remove %1").arg(title));
+    m_removals.back().songId = id;
+    m_removals.back().liveKey = liveKey;
+    m_selectedSong = -1;
+    m_chosenSong = -1;
+    reloadSongsAndPlan(current, key);
+    refreshSavedPlans();
+    emit stateChanged();
+    return true;
+}
+
 bool OperatorController::addMediaToPlan(int row)
 {
     return addPresentationToPlan(m_mediaModel.get(row).value(QStringLiteral("presentationId")).toString());
@@ -2129,6 +2251,8 @@ const ItemView *OperatorController::item(int index) const
 {
     if (index == libraryItem)
         return m_librarySong ? &*m_librarySong : nullptr;
+    if (index == removedItem)
+        return m_removedLive ? &*m_removedLive : nullptr;
     if (!m_plan || index < 0 || index >= int(m_plan->items.size()))
         return nullptr;
     return &m_plan->items[std::size_t(index)];
@@ -2480,7 +2604,7 @@ const ItemView *OperatorController::liveView() const
 {
     if (!m_onAir)
         return nullptr;
-    const ItemView *view = m_positionItem == libraryItem ? (m_librarySong ? &*m_librarySong : nullptr) : item(m_positionItem);
+    const ItemView *view = item(m_positionItem);
     return view && keyOf(*view) == m_positionKey ? view : nullptr;
 }
 
@@ -4409,11 +4533,12 @@ void OperatorController::refreshAfterEdit()
         if (auto view = loadPresentationView(*m_db, m_librarySong->presentationId); view.ok())
             m_librarySong = std::move(view).value();
     }
-    const bool librarySong = m_current == libraryItem;
+    // The song shown from the library (or removed while live) stays shown.
+    const int outside = m_current == libraryItem || m_current == removedItem ? m_current : -1;
     if (m_plan)
-        reloadPlan(librarySong ? 0 : m_current);
-    if (librarySong)
-        m_current = libraryItem; // the song shown from the library stays shown
+        reloadPlan(outside != -1 ? 0 : m_current);
+    if (outside != -1)
+        m_current = outside;
     showSelected();
     refreshDecks();
     refreshMedia();
