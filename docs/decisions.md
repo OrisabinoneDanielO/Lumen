@@ -1159,3 +1159,12 @@ The "⋯" menu now takes the less used buttons whenever the whole bar does not
 fit beside the tabs (it was: windows under 1320 wide), so at 1440 the bar no
 longer wraps onto two lines. "Import media…" is now "Import…" with a tip.
 Tests that press "For all songs", Remove or a card size open "⋯" first.
+
+## 2027-01-02: one context menu for every list and grid
+
+Right-click, the Menu key and Shift+F10 now open the same menu (`app/ui/ContextMenu.qml`) on every list and grid. Two earlier behaviours change:
+
+- Right-clicking a slide card opened the words editor at once; it now opens the menu, with "Edit words…" in it (the pencil still opens the editor directly).
+- Right-clicking a Scripture bookmark removed it at once; it now opens the menu, where "Remove bookmark" takes two clicks like other removals.
+
+The plan item's menu opens at the pointer (it opened at a fixed place in the panel). A right-click on a media or presentation card chooses it first, as on a song row. No earlier test relied on the old behaviours.

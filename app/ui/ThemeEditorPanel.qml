@@ -33,6 +33,24 @@ Item {
     // Unsaved changes are never dropped without asking: Save, Discard, or
     // keep editing.
     property var pendingLeave: null
+    // A theme's menu (it is chosen first): Duplicate, default, Delete (which
+    // asks, as the button does).
+    function openThemeMenu(index, x, y, keyboard) {
+        const entry = themeRows.itemAt(index)
+        if (!entry)
+            return
+        themeMenu.popup(entry, x, y, keyboard, [
+            { name: "themeMenuDuplicate", text: qsTr("Duplicate theme"), run: () => root.themes.duplicate() },
+            { name: "themeMenuDefault", text: qsTr("Make default"), enabled: !root.themes.isDefault,
+              run: () => root.themes.makeDefault() },
+            { name: "themeMenuDelete", text: qsTr("Delete theme…"), danger: true, enabled: root.themes.canDelete,
+              run: () => root.confirmingDelete = true }
+        ])
+    }
+    ContextMenu {
+        id: themeMenu
+        objectName: "themeMenu"
+    }
     function leaveThen(action) {
         if (!root.themes.dirty) {
             action()
@@ -385,6 +403,7 @@ Item {
                             width: parent.width
                             spacing: 2
                             Repeater {
+                                id: themeRows
                                 model: root.themes.themes
                                 delegate: Rectangle {
                                     id: entry
@@ -418,6 +437,12 @@ Item {
                                         anchors.fill: parent
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: root.leaveThen(function() { root.themes.select(entry.index) })
+                                    }
+                                    ContextArea {
+                                        onRequested: (x, y, keyboard) => root.leaveThen(function() {
+                                            root.themes.select(entry.index)
+                                            root.openThemeMenu(entry.index, x, y, keyboard)
+                                        })
                                     }
                                 }
                             }

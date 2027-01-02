@@ -13,6 +13,11 @@ import QtQuick.Layouts
 // a message on the screen takes a new look when it is shown again.
 GlassPopup {
     id: root
+    ContextMenu {
+        id: rowMenu
+        objectName: "messageMenu"
+    }
+
 
     required property QtObject controller
     property QtObject templates: null
@@ -332,28 +337,40 @@ GlassPopup {
         }
         Repeater {
             model: root.controller.alertQueue
-            delegate: RowLayout {
+            delegate: Item {
                 id: alertRow
                 required property string modelData
                 required property int index
                 Layout.fillWidth: true
-                spacing: 4
-                LText {
-                    objectName: "alertItem-" + alertRow.index
-                    Layout.fillWidth: true
-                    text: alertRow.index === 0 && root.controller.alertOnScreen
-                          ? qsTr("On screen (%1 of %2): %3").arg(root.controller.alertShownTimes).arg(root.controller.alertRepeat).arg(alertRow.modelData)
-                          : alertRow.modelData
-                    font.pixelSize: Theme.fontCaption
-                    color: alertRow.index === 0 && root.controller.alertOnScreen ? Theme.liveText : Theme.text
+                implicitHeight: rowLayout.implicitHeight
+                RowLayout {
+                    id: rowLayout
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    spacing: 4
+                    LText {
+                        objectName: "alertItem-" + alertRow.index
+                        Layout.fillWidth: true
+                        text: alertRow.index === 0 && root.controller.alertOnScreen
+                              ? qsTr("On screen (%1 of %2): %3").arg(root.controller.alertShownTimes).arg(root.controller.alertRepeat).arg(alertRow.modelData)
+                              : alertRow.modelData
+                        font.pixelSize: Theme.fontCaption
+                        color: alertRow.index === 0 && root.controller.alertOnScreen ? Theme.liveText : Theme.text
+                    }
+                    LButton {
+                        size: "small"
+                        objectName: "alertRemove-" + alertRow.index
+                        text: "✕"
+                        variant: "ghost"
+                        onClicked: root.controller.removeAlert(alertRow.index)
+                        tip: qsTr("Remove")
+                    }
                 }
-                LButton {
-                    size: "small"
-                    objectName: "alertRemove-" + alertRow.index
-                    text: "✕"
-                    variant: "ghost"
-                    onClicked: root.controller.removeAlert(alertRow.index)
-                    tip: qsTr("Remove")
+                ContextArea {
+                    onRequested: (x, y, keyboard) => rowMenu.popup(alertRow, x, y, keyboard, [
+                        { name: "alertMenuRemove", text: qsTr("Remove"), danger: true,
+                          run: () => root.controller.removeAlert(alertRow.index) }
+                    ])
                 }
             }
         }
@@ -385,6 +402,12 @@ GlassPopup {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.controller.showMessage(recent.modelData, root.ticker)
+                }
+                ContextArea {
+                    onRequested: (x, y, keyboard) => rowMenu.popup(recent, x, y, keyboard, [
+                        { name: "recentMenuShow", text: qsTr("Show"),
+                          run: () => root.controller.showMessage(recent.modelData, root.ticker) }
+                    ])
                 }
             }
         }

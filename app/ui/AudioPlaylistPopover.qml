@@ -9,6 +9,33 @@ import QtQuick.Layouts
 // scrolls when the window is short (roomBelow).
 GlassPopup {
     id: root
+    // A playlist's menu (it is chosen first) and a track's.
+    function openPlaylistMenu(chip, x, y, keyboard) {
+        const id = chip.playlistId
+        rowMenu.popup(chip, x, y, keyboard, [
+            { name: "playlistMenuRename", text: qsTr("Rename"),
+              run: () => { root.player.selectPlaylist(id); root.startNaming("rename") } },
+            { name: "playlistMenuRemove", text: qsTr("Remove"), danger: true, confirm: true,
+              run: () => { root.player.selectPlaylist(id); root.player.removePlaylist() } }
+        ])
+    }
+    function openTrackMenu(row, x, y, keyboard) {
+        const index = row.index
+        rowMenu.popup(row, x, y, keyboard, [
+            { name: "trackMenuPlay", text: qsTr("Play"), run: () => root.player.playTrack(index) },
+            { name: "trackMenuUp", text: qsTr("Move up"), visible: index > 0,
+              run: () => root.player.moveTrack(index, index - 1) },
+            { name: "trackMenuDown", text: qsTr("Move down"), visible: index < list.count - 1,
+              run: () => root.player.moveTrack(index, index + 1) },
+            { name: "trackMenuRemove", text: qsTr("Remove"), danger: true, confirm: true,
+              run: () => root.player.removeTrack(index) }
+        ])
+    }
+    ContextMenu {
+        id: rowMenu
+        objectName: "audioMenu"
+    }
+
 
     required property QtObject player
     signal closeRequested()
@@ -137,13 +164,18 @@ GlassPopup {
             Repeater {
                 model: root.player.playlists
                 delegate: Small {
+                    id: chip
                     required property int index
                     required property string id
                     required property string name
+                    readonly property string playlistId: id
                     objectName: "audioPlaylist-" + index
                     text: name
                     variant: id === root.player.playlistId ? "primary" : "default"
                     onClicked: root.player.selectPlaylist(id)
+                    ContextArea {
+                        onRequested: (x, y, keyboard) => root.openPlaylistMenu(chip, x, y, keyboard)
+                    }
                 }
             }
             LText {
@@ -190,6 +222,10 @@ GlassPopup {
                     color: current ? Theme.accent : (rowArea.containsMouse ? Theme.raised : "transparent")
                     property color ink: current ? Theme.textOnAccent : Theme.text
 
+                    ContextArea {
+                        z: 5
+                        onRequested: (x, y, keyboard) => root.openTrackMenu(row, x, y, keyboard)
+                    }
                     MouseArea {
                         id: rowArea
                         objectName: "audioTrackPlay-" + row.index

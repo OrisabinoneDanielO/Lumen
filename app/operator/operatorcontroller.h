@@ -636,7 +636,7 @@ public:
     bool resendLive(ItemView item, int index);
     // Preview (what Next sends) is this slide of the item in the grid,
     // until something goes live or another item is picked.
-    bool previewSlideAt(int index);
+    Q_INVOKABLE bool previewSlideAt(int index);
     // Called by Next on the last slide of a passage from the Scripture
     // window ("Keep reading"); true if it put a further slide on the screen.
     void setPassageContinuer(std::function<bool(const ItemView &live)> continuer)

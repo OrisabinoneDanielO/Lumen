@@ -43,6 +43,19 @@ Rectangle {
     property QtObject timers: null // for countdown elements
 
     readonly property bool ready: editor !== null && editor.open
+    // A slide of the strip (it is chosen first): the buttons beside it.
+    function openSlideMenu(card, x, y, keyboard) {
+        slideMenu.popup(card, x, y, keyboard, [
+            { name: "editorMenuAdd", text: qsTr("+ Slide"), run: () => root.editor.addSlide() },
+            { name: "editorMenuDuplicate", text: qsTr("Duplicate"), run: () => root.editor.duplicateSlide() },
+            { name: "editorMenuDelete", text: qsTr("Delete"), danger: true, confirm: true,
+              run: () => root.editor.removeSlide() }
+        ])
+    }
+    ContextMenu {
+        id: slideMenu
+        objectName: "editorSlideMenu"
+    }
     readonly property var element: ready ? editor.selected : ({})
     readonly property bool hasElement: ready && editor.element >= 0
     readonly property var style: hasElement && element.style ? element.style : ({})
@@ -737,12 +750,20 @@ Rectangle {
                                             verticalAlignment: Text.AlignVCenter
                                         }
                                     }
+                                    function choose() {
+                                        if (root.editor !== null)
+                                            root.editor.slide = card.index
+                                        root.controller.activateSlide(card.index)
+                                    }
                                     MouseArea {
                                         anchors.fill: parent
-                                        onClicked: {
-                                            if (root.editor !== null)
-                                                root.editor.slide = card.index
-                                            root.controller.activateSlide(card.index)
+                                        onClicked: card.choose()
+                                    }
+                                    ContextArea {
+                                        enabled: root.ready && root.editor.canInsert
+                                        onRequested: (x, y, keyboard) => {
+                                            card.choose()
+                                            root.openSlideMenu(card, x, y, keyboard)
                                         }
                                     }
                                 }

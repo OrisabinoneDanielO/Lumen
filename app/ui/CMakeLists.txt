@@ -62,6 +62,11 @@ qt_add_qml_module(lumen_ui
         GlassPanel.qml
         GlassBackdrop.qml
         GlassPopup.qml
+        Clipboard.qml
+        ContextArea.qml
+        ContextMenu.qml
+        ContextMenuEntry.qml
+        contextmenu.js
         Capsule.qml
         Motion.qml
     RESOURCES

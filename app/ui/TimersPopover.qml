@@ -8,6 +8,27 @@ import QtQuick.Layouts
 // UI driving it.
 GlassPopup {
     id: root
+    // A timer row's menu: its buttons, and Remove in two clicks.
+    function openTimerMenu(row, x, y, keyboard) {
+        const index = row.index
+        rowMenu.popup(row, x, y, keyboard, [
+            { name: "timerMenuStart", text: row.running ? qsTr("Pause") : qsTr("Start"), visible: row.startable,
+              run: () => row.running ? root.timers.pause(index) : root.timers.start(index) },
+            { name: "timerMenuReset", text: qsTr("Reset"), visible: row.startable,
+              run: () => root.timers.reset(index) },
+            { name: "timerMenuStage", text: row.shown ? qsTr("Take off the stage display") : qsTr("On stage display"),
+              run: () => row.shown ? root.timers.hide() : root.timers.show(index) },
+            { name: "timerMenuCorner", text: qsTr("Show in a corner…"),
+              run: () => root.cornerRequested(root.timers.timerId(index)) },
+            { name: "timerMenuRemove", text: qsTr("Remove"), danger: true, confirm: true,
+              run: () => root.timers.remove(index) }
+        ])
+    }
+    ContextMenu {
+        id: rowMenu
+        objectName: "timerMenu"
+    }
+
 
     required property QtObject timers
     required property QtObject controller
@@ -154,6 +175,10 @@ GlassPopup {
                                 onClicked: root.cornerRequested(root.timers.timerId(row.index))
                             }
                         }
+                    }
+                    ContextArea {
+                        z: 5
+                        onRequested: (x, y, keyboard) => root.openTimerMenu(row, x, y, keyboard)
                     }
                 }
             }
