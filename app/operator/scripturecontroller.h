@@ -171,7 +171,7 @@ public:
     // those words ("kind": "words", "results" [{label, text}], "summary"),
     // in a translation (an index; -1: the one chosen here). Changes nothing
     // the operator sees.
-    QJsonObject find(const QString &text, int translation = -1) const;
+    Q_INVOKABLE QJsonObject find(const QString &text, int translation = -1) const;
     // A remote puts a passage in Preview, or on the screen (show): as the
     // operator would here, in that translation (-1: the one chosen here).
     bool showFor(const QString &text, int translation, bool show, QString *error);

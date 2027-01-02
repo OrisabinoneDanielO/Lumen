@@ -380,6 +380,69 @@ Window {
     LiveKey { sequence: "F6"; key: Qt.Key_F6 }
     LiveKey { sequence: "F7"; key: Qt.Key_F7 }
 
+    // The quick finder: Ctrl+K, or Ctrl+F (again to close it).
+    function toggleFinder() {
+        if (finder.active) {
+            finder.active = false
+            return
+        }
+        if (screensPopover.active || extrasPage.active || (themePanel.item && themePanel.item.visible))
+            return
+        closeOthers(finder)
+        finder.active = true
+    }
+    Shortcut {
+        sequences: ["Ctrl+K", "Ctrl+F"]
+        context: Qt.WindowShortcut
+        onActivated: window.toggleFinder()
+    }
+    // Settings, in a window of its own (Ctrl+,).
+    function openSettings(section) {
+        closePopovers()
+        settingsWindow.active = true
+        settingsWindow.item.open(section)
+    }
+    Shortcut {
+        sequence: "Ctrl+,"
+        context: Qt.WindowShortcut
+        onActivated: window.openSettings("")
+    }
+    // What the Settings window opens here: the popovers and menu pages that
+    // already hold those controls.
+    function openTool(name) {
+        const tools = { projectors: [projectorsPopover, projectorController], stream: [streamPopover, streamController],
+                        stage: [stagePopover, stageController], remote: [remotePopover, remote],
+                        share: [sharePopover, sharing], updates: [updatePopover, updates] }
+        if (name === "themes") {
+            if (themePanel.item)
+                themePanel.item.show()
+        } else if (tools[name]) {
+            openPopover(tools[name][0], tools[name][1] !== null)
+        }
+    }
+    function openPlanPage(page) {
+        showPlan = true
+        closeOthers(null)
+        if (page === "restore")
+            planPanel.restoreBack = "settings"
+        planPanel.menuPage = page
+    }
+    function askOutputOff() {
+        closeOthers(outputConfirm)
+        outputConfirm.visible = true
+    }
+    function chooseBackupFolder() { planPanel.chooseBackupFolder() }
+    function chooseLook(what, value) {
+        if (what === "mode")
+            planPanel.chooseAppearance(value)
+        else if (what === "glass")
+            planPanel.chooseGlass(value)
+        else if (what === "motion")
+            planPanel.chooseMotion(value)
+        else
+            planPanel.chooseContrast(value)
+    }
+
     // Where the toolbar's popovers open: just under the toolbar.
     readonly property int popoverTop: (Theme.glass ? Theme.glassGap : 0) + toolbar.height + 4
     // A popover opened from a bar button opens under that button (not over
@@ -417,7 +480,7 @@ Window {
     // recording).
     function popoverLoaders() {
         return [timersPopover, updatePopover, remotePopover, sharePopover, streamPopover, propsPopover,
-                stagePopover, projectorsPopover, layoutPopover, audioPlaylistPopover, preServicePopover]
+                stagePopover, projectorsPopover, layoutPopover, audioPlaylistPopover, preServicePopover, finder]
     }
     // The one way a popover opens: everything else (other popovers, the
     // Clear menu, the output question) closes first. `keep` stays as it is.
@@ -533,10 +596,8 @@ Window {
                 timerSummary: window.timerController ? window.timerController.summary : ""
                 stageConnected: window.stageController ? window.stageController.connected : false
                 streamConnected: window.streamController ? window.streamController.connected : false
-                onOutputOffRequested: {
-                    window.closeOthers(outputConfirm)
-                    outputConfirm.visible = true
-                }
+                onOutputOffRequested: window.askOutputOff()
+                onSearchRequested: window.toggleFinder()
                 onStreamRequested: window.togglePopover(streamPopover, window.streamController !== null)
                 onPropsRequested: window.togglePopover(propsPopover, window.propsController !== null)
                 onStageRequested: window.togglePopover(stagePopover, window.stageController !== null)
@@ -589,6 +650,7 @@ Window {
                     projectorsAvailable: window.projectorController !== null
                     onProjectorsRequested: window.openPopover(projectorsPopover, window.projectorController !== null)
                     onUpdatesRequested: window.openPopover(updatePopover, window.updates !== null)
+                    onSettingsRequested: window.openSettings("")
                     updateVersion: window.updates && window.updates.available ? window.updates.latestVersion : ""
                     dragGhost: dragGhost
                     language: window.language
@@ -719,6 +781,47 @@ Window {
                     controller: window.controller
                 }
             }
+        }
+    }
+
+    // Settings: made the first time it is asked for.
+    Loader {
+        id: settingsWindow
+        active: false
+        sourceComponent: SettingsWindow {
+            host: window
+            onVisibleChanged: if (!visible) keyRoot.forceActiveFocus()
+        }
+    }
+
+    // Behind the quick finder: the window dims, and a click closes it.
+    Rectangle {
+        anchors.fill: parent
+        z: 58
+        visible: finder.active
+        color: Theme.scrimSoft
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+            onPressed: finder.active = false
+            onWheel: wheel => wheel.accepted = true
+        }
+    }
+    Loader {
+        id: finder
+        objectName: "quickFinderHost"
+        active: false
+        onActiveChanged: if (!active) keyRoot.forceActiveFocus()
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: window.popoverTop + 24
+        width: Math.min(640, window.width - 32)
+        z: 61
+        onLoaded: item.open()
+        sourceComponent: QuickFinder {
+            objectName: "quickFinder"
+            controller: window.controller
+            scripture: window.scripture
+            onCloseRequested: finder.active = false
         }
     }
 
@@ -1202,7 +1305,7 @@ Window {
         const open = []
         for (const loader of [timersPopover, updatePopover, remotePopover, sharePopover,
                               streamPopover, propsPopover, stagePopover, projectorsPopover, layoutPopover,
-                              audioPlaylistPopover, preServicePopover]) {
+                              audioPlaylistPopover, preServicePopover]) { // not finder: its own backdrop
             if (loader.active && loader.item)
                 open.push(loader.item)
         }

@@ -13,6 +13,7 @@ Rectangle {
     property string timerSummary
     signal timersRequested()
     signal messageRequested()
+    signal searchRequested()
     signal stageRequested()
     signal propsRequested()
     signal streamRequested()
@@ -244,6 +245,33 @@ Rectangle {
             id: talkCapsule
             objectName: "talkCapsule"
             spacing: 6
+            // The quick finder (a magnifying glass, drawn: no font has to
+            // have the sign).
+            BarButton {
+                objectName: "searchButton"
+                implicitWidth: Theme.controlNormal
+                tip: qsTr("Find anything (Ctrl+K)")
+                Accessible.name: qsTr("Find anything")
+                onClicked: root.searchRequested()
+                Rectangle {
+                    x: parent.width / 2 - 7
+                    y: parent.height / 2 - 7
+                    width: 11
+                    height: 11
+                    radius: 5.5
+                    color: "transparent"
+                    border.width: 2
+                    border.color: Theme.text
+                }
+                Rectangle {
+                    x: parent.width / 2 + 1
+                    y: parent.height / 2 + 3
+                    width: 7
+                    height: 2
+                    rotation: 45
+                    color: Theme.text
+                }
+            }
             BarButton {
                 id: timersButton
                 objectName: "timersButton"

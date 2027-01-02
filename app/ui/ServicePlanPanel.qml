@@ -54,6 +54,11 @@ Rectangle {
         else
             Theme.highContrast = choice === "on"
     }
+    function chooseBackupFolder() {
+        if (Qt.platform.pluginName !== "offscreen")
+            backupFolderDialog.active = true
+    }
+    signal settingsRequested()
     function choiceDetail(choice, systemOn) {
         return choice === "on" ? qsTr("On") : choice === "off" ? qsTr("Off")
              : systemOn ? qsTr("As the computer: on") : qsTr("As the computer: off")
@@ -1039,6 +1044,15 @@ Rectangle {
                         onTriggered: root.menuPage = "main"
                     }
                     MenuEntry {
+                        objectName: "settingAll"
+                        text: qsTr("All settings…")
+                        detail: "Ctrl+,"
+                        onTriggered: {
+                            root.menuPage = ""
+                            root.settingsRequested()
+                        }
+                    }
+                    MenuEntry {
                         objectName: "settingVideoPreview"
                         text: (root.controller.liveVideoPreview ? "✓ " : "") + qsTr("Moving video in Preview and Live")
                         detail: root.controller.liveVideoPreview ? "" : qsTr("Still frame")
@@ -1072,10 +1086,7 @@ Rectangle {
                         visible: root.controller.backupsAvailable
                         text: qsTr("Also copy backups to a folder…")
                         detail: root.controller.backupFolder !== "" ? root.controller.backupFolder : qsTr("Not set")
-                        onTriggered: {
-                            if (Qt.platform.pluginName !== "offscreen")
-                                backupFolderDialog.active = true
-                        }
+                        onTriggered: root.chooseBackupFolder()
                     }
                     MenuEntry {
                         objectName: "settingBackupFolderClear"
