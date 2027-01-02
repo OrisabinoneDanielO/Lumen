@@ -9,6 +9,7 @@ add_library(lumen_operator STATIC
     rowmodel.cpp
     operatorcontroller.h
     operatorcontroller.cpp
+    quickfind.cpp
     usagelog.h
     planprint.h
     planprint.cpp

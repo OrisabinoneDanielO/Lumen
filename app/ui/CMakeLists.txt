@@ -18,6 +18,8 @@ qt_add_qml_module(lumen_ui
         RemoveButton.qml
         ScreensPopover.qml
         ExtrasPage.qml
+        QuickFinder.qml
+        SettingsWindow.qml
         UpdatePopover.qml
         Theme.qml
         LText.qml

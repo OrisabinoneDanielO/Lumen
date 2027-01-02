@@ -2567,6 +2567,65 @@
     </message>
 </context>
 <context>
+    <name>QuickFinder</name>
+    <message>
+        <source>SCRIPTURE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SONGS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MEDIA</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PRESENTATIONS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>SERVICE PLAN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find verses with “%1”</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Added to the plan: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not added to the plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It could not be opened</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find a song, a verse, media or a plan item</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>+ Add</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add to plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter: Preview · Shift+Enter: Live · Alt+Enter: Add to plan · Esc: Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>RemotePopover</name>
     <message>
         <source>REMOTE CONTROL</source>
@@ -3317,6 +3376,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>All settings…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Moving video in Preview and Live</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3584,6 +3647,373 @@
     </message>
     <message>
         <source>All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsWindow</name>
+    <message>
+        <source>Settings · Lumen Presenter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>General and language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outputs and screens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slides and transitions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scripture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Network and remote</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backups and updates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Audio player</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Music before and after the service</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light or dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Glass</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: basic graphics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: less transparency set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: high contrast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: this computer is slow to draw it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reduce motion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>High contrast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As the computer is set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Main output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Which screen is the main output and which the stage display.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screens…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Projectors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Projectors…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stream</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stream settings…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stage display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layout and messages…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chords on the stage display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Transition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Transition time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moving video in Preview and Live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off shows a still frame.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Themes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit themes…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No Bibles are installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Translation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verses per slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As many as fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where the reference goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Below</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Above</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lower third</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copyright line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bibles whose licence asks for credit always keep theirs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep reading</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next on a passage&apos;s last slide goes on to the following verse.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How much goes on each slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2 lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>4 lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Song usage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The songs shown live, for CCLI reporting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export song usage…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Phone and tablet remote</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OSC</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MIDI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remote control and MIDI…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sharing with other computers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share with other computers…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic backups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Daily</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Weekly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back up now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restore from a backup…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Include media files in backups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uses more space</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also copy backups to a folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a folder…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop copying backups to that folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check for updates when Lumen starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check for updates…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show advanced options</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Experimental settings, each off until you turn it on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Advanced options apply the next time Lumen starts.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5364,6 +5794,14 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Design slides (text, pictures, shapes, clocks), arrange a song&apos;s parts, set a slide&apos;s background. Nothing here reaches the screen. To type a song&apos;s words, use New song… or Edit words….</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find anything (Ctrl+K)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find anything</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

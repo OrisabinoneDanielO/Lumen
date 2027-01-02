@@ -753,6 +753,15 @@ public:
 
     // The song list shows the songs matching query (all songs if empty).
     Q_INVOKABLE void searchSongs(const QString &query);
+    // The quick finder (Ctrl+K, quickfind.cpp): songs (title, author, lyrics),
+    // media and presentations by name, and plan items matching every word:
+    // [{kind: "song" | "media" | "deck" | "plan", id, row, title, detail}],
+    // a few of each. Changes nothing.
+    Q_INVOKABLE QVariantList quickFind(const QString &query) const;
+    // Puts a result in the slide grid and Preview; live: on the screen too
+    // (never in Edit mode).
+    Q_INVOKABLE bool quickOpen(const QString &kind, const QString &id, int row, bool live);
+    Q_INVOKABLE bool quickAdd(const QString &kind, const QString &id);
     // Shows a song from the list in the slide grid, ready to send live,
     // without adding it to the plan.
     Q_INVOKABLE bool showSong(int row);

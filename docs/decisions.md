@@ -1159,3 +1159,9 @@ The "⋯" menu now takes the less used buttons whenever the whole bar does not
 fit beside the tabs (it was: windows under 1320 wide), so at 1440 the bar no
 longer wraps onto two lines. "Import media…" is now "Import…" with a tip.
 Tests that press "For all songs", Remove or a card size open "⋯" first.
+
+## 2027-01-02: one search box (Ctrl+K) and one Settings window (Ctrl+,)
+
+- **Quick finder** (Ctrl+K, Ctrl+F, or the magnifying glass in the toolbar): songs (the library's own search), a typed reference, media and presentations by name, and plan items. Enter: Preview; Shift+Enter: live (never in Edit); Alt+Enter or "+ Add": add to the plan. Finding verses by their words reads the whole chosen Bible, so it runs only when its row is picked, not while typing. Themes are not listed (there is nothing to preview).
+- **Settings window** (Ctrl+,, or Plan ▾ → Settings… → All settings…). It holds no settings of its own: each control sets the property the menu or popover sets, or opens that popover. The Plan menu's pages and the popovers stay as they were.
+- No earlier test expectations changed.

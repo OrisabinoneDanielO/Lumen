@@ -2567,6 +2567,65 @@
     </message>
 </context>
 <context>
+    <name>QuickFinder</name>
+    <message>
+        <source>SCRIPTURE</source>
+        <translation>BIBLE</translation>
+    </message>
+    <message>
+        <source>SONGS</source>
+        <translation>CHANTS</translation>
+    </message>
+    <message>
+        <source>MEDIA</source>
+        <translation>MÉDIAS</translation>
+    </message>
+    <message>
+        <source>PRESENTATIONS</source>
+        <translation>PRÉSENTATIONS</translation>
+    </message>
+    <message>
+        <source>SERVICE PLAN</source>
+        <translation>PLAN DU CULTE</translation>
+    </message>
+    <message>
+        <source>Find verses with “%1”</source>
+        <translation>Chercher les versets contenant « %1 »</translation>
+    </message>
+    <message>
+        <source>Added to the plan: %1</source>
+        <translation>Ajouté au plan : %1</translation>
+    </message>
+    <message>
+        <source>Not added to the plan</source>
+        <translation>Non ajouté au plan</translation>
+    </message>
+    <message>
+        <source>It could not be opened</source>
+        <translation>Impossible de l’ouvrir</translation>
+    </message>
+    <message>
+        <source>Find a song, a verse, media or a plan item</source>
+        <translation>Chercher un chant, un verset, un média ou un élément du plan</translation>
+    </message>
+    <message>
+        <source>+ Add</source>
+        <translation>+ Ajouter</translation>
+    </message>
+    <message>
+        <source>Add to plan</source>
+        <translation>Ajouter au plan</translation>
+    </message>
+    <message>
+        <source>Nothing found</source>
+        <translation>Aucun résultat</translation>
+    </message>
+    <message>
+        <source>Enter: Preview · Shift+Enter: Live · Alt+Enter: Add to plan · Esc: Close</source>
+        <translation>Entrée : Aperçu · Maj+Entrée : En direct · Alt+Entrée : Ajouter au plan · Échap : Fermer</translation>
+    </message>
+</context>
+<context>
     <name>RemotePopover</name>
     <message>
         <source>REMOTE CONTROL</source>
@@ -3321,6 +3380,10 @@
         <translation>Contraste élevé…</translation>
     </message>
     <message>
+        <source>All settings…</source>
+        <translation>Tous les réglages…</translation>
+    </message>
+    <message>
         <source>Order of service</source>
         <translation>Déroulement du culte</translation>
     </message>
@@ -3586,6 +3649,373 @@
     <message>
         <source>Also copy backups to this folder</source>
         <translation>Copier aussi les sauvegardes dans ce dossier</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsWindow</name>
+    <message>
+        <source>Settings · Lumen Presenter</source>
+        <translation>Réglages · Lumen Presenter</translation>
+    </message>
+    <message>
+        <source>General and language</source>
+        <translation>Général et langue</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Apparence</translation>
+    </message>
+    <message>
+        <source>Outputs and screens</source>
+        <translation>Sorties et écrans</translation>
+    </message>
+    <message>
+        <source>Stage</source>
+        <translation>Scène</translation>
+    </message>
+    <message>
+        <source>Slides and transitions</source>
+        <translation>Diapositives et transitions</translation>
+    </message>
+    <message>
+        <source>Scripture</source>
+        <translation>Bible</translation>
+    </message>
+    <message>
+        <source>Songs</source>
+        <translation>Chants</translation>
+    </message>
+    <message>
+        <source>Network and remote</source>
+        <translation>Réseau et télécommande</translation>
+    </message>
+    <message>
+        <source>Backups and updates</source>
+        <translation>Sauvegardes et mises à jour</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Avancé</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Langue</translation>
+    </message>
+    <message>
+        <source>Audio player</source>
+        <translation>Lecteur audio</translation>
+    </message>
+    <message>
+        <source>Music before and after the service</source>
+        <translation>Musique avant et après le culte</translation>
+    </message>
+    <message>
+        <source>Light or dark</source>
+        <translation>Clair ou sombre</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>Système</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Clair</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Sombre</translation>
+    </message>
+    <message>
+        <source>Glass</source>
+        <translation>Verre</translation>
+    </message>
+    <message>
+        <source>Off: basic graphics</source>
+        <translation>Désactivé : graphismes de base</translation>
+    </message>
+    <message>
+        <source>Off: less transparency set</source>
+        <translation>Désactivé : transparence réduite</translation>
+    </message>
+    <message>
+        <source>Off: high contrast</source>
+        <translation>Désactivé : contraste élevé</translation>
+    </message>
+    <message>
+        <source>Off: this computer is slow to draw it</source>
+        <translation>Désactivé : cet ordinateur le dessine trop lentement</translation>
+    </message>
+    <message>
+        <source>Reduce motion</source>
+        <translation>Réduire les animations</translation>
+    </message>
+    <message>
+        <source>High contrast</source>
+        <translation>Contraste élevé</translation>
+    </message>
+    <message>
+        <source>As the computer is set</source>
+        <translation>Comme l’ordinateur</translation>
+    </message>
+    <message>
+        <source>Panels</source>
+        <translation>Panneaux</translation>
+    </message>
+    <message>
+        <source>Main output</source>
+        <translation>Sortie principale</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>Éteindre</translation>
+    </message>
+    <message>
+        <source>Turn on</source>
+        <translation>Allumer</translation>
+    </message>
+    <message>
+        <source>Screens</source>
+        <translation>Écrans</translation>
+    </message>
+    <message>
+        <source>Which screen is the main output and which the stage display.</source>
+        <translation>Quel écran est la sortie principale et lequel l’écran de scène.</translation>
+    </message>
+    <message>
+        <source>Screens…</source>
+        <translation>Écrans…</translation>
+    </message>
+    <message>
+        <source>Projectors</source>
+        <translation>Projecteurs</translation>
+    </message>
+    <message>
+        <source>Projectors…</source>
+        <translation>Projecteurs…</translation>
+    </message>
+    <message>
+        <source>Stream</source>
+        <translation>Diffusion</translation>
+    </message>
+    <message>
+        <source>Stream settings…</source>
+        <translation>Réglages de diffusion…</translation>
+    </message>
+    <message>
+        <source>Stage display</source>
+        <translation>Écran de scène</translation>
+    </message>
+    <message>
+        <source>Layout and messages…</source>
+        <translation>Disposition et messages…</translation>
+    </message>
+    <message>
+        <source>Chords on the stage display</source>
+        <translation>Accords sur l’écran de scène</translation>
+    </message>
+    <message>
+        <source>Transition</source>
+        <translation>Transition</translation>
+    </message>
+    <message>
+        <source>Transition time</source>
+        <translation>Durée de la transition</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>Moving video in Preview and Live</source>
+        <translation>Vidéo animée dans Aperçu et En direct</translation>
+    </message>
+    <message>
+        <source>Off shows a still frame.</source>
+        <translation>Désactivé, une image fixe s’affiche.</translation>
+    </message>
+    <message>
+        <source>Themes</source>
+        <translation>Thèmes</translation>
+    </message>
+    <message>
+        <source>Edit themes…</source>
+        <translation>Modifier les thèmes…</translation>
+    </message>
+    <message>
+        <source>No Bibles are installed.</source>
+        <translation>Aucune Bible n’est installée.</translation>
+    </message>
+    <message>
+        <source>Translation</source>
+        <translation>Traduction</translation>
+    </message>
+    <message>
+        <source>Verses per slide</source>
+        <translation>Versets par diapositive</translation>
+    </message>
+    <message>
+        <source>As many as fit</source>
+        <translation>Autant qu’il en tient</translation>
+    </message>
+    <message>
+        <source>Where the reference goes</source>
+        <translation>Place de la référence</translation>
+    </message>
+    <message>
+        <source>Below</source>
+        <translation>En dessous</translation>
+    </message>
+    <message>
+        <source>Above</source>
+        <translation>Au-dessus</translation>
+    </message>
+    <message>
+        <source>Lower third</source>
+        <translation>Tiers inférieur</translation>
+    </message>
+    <message>
+        <source>Copyright line</source>
+        <translation>Ligne de copyright</translation>
+    </message>
+    <message>
+        <source>Bibles whose licence asks for credit always keep theirs.</source>
+        <translation>Les Bibles dont la licence exige une mention la gardent toujours.</translation>
+    </message>
+    <message>
+        <source>Keep reading</source>
+        <translation>Continuer la lecture</translation>
+    </message>
+    <message>
+        <source>Next on a passage&apos;s last slide goes on to the following verse.</source>
+        <translation>Suivant sur la dernière diapositive d’un passage continue au verset suivant.</translation>
+    </message>
+    <message>
+        <source>Slide size</source>
+        <translation>Taille des diapositives</translation>
+    </message>
+    <message>
+        <source>How much goes on each slide</source>
+        <translation>Quantité par diapositive</translation>
+    </message>
+    <message>
+        <source>2 lines</source>
+        <translation>2 lignes</translation>
+    </message>
+    <message>
+        <source>4 lines</source>
+        <translation>4 lignes</translation>
+    </message>
+    <message>
+        <source>Fit screen</source>
+        <translation>Ajuster à l’écran</translation>
+    </message>
+    <message>
+        <source>Song usage</source>
+        <translation>Utilisation des chants</translation>
+    </message>
+    <message>
+        <source>The songs shown live, for CCLI reporting.</source>
+        <translation>Les chants affichés en direct, pour la déclaration CCLI.</translation>
+    </message>
+    <message>
+        <source>Export song usage…</source>
+        <translation>Exporter l’utilisation des chants…</translation>
+    </message>
+    <message>
+        <source>Phone and tablet remote</source>
+        <translation>Télécommande sur téléphone et tablette</translation>
+    </message>
+    <message>
+        <source>OSC</source>
+        <translation>OSC</translation>
+    </message>
+    <message>
+        <source>MIDI</source>
+        <translation>MIDI</translation>
+    </message>
+    <message>
+        <source>Remote control and MIDI…</source>
+        <translation>Télécommande et MIDI…</translation>
+    </message>
+    <message>
+        <source>Sharing with other computers</source>
+        <translation>Partage avec d’autres ordinateurs</translation>
+    </message>
+    <message>
+        <source>Share with other computers…</source>
+        <translation>Partager avec d’autres ordinateurs…</translation>
+    </message>
+    <message>
+        <source>Automatic backups</source>
+        <translation>Sauvegardes automatiques</translation>
+    </message>
+    <message>
+        <source>Daily</source>
+        <translation>Chaque jour</translation>
+    </message>
+    <message>
+        <source>Weekly</source>
+        <translation>Chaque semaine</translation>
+    </message>
+    <message>
+        <source>Back up now</source>
+        <translation>Sauvegarder maintenant</translation>
+    </message>
+    <message>
+        <source>Restore from a backup…</source>
+        <translation>Restaurer une sauvegarde…</translation>
+    </message>
+    <message>
+        <source>Include media files in backups</source>
+        <translation>Inclure les médias dans les sauvegardes</translation>
+    </message>
+    <message>
+        <source>Uses more space</source>
+        <translation>Prend plus de place</translation>
+    </message>
+    <message>
+        <source>Also copy backups to a folder</source>
+        <translation>Copier aussi les sauvegardes dans un dossier</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Non défini</translation>
+    </message>
+    <message>
+        <source>Choose a folder…</source>
+        <translation>Choisir un dossier…</translation>
+    </message>
+    <message>
+        <source>Stop copying backups to that folder</source>
+        <translation>Ne plus copier les sauvegardes dans ce dossier</translation>
+    </message>
+    <message>
+        <source>Check for updates when Lumen starts</source>
+        <translation>Rechercher des mises à jour au démarrage de Lumen</translation>
+    </message>
+    <message>
+        <source>Check for updates…</source>
+        <translation>Rechercher des mises à jour…</translation>
+    </message>
+    <message>
+        <source>Show advanced options</source>
+        <translation>Afficher les options avancées</translation>
+    </message>
+    <message>
+        <source>Experimental settings, each off until you turn it on.</source>
+        <translation>Réglages expérimentaux, désactivés tant que vous ne les activez pas.</translation>
+    </message>
+    <message>
+        <source>Advanced options apply the next time Lumen starts.</source>
+        <translation>Les options avancées s’appliquent au prochain démarrage de Lumen.</translation>
     </message>
 </context>
 <context>
@@ -5374,6 +5804,14 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
     <message>
         <source>Design slides (text, pictures, shapes, clocks), arrange a song&apos;s parts, set a slide&apos;s background. Nothing here reaches the screen. To type a song&apos;s words, use New song… or Edit words….</source>
         <translation>Concevoir des diapositives (texte, images, formes, horloges), ordonner les parties d’un chant, choisir le fond d’une diapositive. Rien ici n’arrive à l’écran. Pour saisir les paroles d’un chant, utilisez Nouveau chant… ou Modifier les paroles….</translation>
+    </message>
+    <message>
+        <source>Find anything (Ctrl+K)</source>
+        <translation>Tout rechercher (Ctrl+K)</translation>
+    </message>
+    <message>
+        <source>Find anything</source>
+        <translation>Tout rechercher</translation>
     </message>
     <message>
         <source>Main output: click to turn it on or off</source>
