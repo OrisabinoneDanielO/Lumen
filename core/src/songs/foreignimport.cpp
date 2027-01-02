@@ -336,6 +336,42 @@ LibraryKind libraryKind(const QString &path)
     return LibraryKind::None;
 }
 
+std::vector<EasyWorshipLibrary> findEasyWorshipLibraries(const QString &root)
+{
+    std::vector<EasyWorshipLibrary> found;
+    if (root.isEmpty() || !QFileInfo(root).isDir())
+        return found;
+    const QDir base(root);
+    // Breadth first, and bounded: someone may pick a whole disk.
+    QList<std::pair<QString, int>> folders{{base.absolutePath(), 0}};
+    for (qsizetype i = 0; i < folders.size() && i < 20000; ++i) {
+        const auto [path, depth] = folders.at(i);
+        const QDir dir(path);
+        const QString songs = dir.filePath(QStringLiteral("Songs.db"));
+        if (libraryKind(songs) == LibraryKind::EasyWorship) {
+            QStringList parts = base.relativeFilePath(path).split(u'/', Qt::SkipEmptyParts);
+            parts.removeIf([](const QString &p) {
+                return p == QLatin1String(".") || !p.compare(QLatin1String("Databases"), Qt::CaseInsensitive)
+                       || !p.compare(QLatin1String("Data"), Qt::CaseInsensitive);
+            });
+            EasyWorshipLibrary library{parts.isEmpty() ? base.dirName() : parts.join(u'/'), songs, 0};
+            ForeignDb db(songs);
+            QSqlQuery count(db.db());
+            if (count.exec(QStringLiteral("SELECT COUNT(*) FROM song")) && count.next())
+                library.songs = count.value(0).toInt();
+            found.push_back(std::move(library));
+        }
+        if (depth >= 8)
+            continue;
+        for (const QFileInfo &sub : dir.entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDir::Name))
+            folders.push_back({sub.absoluteFilePath(), depth + 1});
+    }
+    std::sort(found.begin(), found.end(), [](const EasyWorshipLibrary &a, const EasyWorshipLibrary &b) {
+        return a.profile.compare(b.profile, Qt::CaseInsensitive) < 0;
+    });
+    return found;
+}
+
 Result<std::vector<LibrarySong>> readOpenLP(const QString &path)
 {
     ForeignDb db(path);

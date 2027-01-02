@@ -1,12 +1,8 @@
 #pragma once
 
 // Importing songs from other worship software (batch 17): OpenLP and
-// EasyWorship 6/7 libraries, and ProPresenter 5 and 6 documents. Each gives
-// ParsedSong values that SongLibrary stores like any imported song.
-//
-// ProPresenter 7 (.pro) documents are in an undocumented binary format and
-// are not read; ProPresenter 7 can export lyrics as text, which Lumen
-// imports.
+// EasyWorship 6/7 libraries, and ProPresenter 5, 6 and 7 documents. Each
+// gives ParsedSong values that SongLibrary stores like any imported song.
 
 #include "lumen/core/result.h"
 #include "lumen/core/songs/songimport.h"
@@ -38,6 +34,22 @@ Result<std::vector<LibrarySong>> readEasyWorship(const QString &songsDb);
 
 // ProPresenter 5 (.pro5) and 6 (.pro6) XML documents.
 Result<ParsedSong> parseProPresenter(const QByteArray &xml, const QString &fallbackTitle);
+
+// ProPresenter 7 (.pro) documents (binary protocol buffers): groups, slide
+// text, the chosen arrangement and CCLI details.
+Result<ParsedSong> parseProPresenter7(const QByteArray &bytes, const QString &fallbackTitle);
+
+// An EasyWorship song library found under a folder.
+struct EasyWorshipLibrary
+{
+    QString profile; // "Default", "Default/v6.1": where it is under the folder
+    QString songsDb; // its Songs.db
+    int songs = 0;
+};
+
+// Every EasyWorship 6/7 library (Songs.db with SongWords.db beside it) in
+// root or below it, not following links.
+std::vector<EasyWorshipLibrary> findEasyWorshipLibraries(const QString &root);
 
 // Plain text from RTF (paragraphs as lines), as EasyWorship and ProPresenter
 // store lyrics: \par and \line break lines; \'hh (Windows-1252) and \uN

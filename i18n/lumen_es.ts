@@ -1114,6 +1114,10 @@
         <translation>Segundo idioma…</translation>
     </message>
     <message>
+        <source>From EasyWorship…</source>
+        <translation>Desde EasyWorship…</translation>
+    </message>
+    <message>
         <source>New song…</source>
         <translation>Nueva canción…</translation>
     </message>
@@ -1250,12 +1254,35 @@
         <translation>Aún no hay canciones. Importa canciones para crear tu biblioteca.</translation>
     </message>
     <message>
+        <source>Choose the EasyWorship library to import:</source>
+        <translation>Elige la biblioteca de EasyWorship que quieres importar:</translation>
+    </message>
+    <message>
+        <source>No EasyWorship library found. Choose its folder (or a copy of the Softouch folder from the EasyWorship computer).</source>
+        <translation>No se encontró ninguna biblioteca de EasyWorship. Elige su carpeta (o una copia de la carpeta Softouch del ordenador con EasyWorship).</translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 · %n song(s)</source>
+        <translation>
+            <numerusform>%1 · %n canción</numerusform>
+            <numerusform>%1 · %n canciones</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Choose folder…</source>
+        <translation>Elegir carpeta…</translation>
+    </message>
+    <message>
+        <source>Find EasyWorship library</source>
+        <translation>Buscar la biblioteca de EasyWorship</translation>
+    </message>
+    <message>
         <source>Import songs</source>
         <translation>Importar canciones</translation>
     </message>
     <message>
-        <source>Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)</source>
-        <translation>Canciones y bibliotecas (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)</translation>
+        <source>ProPresenter (*.pro *.pro6 *.pro5)</source>
+        <translation>ProPresenter (*.pro *.pro6 *.pro5)</translation>
     </message>
     <message>
         <source>OpenSong (*.xml *)</source>
@@ -1306,12 +1333,12 @@
         <translation>Detener la cámara</translation>
     </message>
     <message>
-        <source>EasyWorship library (Songs.db)</source>
-        <translation>Biblioteca de EasyWorship (Songs.db)</translation>
+        <source>Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)</source>
+        <translation>Canciones y bibliotecas (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)</translation>
     </message>
     <message>
-        <source>ProPresenter 5 and 6 (*.pro6 *.pro5)</source>
-        <translation>ProPresenter 5 y 6 (*.pro6 *.pro5)</translation>
+        <source>EasyWorship library (Songs.db)</source>
+        <translation>Biblioteca de EasyWorship (Songs.db)</translation>
     </message>
     <message>
         <source>All files (*)</source>
@@ -5926,6 +5953,60 @@ Empiece una parte con un nombre como Verse 1 o Chorus, o deje que Lumen la nombr
     <message>
         <source>Slide over</source>
         <translation>Deslizar encima</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n imported</source>
+        <translation>
+            <numerusform>%n importada</numerusform>
+            <numerusform>%n importadas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped</source>
+        <translation>
+            <numerusform>%n omitida</numerusform>
+            <numerusform>%n omitidas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n failed</source>
+        <translation>
+            <numerusform>%n con error</numerusform>
+            <numerusform>%n con errores</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n song(s) added</source>
+        <translation>
+            <numerusform>%n canción añadida</numerusform>
+            <numerusform>%n canciones añadidas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n already in the library, not added again</source>
+        <translation>
+            <numerusform>%n ya estaba en la biblioteca y no se añadió otra vez</numerusform>
+            <numerusform>%n ya estaban en la biblioteca y no se añadieron otra vez</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n could not be imported</source>
+        <translation>
+            <numerusform>%n no se pudo importar</numerusform>
+            <numerusform>%n no se pudieron importar</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Could not be imported:</source>
+        <translation>No se pudieron importar:</translation>
+    </message>
+    <message>
+        <source>Already in the library:</source>
+        <translation>Ya en la biblioteca:</translation>
+    </message>
+    <message>
+        <source>To check:</source>
+        <translation>Por revisar:</translation>
     </message>
     <message numerus="yes">
         <source>%1 · %n item(s)</source>

@@ -1114,6 +1114,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>From EasyWorship…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>New song…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1274,11 +1278,34 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Choose the EasyWorship library to import:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No EasyWorship library found. Choose its folder (or a copy of the Softouch folder from the EasyWorship computer).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 · %n song(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Choose folder…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find EasyWorship library</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Import songs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)</source>
+        <source>ProPresenter (*.pro *.pro6 *.pro5)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1330,11 +1357,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>EasyWorship library (Songs.db)</source>
+        <source>Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>ProPresenter 5 and 6 (*.pro6 *.pro5)</source>
+        <source>EasyWorship library (Songs.db)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5926,6 +5953,60 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>%1 is not connected. Plug it in and press Camera again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n imported</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n failed</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n song(s) added</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n already in the library, not added again</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n could not be imported</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Could not be imported:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Already in the library:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To check:</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">

@@ -227,6 +227,7 @@ class OperatorController : public QObject
     Q_PROPERTY(bool songSortDescending READ songSortDescending NOTIFY stateChanged)
     Q_PROPERTY(QString importSummary READ importSummary NOTIFY stateChanged)
     Q_PROPERTY(QString importDetails READ importDetails NOTIFY stateChanged)
+    Q_PROPERTY(QString importReport READ importReport NOTIFY stateChanged)
 
 public:
     OperatorController(core::show::ShowController &show, bool editAvailable,
@@ -750,6 +751,10 @@ public:
     Q_INVOKABLE bool previewLibraryItem(const QString &kind, int row);
     QString importSummary() const { return m_importSummary; }
     QString importDetails() const { return m_importDetails; }
+    QString importReport() const { return m_importReport; }
+    // EasyWorship libraries in a folder, or (none given) where EasyWorship
+    // keeps them on this computer: {profile, folder, url, songs}.
+    Q_INVOKABLE QVariantList findEasyWorship(const QUrl &folder = {}) const;
 
     // The song list shows the songs matching query (all songs if empty).
     Q_INVOKABLE void searchSongs(const QString &query);
@@ -797,6 +802,7 @@ public:
     Q_INVOKABLE bool handleKey(int key, int modifiers);
 
 signals:
+    void importFinished(); // a library moved over, or failures: show the report
     void loopChanged();
     void libraryPreviewChanged();
     void slideTileWidthChanged();
@@ -854,6 +860,7 @@ private:
     QVariantMap m_libraryPreview;
     QString m_importSummary;
     QString m_importDetails;
+    QString m_importReport;
     std::optional<ItemView> m_librarySong;
     QString m_transition = QStringLiteral("fade");
     QHash<QString, QString> m_videoErrors; // local path -> why the output could not play it

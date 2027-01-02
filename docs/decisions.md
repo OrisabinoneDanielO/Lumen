@@ -1159,3 +1159,14 @@ The "⋯" menu now takes the less used buttons whenever the whole bar does not
 fit beside the tabs (it was: windows under 1320 wide), so at 1440 the bar no
 longer wraps onto two lines. "Import media…" is now "Import…" with a tip.
 Tests that press "For all songs", Remove or a card size open "⋯" first.
+
+## 2027-01-02: moving from EasyWorship and ProPresenter
+
+ProPresenter 7 documents are now read (they were refused): a small protobuf
+wire-format reader in `core/src/songs/propresenter7.cpp`, with field numbers
+from the community ProPresenter7-Proto definitions, so no new dependency. The
+formats are not published by Renewed Vision and may change. A song is also a
+duplicate when its title and set of words match one in the library (before:
+title and first line only), so the same song from two programs is added once.
+The import report is a new property, `importReport`; `importDetails` is as
+before.

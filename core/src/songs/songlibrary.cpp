@@ -71,6 +71,18 @@ Result<std::vector<ParsedSong>> SongLibrary::parseFileAll(const QString &path) c
     const QByteArray bytes = file.readAll();
     const QByteArray head = bytes.left(512).trimmed();
     const QString suffix = QFileInfo(path).suffix().toLower();
+    // ProPresenter, before sniffing: versions 5 and 6 are XML, 7 is binary.
+    if (suffix == QLatin1String("pro") || suffix == QLatin1String("pro6") || suffix == QLatin1String("pro5")) {
+        QByteArrayView start(head);
+        if (start.startsWith("\xef\xbb\xbf"))
+            start = start.sliced(3);
+        auto song = suffix == QLatin1String("pro") && !start.startsWith('<')
+                        ? parseProPresenter7(bytes, titleFromFileName(path))
+                        : parseProPresenter(bytes, titleFromFileName(path));
+        if (!song.ok())
+            return song.error();
+        return std::vector<ParsedSong>{std::move(song).value()};
+    }
     // OpenSong, SongSelect, SongBeamer, ZionWorx, VideoPsalm, Words of Worship.
     if (const SongFormat format = sniffSongFormat(bytes, path); format != SongFormat::Unknown) {
         auto songs = parseSongFormat(format, bytes, titleFromFileName(path));
@@ -89,8 +101,6 @@ Result<std::vector<ParsedSong>> SongLibrary::parseOneFile(const QString &path, c
             return r.error();
         return std::vector<ParsedSong>{std::move(r).value()};
     };
-    if (suffix == QLatin1String("pro6") || suffix == QLatin1String("pro5"))
-        return one(parseProPresenter(bytes, titleFromFileName(path)));
     // Word and LibreOffice documents (lyrics typed or pasted there).
     if (suffix == QLatin1String("docx") || suffix == QLatin1String("odt")) {
         auto text = textFromDocument(bytes);
@@ -130,9 +140,6 @@ Result<std::vector<ParsedSong>> SongLibrary::parseOneFile(const QString &path, c
             words.remove(0, 1);
         return one(parseTextSong(words, titleFromFileName(path)));
     }
-    if (suffix == QLatin1String("pro"))
-        return Error{Error::Code::Invalid, QStringLiteral("ProPresenter 7 documents cannot be read; in ProPresenter "
-                                                          "export the song as text and import that")};
     const bool xml = path.endsWith(QLatin1String(".xml"), Qt::CaseInsensitive)
                      || head.startsWith("<?xml") || head.startsWith("<song");
     if (xml)
@@ -165,6 +172,32 @@ Result<ImportedSong> SongLibrary::add(const ParsedSong &song, const QString &lib
             return sqlFailure(query, QStringLiteral("Checking for duplicates"));
         if (query.next())
             return ImportedSong{query.value(0).toString(), song.title, true};
+    }
+    // The same words under the same title, in another order or split
+    // differently (the same song from two programs).
+    {
+        const auto words = [](const QStringList &lines) {
+            QStringList out;
+            for (const QString &line : lines)
+                out << normaliseForSearch(line).split(u' ', Qt::SkipEmptyParts);
+            out.sort();
+            out.removeDuplicates();
+            return out;
+        };
+        QStringList lines;
+        for (const ParsedSection &section : song.sections)
+            lines << section.texts();
+        const QStringList wanted = words(lines);
+        QSqlQuery query(m_db.connection());
+        query.prepare(QStringLiteral("SELECT presentation_id FROM song_index WHERE title = ?"));
+        query.addBindValue(normaliseForSearch(song.title));
+        if (!query.exec())
+            return sqlFailure(query, QStringLiteral("Checking for duplicates"));
+        while (!wanted.isEmpty() && query.next()) {
+            const QString id = query.value(0).toString();
+            if (auto stored = lyricLines(id); stored.ok() && words(stored.value()) == wanted)
+                return ImportedSong{id, song.title, true};
+        }
     }
 
     QString library = libraryId;
@@ -606,10 +639,12 @@ ImportReport SongLibrary::importFiles(const QStringList &paths)
         auto added = add(song);
         if (!added.ok()) {
             ++report.failed;
-            report.messages << QStringLiteral("%1: %2").arg(name, added.error().message);
+            report.failures << QStringLiteral("%1: %2").arg(name, added.error().message);
+            report.messages << report.failures.last();
         } else if (added.value().duplicate) {
             ++report.skipped;
-            report.messages << QStringLiteral("%1: \"%2\" is already in the library").arg(name, added.value().title);
+            report.duplicates << QStringLiteral("%1: \"%2\" is already in the library").arg(name, added.value().title);
+            report.messages << report.duplicates.last();
         } else {
             ++report.imported;
             report.presentationIds << added.value().presentationId;
@@ -619,37 +654,47 @@ ImportReport SongLibrary::importFiles(const QStringList &paths)
         const QString name = QFileInfo(file).fileName();
         // A whole library from OpenLP or EasyWorship: every song in it.
         if (const LibraryKind kind = libraryKind(file); kind != LibraryKind::None) {
+            report.fromOtherProgram = true;
             auto songs = kind == LibraryKind::OpenLP ? readOpenLP(file) : readEasyWorship(file);
             if (!songs.ok()) {
                 ++report.failed;
-                report.messages << QStringLiteral("%1: %2").arg(name, songs.error().message);
+                report.failures << QStringLiteral("%1: %2").arg(name, songs.error().message);
+                report.messages << report.failures.last();
                 continue;
             }
             for (const LibrarySong &song : songs.value()) {
                 const QString where = QStringLiteral("%1, %2").arg(name, song.source);
                 if (song.song.sections.empty()) {
                     ++report.failed;
-                    report.messages << QStringLiteral("%1: \"%2\" has no lyrics").arg(where, song.song.title);
+                    report.failures << QStringLiteral("%1: \"%2\" has no lyrics").arg(where, song.song.title);
+                    report.messages << report.failures.last();
                     continue;
                 }
-                for (const QString &warning : song.song.warnings)
-                    report.messages << QStringLiteral("%1: %2").arg(where, warning);
+                for (const QString &warning : song.song.warnings) {
+                    report.warnings << QStringLiteral("%1: %2").arg(where, warning);
+                    report.messages << report.warnings.last();
+                }
                 store(where, song.song);
             }
             continue;
         }
+        if (QFileInfo(file).suffix().startsWith(QLatin1String("pro"), Qt::CaseInsensitive))
+            report.fromOtherProgram = true;
         auto parsed = parseFileAll(file);
         if (!parsed.ok()) {
             ++report.failed;
-            report.messages << QStringLiteral("%1: %2").arg(name, parsed.error().message);
+            report.failures << QStringLiteral("%1: %2").arg(name, parsed.error().message);
+            report.messages << report.failures.last();
             continue;
         }
         const bool several = parsed.value().size() > 1;
         int n = 0;
         for (const ParsedSong &song : parsed.value()) {
             ++n;
-            for (const QString &warning : song.warnings)
-                report.messages << QStringLiteral("%1: %2").arg(name, warning);
+            for (const QString &warning : song.warnings) {
+                report.warnings << QStringLiteral("%1: %2").arg(name, warning);
+                report.messages << report.warnings.last();
+            }
             store(several ? QStringLiteral("%1, song %2").arg(name).arg(n) : name, song);
         }
     }

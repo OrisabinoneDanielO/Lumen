@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls.Basic as Basic
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
@@ -21,7 +22,7 @@ Rectangle {
     // What follows the pointer while dragging onto the plan (Main.qml).
     property Item dragGhost: null
     // The import details boxes, for the window's click-outside rule.
-    readonly property var openMenus: [details, deckDetails, addMenu, songMenu, mediaMenu].filter(m => m.visible)
+    readonly property var openMenus: [details, deckDetails, addMenu, songMenu, mediaMenu, easyWorship].filter(m => m.visible)
     function closeMenus() {
         const open = openMenus.length > 0
         details.visible = false
@@ -29,7 +30,12 @@ Rectangle {
         addMenu.visible = false
         songMenu.visible = false
         mediaMenu.visible = false
+        easyWorship.visible = false
         return open
+    }
+    Connections {
+        target: root.controller
+        function onImportFinished() { details.visible = true }
     }
     // The library item preview sits beside the table: a click then only
     // previews there (Preview and Live stay as they are); double-click or
@@ -421,7 +427,7 @@ Rectangle {
                     color: Theme.textMuted
                     MouseArea {
                         anchors.fill: parent
-                        enabled: root.controller.importDetails !== ""
+                        enabled: root.controller.importReport !== ""
                         cursorShape: Qt.PointingHandCursor
                         onClicked: details.visible = !details.visible
                     }
@@ -925,6 +931,15 @@ Rectangle {
                 enabled: root.controller.chosenSong >= 0
                 radius: 13
                 onClicked: pairEditor.toggle()
+            }
+            LButton {
+                size: "small"
+                objectName: root.compactActions ? "" : "findEasyWorship"
+                visible: !root.compactActions
+                text: qsTr("From EasyWorship…")
+                variant: easyWorship.visible ? "primary" : "ghost"
+                radius: 13
+                onClicked: easyWorship.visible ? easyWorship.visible = false : easyWorship.openFinder()
             }
             LButton {
                 size: "small"
@@ -1705,6 +1720,11 @@ Rectangle {
                 text: qsTr("Import folder…")
                 onTriggered: { addMenu.visible = false; folderDialog.active = true }
             }
+            MenuEntry {
+                objectName: root.compactActions ? "findEasyWorship" : ""
+                text: qsTr("From EasyWorship…")
+                onTriggered: { addMenu.visible = false; easyWorship.openFinder() }
+            }
         }
     }
     // "⋯" and a right-click on a row: what can be done with the chosen song.
@@ -1769,18 +1789,105 @@ Rectangle {
         color: Theme.raised
         border.color: Theme.border
         z: 10
-        LText {
-            id: detailsText
+        Flickable {
             anchors.fill: parent
             anchors.margins: 12
-            text: root.controller.importDetails
-            wrapMode: Text.WordWrap
-            elide: Text.ElideNone
-            font.pixelSize: Theme.fontCaption
+            clip: true
+            contentWidth: width
+            contentHeight: detailsText.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            Basic.ScrollBar.vertical: LScrollBar {}
+            LText {
+                id: detailsText
+                objectName: "importReportText"
+                width: parent.width - 10
+                text: root.controller.importReport
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+                elide: Text.ElideNone
+                font.pixelSize: Theme.fontCaption
+            }
+            MouseArea {
+                width: parent.width - 10
+                height: Math.max(detailsText.implicitHeight, details.height)
+                onClicked: details.visible = false
+            }
         }
-        MouseArea {
+    }
+
+    // The EasyWorship libraries on this computer, or in a folder picked (a
+    // copy brought from the church's Windows PC).
+    GlassPopup {
+        id: easyWorship
+        objectName: "easyWorshipFinder"
+        property var found: []
+        function openFinder() {
+            found = root.controller.findEasyWorship()
+            visible = true
+        }
+        visible: false
+        z: 20
+        anchors.right: parent.right
+        anchors.rightMargin: 16
+        y: 44
+        width: Math.min(460, parent.width - 32)
+        height: Math.min(finderColumn.implicitHeight + 24, parent.height - 56)
+        solidRadius: 8
+        growFrom: Item.TopRight
+        Flickable {
             anchors.fill: parent
-            onClicked: details.visible = false
+            anchors.margins: 12
+            clip: true
+            contentWidth: width
+            contentHeight: finderColumn.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            Basic.ScrollBar.vertical: LScrollBar {}
+            Column {
+                id: finderColumn
+                width: parent.width - 10
+                spacing: 6
+                LText {
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    elide: Text.ElideNone
+                    font.pixelSize: Theme.fontCaption
+                    text: easyWorship.found.length > 0
+                          ? qsTr("Choose the EasyWorship library to import:")
+                          : qsTr("No EasyWorship library found. Choose its folder (or a copy of the Softouch folder from the EasyWorship computer).")
+                }
+                Repeater {
+                    model: easyWorship.found
+                    delegate: MenuEntry {
+                        required property var modelData
+                        required property int index
+                        objectName: "easyWorshipLibrary-" + index
+                        text: qsTr("%1 · %n song(s)", "", modelData.songs).arg(modelData.profile)
+                        onTriggered: {
+                            easyWorship.visible = false
+                            root.controller.importSongs([modelData.url])
+                        }
+                    }
+                }
+                LButton {
+                    size: "small"
+                    objectName: "easyWorshipFolder"
+                    text: qsTr("Choose folder…")
+                    onClicked: easyWorshipDialog.active = true
+                }
+            }
+        }
+    }
+    Loader {
+        id: easyWorshipDialog
+        active: false
+        sourceComponent: FolderDialog {
+            title: qsTr("Find EasyWorship library")
+            Component.onCompleted: open()
+            onAccepted: {
+                easyWorship.found = root.controller.findEasyWorship(selectedFolder)
+                easyWorshipDialog.active = false
+            }
+            onRejected: easyWorshipDialog.active = false
         }
     }
 
@@ -1820,9 +1927,9 @@ Rectangle {
         sourceComponent: FileDialog {
             title: qsTr("Import songs")
             fileMode: FileDialog.OpenFiles
-            nameFilters: [qsTr("Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)"),
+            nameFilters: [qsTr("Songs and libraries (*.txt *.docx *.doc *.odt *.rtf *.xml *.pro *.pro6 *.pro5 *.usr *.sng *.csv *.json *.wow-song *.wsg songs.sqlite Songs.db)"),
                           qsTr("OpenLP library (songs.sqlite)"), qsTr("EasyWorship library (Songs.db)"),
-                          qsTr("ProPresenter 5 and 6 (*.pro6 *.pro5)"),
+                          qsTr("ProPresenter (*.pro *.pro6 *.pro5)"),
                           qsTr("OpenSong (*.xml *)"), qsTr("SongSelect (*.usr *.txt)"), qsTr("SongBeamer (*.sng)"),
                           qsTr("ZionWorx (*.csv)"), qsTr("VideoPsalm (*.json)"), qsTr("Words of Worship (*.wow-song *.wsg)"),
                           qsTr("All files (*)")]
