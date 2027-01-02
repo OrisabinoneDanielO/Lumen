@@ -25,7 +25,11 @@ struct ImportReport
     int skipped = 0; // duplicates
     int failed = 0;
     QStringList messages;        // one line per skipped or failed file
+    QStringList failures;        // the same lines by kind: could not be imported,
+    QStringList duplicates;      // already in the library,
+    QStringList warnings;        // and imported with something to check
     QStringList presentationIds; // songs added
+    bool fromOtherProgram = false; // an OpenLP, EasyWorship or ProPresenter library or document was read
 
     // "18 imported, 1 skipped, 1 failed"
     QString summary() const;
@@ -81,7 +85,8 @@ public:
 
     // Stores a song: groups, slides split by line count, text elements, the
     // default arrangement and its search entry, all or nothing. A song with
-    // the same title and first line as one in the library is not added again.
+    // the same title and first line (or the same title and words) as one in the
+    // library is not added again.
     Result<ImportedSong> add(const ParsedSong &song, const QString &libraryId = {});
 
     // The song with this one's title and first line (the duplicate rule), or

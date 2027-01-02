@@ -4,6 +4,7 @@
 #include <QRegularExpression>
 
 #include "lumen/core/songs/chords.h"
+#include "lumen/core/songs/foreignimport.h"
 
 #include "lumenfile.h"
 #include "planimport.h"
@@ -21,6 +22,7 @@
 #include <QDir>
 #include <QHash>
 #include <QFileInfo>
+#include <QStandardPaths>
 #include <QLocale>
 #include <QJsonArray>
 #include <QSqlDatabase>
@@ -2047,8 +2049,25 @@ QString OperatorController::importSongs(const QList<QUrl> &urls)
     for (const QUrl &url : urls)
         paths << (url.isLocalFile() ? url.toLocalFile() : url.toString());
     const auto report = m_songs->importFiles(paths);
-    m_importSummary = report.summary();
+    QStringList summary{tr("%n imported", nullptr, report.imported)};
+    if (report.skipped > 0)
+        summary << tr("%n skipped", nullptr, report.skipped);
+    if (report.failed > 0)
+        summary << tr("%n failed", nullptr, report.failed);
+    m_importSummary = summary.join(QStringLiteral(", "));
     m_importDetails = report.messages.join(u'\n');
+    // The whole result in words, with why for each one left out.
+    QStringList whole{tr("%n song(s) added", nullptr, report.imported),
+                      tr("%n already in the library, not added again", nullptr, report.skipped),
+                      tr("%n could not be imported", nullptr, report.failed)};
+    const auto list = [&whole](const QString &heading, const QStringList &lines) {
+        if (!lines.isEmpty())
+            whole << QString() << heading << lines;
+    };
+    list(tr("Could not be imported:"), report.failures);
+    list(tr("Already in the library:"), report.duplicates);
+    list(tr("To check:"), report.warnings);
+    m_importReport = whole.join(u'\n');
     searchSongs(m_search);
     // One song: open it in the editor, to check its verses and choruses and
     // set the order (a Word document's labels are not always clear).
@@ -2066,7 +2085,36 @@ QString OperatorController::importSongs(const QList<QUrl> &urls)
         }
     }
     emit stateChanged();
+    // Moving a library over from another program, or files that could not be
+    // read among several: show the report. Otherwise the summary says it
+    // (click it for the report).
+    if (report.imported + report.skipped + report.failed > 1 && (report.fromOtherProgram || report.failed > 0))
+        emit importFinished();
     return m_importSummary;
+}
+
+QVariantList OperatorController::findEasyWorship(const QUrl &folder) const
+{
+    QStringList roots;
+    if (!folder.isEmpty()) {
+        roots << (folder.isLocalFile() ? folder.toLocalFile() : folder.toString());
+    } else {
+#ifdef Q_OS_WIN
+        // EasyWorship keeps its profiles in the public Documents folder.
+        if (const QString shared = qEnvironmentVariable("PUBLIC"); !shared.isEmpty())
+            roots << QDir::fromNativeSeparators(shared) + QStringLiteral("/Documents/Softouch");
+        roots << QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/Softouch");
+#endif
+    }
+    QVariantList out;
+    for (const QString &root : std::as_const(roots)) {
+        for (const auto &library : core::songs::findEasyWorshipLibraries(root))
+            out << QVariantMap{{QStringLiteral("profile"), library.profile},
+                               {QStringLiteral("folder"), QDir::toNativeSeparators(QFileInfo(library.songsDb).path())},
+                               {QStringLiteral("url"), QUrl::fromLocalFile(library.songsDb)},
+                               {QStringLiteral("songs"), library.songs}};
+    }
+    return out;
 }
 
 void OperatorController::setOutputConnected(bool connected)

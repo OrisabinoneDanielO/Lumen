@@ -1170,3 +1170,13 @@ Tests that press "For all songs", Remove or a card size open "⋯" first.
 - **Quick finder** (Ctrl+K, Ctrl+F, or the magnifying glass in the toolbar): songs (the library's own search), a typed reference, media and presentations by name, and plan items. Enter: Preview; Shift+Enter: live (never in Edit); Alt+Enter or "+ Add": add to the plan. Finding verses by their words reads the whole chosen Bible, so it runs only when its row is picked, not while typing. Themes are not listed (there is nothing to preview).
 - **Settings window** (Ctrl+,, or Plan ▾ → Settings… → All settings…). It holds no settings of its own: each control sets the property the menu or popover sets, or opens that popover. The Plan menu's pages and the popovers stay as they were.
 - No earlier test expectations changed.
+## 2027-01-02: moving from EasyWorship and ProPresenter
+
+ProPresenter 7 documents are now read (they were refused): a small protobuf
+wire-format reader in `core/src/songs/propresenter7.cpp`, with field numbers
+from the community ProPresenter7-Proto definitions, so no new dependency. The
+formats are not published by Renewed Vision and may change. A song is also a
+duplicate when its title and set of words match one in the library (before:
+title and first line only), so the same song from two programs is added once.
+The import report is a new property, `importReport`; `importDetails` is as
+before.

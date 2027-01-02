@@ -117,6 +117,7 @@ add_library(lumen_songs STATIC
     src/songs/chords.cpp
     src/songs/songlibrary.cpp
     src/songs/foreignimport.cpp
+    src/songs/propresenter7.cpp
     include/lumen/core/songs/songwords.h
     src/songs/songwords.cpp
 )
