@@ -76,7 +76,9 @@ Rectangle {
     }
     // (The row's parts at their own widths, 5 apart, inside its 16 + 16 margins.)
     readonly property bool planBarTight: planLabel.implicitWidth + (undoButton.visible ? undoButton.implicitWidth + 5 : 0)
+                                         + (redoButton.visible ? redoButton.implicitWidth + 5 : 0)
                                          + addMetrics.width + 24 + 5 + menuButton.implicitWidth + 5 > root.width - 33
+    readonly property bool arrowsOnly: width < 260 || (controller.canUndoPlan && controller.canRedoPlan)
     property int restoreRow: -1 // the backup waiting for confirmation
     property string restoreBack: "main" // the page the restore list goes back to
     property string inputAction: ""
@@ -243,15 +245,16 @@ Rectangle {
                 // Narrow (the window at 1024 wide): the buttons keep their room.
                 text: root.width < 260 ? qsTr("PLAN") : qsTr("SERVICE PLAN")
             }
-            // Undo the last change to the plan (Ctrl+Z).
+            // Undo and redo changes to the plan (Ctrl+Z; Ctrl+Shift+Z or
+            // Ctrl+Y). The shortcuts are in Main.qml.
             LButton {
                 id: undoButton
                 objectName: "planUndo"
                 visible: root.controller.canUndoPlan
-                // Narrow, just the arrow: Undo, + Add and Plan ▾ then fit
-                // beside each other (Plan ▾ was pushed past the panel).
-                text: root.width < 260 ? "↶" : qsTr("↶ Undo")
-                tip: root.width < 260 ? qsTr("Undo") : ""
+                // Narrow, or beside Redo, just the arrow: they and + Add and
+                // Plan ▾ then fit (Plan ▾ was pushed past the panel).
+                text: root.arrowsOnly ? "↶" : qsTr("↶ Undo")
+                tip: root.controller.undoPlanText
                 Accessible.name: qsTr("Undo")
                 Layout.fillWidth: true
                 Layout.maximumWidth: implicitWidth
@@ -261,10 +264,20 @@ Rectangle {
                 radius: 6
                 onClicked: root.controller.undoPlanChange()
             }
-            Shortcut {
-                sequences: [StandardKey.Undo]
-                enabled: root.controller.canUndoPlan && root.controller.mode === "show"
-                onActivated: root.controller.undoPlanChange()
+            LButton {
+                id: redoButton
+                objectName: "planRedo"
+                visible: root.controller.canRedoPlan
+                text: root.arrowsOnly ? "↷" : qsTr("↷ Redo")
+                tip: root.controller.redoPlanText
+                Accessible.name: qsTr("Redo")
+                Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+                Layout.minimumWidth: Math.min(implicitWidth, 30)
+                variant: "ghost"
+                implicitHeight: 32
+                radius: 6
+                onClicked: root.controller.redoPlanChange()
             }
             LButton {
                 objectName: "planAddButton"

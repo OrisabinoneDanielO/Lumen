@@ -69,9 +69,11 @@ add_library(lumen_data STATIC
     include/lumen/core/data/entities.h
     include/lumen/core/data/repository.h
     include/lumen/core/data/audioplaylists.h
+    include/lumen/core/data/removal.h
     src/data/database.cpp
     src/data/repository.cpp
     src/data/audioplaylists.cpp
+    src/data/removal.cpp
     src/data/sqlhelpers.h
 )
 add_library(Lumen::Data ALIAS lumen_data)

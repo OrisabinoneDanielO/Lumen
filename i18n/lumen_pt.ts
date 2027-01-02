@@ -1428,6 +1428,14 @@
         <translation>OK</translation>
     </message>
     <message>
+        <source>Undo</source>
+        <translation>Desfazer</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+    <message>
         <source>Lumen screen %1</source>
         <translation>Tela Lumen %1</translation>
     </message>
@@ -3115,6 +3123,14 @@
     <message>
         <source>Undo</source>
         <translation>Desfazer</translation>
+    </message>
+    <message>
+        <source>↷ Redo</source>
+        <translation>↷ Refazer</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Refazer</translation>
     </message>
     <message>
         <source>Plan ▾</source>
@@ -5876,6 +5892,30 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Não foi possível desfazer a alteração</translation>
     </message>
     <message>
+        <source>The change could not be redone</source>
+        <translation>Não foi possível refazer a alteração</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Desfazer</translation>
+    </message>
+    <message>
+        <source>Undo: %1</source>
+        <translation>Desfazer: %1</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Refazer</translation>
+    </message>
+    <message>
+        <source>Redo: %1</source>
+        <translation>Refazer: %1</translation>
+    </message>
+    <message>
+        <source>Could not undo: %1</source>
+        <translation>Não foi possível desfazer: %1</translation>
+    </message>
+    <message>
         <source>Saved %1; it opens to print</source>
         <translation>%1 salvo; ele abre para imprimir</translation>
     </message>
@@ -5926,6 +5966,18 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Slide over</source>
         <translation>Deslizar por cima</translation>
+    </message>
+    <message>
+        <source>Removed &quot;%1&quot;</source>
+        <translation>“%1” removido</translation>
+    </message>
+    <message>
+        <source>remove %1</source>
+        <translation>remover %1</translation>
+    </message>
+    <message>
+        <source>add %1</source>
+        <translation>adicionar %1</translation>
     </message>
     <message numerus="yes">
         <source>%1 · %n item(s)</source>
@@ -5979,8 +6031,16 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
         <translation>Não foi possível remover o item</translation>
     </message>
     <message>
+        <source>move %1</source>
+        <translation>mover %1</translation>
+    </message>
+    <message>
         <source>The item could not be moved</source>
         <translation>Não foi possível mover o item</translation>
+    </message>
+    <message>
+        <source>notes of %1</source>
+        <translation>notas de %1</translation>
     </message>
     <message>
         <source>The notes could not be saved</source>
@@ -6001,6 +6061,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>Imported plan</source>
         <translation>Roteiro importado</translation>
+    </message>
+    <message>
+        <source>import a list</source>
+        <translation>importar uma lista</translation>
     </message>
     <message numerus="yes">
         <source>Imported &quot;%1&quot;: %n item(s) found</source>
@@ -6055,6 +6119,10 @@ Comece uma parte com um nome como Verse 1 ou Chorus, ou deixe o Lumen nomeá-la.
     <message>
         <source>&quot;%1&quot; is not a length: type minutes (5) or minutes and seconds (4:30)</source>
         <translation>&quot;%1&quot; não é uma duração: digite minutos (5) ou minutos e segundos (4:30)</translation>
+    </message>
+    <message>
+        <source>length of %1</source>
+        <translation>duração de %1</translation>
     </message>
     <message>
         <source>The length could not be saved</source>
@@ -6899,6 +6967,14 @@ Título ou função</translation>
     <message>
         <source>New song theme</source>
         <translation>Novo tema de cântico</translation>
+    </message>
+    <message>
+        <source>Removed the theme &quot;%1&quot;</source>
+        <translation>Tema “%1” excluído</translation>
+    </message>
+    <message>
+        <source>remove theme %1</source>
+        <translation>excluir o tema %1</translation>
     </message>
     <message>
         <source>Sample</source>

@@ -3,6 +3,8 @@
 #include "rowmodel.h"
 #include "servicedata.h"
 
+#include "lumen/core/data/repository.h"
+
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QFontDatabase>
@@ -98,6 +100,33 @@ BuiltInSample longVerse()
 
 ThemeController::ThemeController(OperatorController &op, QObject *parent) : QObject(parent), m_op(op)
 {
+    // A deleted theme put back: list it again, and choose it unless there are
+    // unsaved changes to another.
+    connect(&op, &OperatorController::removalUndone, this, [this] {
+        if (!m_db)
+            return;
+        QString back;
+        for (const QString &id : std::as_const(m_restorable)) {
+            if (core::data::Repository<core::data::Theme>(*m_db).get(id).ok())
+                back = id;
+        }
+        if (back.isEmpty())
+            return;
+        m_restorable.removeAll(back);
+        if (!m_dirty) {
+            reload(back);
+            return;
+        }
+        const QString editing = m_edit.id;
+        if (auto list = listThemes(*m_db); list.ok())
+            m_themes = list.value();
+        for (std::size_t i = 0; i < m_themes.size(); ++i) {
+            if (m_themes[i].id == editing)
+                m_current = int(i);
+        }
+        emit changed();
+    });
+
     if (auto *media = qobject_cast<RowModel *>(m_op.media())) {
         connect(media, &QAbstractItemModel::modelReset, this, &ThemeController::mediaChanged);
         connect(media, &RowModel::countChanged, this, &ThemeController::mediaChanged);
@@ -481,12 +510,18 @@ bool ThemeController::deleteTheme()
     if (!canDelete())
         return false;
     const ThemeTarget target = m_edit.appliesTo;
+    const QString name = m_edit.name;
+    auto kept = core::data::captureTheme(*m_db, m_edit.id);
     if (auto deleted = lumen::app::deleteTheme(*m_db, m_edit.id); !deleted.ok()) {
         qWarning("Theme not deleted: %s", qPrintable(deleted.error().message));
         return false;
     }
     m_dirty = false;
     m_op.refreshThemes();
+    if (kept.ok()) {
+        m_restorable << m_edit.id;
+        m_op.addRemoval(std::move(kept).value(), tr("Removed the theme \"%1\"").arg(name), tr("remove theme %1").arg(name));
+    }
     // The default of the same kind is chosen next.
     QString next;
     if (const auto def = defaultTheme(*m_db, target))

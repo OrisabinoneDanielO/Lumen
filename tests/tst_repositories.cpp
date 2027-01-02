@@ -1,4 +1,5 @@
 #include "lumen/core/data/database.h"
+#include "lumen/core/data/removal.h"
 #include "lumen/core/data/repository.h"
 
 #include <QCoreApplication>
@@ -647,6 +648,76 @@ private slots:
         QVERIFY(query.next());
         QVERIFY(query.value(0).isNull());
         QVERIFY(!query.value(1).isNull());
+    }
+
+    // Undo of a removal: a presentation comes back with its slides, its
+    // arrangement, its theme and its place in the plan, with the same ids.
+    void removedPresentationComesBack()
+    {
+        const Arrangement order = make<Arrangement>(
+            {.presentationId = m_song.id, .name = "Default", .isDefault = true, .groupIds = {m_verse.id, m_verse.id}});
+        const Element words = make<Element>({.slideId = m_slide.id, .type = ElementType::Text, .content = "Amazing grace"});
+        make<PlanItem>({.planId = m_plan.id, .position = 0, .headerText = "Worship"});
+        const PlanItem item = make<PlanItem>(
+            {.planId = m_plan.id, .position = 1, .presentationId = m_song.id, .arrangementId = order.id});
+        const PlanItem after = make<PlanItem>({.planId = m_plan.id, .position = 2, .headerText = "Sermon"});
+
+        const auto kept = capturePresentation(*m_db, m_song.id);
+        QVERIFY2(kept.ok(), why(kept));
+        QCOMPARE(kept.value().planIds(), QStringList{m_plan.id});
+        QVERIFY(Repository<PlanItem>(*m_db).remove(item.id).ok());
+        QVERIFY(Repository<Presentation>(*m_db).remove(m_song.id).ok());
+        // The item after moved up into its place.
+        PlanItem moved = after;
+        moved.position = 1;
+        QVERIFY(Repository<PlanItem>(*m_db).update(moved).ok());
+
+        const Status back = restoreRemoved(*m_db, kept.value());
+        QVERIFY2(back.ok(), why(back));
+        const auto song = Repository<Presentation>(*m_db).get(m_song.id);
+        QVERIFY(song.ok());
+        QCOMPARE(song.value().title, m_song.title);
+        QCOMPARE(song.value().themeId, m_theme.id);
+        const auto arrangement = Repository<Arrangement>(*m_db).get(order.id);
+        QVERIFY(arrangement.ok());
+        QCOMPARE(arrangement.value().groupIds, order.groupIds);
+        QVERIFY(Repository<Slide>(*m_db).get(m_slide.id).ok());
+        QCOMPARE(Repository<Element>(*m_db).get(words.id).value().content, words.content);
+        const auto items = Repository<PlanItem>(*m_db).listChildren(m_plan.id);
+        QVERIFY(items.ok());
+        QCOMPARE(items.value().size(), 3u);
+        QCOMPARE(items.value()[1].id, item.id);
+        QCOMPARE(items.value()[1].arrangementId, order.id);
+        QCOMPARE(items.value()[2].id, after.id);
+    }
+
+    // A theme comes back with its elements, as the default again, and the
+    // presentations that used it use it again (unless given another since).
+    void removedThemeComesBack()
+    {
+        const Theme other = make<Theme>({.name = "Other", .appliesTo = ThemeTarget::Song});
+        const Presentation second = make<Presentation>(
+            {.libraryId = m_library.id, .kind = PresentationKind::Song, .title = "Second", .themeId = m_theme.id});
+        Theme chosen = m_theme;
+        chosen.isDefault = true;
+        QVERIFY(Repository<Theme>(*m_db).update(chosen).ok());
+
+        const auto kept = captureTheme(*m_db, m_theme.id);
+        QVERIFY2(kept.ok(), why(kept));
+        QVERIFY(Repository<Theme>(*m_db).remove(m_theme.id).ok());
+        Theme promoted = other;
+        promoted.isDefault = true;
+        QVERIFY(Repository<Theme>(*m_db).update(promoted).ok());
+        Presentation rethemed = Repository<Presentation>(*m_db).get(second.id).value();
+        rethemed.themeId = other.id;
+        QVERIFY(Repository<Presentation>(*m_db).update(rethemed).ok());
+
+        const Status back = restoreRemoved(*m_db, kept.value());
+        QVERIFY2(back.ok(), why(back));
+        QVERIFY(Repository<Theme>(*m_db).get(m_theme.id).value().isDefault);
+        QVERIFY(!Repository<Theme>(*m_db).get(other.id).value().isDefault);
+        QCOMPARE(Repository<Presentation>(*m_db).get(m_song.id).value().themeId, m_theme.id);
+        QCOMPARE(Repository<Presentation>(*m_db).get(second.id).value().themeId, other.id);
     }
 
     void africanLanguageTextRoundTrips()

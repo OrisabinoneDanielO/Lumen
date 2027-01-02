@@ -966,6 +966,13 @@ private slots:
         QTRY_VERIFY(ui.item("themeDeleteConfirm")->isVisible());
         QVERIFY(ui.click("themeDeleteYes"));
         QCOMPARE(int(ui.themes->themes().size()), before);
+        // Undo puts it back and chooses it again.
+        QVERIFY(ui.click("removalUndo"));
+        QCOMPARE(int(ui.themes->themes().size()), before + 1);
+        QVERIFY(ui.click("deleteTheme"));
+        QTRY_VERIFY(ui.item("themeDeleteConfirm")->isVisible());
+        QVERIFY(ui.click("themeDeleteYes"));
+        QCOMPARE(int(ui.themes->themes().size()), before);
         // Now on a kind's only theme: Delete does nothing and says why.
         QVERIFY(ui.item("deleteThemeNote")->isVisible());
         QVERIFY(ui.click("deleteTheme"));

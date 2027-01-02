@@ -1,6 +1,7 @@
 #pragma once
 
 #include "lumen/core/data/database.h"
+#include "lumen/core/data/removal.h"
 #include "lumen/core/result.h"
 
 #include <QImage>
@@ -58,8 +59,13 @@ public:
     core::Result<std::vector<MediaRow>> list() const;
     // Takes a video or picture out of the library (and out of the plans
     // that use it): the file itself stays where it is; its thumbnail goes.
-    // Returns how many plan items were removed with it.
-    core::Result<int> remove(const QString &presentationId);
+    // Returns how many plan items were removed with it. With `undo`, what is
+    // removed is recorded there and the thumbnails are kept (their paths in
+    // `thumbnails`), to purge once the removal can no longer be undone.
+    core::Result<int> remove(const QString &presentationId, core::data::RemovedRows *undo = nullptr,
+                             QStringList *thumbnails = nullptr);
+    // Deletes those of the thumbnails that no media uses.
+    void purgeThumbnails(const QStringList &thumbnails);
 
     // Size plus the first and last megabyte: quick, and enough to tell files
     // apart (and to find a moved file again).

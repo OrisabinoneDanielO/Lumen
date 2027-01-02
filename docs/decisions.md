@@ -1159,3 +1159,9 @@ The "⋯" menu now takes the less used buttons whenever the whole bar does not
 fit beside the tabs (it was: windows under 1320 wide), so at 1440 the bar no
 longer wraps onto two lines. "Import media…" is now "Import…" with a tip.
 Tests that press "For all songs", Remove or a card size open "⋯" first.
+
+## 2027-01-02: redo for the plan, Undo for removals from the library
+
+- **Redo** (Ctrl+Shift+Z, Ctrl+Y, a button beside Undo) redoes an undone plan change. A new change, opening another plan or saving song words that move the plan to a copy forgets it. The shortcuts moved from `ServicePlanPanel.qml` to `Main.qml` and are off while a text field has the keyboard. With both buttons showing, they are arrows only. Their tips name the change ("Undo: remove Amazing Grace").
+- **Removing a video, picture or theme** shows an Undo bar for 10 seconds (Ctrl+Z also works). The removed rows are kept in memory (`core/data/removal.h`) and put back with their old ids. The user's files were never deleted; Lumen's thumbnail is now deleted when the time is up (or on exit), not at once, and `tst_media` expects that. Songs cannot be removed from the library in Lumen, so there is nothing to undo for them.
+- A plan step that shows something removed since leaves that item out (before, the whole Undo failed).

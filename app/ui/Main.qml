@@ -358,6 +358,20 @@ Window {
         enabled: themePanel.item !== null && themePanel.item.visible
         onActivated: window.controller.handleKey(Qt.Key_B, Qt.ControlModifier)
     }
+    // Undo and redo. Not while typing (the field has its own), and not in
+    // Edit, where the slide editor keeps its own history.
+    readonly property bool typing: activeFocusItem !== null && activeFocusItem.cursorPosition !== undefined
+    Shortcut {
+        sequences: [StandardKey.Undo]
+        enabled: !window.typing && window.controller.mode === "show"
+                 && (window.controller.canUndoPlan || window.controller.canUndoRemoval)
+        onActivated: window.controller.undoLast()
+    }
+    Shortcut {
+        sequences: ["Ctrl+Shift+Z", "Ctrl+Y"]
+        enabled: !window.typing && window.controller.mode === "show" && window.controller.canRedoPlan
+        onActivated: window.controller.redoPlanChange()
+    }
     LiveKey { sequence: "F1"; key: Qt.Key_F1 }
     LiveKey { sequence: "F2"; key: Qt.Key_F2 }
     LiveKey { sequence: "F3"; key: Qt.Key_F3 }
@@ -847,6 +861,7 @@ Window {
 
     // After an upgrade: where the library was copied before it was changed.
     Rectangle {
+        id: upgradeNotice
         objectName: "upgradeNotice"
         visible: window.upgradeBackup !== "" && !window.upgradeNoticeDismissed
         z: 70
@@ -875,6 +890,54 @@ Window {
                 objectName: "upgradeNoticeDismiss"
                 text: qsTr("OK")
                 onClicked: window.upgradeNoticeDismissed = true
+            }
+        }
+    }
+
+    // Something removed from the library: Undo, for a few seconds.
+    Rectangle {
+        id: removalBar
+        objectName: "removalBar"
+        visible: window.controller.canUndoRemoval
+        z: 70
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: upgradeNotice.visible ? upgradeNotice.height + 20 : 12
+        width: Math.min(parent.width - 24, removalRow.implicitWidth + 20)
+        height: removalRow.implicitHeight + 20
+        radius: 8
+        color: Theme.raised
+        border.color: Theme.border
+        Accessible.role: Accessible.AlertMessage
+        Accessible.name: window.controller.removalNotice
+        RowLayout {
+            id: removalRow
+            anchors.fill: parent
+            anchors.margins: 10
+            spacing: 8
+            LText {
+                objectName: "removalText"
+                Layout.fillWidth: true
+                Layout.maximumWidth: 460
+                font.pixelSize: Theme.fontCaption
+                text: window.controller.removalNotice
+            }
+            LButton {
+                size: "small"
+                objectName: "removalUndo"
+                variant: "primary"
+                text: qsTr("Undo")
+                tip: window.controller.undoRemovalText
+                onClicked: window.controller.undoRemoval()
+            }
+            LButton {
+                size: "small"
+                objectName: "removalDismiss"
+                variant: "ghost"
+                text: "✕"
+                tip: qsTr("Close")
+                Accessible.name: qsTr("Close")
+                onClicked: window.controller.dismissRemovals()
             }
         }
     }

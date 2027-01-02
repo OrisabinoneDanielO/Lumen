@@ -148,6 +148,7 @@ private:
     int m_current = -1;
     ThemeView m_edit;
     bool m_dirty = false;
+    QStringList m_restorable; // themes deleted here, which Undo may bring back
     int m_sample = 0;
 };
 

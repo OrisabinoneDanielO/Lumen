@@ -14,6 +14,8 @@
 #include "lumen/core/songs/songlibrary.h"
 
 #include <QJsonArray>
+#include "lumen/core/data/removal.h"
+
 #include <QObject>
 #include <QUrl>
 #include <QElapsedTimer>
@@ -118,6 +120,15 @@ class OperatorController : public QObject
     // (Small 150 to Extra large 420; remembered).
     Q_PROPERTY(bool itemHasOwnBackground READ itemHasOwnBackground NOTIFY stateChanged)
     Q_PROPERTY(bool canUndoPlan READ canUndoPlan NOTIFY stateChanged)
+    Q_PROPERTY(bool canRedoPlan READ canRedoPlan NOTIFY stateChanged)
+    // "Undo: remove Amazing Grace": what the next Undo or Redo does.
+    Q_PROPERTY(QString undoPlanText READ undoPlanText NOTIFY stateChanged)
+    Q_PROPERTY(QString redoPlanText READ redoPlanText NOTIFY stateChanged)
+    // Something just removed from the library can be put back for a while:
+    // "Removed "Harvest"", empty once the time is up.
+    Q_PROPERTY(QString removalNotice READ removalNotice NOTIFY stateChanged)
+    Q_PROPERTY(bool canUndoRemoval READ canUndoRemoval NOTIFY stateChanged)
+    Q_PROPERTY(QString undoRemovalText READ undoRemovalText NOTIFY stateChanged)
     // Song collections: every name, and the one the Songs list shows ("": all).
     Q_PROPERTY(QStringList songCollections READ songCollections NOTIFY stateChanged)
     // How many songs each collection holds: {name: count}.
@@ -231,6 +242,7 @@ class OperatorController : public QObject
 public:
     OperatorController(core::show::ShowController &show, bool editAvailable,
                        QObject *parent = nullptr);
+    ~OperatorController() override;
 
     // Shows a plan (or none). Selects its first item; nothing goes live.
     void setPlan(std::optional<PlanView> plan);
@@ -486,7 +498,13 @@ public:
     QVariantList otherMatches() const;
     QString songCollection() const { return m_songCollection; }
     void setSongCollection(const QString &name);
-    bool canUndoPlan() const { return !m_planUndo.empty() && m_plan && m_planUndo.back().first == m_plan->id; }
+    bool canUndoPlan() const { return !m_planUndo.empty() && m_plan && m_planUndo.back().planId == m_plan->id; }
+    bool canRedoPlan() const { return !m_planRedo.empty() && m_plan && m_planRedo.back().planId == m_plan->id; }
+    QString undoPlanText() const;
+    QString redoPlanText() const;
+    QString removalNotice() const;
+    bool canUndoRemoval() const { return !m_removals.empty(); }
+    QString undoRemovalText() const;
     int itemTextScale() const;
     void setSlideTileWidth(int width);
     int mediaTileWidth() const { return m_mediaTileWidth; }
@@ -563,6 +581,19 @@ public:
     // Undo the last change to the open plan (an item added, removed or
     // moved, a header, notes): up to 30 steps, until another plan opens.
     Q_INVOKABLE bool undoPlanChange();
+    Q_INVOKABLE bool redoPlanChange();
+    // A plan change made outside this class: nothing is left to redo.
+    void forgetPlanRedo() { m_planRedo.clear(); }
+    // Ctrl+Z: a removal made since the plan last changed, else the plan.
+    Q_INVOKABLE bool undoLast();
+    // Keeps what was removed from the library so it can be put back.
+    // `action` names it in the Undo tip ("remove theme Warm").
+    void addRemoval(core::data::RemovedRows rows, const QString &notice, const QString &action,
+                    const QStringList &thumbnails = {});
+    Q_INVOKABLE bool undoRemoval();
+    // The Undo bar closed or its time is up: the removals are final.
+    Q_INVOKABLE void dismissRemovals();
+    void setRemovalWindow(int milliseconds) { m_removalTimer.setInterval(milliseconds); }
     // A library song into or out of a collection (a new name makes one).
     Q_INVOKABLE bool setSongInCollection(int row, const QString &name, bool in);
     Q_INVOKABLE QStringList collectionsOfSong(int row) const;
@@ -818,6 +849,7 @@ signals:
     void decksImported(const QString &summary);
     void slideSentLive(int index); // a slide of the selected item (cue recording, batch 20)
     void restartRequested();
+    void removalUndone();
     void timersTicked();
     void outputToggleRequested(bool on);
     void readingChanged();
@@ -903,12 +935,33 @@ private:
     bool m_liveCameraInput = false;
     QString m_liveCameraMessage;
     int m_mediaTileWidth = 168;
-    // Plan undo: the plan's items before each change (plan id, items).
-    std::vector<std::pair<QString, std::vector<core::data::PlanItem>>> m_planUndo;
+    // Plan undo and redo: the plan's items before (undo) or after (redo) each
+    // change, and what the change was.
+    struct PlanStep
+    {
+        QString planId;
+        std::vector<core::data::PlanItem> items;
+        QString label;
+    };
+    std::vector<PlanStep> m_planUndo;
+    std::vector<PlanStep> m_planRedo;
+    int m_planSerial = 0; // counts plan changes
+    struct Removal
+    {
+        core::data::RemovedRows rows;
+        QString notice;
+        QString action;
+        QStringList thumbnails;
+        int planSerial = 0;
+    };
+    std::vector<Removal> m_removals;
+    QTimer m_removalTimer;
     bool m_undoGrouped = false;
     QString m_songCollection;
     QString m_streamProblem; // inside one change made of several (add, then move)
-    void rememberPlan();
+    void rememberPlan(const QString &label = {});
+    bool stepPlan(std::vector<PlanStep> &from, std::vector<PlanStep> &to, const QString &failed);
+    QString itemTitle(int index) const;
     void applyTransition();
     // The Live panel's choice, and a slide's own over it.
     core::show::Transition liveTransition() const;

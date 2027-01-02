@@ -950,6 +950,7 @@ bool SongWordsController::save()
                 if (auto updated = Repository<PlanItem>(*db).update(item); !updated.ok())
                     return updated;
             }
+            m_op.forgetPlanRedo();
         }
         if (Status look = storeLook(id); !look.ok())
             return look;

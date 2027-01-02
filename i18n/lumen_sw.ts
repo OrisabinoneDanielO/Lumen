@@ -1432,6 +1432,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Lumen screen %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3102,6 +3110,14 @@
     </message>
     <message>
         <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>↷ Redo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Redo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5865,6 +5881,30 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The change could not be redone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Undo: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Redo: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not undo: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Saved %1; it opens to print</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5928,6 +5968,18 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <source>%1 is not connected. Plug it in and press Camera again.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Removed &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>remove %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>add %1</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
         <source>%1 · %n item(s)</source>
         <translation type="unfinished">
@@ -5980,7 +6032,15 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>move %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The item could not be moved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>notes of %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6001,6 +6061,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>Imported plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>import a list</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
@@ -6055,6 +6119,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
     </message>
     <message>
         <source>&quot;%1&quot; is not a length: type minutes (5) or minutes and seconds (4:30)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>length of %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6894,6 +6962,14 @@ Title or role</source>
     </message>
     <message>
         <source>New song theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removed the theme &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>remove theme %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

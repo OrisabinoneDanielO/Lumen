@@ -44,6 +44,9 @@ using namespace core::show;
 OperatorController::OperatorController(ShowController &show, bool editAvailable, QObject *parent)
     : QObject(parent), m_show(show), m_editAvailable(editAvailable)
 {
+    m_removalTimer.setSingleShot(true);
+    m_removalTimer.setInterval(10000);
+    connect(&m_removalTimer, &QTimer::timeout, this, &OperatorController::dismissRemovals);
     m_advanceTimer.setSingleShot(true);
     connect(&m_advanceTimer, &QTimer::timeout, this, &OperatorController::advanceLive);
     m_loopStopTimer.setSingleShot(true);
@@ -138,7 +141,7 @@ QList<QVariantMap> OperatorController::planRows() const
     return rows;
 }
 
-void OperatorController::rememberPlan()
+void OperatorController::rememberPlan(const QString &label)
 {
     using namespace core::data;
     if (m_undoGrouped || !m_db || !m_plan)
@@ -146,34 +149,157 @@ void OperatorController::rememberPlan()
     auto items = Repository<PlanItem>(*m_db).listChildren(m_plan->id);
     if (!items.ok())
         return;
-    m_planUndo.push_back({m_plan->id, items.value()});
+    m_planUndo.push_back({m_plan->id, items.value(), label});
     if (m_planUndo.size() > 30)
         m_planUndo.erase(m_planUndo.begin());
+    m_planRedo.clear();
+    ++m_planSerial;
+}
+
+// Puts the plan as the last step of `from` had it, keeping how it is now in `to`.
+bool OperatorController::stepPlan(std::vector<PlanStep> &from, std::vector<PlanStep> &to, const QString &failed)
+{
+    using namespace core::data;
+    const PlanStep step = from.back();
+    from.pop_back();
+    std::vector<PlanItem> current;
+    const core::Status restored = m_db->inTransaction([&]() -> core::Status {
+        auto now = Repository<PlanItem>(*m_db).listChildren(step.planId);
+        if (!now.ok())
+            return now.error();
+        current = now.value();
+        for (const PlanItem &item : current)
+            if (auto removed = Repository<PlanItem>(*m_db).remove(item.id); !removed.ok())
+                return removed;
+        for (PlanItem item : step.items) {
+            // Removed from the library since: left out of the plan.
+            if (!item.presentationId.isEmpty() && !Repository<Presentation>(*m_db).get(item.presentationId).ok())
+                continue;
+            if (!item.arrangementId.isEmpty() && !Repository<Arrangement>(*m_db).get(item.arrangementId).ok())
+                item.arrangementId.clear();
+            if (auto created = Repository<PlanItem>(*m_db).create(item); !created.ok())
+                return created.error();
+        }
+        return core::success();
+    });
+    if (planFailed(restored, failed))
+        return false;
+    to.push_back({step.planId, current, step.label});
+    ++m_planSerial;
+    reloadPlan(std::min(m_current, int(step.items.size()) - 1));
+    return true;
 }
 
 bool OperatorController::undoPlanChange()
 {
-    using namespace core::data;
-    if (!canUndoPlan())
+    return canUndoPlan() && stepPlan(m_planUndo, m_planRedo, tr("The change could not be undone"));
+}
+
+bool OperatorController::redoPlanChange()
+{
+    return canRedoPlan() && stepPlan(m_planRedo, m_planUndo, tr("The change could not be redone"));
+}
+
+QString OperatorController::undoPlanText() const
+{
+    if (!canUndoPlan() || m_planUndo.back().label.isEmpty())
+        return tr("Undo");
+    return tr("Undo: %1").arg(m_planUndo.back().label);
+}
+
+QString OperatorController::redoPlanText() const
+{
+    if (!canRedoPlan() || m_planRedo.back().label.isEmpty())
+        return tr("Redo");
+    return tr("Redo: %1").arg(m_planRedo.back().label);
+}
+
+QString OperatorController::itemTitle(int index) const
+{
+    const ItemView *view = item(index);
+    return view ? view->title : QString();
+}
+
+bool OperatorController::undoLast()
+{
+    if (canUndoRemoval() && m_removals.back().planSerial == m_planSerial)
+        return undoRemoval();
+    if (canUndoPlan())
+        return undoPlanChange();
+    return undoRemoval();
+}
+
+void OperatorController::addRemoval(core::data::RemovedRows rows, const QString &notice, const QString &action,
+                                    const QStringList &thumbnails)
+{
+    m_removals.push_back({std::move(rows), notice, action, thumbnails, m_planSerial});
+    m_removalTimer.start();
+    emit stateChanged();
+}
+
+QString OperatorController::removalNotice() const
+{
+    return m_removals.empty() ? QString() : m_removals.back().notice;
+}
+
+QString OperatorController::undoRemovalText() const
+{
+    return m_removals.empty() ? QString() : tr("Undo: %1").arg(m_removals.back().action);
+}
+
+bool OperatorController::undoRemoval()
+{
+    if (!m_db || m_removals.empty())
         return false;
-    const auto [planId, before] = m_planUndo.back();
-    m_planUndo.pop_back();
-    const core::Status restored = m_db->inTransaction([&]() -> core::Status {
-        auto now = Repository<PlanItem>(*m_db).listChildren(planId);
-        if (!now.ok())
-            return now.error();
-        for (const PlanItem &item : now.value())
-            if (auto removed = Repository<PlanItem>(*m_db).remove(item.id); !removed.ok())
-                return removed;
-        for (const PlanItem &item : before)
-            if (auto created = Repository<PlanItem>(*m_db).create(item); !created.ok())
-                return created.error();
-        return core::success();
-    });
-    if (planFailed(restored, tr("The change could not be undone")))
+    const Removal removal = m_removals.back();
+    if (auto restored = core::data::restoreRemoved(*m_db, removal.rows); !restored.ok()) {
+        qWarning("Not restored: %s", qPrintable(restored.error().message));
+        m_mediaSummary = tr("Could not undo: %1").arg(restored.error().message);
+        emit stateChanged();
         return false;
-    reloadPlan(std::min(m_current, int(before.size()) - 1));
+    }
+    m_removals.pop_back();
+    if (m_removals.empty())
+        m_removalTimer.stop();
+    else
+        m_removalTimer.start();
+    const bool inOpenPlan = m_plan && removal.rows.planIds().contains(m_plan->id);
+    // Steps taken since do not know of the restored items and would drop them.
+    if (inOpenPlan && removal.planSerial != m_planSerial) {
+        m_planUndo.clear();
+        m_planRedo.clear();
+    }
+    m_mediaSummary.clear();
+    refreshMedia();
+    if (inOpenPlan)
+        reloadPlan(m_current);
+    refreshSavedPlans();
+    refreshThemes();
+    emit removalUndone();
+    emit stateChanged();
     return true;
+}
+
+void OperatorController::dismissRemovals()
+{
+    m_removalTimer.stop();
+    if (m_removals.empty())
+        return;
+    if (m_mediaLibrary) {
+        for (const Removal &removal : m_removals)
+            m_mediaLibrary->purgeThumbnails(removal.thumbnails);
+    }
+    m_removals.clear();
+    emit stateChanged();
+}
+
+OperatorController::~OperatorController()
+{
+    // On the way out the removals are final (their thumbnails go).
+    if (m_mediaLibrary) {
+        for (const Removal &removal : m_removals)
+            m_mediaLibrary->purgeThumbnails(removal.thumbnails);
+    }
 }
 
 bool OperatorController::setItemBackgroundAt(int index, int mediaRow)
@@ -187,6 +313,7 @@ bool OperatorController::setItemBackgroundAt(int index, int mediaRow)
 void OperatorController::setPlan(std::optional<PlanView> plan)
 {
     m_planUndo.clear();
+    m_planRedo.clear();
     m_plan = std::move(plan);
     m_planModel.setRows(planRows());
     m_positionItem = m_positionSlide = -1;
@@ -1575,7 +1702,9 @@ bool OperatorController::removeMedia(int row)
         if (!path.isEmpty() && (content.videoPath == path || content.imagePath == path))
             m_show.setContent(layer, Content::empty());
     }
-    const auto removed = m_mediaLibrary->remove(id);
+    core::data::RemovedRows rows;
+    QStringList thumbnails;
+    const auto removed = m_mediaLibrary->remove(id, &rows, &thumbnails);
     if (!removed.ok()) {
         m_mediaSummary = tr("Not removed: %1").arg(removed.error().message);
         emit stateChanged();
@@ -1584,6 +1713,8 @@ bool OperatorController::removeMedia(int row)
     m_mediaSummary = removed.value() > 0
                          ? tr("Removed \"%1\" from the library and %2 plan item(s)").arg(media.value(QStringLiteral("title")).toString()).arg(removed.value())
                          : tr("Removed \"%1\" from the library (the file is still on disk)").arg(media.value(QStringLiteral("title")).toString());
+    const QString title = media.value(QStringLiteral("title")).toString();
+    addRemoval(std::move(rows), tr("Removed \"%1\"").arg(title), tr("remove %1").arg(title), thumbnails);
     if (m_selectedMedia == row)
         m_selectedMedia = -1;
     if (m_librarySong && m_librarySong->presentationId == id) {
@@ -1863,10 +1994,15 @@ bool OperatorController::addSongToPlan(int row)
 
 bool OperatorController::addPresentationToPlan(const QString &id)
 {
-    rememberPlan();
     using namespace core::data;
     if (!m_db || id.isEmpty())
         return false;
+    rememberPlan();
+    // Named for the Undo tip (unless the change is part of a larger one).
+    if (!m_planUndo.empty() && m_planUndo.back().label.isEmpty()) {
+        if (auto presentation = Repository<Presentation>(*m_db).get(id); presentation.ok())
+            m_planUndo.back().label = tr("add %1").arg(presentation.value().title);
+    }
 
     PlanItem added;
     const auto stored = m_db->inTransaction([&]() -> core::Status {
@@ -3163,7 +3299,7 @@ bool OperatorController::deleteCurrentPlan()
 
 bool OperatorController::addHeader(const QString &text)
 {
-    rememberPlan();
+    rememberPlan(tr("add %1").arg(text));
     if (!m_db)
         return false;
     if (!m_plan && !newPlan(QString()))
@@ -3178,9 +3314,9 @@ bool OperatorController::addHeader(const QString &text)
 
 bool OperatorController::removeItem(int index)
 {
-    rememberPlan();
-    if (!m_db || !m_plan)
+    if (!m_db || !m_plan || !item(index))
         return false;
+    rememberPlan(tr("remove %1").arg(itemTitle(index)));
     if (planFailed(plans::removeItem(*m_db, m_plan->id, index), tr("The item could not be removed")))
         return false;
     reloadPlan(m_current > index ? m_current - 1 : m_current);
@@ -3209,9 +3345,9 @@ bool OperatorController::addToPlanAt(const QString &source, int row, int at)
 
 bool OperatorController::moveItem(int from, int to)
 {
-    rememberPlan();
     if (!m_db || !m_plan || from == to)
         return false;
+    rememberPlan(tr("move %1").arg(itemTitle(from)));
     if (planFailed(plans::moveItem(*m_db, m_plan->id, from, to), tr("The item could not be moved")))
         return false;
     // The selection follows the item it was on.
@@ -3228,9 +3364,9 @@ bool OperatorController::moveItem(int from, int to)
 
 bool OperatorController::setItemNotes(int index, const QString &notes)
 {
-    rememberPlan();
     if (!m_db || !m_plan)
         return false;
+    rememberPlan(tr("notes of %1").arg(itemTitle(index)));
     if (planFailed(plans::setNotes(*m_db, m_plan->id, index, notes), tr("The notes could not be saved")))
         return false;
     reloadPlan(m_current);
@@ -3322,7 +3458,7 @@ bool OperatorController::importPlanList(const QString &path)
         return false;
     };
 
-    rememberPlan();
+    rememberPlan(tr("import a list"));
     m_undoGrouped = true;
     const auto ungroup = qScopeGuard([this] { m_undoGrouped = false; });
     QStringList missingSongs, missingScripture, leftOut;
@@ -3459,7 +3595,7 @@ bool OperatorController::setItemLength(int index, const QString &length)
         emit stateChanged();
         return false;
     }
-    rememberPlan();
+    rememberPlan(tr("length of %1").arg(itemTitle(index)));
     if (planFailed(plans::setDuration(*m_db, m_plan->id, index, seconds), tr("The length could not be saved")))
         return false;
     reloadPlan(m_current);

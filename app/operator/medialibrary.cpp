@@ -350,7 +350,7 @@ Result<std::vector<MediaRow>> MediaLibrary::list() const
     return rows;
 }
 
-Result<int> MediaLibrary::remove(const QString &presentationId)
+Result<int> MediaLibrary::remove(const QString &presentationId, RemovedRows *undo, QStringList *kept)
 {
     auto presentation = Repository<Presentation>(m_db).get(presentationId);
     if (!presentation.ok())
@@ -359,6 +359,12 @@ Result<int> MediaLibrary::remove(const QString &presentationId)
         return Error{Error::Code::Invalid, QStringLiteral("Not a video or picture")};
     int planItems = 0;
     QStringList thumbnails;
+    if (undo) {
+        auto captured = capturePresentation(m_db, presentationId);
+        if (!captured.ok())
+            return captured.error();
+        *undo = std::move(captured).value();
+    }
     const Status removed = m_db.inTransaction([&]() -> Status {
         // Its files (the asset), to forget unless something else uses them.
         QStringList assets;
@@ -396,11 +402,25 @@ Result<int> MediaLibrary::remove(const QString &presentationId)
     });
     if (!removed.ok())
         return removed.error();
+    if (undo && kept)
+        *kept = thumbnails;
+    else
+        purgeThumbnails(thumbnails);
+    return planItems;
+}
+
+void MediaLibrary::purgeThumbnails(const QStringList &thumbnails)
+{
     for (const QString &thumbnail : thumbnails) {
-        if (thumbnail.startsWith(m_thumbnails))
+        if (!thumbnail.startsWith(m_thumbnails))
+            continue;
+        // The same file imported again since shares its thumbnail.
+        QSqlQuery used(m_db.connection());
+        used.prepare(QStringLiteral("SELECT COUNT(*) FROM media_assets WHERE thumbnail_path = ?"));
+        used.addBindValue(thumbnail);
+        if (used.exec() && used.next() && used.value(0).toInt() == 0)
             QFile::remove(thumbnail);
     }
-    return planItems;
 }
 
 } // namespace lumen::app

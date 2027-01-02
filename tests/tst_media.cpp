@@ -501,6 +501,9 @@ private slots:
         QCOMPARE(h.controller->plan()->property("count").toInt(), planBefore);
         QVERIFY(h.show.scene().layer(Layer::Media).content.isEmpty());
         QVERIFY(QFileInfo::exists(media("clip-360p-h264.mp4"))); // the file is untouched
+        // The thumbnail stays while Undo is offered, then goes.
+        QVERIFY(QFileInfo::exists(thumbnail));
+        h.controller->dismissRemovals();
         QVERIFY(!QFileInfo::exists(thumbnail));
         QVERIFY(h.controller->mediaSummary().contains(QStringLiteral("plan item")));
         QCOMPARE(mediaRow(*h.controller, QStringLiteral("clip-360p-h264")), -1);
@@ -929,10 +932,30 @@ private slots:
         QVERIFY(h.item(QStringLiteral("planUndo"))->isVisible());
         QVERIFY(h.click(QStringLiteral("planUndo")));
         QVERIFY(!titles().contains(QStringLiteral("Offering")));
+        QCOMPARE(h.controller->redoPlanText(), QStringLiteral("Redo: add Offering"));
         QVERIFY(h.controller->undoPlanChange());
         QVERIFY(h.controller->undoPlanChange());
         QCOMPARE(titles(), original);
         QVERIFY(!h.controller->canUndoPlan());
+        // Redo brings the three changes back in turn: the button, then the keys.
+        QVERIFY(h.item(QStringLiteral("planRedo"))->isVisible());
+        QVERIFY(h.click(QStringLiteral("planRedo")));
+        QCOMPARE(titles().size(), original.size() - 1);
+        QTest::keyClick(h.window, Qt::Key_Z, Qt::ControlModifier | Qt::ShiftModifier);
+        QTest::keyClick(h.window, Qt::Key_Y, Qt::ControlModifier);
+        QVERIFY(titles().contains(QStringLiteral("Offering")));
+        QVERIFY(!h.controller->canRedoPlan());
+        QVERIFY(h.controller->undoPlanText().startsWith(QStringLiteral("Undo: add")));
+        for (int i = 0; i < 3; ++i)
+            QTest::keyClick(h.window, Qt::Key_Z, Qt::ControlModifier);
+        QCOMPARE(titles(), original);
+        // A new change: nothing left to redo.
+        QVERIFY(h.controller->canRedoPlan());
+        QVERIFY(h.controller->removeItem(0));
+        QVERIFY(!h.controller->canRedoPlan());
+        QVERIFY(!h.controller->redoPlanChange());
+        QVERIFY(h.controller->undoPlanChange());
+        QCOMPARE(titles(), original);
         // Dragged from the library onto the plan, then undone: one step.
         QVERIFY(h.controller->addToPlanAt(QStringLiteral("media"), 0, 1));
         QCOMPARE(titles().size(), original.size() + 1);
@@ -952,6 +975,53 @@ private slots:
         QVERIFY(h.drag(QStringLiteral("mediaCard-0"), QStringLiteral("planItem-2"), {0.5, 0.05}));
         QCOMPARE(titles().size(), original.size() + 1);
 
+    }
+
+    // A video or picture removed from the library can be put back, with its
+    // thumbnail and its places in the plan; closing the bar makes it final.
+    void removedMediaCanBeUndone()
+    {
+        OperatorHarness h;
+        QString error;
+        QVERIFY2(h.load(false, &error), qPrintable(error));
+        h.controller->importMedia({QUrl::fromLocalFile(media("bars-720p.png"))});
+        auto *plan = qobject_cast<app::RowModel *>(h.controller->plan());
+        auto *cards = qobject_cast<app::RowModel *>(h.controller->media());
+        auto titles = [&] {
+            QStringList out;
+            for (int i = 0; i < plan->count(); ++i)
+                out << plan->get(i).value(QStringLiteral("title")).toString();
+            return out;
+        };
+        const int picture = mediaRow(*h.controller, QStringLiteral("bars-720p"));
+        QVERIFY(h.controller->addToPlanAt(QStringLiteral("media"), picture, 1));
+        const QStringList before = titles();
+        const int count = cards->count();
+        const QString thumbnail = cards->get(picture).value("thumbnail").toUrl().toLocalFile();
+
+        QVERIFY(h.controller->removeMedia(picture));
+        h.settle();
+        QCOMPARE(cards->count(), count - 1);
+        QVERIFY(h.item(QStringLiteral("removalBar"))->isVisible());
+        QVERIFY(h.controller->removalNotice().contains(QStringLiteral("bars-720p")));
+        QVERIFY(h.click(QStringLiteral("removalUndo")));
+        QCOMPARE(cards->count(), count);
+        QCOMPARE(titles(), before);
+        QVERIFY(QFileInfo::exists(thumbnail));
+        QVERIFY(!h.item(QStringLiteral("removalBar"))->isVisible());
+
+        // Ctrl+Z, right after removing, puts it back too.
+        QVERIFY(h.controller->removeMedia(mediaRow(*h.controller, QStringLiteral("bars-720p"))));
+        QTest::keyClick(h.window, Qt::Key_Z, Qt::ControlModifier);
+        QCOMPARE(titles(), before);
+
+        // The time up: final, and the thumbnail goes.
+        h.controller->setRemovalWindow(50);
+        QVERIFY(h.controller->removeMedia(mediaRow(*h.controller, QStringLiteral("bars-720p"))));
+        QTRY_VERIFY(!h.controller->canUndoRemoval());
+        QVERIFY(!h.controller->undoRemoval());
+        QVERIFY(!QFileInfo::exists(thumbnail));
+        QVERIFY(QFileInfo::exists(media("bars-720p.png")));
     }
 
     // The search box finding media; collections.
