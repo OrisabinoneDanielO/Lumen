@@ -15,6 +15,35 @@ Item {
     property bool layoutOpen: false
     readonly property Item layoutItem: layoutButton
 
+    // A slide's menu: what clicking, the pencil and Copy would do.
+    function openSlideMenu(card, x, y, keyboard) {
+        const index = card.number - 1
+        const text = card.slideText
+        const show = controller.mode === "show"
+        slideMenu.popup(card, x, y, keyboard, [
+            { name: "slideShow", text: qsTr("Show live"), visible: show,
+              run: () => { controller.activateSlide(index); root.slideClicked(index) } },
+            { name: "slidePreview", text: qsTr("Preview"), visible: show,
+              run: () => controller.previewSlideAt(index) },
+            { name: "slideEdit", text: qsTr("Edit words…"), visible: card.editable,
+              run: () => slideEditor.open(index) },
+            { name: "slideCopy", text: qsTr("Copy text"), visible: text !== "",
+              run: () => clipboard.put(text) }
+        ])
+    }
+    // The menu of the slide Next would send, for the Menu key.
+    function openChosenSlideMenu() {
+        const index = Math.max(0, controller.previewSlide)
+        const card = slideRepeater.itemAt(index)
+        if (card)
+            openSlideMenu(card, Math.min(24, card.width / 2), card.height / 2, true)
+    }
+    ContextMenu {
+        id: slideMenu
+        objectName: "slideMenu"
+    }
+    Clipboard { id: clipboard }
+
     // Glass (Plan ▾ → Appearance → Glass): behind everything in the panel.
     Loader {
         anchors.fill: parent
@@ -432,6 +461,7 @@ Item {
                 columns: Math.max(1, Math.floor((width + spacing) / (root.controller.slideTileWidth + spacing)))
 
                 Repeater {
+                    id: slideRepeater
                     model: root.controller.slides
                     delegate: SlideThumb {
                         required property int index
@@ -455,6 +485,7 @@ Item {
                             root.slideClicked(index)
                         }
                         onEditRequested: slideEditor.open(index)
+                        onContextRequested: (x, y, keyboard) => root.openSlideMenu(this, x, y, keyboard)
                     }
                 }
             }

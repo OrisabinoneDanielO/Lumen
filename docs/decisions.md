@@ -1180,3 +1180,11 @@ duplicate when its title and set of words match one in the library (before:
 title and first line only), so the same song from two programs is added once.
 The import report is a new property, `importReport`; `importDetails` is as
 before.
+## 2027-01-02: one context menu for every list and grid
+
+Right-click, the Menu key and Shift+F10 now open the same menu (`app/ui/ContextMenu.qml`) on every list and grid. Two earlier behaviours change:
+
+- Right-clicking a slide card opened the words editor at once; it now opens the menu, with "Edit words…" in it (the pencil still opens the editor directly).
+- Right-clicking a Scripture bookmark removed it at once; it now opens the menu, where "Remove bookmark" takes two clicks like other removals.
+
+The plan item's menu opens at the pointer (it opened at a fixed place in the panel). A right-click on a media or presentation card chooses it first, as on a song row. No earlier test relied on the old behaviours.

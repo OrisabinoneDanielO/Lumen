@@ -16,6 +16,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Delete it?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -181,7 +197,30 @@
     </message>
 </context>
 <context>
+    <name>ContextMenuEntry</name>
+    <message>
+        <source>Click again to remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sure?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CuesPopover</name>
+    <message>
+        <source>One frame earlier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One frame later</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>CUES · %1</source>
         <translation type="unfinished"></translation>
@@ -1278,6 +1317,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Show live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Choose the EasyWorship library to import:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1956,6 +2003,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>WITH LUMEN</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2239,6 +2290,10 @@
     </message>
     <message>
         <source>Back to its preset place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2813,6 +2868,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>No sets yet. Arrange the screens above, name the arrangement and save it, for example Sunday or Midweek.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2837,6 +2900,18 @@
     </message>
     <message>
         <source>%1: Space for the chapter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove bookmark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bookmark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3590,6 +3665,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Show live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>OpenLP services (*.osz *.osj)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4189,6 +4272,22 @@
 </context>
 <context>
     <name>SlideGridPanel</name>
+    <message>
+        <source>Show live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit words…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy text</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Layout</source>
         <translation type="unfinished"></translation>
@@ -5116,6 +5215,10 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Make default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The only theme for %1 can&apos;t be deleted.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5679,7 +5782,15 @@ Start a part with a label such as Verse 1 or Chorus, or leave it out and Lumen n
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Take off the stage display</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Show in a corner…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -50,6 +50,25 @@ GlassPopup {
         Qt.callLater(() => flick.contentY = Math.max(0, Math.min(newProp.y, flick.contentHeight - flick.height)))
     }
 
+    // A prop row's menu: its buttons, and Remove in two clicks.
+    function openPropMenu(row, x, y, keyboard) {
+        const index = row.index
+        const id = row.propId
+        rowMenu.popup(row, x, y, keyboard, [
+            { name: "propMenuShow", text: row.shown ? qsTr("Hide") : qsTr("Show"),
+              run: () => row.shown ? root.props.hide(index) : root.props.show(index) },
+            { name: "propMenuEdit", text: qsTr("Edit"),
+              run: () => root.openEdits = root.openEdits.indexOf(id) >= 0 ? root.openEdits.filter(i => i !== id)
+                                                                         : root.openEdits.concat([id]) },
+            { name: "propMenuRemove", text: qsTr("Remove"), danger: true, confirm: true,
+              run: () => root.props.remove(index) }
+        ])
+    }
+    ContextMenu {
+        id: rowMenu
+        objectName: "propMenu"
+    }
+
     property var pictures: []
     function refreshPictures() {
         const list = []
@@ -739,6 +758,10 @@ GlassPopup {
                                 }
                             }
                         }
+                    }
+                    ContextArea {
+                        z: 5
+                        onRequested: (x, y, keyboard) => root.openPropMenu(row, x, y, keyboard)
                     }
                 }
             }

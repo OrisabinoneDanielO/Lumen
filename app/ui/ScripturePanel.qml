@@ -3,6 +3,7 @@ import QtQuick.Controls.Basic as Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQuick.Window
+import "contextmenu.js" as ContextKeys
 
 // Scripture quick search (Ctrl+B), after design/mockups/Scripture.html, in a
 // window of its own: it stays open beside the operator window, so passages
@@ -90,6 +91,53 @@ Window {
         verseInput.text = parts.verse
         root.refresh()
     }
+    // The menus of the passages: verses, found verses, bookmarks and recent.
+    Shortcut {
+        sequences: ["Menu", "Shift+F10"]
+        onActivated: {
+            if (ContextKeys.openFocused(root.activeFocusItem))
+                return
+            const verse = verseRepeater.itemAt(root.scripture.page)
+            if (verse)
+                root.openVerseMenu(verse, 24, verse.height / 2, true)
+        }
+    }
+    function fillParts(hit) {
+        bookInput.text = hit.book
+        chapterInput.text = String(hit.chapter)
+        verseInput.text = String(hit.verse)
+        refresh()
+    }
+    function openVerseMenu(row, x, y, keyboard) {
+        const index = row.index
+        const text = row.modelData.label + " " + row.modelData.text
+        rowMenu.popup(row, x, y, keyboard, [
+            { name: "verseMenuShow", text: qsTr("Show live"), run: () => root.scripture.showSlide(index) },
+            { name: "verseMenuPreview", text: qsTr("Preview"), run: () => root.scripture.selectSlide(index) },
+            { name: "verseMenuAddToPlan", text: qsTr("Add to plan"), run: () => root.scripture.addToPlan() },
+            { name: "verseMenuBookmark", text: root.scripture.bookmarked ? qsTr("Remove bookmark") : qsTr("Bookmark"),
+              run: () => root.scripture.toggleBookmark() },
+            { name: "verseMenuCopy", text: qsTr("Copy text"), run: () => clipboard.put(text) }
+        ])
+    }
+    // A passage by its parts (a found verse, a bookmark or a recent one):
+    // nothing changes until an entry is chosen. `load` puts it in the three
+    // boxes.
+    function openPassageMenu(item, x, y, keyboard, load, extra) {
+        rowMenu.popup(item, x, y, keyboard, [
+            { name: "passageMenuShow", text: qsTr("Show live"),
+              run: () => { load(); root.scripture.showNow(); root.clickSelects = true } },
+            { name: "passageMenuPreview", text: qsTr("Preview"), run: () => { load(); root.scripture.preview() } },
+            { name: "passageMenuAddToPlan", text: qsTr("Add to plan"),
+              run: () => { load(); root.scripture.addToPlan() } }
+        ].concat(extra))
+    }
+    ContextMenu {
+        id: rowMenu
+        objectName: "scriptureMenu"
+    }
+    Clipboard { id: clipboard }
+
     function escaped(text) {
         return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     }
@@ -962,10 +1010,17 @@ Window {
                                 radius: 14
                                 fontSize: 11
                                 onClicked: root.setParts(modelData)
-                                // Right-click: no longer bookmarked.
-                                TapHandler {
-                                    acceptedButtons: Qt.RightButton
-                                    onTapped: root.scripture.removeBookmark(index)
+                                id: bookmarkChip
+                                ContextArea {
+                                    onRequested: (x, y, keyboard) => {
+                                        const at = bookmarkChip.index
+                                        const parts = bookmarkChip.modelData
+                                        root.openPassageMenu(bookmarkChip, x, y, keyboard, () => root.setParts(parts), [
+                                            { name: "passageMenuRemove", text: qsTr("Remove bookmark"),
+                                              danger: true, confirm: true,
+                                              run: () => root.scripture.removeBookmark(at) }
+                                        ])
+                                    }
                                 }
                             }
                         }
@@ -990,6 +1045,19 @@ Window {
                                 radius: 14
                                 fontSize: 11
                                 onClicked: root.setParts(modelData)
+                                id: recentChip
+                                ContextArea {
+                                    onRequested: (x, y, keyboard) => {
+                                        const parts = recentChip.modelData
+                                        root.openPassageMenu(recentChip, x, y, keyboard, () => root.setParts(parts), [
+                                            { name: "passageMenuBookmark", text: qsTr("Bookmark"), run: () => {
+                                                  root.setParts(parts)
+                                                  if (!root.scripture.bookmarked)
+                                                      root.scripture.toggleBookmark()
+                                              } }
+                                        ])
+                                    }
+                                }
                             }
                         }
                     }
@@ -1051,13 +1119,18 @@ Window {
                                     cursorShape: Qt.PointingHandCursor
                                     // Into the reference: the passage shows,
                                     // ready for Preview or Show live.
-                                    onClicked: {
-                                        bookInput.text = hitRow.modelData.book
-                                        chapterInput.text = String(hitRow.modelData.chapter)
-                                        verseInput.text = String(hitRow.modelData.verse)
-                                        root.refresh()
-                                    }
+                                    onClicked: root.fillParts(hitRow.modelData)
                                     onDoubleClicked: root.scripture.showNow()
+                                }
+                                ContextArea {
+                                    onRequested: (x, y, keyboard) => {
+                                        const hit = hitRow.modelData
+                                        const text = hit.label + " " + hit.text
+                                        root.openPassageMenu(hitRow, x, y, keyboard, () => root.fillParts(hit), [
+                                            { name: "passageMenuCopy", text: qsTr("Copy text"),
+                                              run: () => clipboard.put(text) }
+                                        ])
+                                    }
                                 }
                             }
                         }
@@ -1086,6 +1159,7 @@ Window {
                             color: Theme.textMuted
                         }
                         Repeater {
+                            id: verseRepeater
                             model: root.searching ? [] : root.scripture.slideRows
                             delegate: Rectangle {
                                 id: verseRow
@@ -1130,6 +1204,9 @@ Window {
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: root.scripture.selectSlide(verseRow.index)
                                     onDoubleClicked: root.scripture.showSlide(verseRow.index)
+                                }
+                                ContextArea {
+                                    onRequested: (x, y, keyboard) => root.openVerseMenu(verseRow, x, y, keyboard)
                                 }
                             }
                         }

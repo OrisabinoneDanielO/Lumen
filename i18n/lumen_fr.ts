@@ -16,6 +16,22 @@
         <translation>Renommer</translation>
     </message>
     <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Lecture</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Monter</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Descendre</translation>
+    </message>
+    <message>
         <source>Delete</source>
         <translation>Supprimer</translation>
     </message>
@@ -181,7 +197,30 @@
     </message>
 </context>
 <context>
+    <name>ContextMenuEntry</name>
+    <message>
+        <source>Click again to remove</source>
+        <translation>Cliquez encore pour retirer</translation>
+    </message>
+    <message>
+        <source>Sure?</source>
+        <translation>Sûr ?</translation>
+    </message>
+</context>
+<context>
     <name>CuesPopover</name>
+    <message>
+        <source>One frame earlier</source>
+        <translation>Une image plus tôt</translation>
+    </message>
+    <message>
+        <source>One frame later</source>
+        <translation>Une image plus tard</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
     <message>
         <source>CUES · %1</source>
         <translation>REPÈRES · %1</translation>
@@ -1254,6 +1293,14 @@
         <translation>Aucun chant pour l&apos;instant. Importez des chants pour constituer votre bibliothèque.</translation>
     </message>
     <message>
+        <source>Show live</source>
+        <translation>Afficher en direct</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
         <source>Choose the EasyWorship library to import:</source>
         <translation>Choisissez la bibliothèque EasyWorship à importer :</translation>
     </message>
@@ -1956,6 +2003,10 @@
         <translation>Masquer l&apos;image</translation>
     </message>
     <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
         <source>WITH LUMEN</source>
         <translation>AVEC LUMEN</translation>
     </message>
@@ -2240,6 +2291,10 @@
     <message>
         <source>Back to its preset place</source>
         <translation>Revenir à sa place prédéfinie</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
     </message>
     <message>
         <source>Small</source>
@@ -2809,6 +2864,14 @@
         <translation>Plus</translation>
     </message>
     <message>
+        <source>Use</source>
+        <translation>Utiliser</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
         <source>Done</source>
         <translation>Terminé</translation>
     </message>
@@ -2838,6 +2901,18 @@
     <message>
         <source>%1: Space for the chapter</source>
         <translation>%1 : Espace pour le chapitre</translation>
+    </message>
+    <message>
+        <source>Remove bookmark</source>
+        <translation>Retirer le signet</translation>
+    </message>
+    <message>
+        <source>Bookmark</source>
+        <translation>Ajouter un signet</translation>
+    </message>
+    <message>
+        <source>Copy text</source>
+        <translation>Copier le texte</translation>
     </message>
     <message>
         <source>Scripture</source>
@@ -3542,6 +3617,14 @@
         <translation>Supprimer le plan</translation>
     </message>
     <message>
+        <source>Show live</source>
+        <translation>Afficher en direct</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Aperçu</translation>
+    </message>
+    <message>
         <source>OpenLP services (*.osz *.osj)</source>
         <translation>Services OpenLP (*.osz *.osj)</translation>
     </message>
@@ -4189,6 +4272,22 @@
 </context>
 <context>
     <name>SlideGridPanel</name>
+    <message>
+        <source>Show live</source>
+        <translation>Afficher en direct</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Aperçu</translation>
+    </message>
+    <message>
+        <source>Edit words…</source>
+        <translation>Modifier les paroles…</translation>
+    </message>
+    <message>
+        <source>Copy text</source>
+        <translation>Copier le texte</translation>
+    </message>
     <message>
         <source>Layout</source>
         <translation>Disposition</translation>
@@ -5119,6 +5218,10 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Supprimer le thème…</translation>
     </message>
     <message>
+        <source>Make default</source>
+        <translation>Définir par défaut</translation>
+    </message>
+    <message>
         <source>The only theme for %1 can&apos;t be deleted.</source>
         <translation>Le seul thème pour %1 ne peut pas être supprimé.</translation>
     </message>
@@ -5682,8 +5785,16 @@ Commencez une partie par un nom comme Verse 1 ou Chorus, ou laissez Lumen la nom
         <translation>Sur le retour scène</translation>
     </message>
     <message>
+        <source>Take off the stage display</source>
+        <translation>Retirer de l’écran de scène</translation>
+    </message>
+    <message>
         <source>Show in a corner…</source>
         <translation>Afficher dans un coin…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
     </message>
     <message>
         <source>Counts down a number of minutes from when you start it (a sermon, an offering).</source>

@@ -12,7 +12,8 @@ Rectangle {
     required property url thumbnail // media slides: a picture of the video or image
     property var elements: []        // a slide laid out by position: drawn as it is
     signal clicked()
-    signal editRequested() // right-click or the pencil: fix the words here
+    signal editRequested() // the menu or the pencil: fix the words here
+    signal contextRequested(real x, real y, bool keyboard) // right-click: its menu
     property bool editable: false
     property string status // "live", "next" or ""
 
@@ -143,15 +144,10 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: mouse => {
-            if (mouse.button === Qt.RightButton) {
-                if (root.editable)
-                    root.editRequested()
-            } else {
-                root.clicked()
-            }
-        }
+        onClicked: root.clicked()
+    }
+    ContextArea {
+        onRequested: (x, y, keyboard) => root.contextRequested(x, y, keyboard)
     }
 
     // Shown while pointed at: edit this slide's words.

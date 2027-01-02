@@ -8,6 +8,11 @@ import QtQuick.Window
 // screens is connected; Plan ▾ → Screens… opens it later.
 GlassPopup {
     id: root
+    ContextMenu {
+        id: rowMenu
+        objectName: "screenSetMenu"
+    }
+
 
     required property QtObject setup
     signal closeRequested()
@@ -279,6 +284,14 @@ GlassPopup {
                             objectName: "screenSet-" + setChip.modelData
                             text: setChip.modelData
                             onClicked: root.setup.recallSet(setChip.modelData)
+                            ContextArea {
+                                onRequested: (x, y, keyboard) => rowMenu.popup(parent, x, y, keyboard, [
+                                    { name: "screenSetMenuUse", text: qsTr("Use"),
+                                      run: () => root.setup.recallSet(setChip.modelData) },
+                                    { name: "screenSetMenuRemove", text: qsTr("Remove"), danger: true, confirm: true,
+                                      run: () => root.setup.deleteSet(setChip.modelData) }
+                                ])
+                            }
                         }
                         RemoveButton {
                             objectName: "screenSetDelete-" + setChip.modelData

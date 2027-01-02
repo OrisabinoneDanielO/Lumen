@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
+import "contextmenu.js" as ContextKeys
 
 // Main operator window, laid out as design/mockups/Main.html. Everything it
 // shows and does goes through the OperatorController.
@@ -123,6 +124,21 @@ Window {
     // The glass backdrop, behind everything while glass is on (GlassPanel
     // finds it here). Loaded by URL: it needs QtQuick.Effects.
     readonly property Item glassBackdrop: glassBackdropLoader.item
+    // Clicks on it go through an open context menu (ContextMenu.qml).
+    readonly property Item alwaysClickable: toolbar
+    // The list last clicked ("plan", "slides" or "library"): the Menu key
+    // opens the menu of its chosen item.
+    property string menuList: "plan"
+    function openKeyboardMenu() {
+        if (ContextKeys.openFocused(activeFocusItem))
+            return
+        if (menuList === "library")
+            library.openChosenMenu()
+        else if (menuList === "slides" && slideGrid.visible)
+            slideGrid.openChosenSlideMenu()
+        else
+            planPanel.openChosenItemMenu()
+    }
     Loader {
         id: glassBackdropLoader
         objectName: "glassBackdropLoader"
@@ -536,6 +552,12 @@ Window {
         return closed
     }
 
+    Shortcut {
+        sequences: ["Menu", "Shift+F10"]
+        enabled: !(window.screenSetup && window.screenSetup.open)
+        onActivated: window.openKeyboardMenu()
+    }
+
     FocusScope {
         id: keyRoot
         objectName: "keyRoot"
@@ -642,7 +664,7 @@ Window {
                     Layout.preferredWidth: window.planWidth
                     Layout.fillHeight: true
                     controller: window.controller
-                    onItemClicked: keyRoot.forceActiveFocus()
+                    onItemClicked: { window.menuList = "plan"; keyRoot.forceActiveFocus() }
                     onPreServiceCheckRequested: window.openPopover(preServicePopover, window.preServiceCheck !== null)
                     onShareRequested: window.openPopover(sharePopover, window.sharing !== null)
                     onRemoteRequested: window.openPopover(remotePopover, window.remote !== null)
@@ -683,7 +705,7 @@ Window {
                     Layout.fillHeight: true
                     controller: window.controller
                     cuesAvailable: window.cues !== null && window.cues.available
-                    onSlideClicked: keyRoot.forceActiveFocus()
+                    onSlideClicked: { window.menuList = "slides"; keyRoot.forceActiveFocus() }
                     onCuesRequested: cuesPopover.active = !cuesPopover.active
                 }
 
@@ -753,7 +775,7 @@ Window {
                     themesAvailable: window.themes !== null
                     onSearchDone: keyRoot.forceActiveFocus()
                     // A row or card clicked: the keyboard goes back to the show.
-                    onPicked: keyRoot.forceActiveFocus()
+                    onPicked: { window.menuList = "library"; keyRoot.forceActiveFocus() }
                     onThemesRequested: {
                         if (themePanel.item)
                             themePanel.item.show()

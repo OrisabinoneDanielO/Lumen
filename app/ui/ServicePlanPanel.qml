@@ -124,6 +124,22 @@ Rectangle {
         itemMenuFor = -1
         return open
     }
+    onItemMenuForChanged: if (itemMenuFor < 0) itemMenu.close()
+    // A plan item's menu, at a point in its row.
+    function openItemMenu(row, x, y, keyboard) {
+        if (!row)
+            return
+        menuPage = ""
+        // (The entries show for this item before the keyboard looks for the first.)
+        itemMenu.close()
+        itemMenuFor = row.index
+        itemMenu.popup(row, x, y, keyboard)
+    }
+    function openChosenItemMenu() {
+        const row = planRepeater.itemAt(controller.currentItem)
+        if (row)
+            openItemMenu(row, Math.min(24, row.width / 2), row.height / 2, true)
+    }
 
     function openInput(action, prompt, text, item) {
         inputAction = action
@@ -153,63 +169,7 @@ Rectangle {
     }
 
     // One line of a menu.
-    component MenuEntry: Rectangle {
-        id: entry
-        property string text
-        property string detail
-        property bool danger: false
-        signal triggered()
-        width: parent ? parent.width : 0
-        // 30 (32 before Appearance was added: the menu keeps its length);
-        // a name too long for a narrow panel wraps onto a second line.
-        height: Math.max(30, entryLabel.implicitHeight + 10)
-        radius: 6
-        color: entryMouse.containsMouse ? Theme.raised : "transparent"
-        opacity: enabled ? 1 : 0.4 // e.g. Rename with no plan open
-        Accessible.role: Accessible.MenuItem
-        Accessible.name: text
-        Accessible.onPressAction: entry.triggered()
-        activeFocusOnTab: visible
-        Keys.onReturnPressed: entry.triggered()
-        Keys.onEnterPressed: entry.triggered()
-        Rectangle {
-            objectName: "focusRing"
-            visible: entry.activeFocus
-            anchors.fill: parent
-            radius: entry.radius
-            color: "transparent"
-            border.width: Theme.focusRingWidth
-            border.color: Theme.focusRing
-        }
-        LText {
-            id: entryLabel
-            anchors.left: parent.left
-            anchors.leftMargin: 10
-            anchors.right: entryDetail.left
-            anchors.verticalCenter: parent.verticalCenter
-            wrapMode: Text.WordWrap
-            elide: Text.ElideNone
-            text: entry.text
-            font.pixelSize: 12
-            color: entry.danger ? Theme.liveText : Theme.text
-        }
-        LText {
-            id: entryDetail
-            anchors.right: parent.right
-            anchors.rightMargin: 10
-            anchors.verticalCenter: parent.verticalCenter
-            text: entry.detail
-            font.pixelSize: 11
-            color: Theme.textMuted
-        }
-        MouseArea {
-            id: entryMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: entry.triggered()
-        }
-    }
+    component MenuEntry: ContextMenuEntry {}
 
     color: Theme.panelFill
 
@@ -465,7 +425,7 @@ Rectangle {
                             id: rowMouse
                             anchors.fill: parent
                             hoverEnabled: true
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            acceptedButtons: Qt.LeftButton
                             cursorShape: Qt.PointingHandCursor
                             // Dragged up or down: the item moves there.
                             property point pressAt
@@ -492,13 +452,6 @@ Rectangle {
                             onClicked: mouse => {
                                 if (dragged)
                                     return
-                                if (mouse.button === Qt.RightButton) {
-                                    root.menuPage = ""
-                                    root.itemMenuFor = planRow.index
-                                    itemMenu.y = Math.min(planRow.mapToItem(root, 0, planRow.height).y,
-                                                          root.height - itemMenu.height - 8)
-                                    return
-                                }
                                 root.itemMenuFor = -1
                                 root.controller.selectItem(planRow.index)
                                 root.itemClicked(planRow.index)
@@ -508,6 +461,9 @@ Rectangle {
                                 if (mouse.button === Qt.LeftButton)
                                     root.controller.playItem(planRow.index)
                             }
+                        }
+                        ContextArea {
+                            onRequested: (x, y, keyboard) => root.openItemMenu(planRow, x, y, keyboard)
                         }
                     }
                 }
@@ -644,12 +600,9 @@ Rectangle {
     // Clicking outside a menu closes it.
     MouseArea {
         anchors.fill: parent
-        visible: root.menuPage !== "" || root.itemMenuFor >= 0
+        visible: root.menuPage !== ""
         z: 9
-        onClicked: {
-            root.menuPage = ""
-            root.itemMenuFor = -1
-        }
+        onClicked: root.menuPage = ""
     }
 
     // The plan menu.
@@ -1595,78 +1548,91 @@ Rectangle {
     }
 
     // An item's menu (right-click).
-    GlassPopup {
+    ContextMenu {
         id: itemMenu
         objectName: "itemMenu"
-        visible: root.itemMenuFor >= 0
-        z: 10
-        x: 24
-        width: Math.min(220, root.width - 48)
-        height: itemColumn.implicitHeight + 12
-        solidRadius: 8
-        growFrom: Item.TopLeft
+        width: 220
+        onVisibleChanged: if (!visible) root.itemMenuFor = -1
 
-        Column {
-            id: itemColumn
-            anchors.fill: parent
-            anchors.margins: 6
-            MenuEntry {
-                objectName: "itemMoveUp"
-                text: qsTr("Move up")
-                visible: root.itemMenuFor > 0
-                onTriggered: {
-                    root.controller.moveItem(root.itemMenuFor, root.itemMenuFor - 1)
-                    root.itemMenuFor = -1
-                }
+        // As a click and a double-click on the row (a header has no slides).
+        MenuEntry {
+            objectName: "itemShow"
+            text: qsTr("Show live")
+            visible: root.itemMenuFor >= 0 && root.controller.mode === "show"
+                     && !root.controller.plan.get(root.itemMenuFor).header
+            onTriggered: {
+                const item = root.itemMenuFor
+                root.itemMenuFor = -1
+                root.controller.playItem(item)
             }
-            MenuEntry {
-                objectName: "itemMoveDown"
-                text: qsTr("Move down")
-                visible: root.itemMenuFor >= 0 && root.itemMenuFor < root.controller.plan.count - 1
-                onTriggered: {
-                    root.controller.moveItem(root.itemMenuFor, root.itemMenuFor + 1)
-                    root.itemMenuFor = -1
-                }
+        }
+        MenuEntry {
+            objectName: "itemPreview"
+            text: qsTr("Preview")
+            visible: root.itemMenuFor >= 0 && !root.controller.plan.get(root.itemMenuFor).header
+            onTriggered: {
+                const item = root.itemMenuFor
+                root.itemMenuFor = -1
+                root.controller.selectItem(item)
+                root.itemClicked(item)
             }
-            MenuEntry {
-                objectName: "itemEditWords"
-                text: qsTr("Edit words…")
-                visible: root.itemMenuFor >= 0 && root.controller.plan.get(root.itemMenuFor).kind === "SONG"
-                onTriggered: {
-                    const item = root.itemMenuFor
-                    root.itemMenuFor = -1
-                    root.controller.songWords.openPlanItem(item)
-                }
+        }
+        MenuEntry {
+            objectName: "itemMoveUp"
+            text: qsTr("Move up")
+            visible: root.itemMenuFor > 0
+            onTriggered: {
+                root.controller.moveItem(root.itemMenuFor, root.itemMenuFor - 1)
+                root.itemMenuFor = -1
             }
-            MenuEntry {
-                objectName: "itemNotes"
-                text: qsTr("Notes…")
-                onTriggered: {
-                    const item = root.itemMenuFor
-                    root.itemMenuFor = -1
-                    root.openInput("notes", qsTr("Notes for this item"),
-                                   root.controller.plan.get(item).notes, item)
-                }
+        }
+        MenuEntry {
+            objectName: "itemMoveDown"
+            text: qsTr("Move down")
+            visible: root.itemMenuFor >= 0 && root.itemMenuFor < root.controller.plan.count - 1
+            onTriggered: {
+                root.controller.moveItem(root.itemMenuFor, root.itemMenuFor + 1)
+                root.itemMenuFor = -1
             }
-            MenuEntry {
-                objectName: "itemLength"
-                text: qsTr("Length…")
-                detail: root.itemMenuFor >= 0 ? root.controller.itemLength(root.itemMenuFor) : ""
-                onTriggered: {
-                    const item = root.itemMenuFor
-                    root.itemMenuFor = -1
-                    root.openInput("length", qsTr("Length, for the run sheet (e.g. 5 or 4:30)"),
-                                   root.controller.itemLength(item).replace(" min", ""), item)
-                }
+        }
+        MenuEntry {
+            objectName: "itemEditWords"
+            text: qsTr("Edit words…")
+            visible: root.itemMenuFor >= 0 && root.controller.plan.get(root.itemMenuFor).kind === "SONG"
+            onTriggered: {
+                const item = root.itemMenuFor
+                root.itemMenuFor = -1
+                root.controller.songWords.openPlanItem(item)
             }
-            MenuEntry {
-                objectName: "itemRemove"
-                text: qsTr("Remove from plan")
-                danger: true
-                onTriggered: {
-                    root.controller.removeItem(root.itemMenuFor)
-                    root.itemMenuFor = -1
-                }
+        }
+        MenuEntry {
+            objectName: "itemNotes"
+            text: qsTr("Notes…")
+            onTriggered: {
+                const item = root.itemMenuFor
+                root.itemMenuFor = -1
+                root.openInput("notes", qsTr("Notes for this item"),
+                               root.controller.plan.get(item).notes, item)
+            }
+        }
+        MenuEntry {
+            objectName: "itemLength"
+            text: qsTr("Length…")
+            detail: root.itemMenuFor >= 0 ? root.controller.itemLength(root.itemMenuFor) : ""
+            onTriggered: {
+                const item = root.itemMenuFor
+                root.itemMenuFor = -1
+                root.openInput("length", qsTr("Length, for the run sheet (e.g. 5 or 4:30)"),
+                               root.controller.itemLength(item).replace(" min", ""), item)
+            }
+        }
+        MenuEntry {
+            objectName: "itemRemove"
+            text: qsTr("Remove from plan")
+            danger: true
+            onTriggered: {
+                root.controller.removeItem(root.itemMenuFor)
+                root.itemMenuFor = -1
             }
         }
     }

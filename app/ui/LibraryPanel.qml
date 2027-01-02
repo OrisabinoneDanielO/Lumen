@@ -22,7 +22,7 @@ Rectangle {
     // What follows the pointer while dragging onto the plan (Main.qml).
     property Item dragGhost: null
     // The import details boxes, for the window's click-outside rule.
-    readonly property var openMenus: [details, deckDetails, addMenu, songMenu, mediaMenu, easyWorship].filter(m => m.visible)
+    readonly property var openMenus: [details, deckDetails, addMenu, songMenu, mediaMenu, cardMenu, easyWorship].filter(m => m.visible)
     function closeMenus() {
         const open = openMenus.length > 0
         details.visible = false
@@ -31,6 +31,7 @@ Rectangle {
         songMenu.visible = false
         mediaMenu.visible = false
         easyWorship.visible = false
+        cardMenu.visible = false
         return open
     }
     Connections {
@@ -144,6 +145,7 @@ Rectangle {
         property string title
         property url thumbnail
         property string badge
+        signal contextRequested(real x, real y, bool keyboard)
         property bool selected: false
         property string dragSource // "media" or "deck"
         property int dragRow: -1
@@ -203,6 +205,9 @@ Rectangle {
             onDoubleTapped: card.doubleClicked()
             onContainsMouseChanged: if (containsMouse) card.hovered()
         }
+        ContextArea {
+            onRequested: (x, y, keyboard) => card.contextRequested(x, y, keyboard)
+        }
     }
 
     component TableRow: Rectangle {
@@ -216,7 +221,7 @@ Rectangle {
         signal doubleClicked()
         signal clicked()
         signal headerClicked(int column)
-        signal contextRequested(real x, real y) // right-click, in the row's own coordinates
+        signal contextRequested(real x, real y, bool keyboard) // the menu, in the row's own coordinates
 
         width: parent ? parent.width : 0
         height: header ? 34 : 30
@@ -262,44 +267,13 @@ Rectangle {
             onTapped: tableRow.clicked()
             onDoubleTapped: tableRow.doubleClicked()
         }
-        MouseArea {
-            anchors.fill: parent
+        ContextArea {
             enabled: !tableRow.header
-            acceptedButtons: Qt.RightButton
-            onClicked: mouse => tableRow.contextRequested(mouse.x, mouse.y)
+            onRequested: (x, y, keyboard) => tableRow.contextRequested(x, y, keyboard)
         }
     }
 
-    // One line of a menu (the "+" and "⋯" menus under the song table).
-    component MenuEntry: Rectangle {
-        id: entry
-        property string text
-        signal triggered()
-        width: parent ? parent.width : 0
-        height: 30
-        radius: 6
-        color: entryMouse.containsMouse && enabled ? Theme.raised : "transparent"
-        opacity: enabled ? 1 : 0.45
-        Accessible.role: Accessible.MenuItem
-        Accessible.name: text
-        Accessible.onPressAction: if (enabled) entry.triggered()
-        LText {
-            anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
-            verticalAlignment: Text.AlignVCenter
-            text: entry.text
-            font.pixelSize: Theme.fontCaption
-        }
-        MouseArea {
-            id: entryMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            enabled: entry.enabled
-            cursorShape: Qt.PointingHandCursor
-            onClicked: entry.triggered()
-        }
-    }
+    component MenuEntry: ContextMenuEntry {}
 
     color: Theme.panelFill
 
@@ -603,17 +577,7 @@ Rectangle {
                     tip: qsTr("More media actions")
                     variant: mediaMenu.visible ? "primary" : "default"
                     fontSize: 15
-                    onClicked: {
-                        if (mediaMenu.visible) {
-                            mediaMenu.visible = false
-                            return
-                        }
-                        const at = mediaMoreButton.mapToItem(root, mediaMoreButton.width, 0)
-                        mediaMenu.x = Math.max(4, Math.min(root.width - mediaMenu.width - 4, at.x - mediaMenu.width))
-                        // Over the plan and slides above, where there is room.
-                        mediaMenu.y = at.y - mediaMenu.height - 4
-                        mediaMenu.visible = true
-                    }
+                    onClicked: mediaMenu.popupAbove(mediaMoreButton)
                 }
                 LText {
                     objectName: "deckSummary"
@@ -1444,13 +1408,13 @@ Rectangle {
                                 root.controller.showSong(index)
                         }
                         onDoubleClicked: root.controller.playSong(index)
-                        onContextRequested: (x, y) => {
+                        onContextRequested: (x, y, keyboard) => {
                             root.picked()
                             if (root.previewOnly)
                                 root.controller.previewLibraryItem("song", index)
                             else
                                 root.controller.showSong(index)
-                            root.openMenuAt(songMenu, songRow, x, y)
+                            songMenu.popup(songRow, x, y, keyboard)
                         }
                     }
                 }
@@ -1479,7 +1443,7 @@ Rectangle {
                         variant: addMenu.visible ? "primary" : "default"
                         implicitWidth: 30
                         fontSize: 15
-                        onClicked: root.openMenuAt(addMenu, addButton, 0, 0)
+                        onClicked: { songMenu.close(); addMenu.popupAbove(addButton) }
                     }
                     LButton {
                         size: "small"
@@ -1492,7 +1456,7 @@ Rectangle {
                         variant: songMenu.visible ? "primary" : "default"
                         implicitWidth: 30
                         fontSize: 15
-                        onClicked: root.openMenuAt(songMenu, moreButton, 0, 0)
+                        onClicked: { addMenu.close(); songMenu.popupAbove(moreButton) }
                     }
                 }
             }
@@ -1515,8 +1479,10 @@ Rectangle {
                 spacing: 10
 
                 Repeater {
+                    id: mediaRepeater
                     model: root.controller.media
                     delegate: Card {
+                        id: mediaCard
                         required property int index
                         required title
                         required thumbnail
@@ -1542,6 +1508,7 @@ Rectangle {
                         }
                         onDoubleClicked: root.controller.playMedia(index)
                         onHovered: root.controller.preloadMedia(index)
+                        onContextRequested: (x, y, keyboard) => root.openMediaMenu(mediaCard, x, y, keyboard)
                     }
                 }
             }
@@ -1563,8 +1530,10 @@ Rectangle {
                 spacing: 10
 
                 Repeater {
+                    id: deckRepeater
                     model: root.controller.decks
                     delegate: Card {
+                        id: deckCard
                         required property int index
                         required title
                         required thumbnail
@@ -1580,6 +1549,7 @@ Rectangle {
                                 root.controller.showDeck(index)
                             root.controller.previewLibraryItem("deck", index)
                         }
+                        onContextRequested: (x, y, keyboard) => root.openDeckMenu(deckCard, x, y, keyboard)
                     }
                 }
             }
@@ -1611,167 +1581,189 @@ Rectangle {
         color: Theme.textMuted
     }
 
-    // Opens a menu above (or, from a right-click, at) the control that asked.
-    function openMenuAt(menu, from, x, y) {
-        const other = menu === addMenu ? songMenu : addMenu
-        other.visible = false
-        if (menu.visible) {
-            menu.visible = false
-            return
+    // A right-click (or the Menu key) on a video or picture card: it is
+    // chosen, as by a click, and its menu opens.
+    function openMediaMenu(card, x, y, keyboard) {
+        const row = card.index
+        const kind = card.kind
+        root.picked()
+        if (!root.previewOnly)
+            root.controller.showMedia(row)
+        root.controller.previewLibraryItem("media", row)
+        const show = root.controller.mode === "show"
+        const picture = kind !== "audio"
+        cardMenu.popup(card, x, y, keyboard, [
+            { name: "cardShow", text: qsTr("Show live"), visible: show,
+              run: () => root.controller.playMedia(row) },
+            { name: "cardAddToPlan", text: qsTr("Add to plan"), run: () => root.controller.addMediaToPlan(row) },
+            { name: "cardAsBackground", text: qsTr("Use as background"), visible: show && picture,
+              run: () => root.controller.useAsBackground(row) },
+            { name: "cardForAllSongs", text: qsTr("For all songs"), visible: picture,
+              run: () => root.controller.useForAllSongs(row) },
+            { name: "cardForAllScriptures", text: qsTr("For all scriptures"), visible: picture,
+              run: () => root.controller.useForAllScriptures(row) },
+            { name: "cardAsLogo", text: qsTr("Use as logo"), visible: picture,
+              run: () => root.controller.useAsLogo(row) },
+            { name: "cardResetLogo", text: qsTr("Reset logo"), visible: root.controller.logoMedia !== "",
+              run: () => root.controller.resetLogo() },
+            { name: "cardRemove", text: qsTr("Remove"), danger: true, confirm: true,
+              run: () => root.controller.removeMedia(row) }
+        ])
+    }
+    function openDeckMenu(card, x, y, keyboard) {
+        const row = card.index
+        root.picked()
+        if (!root.previewOnly)
+            root.controller.showDeck(row)
+        root.controller.previewLibraryItem("deck", row)
+        cardMenu.popup(card, x, y, keyboard, [
+            { name: "deckShow", text: qsTr("Show live"), visible: root.controller.mode === "show",
+              run: () => { if (root.controller.showDeck(row)) root.controller.goLive(0) } },
+            { name: "deckMenuToPlan", text: qsTr("Add to plan"), run: () => root.controller.addDeckToPlan(row) }
+        ])
+    }
+    // The Menu key: the menu of the chosen song or card.
+    function openChosenMenu() {
+        if (page === 0) {
+            if (controller.chosenSong >= 0) {
+                songTable.positionViewAtIndex(controller.chosenSong, ListView.Contain)
+                songTable.forceLayout()
+            }
+            const row = songTable.itemAtIndex(controller.chosenSong)
+            if (row)
+                songMenu.popup(row, Math.min(24, row.width / 2), row.height / 2, true)
+        } else if (page === 2) {
+            const card = mediaRepeater.itemAt(mediaRow)
+            if (card)
+                openMediaMenu(card, 24, card.height / 2, true)
+        } else if (page === 3) {
+            const card = deckRepeater.itemAt(deckRow)
+            if (card)
+                openDeckMenu(card, 24, card.height / 2, true)
         }
-        const at = from.mapToItem(root, x, y)
-        const rightClick = from !== addButton && from !== moreButton
-        menu.x = Math.max(4, Math.min(root.width - menu.width - 4, rightClick ? at.x : at.x + from.width - menu.width))
-        menu.y = Math.max(4, Math.min(root.height - menu.height - 4, rightClick ? at.y : at.y - menu.height - 4))
-        menu.visible = true
+    }
+    ContextMenu {
+        id: cardMenu
+        objectName: "libraryCardMenu"
     }
 
     // The Media tab's "⋯" (narrow windows).
-    GlassPopup {
+    ContextMenu {
         id: mediaMenu
         objectName: "libraryMediaMenu"
-        visible: false
-        z: 20
         width: 220
-        height: mediaColumn.implicitHeight + 12
-        solidRadius: 8
-        growFrom: Item.BottomRight
-        Column {
-            id: mediaColumn
-            x: 6
-            y: 6
-            width: parent.width - 12
-            spacing: 2
-            MenuEntry {
-                objectName: root.mediaFold ? "useForAllSongs" : ""
-                text: qsTr("For all songs")
-                enabled: root.mediaRow >= 0
-                onTriggered: { mediaMenu.visible = false; root.controller.useForAllSongs(root.mediaRow) }
-            }
-            MenuEntry {
-                objectName: root.mediaFold ? "useForAllScriptures" : ""
-                text: qsTr("For all scriptures")
-                enabled: root.mediaRow >= 0
-                onTriggered: { mediaMenu.visible = false; root.controller.useForAllScriptures(root.mediaRow) }
-            }
-            MenuEntry {
-                objectName: root.mediaFold ? "useAsLogo" : ""
-                text: qsTr("Use as logo")
-                enabled: root.mediaRow >= 0
-                onTriggered: { mediaMenu.visible = false; root.controller.useAsLogo(root.mediaRow) }
-            }
-            MenuEntry {
-                objectName: root.mediaFold ? "resetLogo" : ""
-                visible: root.controller.logoMedia !== ""
-                text: qsTr("Reset logo")
-                onTriggered: { mediaMenu.visible = false; root.controller.resetLogo() }
-            }
-            Row {
-                objectName: root.mediaFold ? "mediaSizeRow" : ""
-                spacing: 4
-                Repeater {
-                    model: [{ w: 120, t: qsTr("S") }, { w: 168, t: qsTr("M") }, { w: 230, t: qsTr("L") }, { w: 300, t: qsTr("XL") }]
-                    delegate: LButton {
-                        required property var modelData
-                        size: "small"
-                        objectName: root.mediaFold ? "mediaSize-" + modelData.t : ""
-                        text: modelData.t
-                        variant: root.controller.mediaTileWidth === modelData.w ? "primary" : "default"
-                        onClicked: root.controller.mediaTileWidth = modelData.w
-                    }
+        MenuEntry {
+            objectName: root.mediaFold ? "useForAllSongs" : ""
+            text: qsTr("For all songs")
+            enabled: root.mediaRow >= 0
+            onTriggered: { mediaMenu.visible = false; root.controller.useForAllSongs(root.mediaRow) }
+        }
+        MenuEntry {
+            objectName: root.mediaFold ? "useForAllScriptures" : ""
+            text: qsTr("For all scriptures")
+            enabled: root.mediaRow >= 0
+            onTriggered: { mediaMenu.visible = false; root.controller.useForAllScriptures(root.mediaRow) }
+        }
+        MenuEntry {
+            objectName: root.mediaFold ? "useAsLogo" : ""
+            text: qsTr("Use as logo")
+            enabled: root.mediaRow >= 0
+            onTriggered: { mediaMenu.visible = false; root.controller.useAsLogo(root.mediaRow) }
+        }
+        MenuEntry {
+            objectName: root.mediaFold ? "resetLogo" : ""
+            visible: root.controller.logoMedia !== ""
+            text: qsTr("Reset logo")
+            onTriggered: { mediaMenu.visible = false; root.controller.resetLogo() }
+        }
+        Row {
+            objectName: root.mediaFold ? "mediaSizeRow" : ""
+            spacing: 4
+            Repeater {
+                model: [{ w: 120, t: qsTr("S") }, { w: 168, t: qsTr("M") }, { w: 230, t: qsTr("L") }, { w: 300, t: qsTr("XL") }]
+                delegate: LButton {
+                    required property var modelData
+                    size: "small"
+                    objectName: root.mediaFold ? "mediaSize-" + modelData.t : ""
+                    text: modelData.t
+                    variant: root.controller.mediaTileWidth === modelData.w ? "primary" : "default"
+                    onClicked: root.controller.mediaTileWidth = modelData.w
                 }
             }
-            RemoveButton {
-                objectName: root.mediaFold ? "removeMedia" : ""
-                enabled: root.mediaRow >= 0
-                onConfirmed: { mediaMenu.visible = false; root.controller.removeMedia(root.mediaRow) }
-            }
+        }
+        RemoveButton {
+            objectName: root.mediaFold ? "removeMedia" : ""
+            enabled: root.mediaRow >= 0
+            onConfirmed: { mediaMenu.visible = false; root.controller.removeMedia(root.mediaRow) }
         }
     }
 
     // "+": a new song or an import.
-    GlassPopup {
+    ContextMenu {
         id: addMenu
         objectName: "libraryAddMenu"
-        visible: false
-        z: 20
         width: 190
-        height: addColumn.implicitHeight + 12
-        solidRadius: 8
-        growFrom: Item.BottomRight
-        Column {
-            id: addColumn
-            x: 6
-            y: 6
-            width: parent.width - 12
-            spacing: 2
-            MenuEntry {
-                objectName: root.compactActions ? "newSongButton" : ""
-                text: qsTr("New song…")
-                onTriggered: { addMenu.visible = false; root.controller.songWords.openNew() }
-            }
-            MenuEntry {
-                objectName: root.compactActions ? "importSongs" : ""
-                text: qsTr("Import songs…")
-                onTriggered: { addMenu.visible = false; fileDialog.active = true }
-            }
-            MenuEntry {
-                objectName: root.compactActions ? "importFolder" : ""
-                text: qsTr("Import folder…")
-                onTriggered: { addMenu.visible = false; folderDialog.active = true }
-            }
-            MenuEntry {
-                objectName: root.compactActions ? "findEasyWorship" : ""
-                text: qsTr("From EasyWorship…")
-                onTriggered: { addMenu.visible = false; easyWorship.openFinder() }
-            }
+        MenuEntry {
+            objectName: root.compactActions ? "newSongButton" : ""
+            text: qsTr("New song…")
+            onTriggered: { addMenu.visible = false; root.controller.songWords.openNew() }
+        }
+        MenuEntry {
+            objectName: root.compactActions ? "importSongs" : ""
+            text: qsTr("Import songs…")
+            onTriggered: { addMenu.visible = false; fileDialog.active = true }
+        }
+        MenuEntry {
+            objectName: root.compactActions ? "importFolder" : ""
+            text: qsTr("Import folder…")
+            onTriggered: { addMenu.visible = false; folderDialog.active = true }
+        }
+        MenuEntry {
+            objectName: root.compactActions ? "findEasyWorship" : ""
+            text: qsTr("From EasyWorship…")
+            onTriggered: { addMenu.visible = false; easyWorship.openFinder() }
         }
     }
     // "⋯" and a right-click on a row: what can be done with the chosen song.
-    GlassPopup {
+    ContextMenu {
         id: songMenu
         objectName: "librarySongMenu"
-        visible: false
-        z: 20
         width: 230
-        height: songColumn.implicitHeight + 12
-        solidRadius: 8
-        growFrom: Item.BottomRight
-        Column {
-            id: songColumn
-            x: 6
-            y: 6
-            width: parent.width - 12
-            spacing: 2
-            MenuEntry {
-                objectName: root.compactActions ? "addToPlan" : ""
-                text: qsTr("Add to plan")
-                enabled: root.controller.chosenSong >= 0
-                onTriggered: { songMenu.visible = false; root.controller.addSongToPlan(root.controller.chosenSong) }
-            }
-            MenuEntry {
-                objectName: root.compactActions ? "editWordsButton" : ""
-                text: qsTr("Edit words…")
-                enabled: root.controller.chosenSong >= 0
-                onTriggered: { songMenu.visible = false; root.controller.songWords.openSong(root.controller.chosenSong) }
-            }
-            MenuEntry {
-                objectName: root.compactActions ? "secondLanguageButton" : ""
-                text: qsTr("Second language…")
-                enabled: root.controller.chosenSong >= 0
-                onTriggered: { songMenu.visible = false; pairEditor.toggle() }
-            }
-            MenuEntry {
-                objectName: root.compactActions ? "songCollectionsButton" : ""
-                text: qsTr("Collections for this song…")
-                enabled: root.controller.chosenSong >= 0
-                onTriggered: { songMenu.visible = false; collectionEditor.toggle() }
-            }
-            MenuEntry {
-                objectName: root.compactActions ? "findReplaceButton" : ""
-                text: qsTr("Find & replace…")
-                onTriggered: { songMenu.visible = false; findReplace.shown = !findReplace.shown }
-            }
+        MenuEntry {
+            objectName: "songShow"
+            text: qsTr("Show live")
+            visible: root.controller.mode === "show"
+            enabled: root.controller.chosenSong >= 0
+            onTriggered: { songMenu.visible = false; root.controller.playSong(root.controller.chosenSong) }
+        }
+        MenuEntry {
+            objectName: root.compactActions ? "addToPlan" : ""
+            text: qsTr("Add to plan")
+            enabled: root.controller.chosenSong >= 0
+            onTriggered: { songMenu.visible = false; root.controller.addSongToPlan(root.controller.chosenSong) }
+        }
+        MenuEntry {
+            objectName: root.compactActions ? "editWordsButton" : ""
+            text: qsTr("Edit words…")
+            enabled: root.controller.chosenSong >= 0
+            onTriggered: { songMenu.visible = false; root.controller.songWords.openSong(root.controller.chosenSong) }
+        }
+        MenuEntry {
+            objectName: root.compactActions ? "secondLanguageButton" : ""
+            text: qsTr("Second language…")
+            enabled: root.controller.chosenSong >= 0
+            onTriggered: { songMenu.visible = false; pairEditor.toggle() }
+        }
+        MenuEntry {
+            objectName: root.compactActions ? "songCollectionsButton" : ""
+            text: qsTr("Collections for this song…")
+            enabled: root.controller.chosenSong >= 0
+            onTriggered: { songMenu.visible = false; collectionEditor.toggle() }
+        }
+        MenuEntry {
+            objectName: root.compactActions ? "findReplaceButton" : ""
+            text: qsTr("Find & replace…")
+            onTriggered: { songMenu.visible = false; findReplace.shown = !findReplace.shown }
         }
     }
 

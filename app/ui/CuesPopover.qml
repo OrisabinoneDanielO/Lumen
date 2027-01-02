@@ -10,6 +10,21 @@ import QtQuick.Window
 // frame.
 GlassPopup {
     id: root
+    // A cue's menu: a frame earlier or later, and Remove in two clicks.
+    function openCueMenu(row, x, y, keyboard) {
+        const index = row.index
+        rowMenu.popup(row, x, y, keyboard, [
+            { name: "cueMenuEarlier", text: qsTr("One frame earlier"), run: () => root.cues.nudge(index, -1) },
+            { name: "cueMenuLater", text: qsTr("One frame later"), run: () => root.cues.nudge(index, 1) },
+            { name: "cueMenuRemove", text: qsTr("Remove"), danger: true, confirm: true,
+              run: () => root.cues.removeCue(index) }
+        ])
+    }
+    ContextMenu {
+        id: rowMenu
+        objectName: "cueMenu"
+    }
+
 
     required property QtObject cues
     signal closeRequested()
@@ -183,7 +198,7 @@ GlassPopup {
 
             Repeater {
                 model: root.cues.cues
-                delegate: RowLayout {
+                delegate: Item {
                     id: cue
                     required property int index
                     required property string time
@@ -191,41 +206,50 @@ GlassPopup {
                     required property string text
                     objectName: "cue-" + index
                     Layout.fillWidth: true
-                    spacing: 6
-                    LText {
-                        Layout.preferredWidth: 70
-                        text: cue.time
-                        font.features: { "tnum": 1 }
-                        font.weight: Font.DemiBold
-                    }
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
+                    implicitHeight: rowLayout.implicitHeight
+                    RowLayout {
+                        id: rowLayout
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        spacing: 6
                         LText {
-                            Layout.fillWidth: true
-                            text: cue.label
-                            font.pixelSize: Theme.fontCaption
-                            color: Theme.textMuted
+                            Layout.preferredWidth: 70
+                            text: cue.time
+                            font.features: { "tnum": 1 }
+                            font.weight: Font.DemiBold
                         }
-                        LText {
+                        ColumnLayout {
                             Layout.fillWidth: true
-                            text: cue.text
-                            font.pixelSize: Theme.fontCaption
+                            spacing: 0
+                            LText {
+                                Layout.fillWidth: true
+                                text: cue.label
+                                font.pixelSize: Theme.fontCaption
+                                color: Theme.textMuted
+                            }
+                            LText {
+                                Layout.fillWidth: true
+                                text: cue.text
+                                font.pixelSize: Theme.fontCaption
+                            }
+                        }
+                        Small {
+                            objectName: "cueEarlier-" + cue.index
+                            text: "−1f"
+                            onClicked: root.cues.nudge(cue.index, -1)
+                        }
+                        Small {
+                            objectName: "cueLater-" + cue.index
+                            text: "+1f"
+                            onClicked: root.cues.nudge(cue.index, 1)
+                        }
+                        RemoveButton {
+                            objectName: "cueRemove-" + cue.index
+                            onConfirmed: root.cues.removeCue(cue.index)
                         }
                     }
-                    Small {
-                        objectName: "cueEarlier-" + cue.index
-                        text: "−1f"
-                        onClicked: root.cues.nudge(cue.index, -1)
-                    }
-                    Small {
-                        objectName: "cueLater-" + cue.index
-                        text: "+1f"
-                        onClicked: root.cues.nudge(cue.index, 1)
-                    }
-                    RemoveButton {
-                        objectName: "cueRemove-" + cue.index
-                        onConfirmed: root.cues.removeCue(cue.index)
+                    ContextArea {
+                        onRequested: (x, y, keyboard) => root.openCueMenu(cue, x, y, keyboard)
                     }
                 }
             }

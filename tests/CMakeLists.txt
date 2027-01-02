@@ -599,6 +599,16 @@ target_link_libraries(tst_preservice PRIVATE lumen_ui lumen_uiplugin lumen_rende
 target_compile_definitions(tst_preservice PRIVATE LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media")
 set_tests_properties(tst_preservice PROPERTIES TIMEOUT 120)
 
+# Right-click menus (the Menu key, Shift+F10) on every list and grid.
+lumen_add_test(tst_context_menus tst_context_menus.cpp operatorharness.h)
+target_link_libraries(tst_context_menus PRIVATE lumen_ui lumen_uiplugin lumen_render_lib Lumen::Operator lumen_test_support Qt6::Gui Qt6::Sql Qt6::Quick Qt6::QuickTest)
+target_compile_definitions(tst_context_menus PRIVATE
+    LUMEN_MEDIA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/media"
+    LUMEN_DECKS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/data/decks"
+    LUMEN_BIBLES_DB="${LUMEN_BIBLES_DB}")
+add_dependencies(tst_context_menus bibles)
+set_tests_properties(tst_context_menus PROPERTIES TIMEOUT 180)
+
 # The window's fixes from the 2026-12-25 layout audit (small windows, long
 # translations, popovers).
 lumen_add_test(tst_layout_audit tst_layout_audit.cpp operatorharness.h)
